@@ -20259,11 +20259,12 @@
     ],
     "pvm": "2026-11-28",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 9,
     "reilu_nyt": 0.2203,
     "clv": 4.7,
-    "clv_aika": "2026-11-29T11:45:58.247132+00:00"
+    "clv_aika": "2026-11-29T11:45:58.247132+00:00",
+    "voitto": 37.5
   },
   {
     "sarja": "NHL",
@@ -20282,11 +20283,12 @@
     ],
     "pvm": "2026-11-28",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.2038,
     "clv": -0.1,
-    "clv_aika": "2026-11-29T11:45:58.247132+00:00"
+    "clv_aika": "2026-11-29T11:45:58.247132+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -20326,8 +20328,9 @@
     ],
     "pvm": "2026-11-29",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 9
+    "tila": "ei osunut",
+    "versio": 9,
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20345,6 +20348,129 @@
       2.97
     ],
     "pvm": "2026-11-29",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 9,
+    "reilu_nyt": 0.3401,
+    "clv": -1.7,
+    "clv_aika": "2026-11-30T11:45:51.719407+00:00"
+  },
+  {
+    "sarja": "NHL",
+    "id": "e57f7eecd0a73bcdc59c19bbfac0a67e",
+    "alkaa": "2026-12-01T00:09:00Z",
+    "ottelu": "New York Rangers - Carolina Hurricanes",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.51,
+    "yhtio": "1xBet",
+    "value": 1.1,
+    "lahde": "Poisson-malli",
+    "odotetut": [
+      2.36,
+      3.34
+    ],
+    "pvm": "2026-11-30",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 9
+  },
+  {
+    "sarja": "NHL",
+    "id": "c4b95270452b6b1f7d3e24b0ebbc92a6",
+    "alkaa": "2026-12-01T00:39:00Z",
+    "ottelu": "Toronto Maple Leafs - Philadelphia Flyers",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.4,
+    "yhtio": "LeoVegas (FI)",
+    "value": 1.3,
+    "lahde": "Poisson-malli",
+    "odotetut": [
+      3.09,
+      2.96
+    ],
+    "pvm": "2026-11-30",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 9
+  },
+  {
+    "sarja": "NHL",
+    "id": "e50f9ea415b1d9ac72776dc7b15ecdc2",
+    "alkaa": "2026-12-01T00:40:00Z",
+    "ottelu": "Winnipeg Jets - Chicago Blackhawks",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 5.4,
+    "yhtio": "LeoVegas (FI)",
+    "value": 2.6,
+    "lahde": "keskiarvo",
+    "odotetut": [
+      3.53,
+      2.44
+    ],
+    "pvm": "2026-11-30",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 9
+  },
+  {
+    "sarja": "NHL",
+    "id": "e50f9ea415b1d9ac72776dc7b15ecdc2",
+    "alkaa": "2026-12-01T00:40:00Z",
+    "ottelu": "Winnipeg Jets - Chicago Blackhawks",
+    "tyyppi": "1X2",
+    "valinta": "Chicago Blackhawks",
+    "kerroin": 4.72,
+    "yhtio": "1xBet",
+    "value": 1.3,
+    "lahde": "Poisson-malli",
+    "odotetut": [
+      3.53,
+      2.44
+    ],
+    "pvm": "2026-11-30",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 9
+  },
+  {
+    "sarja": "NHL",
+    "id": "e50f9ea415b1d9ac72776dc7b15ecdc2",
+    "alkaa": "2026-12-01T00:40:00Z",
+    "ottelu": "Winnipeg Jets - Chicago Blackhawks",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 5.4,
+    "yhtio": "LeoVegas (FI)",
+    "value": 7.4,
+    "lahde": "Poisson-malli",
+    "odotetut": [
+      3.53,
+      2.44
+    ],
+    "pvm": "2026-11-30",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 9
+  },
+  {
+    "sarja": "NHL",
+    "id": "0c0256e4976c6cc2f31e529e734f2831",
+    "alkaa": "2026-12-01T02:40:00Z",
+    "ottelu": "Utah Mammoth - Montréal Canadiens",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.36,
+    "yhtio": "1xBet",
+    "value": 0.6,
+    "lahde": "Poisson-malli",
+    "odotetut": [
+      3.17,
+      3.09
+    ],
+    "pvm": "2026-11-30",
     "panos": 10,
     "tila": "avoin",
     "versio": 9
