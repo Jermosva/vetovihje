@@ -20349,11 +20349,12 @@
     ],
     "pvm": "2026-11-29",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.3401,
     "clv": -1.7,
-    "clv_aika": "2026-11-30T11:45:51.719407+00:00"
+    "clv_aika": "2026-11-30T11:45:51.719407+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20373,7 +20374,10 @@
     "pvm": "2026-11-30",
     "panos": 10,
     "tila": "avoin",
-    "versio": 9
+    "versio": 9,
+    "reilu_nyt": 0.2191,
+    "clv": -1.2,
+    "clv_aika": "2026-11-30T20:45:52.592233+00:00"
   },
   {
     "sarja": "NHL",
@@ -20393,7 +20397,10 @@
     "pvm": "2026-11-30",
     "panos": 10,
     "tila": "avoin",
-    "versio": 9
+    "versio": 9,
+    "reilu_nyt": 0.2244,
+    "clv": -1.3,
+    "clv_aika": "2026-11-30T20:45:52.592233+00:00"
   },
   {
     "sarja": "NHL",
@@ -20413,7 +20420,10 @@
     "pvm": "2026-11-30",
     "panos": 10,
     "tila": "avoin",
-    "versio": 9
+    "versio": 9,
+    "reilu_nyt": 0.187,
+    "clv": 1.0,
+    "clv_aika": "2026-11-30T20:45:52.592233+00:00"
   },
   {
     "sarja": "NHL",
@@ -20433,7 +20443,10 @@
     "pvm": "2026-11-30",
     "panos": 10,
     "tila": "avoin",
-    "versio": 9
+    "versio": 9,
+    "reilu_nyt": 0.2128,
+    "clv": 0.4,
+    "clv_aika": "2026-11-30T20:45:52.592233+00:00"
   },
   {
     "sarja": "NHL",
@@ -20453,7 +20466,10 @@
     "pvm": "2026-11-30",
     "panos": 10,
     "tila": "avoin",
-    "versio": 9
+    "versio": 9,
+    "reilu_nyt": 0.187,
+    "clv": 1.0,
+    "clv_aika": "2026-11-30T20:45:52.592233+00:00"
   },
   {
     "sarja": "NHL",
@@ -20469,6 +20485,29 @@
     "odotetut": [
       3.17,
       3.09
+    ],
+    "pvm": "2026-11-30",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 9,
+    "reilu_nyt": 0.2236,
+    "clv": -2.5,
+    "clv_aika": "2026-11-30T20:45:52.592233+00:00"
+  },
+  {
+    "sarja": "NHL",
+    "id": "e50f9ea415b1d9ac72776dc7b15ecdc2",
+    "alkaa": "2026-12-01T00:40:00Z",
+    "ottelu": "Winnipeg Jets - Chicago Blackhawks",
+    "tyyppi": "1X2",
+    "valinta": "Chicago Blackhawks",
+    "kerroin": 4.72,
+    "yhtio": "1xBet",
+    "value": 0.4,
+    "lahde": "keskiarvo",
+    "odotetut": [
+      3.53,
+      2.44
     ],
     "pvm": "2026-11-30",
     "panos": 10,
