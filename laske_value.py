@@ -18,7 +18,8 @@ PANOS = 10                   # leikkieuroa per veto
 KIRJANPITO = "kirjanpito.json"   # oikeat leikkirahavedot
 VARJO = "varjo.json"             # kaikki ehdokkaat tilastoa varten
 LIIGA_KAUSI = 2027              # liiga.fi:n kausitunnus (päättymisvuosi)
-VERSIO = 9                       # 6 = Poisson-malli NHL:ään, 9 = NHL:n yli/alle ja tasoitus pois
+VERSIO = 10                      # 6 = Poisson-malli NHL:ään, 9 = NHL:n yli/alle ja tasoitus pois,
+                                 # 10 = potenssimenetelmä, malli tarkistaa kerroinvertailun, kerroinkatto
 
 # Yhtiöt, joilta paras kerroin saa tulla (nimet täsmälleen kuten tulosteessa)
 KAYTETTAVAT_YHTIOT = [
@@ -59,6 +60,13 @@ MALLIN_PAINO = 0.2       # yhdistetty arvio = 80 % markkina + 20 % malli
 MALLI_MIN_VALUE = 4      # yhdistetyn arvion alaraja
 MALLI_MAX_VALUE = 10     # tätä suurempi = epäilyttävä, ei kirjata
 MALLI_MAX_POIKKEAMA = 0.08   # malli saa poiketa markkinasta enintään 8 %-yksikköä
+# Kerroinvertailun veto kirjataan vain, jos malli ei ole yli 3 %-yksikköä markkinaa
+# pessimistisempi (koskee sarjoja, joilla on malli). Näin väsymys, maalivahti ja xG
+# estävät vedon, jonka markkinan keskiarvo yksin näyttäisi hyvältä.
+MALLI_TUKI_RAJA = 0.03
+# Voittaja- ja 1X2-vetoja yli tämän kertoimen ei kirjata: isoissa kertoimissa ei ole
+# toistaiseksi näkynyt arvoa (varjossa 16 vetoa alle 20 %:n todennäköisyydellä, 0 osumaa)
+MAX_KERROIN_VOITTAJA = 5.0
 
 # Kerroinpalvelun nimi -> malliin tallennettu nimi (liiga.fi / shl.se), sarjoittain
 MALLIN_NIMET = {
@@ -111,13 +119,27 @@ def markkinan_tyyppi(markkina, ottelu):
 
 
 def reilut_todennakoisyydet(vaihtoehdot):
+    # Marginaalin poisto potenssimenetelmällä: todennäköisyys = (1/kerroin)^k, jossa k
+    # valitaan niin, että todennäköisyydet summautuvat yhteen. Vetoyhtiöt laittavat
+    # marginaalin painottuneesti altavastaajiin, ja tasan jakaminen arvioi niiden
+    # todennäköisyyden liian suureksi (näennäistä valueta isoihin kertoimiin).
     summa = 0
     for v in vaihtoehdot:
         summa = summa + 1 / v["price"]
 
-    reilut = {}
-    for v in vaihtoehdot:
-        reilut[v["name"]] = (1 / v["price"]) / summa
+    # Puolitushaku: k väliltä 0,5–3, jolla Σ (1/kerroin)^k = 1
+    alku, loppu = 0.5, 3.0
+    for _ in range(60):
+        k = (alku + loppu) / 2
+        if sum((1 / v["price"]) ** k for v in vaihtoehdot) > 1:
+            alku = k            # summa liian suuri -> isompi k pienentää sitä
+        else:
+            loppu = k
+    k = (alku + loppu) / 2
+
+    potenssit = {v["name"]: (1 / v["price"]) ** k for v in vaihtoehdot}
+    yhteensa = sum(potenssit.values())
+    reilut = {nimi: arvo / yhteensa for nimi, arvo in potenssit.items()}
 
     marginaali = (summa - 1) * 100
     return reilut, marginaali
@@ -258,7 +280,8 @@ def mallin_arviot(ottelu, tyyppi):
     return None
 
 
-def tee_veto(ottelu, tyyppi, valinta, kerroin, yhtio, value, lahde):
+def tee_veto(ottelu, tyyppi, valinta, kerroin, yhtio, value, lahde,
+             markkina_tn=None, malli_tn=None, esto=None):
     veto = {
         "sarja": ottelu["sport_title"],
         "id": ottelu["id"],
@@ -270,6 +293,10 @@ def tee_veto(ottelu, tyyppi, valinta, kerroin, yhtio, value, lahde):
         "yhtio": yhtio,
         "value": round(value, 1),
         "lahde": lahde,
+        # Korjausten rajojen testaamista varten (versio 10)
+        "markkina_tn": None if markkina_tn is None else round(markkina_tn, 4),
+        "malli_tn": None if malli_tn is None else round(malli_tn, 4),
+        "esto": esto,           # miksi ei kirjattu oikeaan kirjanpitoon (None = ei estoa)
     }
     # Mallin odotetut maalit (60 min) sivulle, jos malli osaa arvioida ottelun
     maalit = mallin_odotukset(ottelu)
@@ -361,6 +388,12 @@ for ottelu in ottelut:
                         reilut[nimi] = []
                     reilut[nimi].append(yhtion_reilut[nimi])
 
+        # Mallin arviot lasketaan ennen kerroinvertailua, jotta malli voi tarkistaa
+        # myös kerroinvertailun vedot (None = malli ei osaa arvioida)
+        arviot = mallin_arviot(ottelu, tyyppi)
+        sarjalla_malli = ottelu["sport_title"] in PMALLIT
+        voittajatyyppi = tyyppi in ["Voittaja", "1X2"]
+
         # --- Kerroinvertailu ---
         markkinan_tn = {}   # vaihtoehto -> markkinan reilu todennäköisyys
 
@@ -392,19 +425,35 @@ for ottelu in ottelut:
             # Riittävän luotettava: Pinnacle mukana TAI tarpeeksi monta yhtiötä
             luotettava = (vertailu is not None) or (yhtioita >= MIN_YHTIOT)
 
+            # Estääkö jokin vedon kirjaamisen oikeaan kirjanpitoon?
+            malli_tn = arviot.get(nimi) if arviot is not None else None
+            esto = None
+            if sarjalla_malli and malli_tn is None:
+                esto = "malli_ei_tiedossa"
+            elif sarjalla_malli and malli_tn < oikea - MALLI_TUKI_RAJA:
+                esto = "malli_ei_tue"
+            elif voittajatyyppi and paras > MAX_KERROIN_VOITTAJA:
+                esto = "kerroinkatto"
+
             merkki = ""
             if value >= MIN_VALUE and luotettava:
                 if value > MAX_VALUE:
                     merkki = "  <-- TARKISTA (liian hyvä?)"
+                elif esto == "malli_ei_tiedossa":
+                    merkki = "  <-- EI KIRJATA (malli ei vielä tiedossa)"
+                elif esto == "malli_ei_tue":
+                    merkki = f"  <-- EI KIRJATA (malli ei tue: {malli_tn * 100:.1f} %)"
+                elif esto == "kerroinkatto":
+                    merkki = "  <-- EI KIRJATA (kerroinkatto)"
                 else:
                     merkki = "  <-- VALUE"
-                    loydetyt.append(tee_veto(ottelu, tyyppi, nimi, paras,
-                                             parhaan_yhtio[nimi], value, lahde))
+                    loydetyt.append(tee_veto(ottelu, tyyppi, nimi, paras, parhaan_yhtio[nimi],
+                                             value, lahde, oikea, malli_tn, esto))
 
-            # Varjokirjanpitoon kaikki positiiviset (myös yli 10 %, analyysiä varten)
+            # Varjokirjanpitoon kaikki positiiviset (myös yli 10 % ja estetyt, analyysiä varten)
             if value > 0 and luotettava:
-                ehdokkaat.append(tee_veto(ottelu, tyyppi, nimi, paras,
-                                          parhaan_yhtio[nimi], value, lahde))
+                ehdokkaat.append(tee_veto(ottelu, tyyppi, nimi, paras, parhaan_yhtio[nimi],
+                                          value, lahde, oikea, malli_tn, esto))
 
             print("   ", tyyppi, "|", nimi,
                   "| oikea", round(oikea * 100, 1), "%", "(" + lahde + ")",
@@ -414,8 +463,6 @@ for ottelu in ottelut:
                   merkki)
 
         # --- Oma Poisson-malli: Liiga, SHL ja NHL ---
-        arviot = mallin_arviot(ottelu, tyyppi)
-
         if arviot is not None:
             for nimi in parhaat:
                 # Tarvitaan sekä mallin että markkinan arvio
@@ -428,6 +475,7 @@ for ottelu in ottelut:
 
                 paras = parhaat[nimi]
                 malli_value = (yhdistetty * paras - 1) * 100
+                esto = "kerroinkatto" if voittajatyyppi and paras > MAX_KERROIN_VOITTAJA else None
 
                 merkki = ""
                 if abs(malli_tn - markkina_tn) > MALLI_MAX_POIKKEAMA:
@@ -435,14 +483,16 @@ for ottelu in ottelut:
                     merkki = "  <-- OHITETAAN (malli liian eri mieltä kuin markkina)"
                 elif malli_value > MALLI_MAX_VALUE:
                     merkki = "  <-- TARKISTA (malli ja markkina liian eri mieltä)"
+                elif malli_value >= MALLI_MIN_VALUE and esto == "kerroinkatto":
+                    merkki = "  <-- EI KIRJATA (kerroinkatto)"
                 elif malli_value >= MALLI_MIN_VALUE:
                     merkki = "  <-- MALLIN YLIKERROIN"
-                    loydetyt.append(tee_veto(ottelu, tyyppi, nimi, paras,
-                                             parhaan_yhtio[nimi], malli_value, "Poisson-malli"))
+                    loydetyt.append(tee_veto(ottelu, tyyppi, nimi, paras, parhaan_yhtio[nimi],
+                                             malli_value, "Poisson-malli", markkina_tn, malli_tn, esto))
 
                 if malli_value > 0:
-                    ehdokkaat.append(tee_veto(ottelu, tyyppi, nimi, paras,
-                                              parhaan_yhtio[nimi], malli_value, "Poisson-malli"))
+                    ehdokkaat.append(tee_veto(ottelu, tyyppi, nimi, paras, parhaan_yhtio[nimi],
+                                              malli_value, "Poisson-malli", markkina_tn, malli_tn, esto))
 
                 print("    MALLI", tyyppi, "|", nimi,
                       "| markkina", round(markkina_tn * 100, 1), "%",
