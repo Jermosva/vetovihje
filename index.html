@@ -5,7 +5,7 @@
   <!-- viewport: sivu skaalautuu oikein puhelimella -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vetovihje</title>
-  <link rel="stylesheet" href="tyyli.css?v=11">
+  <link rel="stylesheet" href="tyyli.css?v=12">
 </head>
 <body>
   <h1>Vetovihje</h1>
@@ -44,8 +44,11 @@
   <!-- Statsit-välilehti: molempien puolten tilastot -->
   <div id="nakyma-statsit" hidden>
     <h2 class="osio-otsikko">Ottelukerroinvedot</h2>
-    <p class="selite valkoinen">Osumat = osuneet / ratkaistut vedot. Saldo on leikkirahaa, 10 € panoksella per veto.
-      ROI = saldo suhteessa panoksiin yhteensä (+10 % = jokainen pelattu euro on tuottanut keskimäärin 10 senttiä voittoa).</p>
+    <details class="ohje valkoinen">
+      <summary>ⓘ Mitä tämä tarkoittaa?</summary>
+      <div>Osumat = osuneet / ratkaistut vedot. Saldo on leikkirahaa, 10 € panoksella per veto.
+        ROI = saldo suhteessa panoksiin yhteensä (+10 % = jokainen pelattu euro on tuottanut keskimäärin 10 senttiä voittoa).</div>
+    </details>
     <section id="erittely"></section>
     <section id="clv"></section>
 
@@ -54,7 +57,7 @@
     <section id="pelaaja-kalibraatio"></section>
   </div>
 
-  <script src="sovellus.js?v=9"></script>
-  <script src="pelaajat.js?v=8"></script>
+  <script src="sovellus.js?v=10"></script>
+  <script src="pelaajat.js?v=9"></script>
 </body>
 </html>

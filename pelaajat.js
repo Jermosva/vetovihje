@@ -85,6 +85,7 @@ const pelaajaValinnat = {
   vetotyyppi: OLETUS_VETOTYYPPI,
   vainNousijat: false,
   kaikkiVihjeet: false,   // false = vihjelistassa vain parhaat
+  auki: new Set(),        // avatut ottelukortit (ottelun avain)
 };
 
 // Syötetyt kertoimet muistissa: "pvm|pelaaja_id|vetotyyppi" -> "2,15"
@@ -746,11 +747,11 @@ function naytaVihjeet() {
   }
 
   const vihjeet = laskeVihjeet();
-  const selite = `<p class="selite">Kerroin vähintään ${Math.round(VIHJE_MARGINAALI * 100)} % yli mallin rajakertoimen.
-    Jos olet syöttänyt taulukkoon paremman kertoimen (esim. EpicBet), käytetään sitä (merkintä "oma").
-    Markkina = yhtiön oma arvio ilman marginaalia. ⚠ = malli yli ${Math.round(VIHJE_RISTIRIITA * 100)} %-yks.
-    markkinaa korkeammalla: tarkista kokoonpano ja uutiset ennen pelaamista.
-    Paina riviä nähdäksesi pelaajan taulukossa.</p>`;
+  const selite = ohje(`Vedot, joissa kerroin on vähintään ${Math.round(VIHJE_MARGINAALI * 100)} % yli mallin
+    rajakertoimen. Jos olet syöttänyt taulukkoon paremman kertoimen (esim. Epicbet), käytetään sitä (merkintä "oma").
+    Raja = pienin kannattava kerroin, malli = mallin todennäköisyys, markkina = yhtiön oma arvio ilman marginaalia.
+    ⚠ = malli yli ${Math.round(VIHJE_RISTIRIITA * 100)} %-yks. markkinaa korkeammalla: tarkista kokoonpano ja uutiset
+    ennen pelaamista. Paina vihjettä nähdäksesi pelaajan taulukossa.`);
   if (vihjeet.length === 0) {
     const kokoonpanoja = (pelaajaData.ennusteet.ottelut || []).some(o => o.kokoonpano);
     kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">${kokoonpanoja
@@ -765,30 +766,25 @@ function naytaVihjeet() {
       ? ` <span class="nousija">▲ +${Math.round(v.pelaaja.nousija.nosto * 100)} %</span>` : "";
     const ristiriita = v.markkina !== null && v.tn - v.markkina > VIHJE_RISTIRIITA
       ? ` <span title="Malli on selvästi yhtiön arviota korkeammalla: tarkista kokoonpano ja uutiset">⚠</span>` : "";
+    // Kaksi riviä: nimi ja value, alla veto ja luvut. Mahtuu puhelimelle ilman vieritystä.
+    const oma = v.lahde === "oma" ? ` <span class="merkinta">oma</span>` : "";
+    const markkina = v.markkina === null ? "" : ` · markkina ${tnTekstina(v.markkina)}`;
     return `
-      <tr class="vihjerivi" data-avain="${suojaa(v.ottelu.avain)}" data-id="${suojaa(v.pelaaja.id)}" data-tyyppi="${v.avain}">
-        <td class="nimi">${suojaa(v.pelaaja.nimi)}${nousija}${ristiriita}</td>
-        <td>${suojaa(v.pelaaja.joukkue)}</td>
-        <td>${VETOTYYPIT[v.avain]}</td>
-        <td><strong>${desimaali(v.kerroin, 2)}</strong>${v.lahde === "oma" ? ` <span class="kambi-tieto">oma</span>` : ""}</td>
-        <td>${rajakerroinTekstina(v.tn)}</td>
-        <td>${tnTekstina(v.tn)}</td>
-        <td>${v.markkina === null ? "–" : tnTekstina(v.markkina)}</td>
-        <td class="plus">${prosenttina(v.value)}</td>
-      </tr>`;
+      <li class="vihjerivi" data-avain="${suojaa(v.ottelu.avain)}" data-id="${suojaa(v.pelaaja.id)}" data-tyyppi="${v.avain}">
+        <div class="vihje-ylarivi">
+          <span class="vihje-nimi">${suojaa(v.pelaaja.nimi)}${nousija}${ristiriita}</span>
+          <span class="vihje-value plus">${prosenttina(v.value)}</span>
+        </div>
+        <div class="tiedot">${suojaa(v.pelaaja.joukkue)} · <b>${VETOTYYPIT[v.avain]} @ ${desimaali(v.kerroin, 2)}</b>${oma}
+          · raja ${rajakerroinTekstina(v.tn)} · malli ${tnTekstina(v.tn)}${markkina}</div>
+      </li>`;
   }).join("");
 
   kohde.innerHTML = `
     <div class="peli-kortti">
       ${otsikko}
       ${selite}
-      <div class="taulukko-vieritys">
-        <table class="pelaajataulukko">
-          <thead><tr><th class="nimi">Pelaaja</th><th>Joukkue</th><th>Veto</th><th>Kerroin</th>
-            <th>Raja</th><th>Malli</th><th>Markkina</th><th>Value</th></tr></thead>
-          <tbody>${rivit}</tbody>
-        </table>
-      </div>
+      <ul class="vihjelista">${rivit}</ul>
       ${vihjeet.length > VIHJEITA_NAKYVISSA
         ? `<button type="button" class="pieni-nappi" id="vihjeet-kaikki">${pelaajaValinnat.kaikkiVihjeet
           ? "Näytä vain " + VIHJEITA_NAKYVISSA + " parasta" : "Näytä kaikki (" + vihjeet.length + ")"}</button>`
@@ -850,10 +846,11 @@ function naytaTarkistettavat() {
   }
 
   const ehdokkaat = laskeTarkistettavat();
-  const selite = `<p class="selite">Näillä pelaajilla paras tiedossa oleva kerroin (Unibet tai itse syöttämäsi) on vain vähän mallin rajan alla,
-    tai pelaaja on nousija (▲). Katso kerroin esim. Epicbetiltä, Veikkaukselta tai Coolbetilta: jos se on
-    vähintään tavoitekertoimen suuruinen, paina riviä ja kirjoita kerroin taulukkoon, niin pelaaja nousee
-    vihjelistaan. Veikkaus tarjoaa vain maali- ja syöttövetoja.</p>`;
+  const selite = ohje(`Näillä pelaajilla paras tiedossa oleva kerroin (Unibet tai itse syöttämäsi) on vain vähän
+    mallin rajan alla, tai pelaaja on nousija (▲). Luvut ovat tavoitekertoimia: katso kerroin esim. Epicbetiltä,
+    Veikkaukselta tai Coolbetilta, ja jos se on vähintään tavoitteen suuruinen, paina pelaajaa ja kirjoita kerroin
+    taulukkoon, niin pelaaja nousee vihjelistaan. Korostettu = vetotyyppi, joka on lähimpänä rajaa.
+    Veikkaus tarjoaa vain maali- ja syöttövetoja.`);
   if (ehdokkaat.length === 0) {
     kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Ei tarkistettavia pelaajia tällä hetkellä.</p></div>`;
     return;
@@ -865,32 +862,32 @@ function naytaTarkistettavat() {
     const unibet = e.paras
       ? `${VETOTYYPIT[e.paras.avain]} ${desimaali(e.paras.kerroin, 2)}` : "–";
     const tyyppi = e.paras ? e.paras.avain : "pisteet_1";
+    // Tavoitekertoimet "siruina": lähimpänä rajaa oleva vetotyyppi korostettuna
+    const tavoitteet = VIHJE_TYYPIT.map(avain =>
+      `<span class="tavoite${e.paras && e.paras.avain === avain ? " valittu" : ""}">${VETOTYYPIT[avain]} ${tavoitekerroin(e.pelaaja.tn[avain])}</span>`
+    ).join("");
     return `
-      <tr class="vihjerivi" data-avain="${suojaa(e.ottelu.avain)}" data-id="${suojaa(e.pelaaja.id)}" data-tyyppi="${tyyppi}">
-        <td class="nimi">${suojaa(e.pelaaja.nimi)}${nousija}</td>
-        <td>${suojaa(e.pelaaja.joukkue)}</td>
-        <td>${unibet}</td>
-        ${VIHJE_TYYPIT.map(avain => `<td${e.paras && e.paras.avain === avain ? ` class="valittu"` : ""}>${tavoitekerroin(e.pelaaja.tn[avain])}</td>`).join("")}
-      </tr>`;
+      <li class="vihjerivi" data-avain="${suojaa(e.ottelu.avain)}" data-id="${suojaa(e.pelaaja.id)}" data-tyyppi="${tyyppi}">
+        <div class="vihje-ylarivi">
+          <span class="vihje-nimi">${suojaa(e.pelaaja.nimi)}${nousija}</span>
+          <span class="tiedot">${suojaa(e.pelaaja.joukkue)} · nyt ${unibet}</span>
+        </div>
+        <div class="tavoitteet">${tavoitteet}</div>
+      </li>`;
   }).join("");
 
   kohde.innerHTML = `
     <div class="peli-kortti">
       ${otsikko}
       ${selite}
-      <div class="taulukko-vieritys">
-        <table class="pelaajataulukko">
-          <thead><tr><th class="nimi">Pelaaja</th><th>Joukkue</th><th>Kerroin nyt</th>
-            ${VIHJE_TYYPIT.map(avain => `<th>${VETOTYYPIT[avain]}</th>`).join("")}</tr></thead>
-          <tbody>${rivit}</tbody>
-        </table>
-      </div>
+      <ul class="vihjelista">${rivit}</ul>
     </div>`;
 }
 
 // Rivin painallus (vihje tai tarkistettava): valitaan sen ottelu ja vetotyyppi ja
 // vieritetään pelaajan riville taulukossa
 function siirryPelaajaan(rivi) {
+  pelaajaValinnat.auki.add(rivi.dataset.avain);
   pelaajaValinnat.ottelu = rivi.dataset.avain;
   pelaajaValinnat.vetotyyppi = rivi.dataset.tyyppi;
   pelaajaValinnat.vainNousijat = false;
@@ -1037,8 +1034,9 @@ function naytaSuodattimet() {
     <label class="valintaruutu">
       <input type="checkbox" id="vain-nousijat"${pelaajaValinnat.vainNousijat ? " checked" : ""}> Vain nousijat
     </label>
-    <p class="selite">Veikkaus tarjoaa vain maali- ja syöttövetoja. Vedot sis. jatkoajan, ei voittolaukauksia.</p>
-    <p class="selite">▲ = nousija: mallin pisteodotus on prosentin verran korkeampi kuin pelaajan taso ennen tätä kautta.</p>`;
+    ${ohje(`Vedot sisältävät jatkoajan, eivät voittolaukauksia. Veikkaus tarjoaa vain maali- ja syöttövetoja.
+      ▲ = nousija: mallin pisteodotus on prosentin verran korkeampi kuin pelaajan taso ennen tätä kautta.
+      Raja = pienin kerroin, jolla veto on kannattava. Avaa ottelu nähdäksesi sen pelaajat.`)}`;
 
   document.getElementById("valitse-ottelu").value = pelaajaValinnat.ottelu;
 
@@ -1120,6 +1118,12 @@ function naytaOttelut() {
   const tyypinNimi = VETOTYYPIT[vetotyyppi];
   const viimePelit = e.viime_pelit || "";
 
+  // Vihjeiden määrä otteluittain otsikkoriville
+  const vihjeita = {};
+  if (pelaajaData.kambiTila !== "haetaan") {
+    for (const v of laskeVihjeet()) vihjeita[v.ottelu.avain] = (vihjeita[v.ottelu.avain] || 0) + 1;
+  }
+
   let html = "";
   for (const ottelu of e.ottelut || []) {
     if (pelaajaValinnat.ottelu !== "kaikki" && pelaajaValinnat.ottelu !== ottelu.avain) continue;
@@ -1163,12 +1167,19 @@ function naytaOttelut() {
       ? `<p class="selite">Odotetut maalit (60 min) ${desimaali(ottelu.odotetut_maalit[0], 2)} – ${desimaali(ottelu.odotetut_maalit[1], 2)}</p>`
       : "";
 
+    // Kortti on kiinni, ellei käyttäjä ole avannut sitä tai valinnut vain tämän ottelun
+    const auki = pelaajaValinnat.ottelu === ottelu.avain || pelaajaValinnat.auki.has(ottelu.avain);
+    const maara = ottelu.kokoonpano ? (ottelu.pelaajat || []).length + " pelaajaa" : "ei kokoonpanoa";
+    const vihjeTeksti = vihjeita[ottelu.avain] ? ` · <span class="plus">${vihjeita[ottelu.avain]} vihjettä</span>` : "";
     html += `
-      <div class="peli-kortti">
-        <h2>${suojaa(ottelunNimi(ottelu))}${alkanut}</h2>
+      <details class="peli-kortti ottelukortti" data-avain="${suojaa(ottelu.avain)}"${auki ? " open" : ""}>
+        <summary>
+          <span class="peli-nimi">${suojaa(ottelunNimi(ottelu))}${alkanut}</span>
+          <span class="peli-info">${maara}${vihjeTeksti}</span>
+        </summary>
         ${odotetut}
         ${sisalto}
-      </div>`;
+      </details>`;
   }
 
   if (html === "") {
@@ -1355,6 +1366,13 @@ async function kopioi(nappi) {
 function kytkeOttelutapahtumat() {
   const kohde = document.getElementById("pelaaja-ottelut");
 
+  kohde.addEventListener("toggle", tapahtuma => {
+    const kortti = tapahtuma.target;
+    if (!kortti.classList || !kortti.classList.contains("ottelukortti")) return;
+    if (kortti.open) pelaajaValinnat.auki.add(kortti.dataset.avain);
+    else pelaajaValinnat.auki.delete(kortti.dataset.avain);
+  }, true);
+
   kohde.addEventListener("input", tapahtuma => {
     const syotto = tapahtuma.target;
     if (!syotto.classList.contains("kerroin-syotto")) return;
@@ -1460,8 +1478,8 @@ function naytaPelaajasaldo(tuloksetVirhe) {
   kohde.innerHTML = `
     <div class="erittely-kortti">
       <h2>Pelaamiesi pelaajavetojen saldo</h2>
-      <p class="selite">Osumat = osuneet / ratkaistut vedot. Mitätöidyt (pelaaja ei pelannut) eivät ole mukana.
-        ROI = saldo suhteessa panoksiin. Avoimet = vielä ratkaisemattomat vedot.</p>
+      ${ohje(`Osumat = osuneet / ratkaistut vedot. Mitätöidyt (pelaaja ei pelannut) eivät ole mukana.
+        ROI = saldo suhteessa panoksiin. Avoimet = vielä ratkaisemattomat vedot.`)}
       ${virheteksti}
       <table>
         <thead>
@@ -1565,12 +1583,11 @@ function seurantaKortti(varjo) {
   return `
     <div class="erittely-kortti">
       <h2>Vihjeiden seuranta (${KAMBI_YHTIOT})</h2>
-      <p class="selite">Mitä Pelaajavedot-sivun vihjelista olisi tuottanut, jos jokaiseen vihjeeseen olisi laittanut
+      ${ohje(`Mitä Pelaajavedot-sivun vihjelista olisi tuottanut, jos jokaiseen vihjeeseen olisi laittanut
         saman panoksen Unibetin kertoimella (kerroin tallennetaan automaattisesti ennen peliä). Mukana myös vihjeet,
-        joita et pelannut.</p>
-      <p class="selite">Osumat = osuneet vihjeet / kaikki ratkaistut vihjeet. ROI = tuotto suhteessa panoksiin
+        joita et pelannut. Osumat = osuneet vihjeet / kaikki ratkaistut vihjeet. ROI = tuotto suhteessa panoksiin
         (+10 % = jokainen euro tuotti keskimäärin 10 senttiä voittoa). ⚠-vihjeet = malli selvästi yhtiötä optimistisempi.
-        Luotettava arvio vaatii satoja vihjeitä: alle sadalla tulos on vielä pitkälti sattumaa.</p>
+        Luotettava arvio vaatii satoja vihjeitä: alle sadalla tulos on vielä pitkälti sattumaa.`)}
       <table>
         <thead><tr><th></th><th>Osumat</th><th>ROI</th></tr></thead>
         <tbody>${rivit}</tbody>
@@ -1621,14 +1638,15 @@ function naytaKalibraatio(varjoTulos) {
   kohde.innerHTML = `
     ${seurantaKortti(varjoTulos.data)}
     <h3 class="osio-otsikko">Osuvatko mallin todennäköisyydet? (kalibraatio)</h3>
-    <p class="selite valkoinen">Kaikki kokoonpanoissa olleet pelaajat ${pelit} ratkaistusta pelistä on ryhmitelty sen mukaan,
-      minkä todennäköisyyden malli antoi ennen peliä.</p>
-    <p class="selite valkoinen">Esimerkki: rivi "30–40 %" Piste 1+ -taulukossa = kaikki ne pelaajat, joille malli antoi
-      30–40 % mahdollisuuden tehdä pisteen. <b>Ennusteita</b> = montako tällaista pelaajaa oli,
-      <b>Malli sanoi</b> = mallin keskimääräinen todennäköisyys heille ja <b>Toteutui</b> = kuinka moni heistä oikeasti teki pisteen.</p>
-    <p class="selite valkoinen">Hyvä malli: Malli sanoi ja Toteutui ovat lähellä toisiaan. Jos Toteutui on selvästi pienempi,
-      malli on liian optimistinen (ja vihjeet näyttävät parempia kuin ovat). Himmeät rivit = alle ${KALIBRAATIO_MIN_N}
-      ennustetta, jolloin sattuma voi heiluttaa tulosta kymmeniä prosenttiyksiköitä.</p>
+    <p class="selite valkoinen">${pelit} ratkaistua peliä. Hyvä malli: Malli sanoi ≈ Toteutui.</p>
+    ${ohje(`<p>Kaikki kokoonpanoissa olleet pelaajat on ryhmitelty sen mukaan, minkä todennäköisyyden malli antoi
+      ennen peliä.</p>
+      <p>Esimerkki: rivi "30–40 %" Piste 1+ -taulukossa = kaikki ne pelaajat, joille malli antoi 30–40 % mahdollisuuden
+      tehdä pisteen. <b>Ennusteita</b> = montako tällaista pelaajaa oli, <b>Malli sanoi</b> = mallin keskimääräinen
+      todennäköisyys heille ja <b>Toteutui</b> = kuinka moni heistä oikeasti teki pisteen.</p>
+      <p>Jos Toteutui on selvästi pienempi, malli on liian optimistinen (ja vihjeet näyttävät parempia kuin ovat).
+      Himmeät rivit = alle ${KALIBRAATIO_MIN_N} ennustetta, jolloin sattuma voi heiluttaa tulosta kymmeniä
+      prosenttiyksiköitä.</p>`, true)}
     <div class="kalibraatio-ruudukko">${kortit}</div>`;
 }
 

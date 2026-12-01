@@ -7,19 +7,25 @@
   --punainen: #c0392b;
   --teksti: #1c1c1c;
   --heikko: #5f6770;
+  --korostus: #e8edf1;         /* valittu sarake, sirut */
+  --varjo: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 body {
-  margin: 0;
-  padding: 16px;
+  margin: 0 auto;
+  max-width: 980px;            /* isolla näytöllä sivu ei veny koko leveydelle */
+  padding: 12px 12px 40px;
   background: var(--tausta);
   color: var(--teksti);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.35;
 }
 
 h1 {
   color: white;
-  margin: 0 0 16px;
+  font-size: 26px;
+  margin: 4px 0 8px;
+  letter-spacing: -0.5px;
 }
 
 /* Yläosan kolme laatikkoa vierekkäin */
@@ -34,6 +40,7 @@ h1 {
   background: var(--kortti);
   border-radius: 12px;
   padding: 12px;
+  box-shadow: var(--varjo);
 }
 
 .laatikko span {
@@ -54,6 +61,7 @@ h1 {
   background: var(--kortti);
   border-radius: 16px;
   overflow: hidden;
+  box-shadow: var(--varjo);
 }
 
 .paiva {
@@ -146,6 +154,7 @@ li {
   background: var(--kortti);
   border-radius: 12px;
   padding: 12px;
+  box-shadow: var(--varjo);
 }
 
 .erittely-kortti h2 {
@@ -190,10 +199,16 @@ li {
 }
 
 /* ---------- Välilehdet ---------- */
+/* Pysyvät ylhäällä, kun sivua vieritetään */
 .valilehdet {
   display: flex;
   gap: 8px;
-  margin-bottom: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 -12px 12px;
+  padding: 8px 12px;
+  background: var(--tausta);
 }
 
 .valilehti {
@@ -336,6 +351,7 @@ li {
   border-radius: 12px;
   padding: 12px;
   margin-bottom: 8px;
+  box-shadow: var(--varjo);
 }
 
 .peli-kortti h2 {
@@ -524,4 +540,137 @@ li {
 /* Vihjeestä valittu pelaaja taulukossa */
 .pelaajataulukko tr.korostus td {
   background: #eef6e8;
+}
+
+/* ---------- Selitykset "Mitä tämä tarkoittaa?" -linkin takana ---------- */
+details.ohje {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--heikko);
+}
+
+details.ohje > summary {
+  display: inline-block;      /* kumoaa päivälistan isot summary-tyylit */
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--heikko);
+}
+
+details.ohje > summary::after { content: none; }
+
+details.ohje > div {
+  padding: 4px 0 2px;
+}
+
+details.ohje p {
+  margin: 0 0 6px;
+}
+
+details.ohje.valkoinen,
+details.ohje.valkoinen > summary {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- Vihjeet ja Tarkista nämä: kahden rivin kortit ---------- */
+.vihjelista {
+  padding: 0;
+  margin: 0 0 4px;
+}
+
+.vihjelista li {
+  display: block;
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-top: 1px solid var(--viiva);
+  border-radius: 8px;
+}
+
+.vihjelista li:active,
+.vihjelista li:hover {
+  background: var(--korostus);
+}
+
+.vihje-ylarivi {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.vihje-nimi {
+  font-weight: 600;
+}
+
+.vihje-ylarivi > :last-child {
+  margin-left: auto;          /* value / kerroin oikeaan reunaan */
+  text-align: right;
+}
+
+.vihje-value {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.merkinta {
+  font-size: 11px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--viiva);
+  color: var(--heikko);
+}
+
+.tavoitteet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+
+.tavoite {
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--korostus);
+  white-space: nowrap;
+}
+
+.tavoite.valittu {
+  background: #dff0d6;
+  font-weight: 600;
+}
+
+/* ---------- Ottelukortit: avattavat ---------- */
+/* Nimi ylhäällä, pelaajat ja vihjeet alla, avausmerkki aina oikeassa reunassa */
+details.ottelukortti > summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+  padding: 0;
+  font-size: 16px;
+}
+
+details.ottelukortti[open] > summary {
+  margin-bottom: 6px;
+}
+
+.peli-info {
+  grid-column: 1;
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--heikko);
+}
+
+details.ottelukortti > summary::after {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 22px;
+}
+
+/* Vanhempien päivien nappi päivälistan lopussa */
+.lisaa-rivi {
+  padding: 12px 16px;
+  text-align: center;
 }

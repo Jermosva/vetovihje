@@ -19,6 +19,19 @@ const PAIVAN_MERKIT = {
   "kesken": "⏳",
 };
 
+// Selitys piiloon "Mitä tämä tarkoittaa?" -linkin taakse, ettei se vie tilaa.
+// valkoinen = tummalla taustalla oleva selitys. Käytetään myös pelaajat.js:ssä.
+function ohje(html, valkoinen) {
+  return `<details class="ohje${valkoinen ? " valkoinen" : ""}">
+    <summary>ⓘ Mitä tämä tarkoittaa?</summary>
+    <div>${html}</div>
+  </details>`;
+}
+
+const PAIVIA_NAKYVISSA = 14;   // Vedot-välilehdellä uusimmat päivät, vanhemmat napin takana
+let kaikkiPaivat = false;      // true = näytetään myös vanhemmat päivät
+let naytetytVedot = [];        // muistissa, jotta lista voidaan piirtää uudelleen napista
+
 // Muuttaa luvun euroiksi: 11.6 -> "+11,60 €"
 function euro(luku) {
   const etumerkki = luku > 0 ? "+" : "";
@@ -72,6 +85,8 @@ function naytaYhteenveto(vedot) {
 }
 
 function naytaPaivat(vedot) {
+  naytetytVedot = vedot;
+
   // 1. Ryhmitellään vedot pelipäivän mukaan
   const paivat = {};
   for (const veto of vedot) {
@@ -87,8 +102,9 @@ function naytaPaivat(vedot) {
     paivat[paiva].push(veto);
   }
 
-  // 2. Uusin päivä ensin
-  const jarjestys = Object.keys(paivat).sort().reverse();
+  // 2. Uusin päivä ensin. Oletuksena vain uusimmat päivät, ettei lista ole loputon.
+  const kaikki = Object.keys(paivat).sort().reverse();
+  const jarjestys = kaikkiPaivat ? kaikki : kaikki.slice(0, PAIVIA_NAKYVISSA);
 
   let html = "";
   for (const pvm of jarjestys) {
@@ -137,7 +153,7 @@ function naytaPaivat(vedot) {
     const suomeksi = Number(pv) + "." + Number(kk) + "." + vuosi;
 
     html += `
-      <details class="paiva ${luokka}">
+      <details class="paiva ${luokka}"${luokka === "kesken" ? " open" : ""}>
         <summary>
           <span class="paivan-merkki">${PAIVAN_MERKIT[luokka]}</span>
           <span class="pvm">${suomeksi}</span>
@@ -147,8 +163,25 @@ function naytaPaivat(vedot) {
       </details>`;
   }
 
+  // Nappi vanhemmille päiville
+  if (kaikki.length > PAIVIA_NAKYVISSA) {
+    html += `
+      <div class="lisaa-rivi">
+        <button type="button" class="pieni-nappi" id="nayta-vanhemmat">${kaikkiPaivat
+          ? "Näytä vain uusimmat " + PAIVIA_NAKYVISSA + " päivää"
+          : "Näytä vanhemmat päivät (" + (kaikki.length - PAIVIA_NAKYVISSA) + ")"}</button>
+      </div>`;
+  }
+
   document.getElementById("paivat").innerHTML = html;
 }
+
+// Vanhempien päivien nappi (kuuntelija koko listalle, koska lista piirretään uudelleen)
+document.getElementById("paivat").addEventListener("click", tapahtuma => {
+  if (tapahtuma.target.id !== "nayta-vanhemmat") return;
+  kaikkiPaivat = !kaikkiPaivat;
+  naytaPaivat(naytetytVedot);
+});
 
 // Laskee ratkaistuista vedoista luvut ryhmittäin.
 // ryhmanNimi on funktio, joka kertoo, mihin ryhmään veto kuuluu.
@@ -198,7 +231,7 @@ function erittelyTaulukko(otsikko, ryhmat, selite) {
   return `
     <div class="erittely-kortti">
       <h2>${otsikko}</h2>
-      <p class="selite">${selite}</p>
+      ${ohje(selite)}
       <table>
         <thead>
           <tr><th></th><th>Osumat</th><th>Saldo</th><th>ROI</th></tr>
@@ -274,10 +307,10 @@ function naytaClv(vedot) {
   document.getElementById("clv").innerHTML = `
     <div class="erittely-kortti">
       <h2>Kertoimen liike (CLV)</h2>
-      <p class="selite">Kaikki ehdokkaat (myös pelaamattomat). CLV = kuinka paljon parempi saamamme kerroin oli kuin
+      ${ohje(`Kaikki ehdokkaat (myös pelaamattomat). CLV = kuinka paljon parempi saamamme kerroin oli kuin
         markkinan viimeisin arvio ennen peliä. Plus pitkällä aikavälillä = vedot löytävät oikeasti ylikertoimia,
         vaikka yksittäiset vedot häviäisivät. Mitattu = vetoja, joille CLV on mitattu. Value = arvioitu etu vetohetkellä.
-        CLV &gt; 0 = osuus vedoista, joissa kerroin oli parempi kuin markkinan loppuarvio.</p>
+        CLV &gt; 0 = osuus vedoista, joissa kerroin oli parempi kuin markkinan loppuarvio.`)}
       <table>
         <thead>
           <tr><th></th><th>Mitattu</th><th>Value</th><th>CLV</th><th>CLV&nbsp;&gt;&nbsp;0</th></tr>
