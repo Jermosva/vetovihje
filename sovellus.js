@@ -28,6 +28,19 @@ function ohje(html, valkoinen) {
   </details>`;
 }
 
+// Avattava tilastokortti: otsikko ja tiivis yhteenveto näkyvät aina, sisältö painamalla.
+// Käytetään myös pelaajat.js:ssä.
+function avattavaKortti(otsikko, info, sisalto, auki) {
+  return `
+    <details class="erittely-kortti avattava"${auki ? " open" : ""}>
+      <summary>
+        <span class="avattava-otsikko">${otsikko}</span>
+        <span class="avattava-info">${info || ""}</span>
+      </summary>
+      ${sisalto}
+    </details>`;
+}
+
 const PAIVIA_NAKYVISSA = 14;   // Vedot-välilehdellä uusimmat päivät, vanhemmat napin takana
 let kaikkiPaivat = false;      // true = näytetään myös vanhemmat päivät
 let naytetytVedot = [];        // muistissa, jotta lista voidaan piirtää uudelleen napista
@@ -228,17 +241,23 @@ function erittelyTaulukko(otsikko, ryhmat, selite) {
       </tr>`;
   }
 
-  return `
-    <div class="erittely-kortti">
-      <h2>${otsikko}</h2>
+  // Kiinni ollessa näkyy ROI ryhmittäin (yli 3 ryhmää: vain viimeisin, esim. uusin versio)
+  const nimet = Object.keys(ryhmat);
+  const naytettavat = nimet.length > 3 ? nimet.slice(-1) : nimet;
+  const info = naytettavat.map(nimi => {
+    const r = ryhmat[nimi];
+    const roi = r.panokset > 0 ? r.saldo / r.panokset * 100 : 0;
+    return `${nimi} <span class="${roi >= 0 ? "plus" : "miinus"}">${prosentti(roi)}</span>`;
+  }).join(" · ");
+
+  return avattavaKortti(otsikko, info, `
       ${ohje(selite)}
       <table>
         <thead>
           <tr><th></th><th>Osumat</th><th>Saldo</th><th>ROI</th></tr>
         </thead>
         <tbody>${rivit}</tbody>
-      </table>
-    </div>`;
+      </table>`);
 }
 
 function naytaErittely(vedot) {
@@ -304,9 +323,8 @@ function naytaClv(vedot) {
     rivit = `<tr><td colspan="5">Ei vielä mittauksia</td></tr>`;
   }
 
-  document.getElementById("clv").innerHTML = `
-    <div class="erittely-kortti">
-      <h2>Kertoimen liike (CLV)</h2>
+  const mitattu = Object.values(ryhmat).reduce((summa, r) => summa + r.maara, 0);
+  document.getElementById("clv").innerHTML = avattavaKortti("Kertoimen liike (CLV)", mitattu + " mitattua vetoa", `
       ${ohje(`Kaikki ehdokkaat (myös pelaamattomat). CLV = kuinka paljon parempi saamamme kerroin oli kuin
         markkinan viimeisin arvio ennen peliä. Plus pitkällä aikavälillä = vedot löytävät oikeasti ylikertoimia,
         vaikka yksittäiset vedot häviäisivät. Mitattu = vetoja, joille CLV on mitattu. Value = arvioitu etu vetohetkellä.
@@ -316,8 +334,7 @@ function naytaClv(vedot) {
           <tr><th></th><th>Mitattu</th><th>Value</th><th>CLV</th><th>CLV&nbsp;&gt;&nbsp;0</th></tr>
         </thead>
         <tbody>${rivit}</tbody>
-      </table>
-    </div>`;
+      </table>`);
 }
 
 // async = funktio, joka voi odottaa (await) esim. verkkohakua

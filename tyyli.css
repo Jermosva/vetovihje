@@ -8,6 +8,12 @@
   --teksti: #1c1c1c;
   --heikko: #5f6770;
   --korostus: #e8edf1;         /* valittu sarake, sirut */
+  --vihrea-vaalea: #e3f2da;    /* osuneet, value-merkit */
+  --punainen-vaalea: #fbe6e4;  /* hävinneet */
+  --sininen: #2f6fb0;          /* tilastojen korostusväri */
+  --sininen-vaalea: #e2edf8;
+  --oranssi: #c27c0e;          /* varoitukset, Tarkista nämä */
+  --oranssi-vaalea: #fdf0da;
   --varjo: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
@@ -26,6 +32,10 @@ h1 {
   font-size: 26px;
   margin: 4px 0 8px;
   letter-spacing: -0.5px;
+}
+
+h1 span {
+  color: #7fc95a;              /* "vihje" vihreällä */
 }
 
 /* Yläosan kolme laatikkoa vierekkäin */
@@ -98,7 +108,7 @@ summary::after {
   font-size: 24px;
 }
 
-details[open] summary::after {
+details[open] > summary::after {
   content: "−";
 }
 
@@ -223,8 +233,8 @@ li {
 }
 
 .valilehti.aktiivinen {
-  background: var(--kortti);
-  color: var(--teksti);
+  background: var(--vihrea);
+  color: white;
 }
 
 /* hidden-attribuutti piilottaa aina, vaikka muu sääntö antaisi displayn */
@@ -673,4 +683,145 @@ details.ottelukortti > summary::after {
 .lisaa-rivi {
   padding: 12px 16px;
   text-align: center;
+}
+
+/* ---------- Värit: korostuspalkit ja merkit ---------- */
+/* Yläosan laatikot: värillinen yläreuna */
+.laatikko {
+  border-top: 4px solid var(--sininen);
+}
+
+.laatikko:first-child {
+  border-top-color: var(--vihrea);
+}
+
+/* Vihjeet vihreällä, Tarkista nämä oranssilla reunalla */
+#pelaaja-vihjeet .peli-kortti {
+  border-left: 5px solid var(--vihrea);
+}
+
+#pelaaja-tarkistettavat .peli-kortti {
+  border-left: 5px solid var(--oranssi);
+}
+
+#pelaaja-vihjeet h2,
+#pelaaja-tarkistettavat h2 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+/* Value vihreänä merkkinä */
+.vihje-value {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--vihrea-vaalea);
+}
+
+/* Nousija vihreänä merkkinä, varoitus oranssina */
+.nousija {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--vihrea-vaalea);
+}
+
+.tavoite.valittu {
+  background: var(--oranssi-vaalea);
+  color: #7a4d05;
+}
+
+/* ---------- Avattavat tilastokortit ---------- */
+details.avattava {
+  border-left: 5px solid var(--sininen);
+  margin-bottom: 8px;
+}
+
+details.avattava > summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+  padding: 0;
+  font-size: 15px;
+}
+
+details.avattava[open] > summary {
+  margin-bottom: 8px;
+}
+
+details.avattava > summary::after {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 22px;
+  color: var(--sininen);
+}
+
+.avattava-otsikko {
+  grid-column: 1;
+  font-weight: 700;
+}
+
+.avattava-info {
+  grid-column: 1;
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--heikko);
+}
+
+/* Kalibraation kortit avattavan osion sisällä: ei toista korttia kortin päälle */
+details.avattava .erittely-kortti {
+  box-shadow: none;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--viiva);
+  border-radius: 0;
+}
+
+/* Erittelyn ruudukossa avattavat kortit eivät veny toistensa korkuisiksi */
+#erittely {
+  align-items: start;
+}
+
+/* ---------- Pelaamasi pelaajavedot: avattava osio, päivät väreillä ---------- */
+details.pelaajavetolista {
+  border-left: 5px solid var(--vihrea);
+  box-shadow: var(--varjo);
+}
+
+details.pelaajavetolista > summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+  font-size: 16px;
+}
+
+details.pelaajavetolista > summary::after {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+details.pelaajavetolista .paiva > summary {
+  padding: 12px 16px;
+  font-size: 15px;
+}
+
+details.pelaajavetolista .paiva:last-child {
+  border-bottom: none;
+}
+
+/* Yksittäinen veto: osunut vihreällä, hävinnyt punaisella pohjalla */
+li.osui {
+  background: var(--vihrea-vaalea);
+  margin: 0 -16px;
+  padding: 10px 16px;
+}
+
+li.ei-osunut {
+  background: var(--punainen-vaalea);
+  margin: 0 -16px;
+  padding: 10px 16px;
+}
+
+.tyhja {
+  padding: 12px 16px;
+  margin: 0;
 }

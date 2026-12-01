@@ -1448,36 +1448,65 @@ function naytaPelaajasaldo(tuloksetVirhe) {
     String(b.alkaa || b.pvm).localeCompare(String(a.alkaa || a.pvm)) || String(b.id).localeCompare(String(a.id)));
   const tokenOn = lueToken() !== "";
 
-  let lista = "";
+  // Päivittäin ryhmiteltynä, kuten Vedot-välilehdellä: päivän väri kertoo tuloksen
+  const paivat = {};          // "2026-12-02" -> [vedot]
   for (const veto of jarjestetyt) {
-    const voitto = typeof veto.voitto === "number" ? euroina(veto.voitto) : "";
-    const toteuma = typeof veto.toteuma === "number" ? " · toteuma " + veto.toteuma : "";
-    const poista = veto.tila === "avoin" && tokenOn
-      ? `<button type="button" class="pieni-nappi poista-veto" data-id="${suojaa(veto.id)}">Poista</button>` : "";
-    const paiva = veto.alkaa ? paivaSuomeksi(veto.alkaa) : pvmSuomeksi(veto.pvm);
-    const tyyppi = TYYPPIEN_NIMET[veto.tyyppi] || veto.tyyppi;
-    const value = typeof veto.value === "number" ? desimaali(veto.value, 1) : "";
-    const kerroin = typeof veto.kerroin === "number" ? desimaali(veto.kerroin, 2) : veto.kerroin;
+    const pvm = veto.alkaa ? new Date(veto.alkaa).toLocaleDateString("sv-SE") : veto.pvm;
+    (paivat[pvm] = paivat[pvm] || []).push(veto);
+  }
 
+  let lista = "";
+  for (const pvm of Object.keys(paivat).sort().reverse()) {
+    let paivanSaldo = 0;
+    let kesken = false;
+    let paivanRivit = "";
+    for (const veto of paivat[pvm]) {
+      if (typeof veto.voitto === "number") paivanSaldo += veto.voitto;
+      if (veto.tila === "avoin") kesken = true;
+      const voitto = typeof veto.voitto === "number" ? euroina(veto.voitto) : "";
+      const toteuma = typeof veto.toteuma === "number" ? " · toteuma " + veto.toteuma : "";
+      const poista = veto.tila === "avoin" && tokenOn
+        ? `<button type="button" class="pieni-nappi poista-veto" data-id="${suojaa(veto.id)}">Poista</button>` : "";
+      const paiva = veto.alkaa ? paivaSuomeksi(veto.alkaa) : pvmSuomeksi(veto.pvm);
+      const tyyppi = TYYPPIEN_NIMET[veto.tyyppi] || veto.tyyppi;
+      const value = typeof veto.value === "number" ? desimaali(veto.value, 1) : "";
+      const kerroin = typeof veto.kerroin === "number" ? desimaali(veto.kerroin, 2) : veto.kerroin;
+
+      const tilaLuokka = veto.tila === "osui" ? "osui" : veto.tila === "ei osunut" ? "ei-osunut" : "";
+      paivanRivit += `
+        <li class="${tilaLuokka}">
+          <span class="merkki">${VETOMERKIT[veto.tila] || ""}</span>
+          <div>
+            <div class="ottelu">${suojaa(veto.pelaaja)} · ${suojaa(tyyppi)} ${suojaa(veto.raja)}+</div>
+            <div class="tiedot">@ ${suojaa(kerroin)} (${suojaa(veto.yhtio)}) · value ${suojaa(value)} %${suojaa(toteuma)}</div>
+            <div class="tiedot">${suojaa(veto.ottelu)} ${suojaa(paiva)}</div>
+            ${poista}
+          </div>
+          <span class="voitto">${voitto}</span>
+        </li>`;
+    }
+    const luokka = kesken ? "kesken" : paivanSaldo > 0 ? "plussa" : paivanSaldo < 0 ? "miinus" : "tasan";
     lista += `
-      <li>
-        <span class="merkki">${VETOMERKIT[veto.tila] || ""}</span>
-        <div>
-          <div class="ottelu">${suojaa(veto.pelaaja)} · ${suojaa(tyyppi)} ${suojaa(veto.raja)}+</div>
-          <div class="tiedot">@ ${suojaa(kerroin)} (${suojaa(veto.yhtio)}) · value ${suojaa(value)} %${suojaa(toteuma)}</div>
-          <div class="tiedot">${suojaa(veto.ottelu)} ${suojaa(paiva)}</div>
-          ${poista}
-        </div>
-        <span class="voitto">${voitto}</span>
-      </li>`;
+      <details class="paiva ${luokka}"${kesken ? " open" : ""}>
+        <summary>
+          <span class="pvm">${pvmSuomeksi(pvm)}</span>
+          <span class="paivan-saldo">${kesken ? "kesken" : euroina(paivanSaldo)} · ${paivat[pvm].length} vetoa</span>
+        </summary>
+        <ul>${paivanRivit}</ul>
+      </details>`;
   }
   if (lista === "") {
-    lista = `<li><div class="tiedot">Ei vielä pelaajavetoja.</div></li>`;
+    lista = `<p class="tiedot tyhja">Ei vielä pelaajavetoja.</p>`;
   }
 
-  kohde.innerHTML = `
-    <div class="erittely-kortti">
-      <h2>Pelaamiesi pelaajavetojen saldo</h2>
+  // Yhteenveto osion otsikkoon
+  const yhteensa = ryhmat["Yhteensä"] || { saldo: 0, panokset: 0, avoimet: 0 };
+  const avoimia = jarjestetyt.filter(v => v.tila === "avoin").length;
+
+  const roiYhteensa = yhteensa.panokset > 0 ? yhteensa.saldo / yhteensa.panokset * 100 : 0;
+  const saldoInfo = `<span class="${yhteensa.saldo >= 0 ? "plus" : "miinus"}">${euroina(yhteensa.saldo)}</span>
+    · ROI ${desimaali(roiYhteensa, 1)} %`;
+  kohde.innerHTML = avattavaKortti("Pelaamiesi pelaajavetojen saldo", saldoInfo, `
       ${ohje(`Osumat = osuneet / ratkaistut vedot. Mitätöidyt (pelaaja ei pelannut) eivät ole mukana.
         ROI = saldo suhteessa panoksiin. Avoimet = vielä ratkaisemattomat vedot.`)}
       ${virheteksti}
@@ -1486,14 +1515,17 @@ function naytaPelaajasaldo(tuloksetVirhe) {
           <tr><th></th><th>Osumat</th><th>Saldo</th><th>ROI</th><th>Avoimet</th></tr>
         </thead>
         <tbody>${rivit}</tbody>
-      </table>
-    </div>`;
+      </table>`);
 
+  // Koko osio kiinni oletuksena, ettei sivu veny: otsikossa saldo ja avoimet
   listaKohde.innerHTML = `
-    <h2 class="osio-otsikko">Pelaamasi pelaajavedot</h2>
-    <div class="pelaajavetolista">
-      <ul>${lista}</ul>
-    </div>`;
+    <details class="pelaajavetolista">
+      <summary>
+        <span class="avattava-otsikko">Pelaamasi pelaajavedot</span>
+        <span class="avattava-info">${jarjestetyt.length} vetoa · ${avoimia} avoinna · ${saldoInfo}</span>
+      </summary>
+      ${lista}
+    </details>`;
 }
 
 async function poistaVeto(nappi) {
@@ -1580,9 +1612,11 @@ function seurantaKortti(varjo) {
   if (rivit === "") {
     rivit = `<tr><td colspan="3">Ei vielä ratkaistuja vihjeitä</td></tr>`;
   }
-  return `
-    <div class="erittely-kortti">
-      <h2>Vihjeiden seuranta (${KAMBI_YHTIOT})</h2>
+  const kaikki = ryhmat["Kaikki vihjeet"];
+  const info = kaikki
+    ? `Kaikki vihjeet <span class="${kaikki.voitto >= 0 ? "plus" : "miinus"}">${prosenttina(kaikki.voitto / kaikki.n * 100)}</span> (${kaikki.osui}/${kaikki.n})`
+    : "ei vielä ratkaistuja";
+  return avattavaKortti(`Vihjeiden seuranta (${KAMBI_YHTIOT})`, info, `
       ${ohje(`Mitä Pelaajavedot-sivun vihjelista olisi tuottanut, jos jokaiseen vihjeeseen olisi laittanut
         saman panoksen Unibetin kertoimella (kerroin tallennetaan automaattisesti ennen peliä). Mukana myös vihjeet,
         joita et pelannut. Osumat = osuneet vihjeet / kaikki ratkaistut vihjeet. ROI = tuotto suhteessa panoksiin
@@ -1591,8 +1625,7 @@ function seurantaKortti(varjo) {
       <table>
         <thead><tr><th></th><th>Osumat</th><th>ROI</th></tr></thead>
         <tbody>${rivit}</tbody>
-      </table>
-    </div>`;
+      </table>`);
 }
 
 function naytaKalibraatio(varjoTulos) {
@@ -1637,8 +1670,9 @@ function naytaKalibraatio(varjoTulos) {
 
   kohde.innerHTML = `
     ${seurantaKortti(varjoTulos.data)}
-    <h3 class="osio-otsikko">Osuvatko mallin todennäköisyydet? (kalibraatio)</h3>
-    <p class="selite valkoinen">${pelit} ratkaistua peliä. Hyvä malli: Malli sanoi ≈ Toteutui.</p>
+    ${avattavaKortti("Osuvatko mallin todennäköisyydet? (kalibraatio)",
+      `${pelit} ratkaistua peliä`, `
+    <p class="selite">Hyvä malli: Malli sanoi ≈ Toteutui.</p>
     ${ohje(`<p>Kaikki kokoonpanoissa olleet pelaajat on ryhmitelty sen mukaan, minkä todennäköisyyden malli antoi
       ennen peliä.</p>
       <p>Esimerkki: rivi "30–40 %" Piste 1+ -taulukossa = kaikki ne pelaajat, joille malli antoi 30–40 % mahdollisuuden
@@ -1646,8 +1680,8 @@ function naytaKalibraatio(varjoTulos) {
       todennäköisyys heille ja <b>Toteutui</b> = kuinka moni heistä oikeasti teki pisteen.</p>
       <p>Jos Toteutui on selvästi pienempi, malli on liian optimistinen (ja vihjeet näyttävät parempia kuin ovat).
       Himmeät rivit = alle ${KALIBRAATIO_MIN_N} ennustetta, jolloin sattuma voi heiluttaa tulosta kymmeniä
-      prosenttiyksiköitä.</p>`, true)}
-    <div class="kalibraatio-ruudukko">${kortit}</div>`;
+      prosenttiyksiköitä.</p>`)}
+    <div class="kalibraatio-ruudukko">${kortit}</div>`)}`;
 }
 
 // ---------- Asetukset (token) ----------
