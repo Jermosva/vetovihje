@@ -28,6 +28,10 @@ const VIHJE_TYYPIT = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"];
 const VIHJE_RISTIRIITA = 0.10;
 const VIHJEITA_NAKYVISSA = 10;    // loput "Näytä kaikki" -napin takana
 const KALIBRAATIO_MIN_N = 50;     // tätä pienemmät kalibraatiorivit näytetään himmeinä
+// "Tarkista nämä" -lista: kerroin enintään 5 % alle mallin rajan (muilla yhtiöillä voi
+// olla tarpeeksi parempi kerroin) tai pelaaja on nousija
+const TARKISTA_ALARAJA = -0.05;
+const TARKISTA_MAARA = 10;
 // liiga.fi:n nimi -> Kambin nimen osa (muut nimet täsmäävät sellaisenaan, esim. "Sport" ~ "Vaasan Sport")
 const KAMBI_JOUKKUEET = { "K-Espoo": "Espoo" };
 
@@ -792,7 +796,115 @@ function naytaVihjeet() {
     </div>`;
 }
 
-// Vihjeen painallus: valitaan sen ottelu ja vetotyyppi ja vieritetään pelaajan riville
+// ---------- Näkymä: Tarkista nämä (muiden yhtiöiden kertoimet käsin) ----------
+
+// Pelaajat, joiden kannattaa katsoa kerroin muilta yhtiöiltä (Epicbet, Veikkaus,
+// Coolbet ym.): paras tiedossa oleva kerroin on vain vähän mallin rajan alla, tai
+// pelaaja on nousija. Jo vihjeiksi kelpaavat vetotyypit jätetään pois.
+function laskeTarkistettavat() {
+  const ehdokkaat = [];
+  for (const ottelu of pelaajaData.ennusteet.ottelut || []) {
+    for (const pelaaja of ottelu.pelaajat || []) {
+      let paras = null;               // lähimpänä rajaa oleva vetotyyppi
+      let vihjeita = 0;
+      for (const avain of VIHJE_TYYPIT) {
+        const kerroin = pelaajanKerroin(ottelu, pelaaja, avain);
+        const tn = pelaaja.tn[avain];
+        if (!kerroin || typeof tn !== "number") continue;
+        const value = tn * kerroin.kerroin - 1;
+        if (value >= VIHJE_MARGINAALI) {
+          vihjeita += 1;              // tämä on jo vihjelistassa
+        } else if (value >= TARKISTA_ALARAJA && (!paras || value > paras.value)) {
+          paras = { avain, kerroin: kerroin.kerroin, value };
+        }
+      }
+      if (paras || (pelaaja.nousija && vihjeita < VIHJE_TYYPIT.length)) {
+        ehdokkaat.push({ ottelu, pelaaja, paras });
+      }
+    }
+  }
+  // Lähimpänä rajaa ensin, pelkät nousijat (ei kerrointa lähellä rajaa) viimeisenä
+  ehdokkaat.sort((a, b) => (b.paras ? b.paras.value : -1) - (a.paras ? a.paras.value : -1));
+  return ehdokkaat.slice(0, TARKISTA_MAARA);
+}
+
+// "≥ 2,65": pienin kerroin, jolla veto nousee vihjelistaan (sama marginaali kuin vihjeissä)
+function tavoitekerroin(tn) {
+  if (typeof tn !== "number" || tn <= 0) return "–";
+  const tavoite = (1 + VIHJE_MARGINAALI) / tn;
+  return tavoite > 50 ? "–" : "≥ " + desimaali(tavoite, 2);
+}
+
+function naytaTarkistettavat() {
+  const kohde = document.getElementById("pelaaja-tarkistettavat");
+  if (!kohde || !pelaajaData.ennusteet) return;
+
+  const otsikko = `<h2>Tarkista nämä muilta yhtiöiltä</h2>`;
+  if (!(pelaajaData.ennusteet.ottelut || []).some(o => o.kokoonpano)) {
+    kohde.innerHTML = "";             // ei kokoonpanoja: vihjelista kertoo jo syyn
+    return;
+  }
+  if (pelaajaData.kambiTila === "haetaan") {
+    kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Haetaan kertoimia...</p></div>`;
+    return;
+  }
+
+  const ehdokkaat = laskeTarkistettavat();
+  const selite = `<p class="selite">Näillä pelaajilla paras tiedossa oleva kerroin (Unibet tai itse syöttämäsi) on vain vähän mallin rajan alla,
+    tai pelaaja on nousija (▲). Katso kerroin esim. Epicbetiltä, Veikkaukselta tai Coolbetilta: jos se on
+    vähintään tavoitekertoimen suuruinen, paina riviä ja kirjoita kerroin taulukkoon, niin pelaaja nousee
+    vihjelistaan. Veikkaus tarjoaa vain maali- ja syöttövetoja.</p>`;
+  if (ehdokkaat.length === 0) {
+    kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Ei tarkistettavia pelaajia tällä hetkellä.</p></div>`;
+    return;
+  }
+
+  const rivit = ehdokkaat.map(e => {
+    const nousija = e.pelaaja.nousija
+      ? ` <span class="nousija">▲ +${Math.round(e.pelaaja.nousija.nosto * 100)} %</span>` : "";
+    const unibet = e.paras
+      ? `${VETOTYYPIT[e.paras.avain]} ${desimaali(e.paras.kerroin, 2)}` : "–";
+    const tyyppi = e.paras ? e.paras.avain : "pisteet_1";
+    return `
+      <tr class="vihjerivi" data-avain="${suojaa(e.ottelu.avain)}" data-id="${suojaa(e.pelaaja.id)}" data-tyyppi="${tyyppi}">
+        <td class="nimi">${suojaa(e.pelaaja.nimi)}${nousija}</td>
+        <td>${suojaa(e.pelaaja.joukkue)}</td>
+        <td>${unibet}</td>
+        ${VIHJE_TYYPIT.map(avain => `<td${e.paras && e.paras.avain === avain ? ` class="valittu"` : ""}>${tavoitekerroin(e.pelaaja.tn[avain])}</td>`).join("")}
+      </tr>`;
+  }).join("");
+
+  kohde.innerHTML = `
+    <div class="peli-kortti">
+      ${otsikko}
+      ${selite}
+      <div class="taulukko-vieritys">
+        <table class="pelaajataulukko">
+          <thead><tr><th class="nimi">Pelaaja</th><th>Joukkue</th><th>Kerroin nyt</th>
+            ${VIHJE_TYYPIT.map(avain => `<th>${VETOTYYPIT[avain]}</th>`).join("")}</tr></thead>
+          <tbody>${rivit}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// Rivin painallus (vihje tai tarkistettava): valitaan sen ottelu ja vetotyyppi ja
+// vieritetään pelaajan riville taulukossa
+function siirryPelaajaan(rivi) {
+  pelaajaValinnat.ottelu = rivi.dataset.avain;
+  pelaajaValinnat.vetotyyppi = rivi.dataset.tyyppi;
+  pelaajaValinnat.vainNousijat = false;
+  document.getElementById("valitse-ottelu").value = pelaajaValinnat.ottelu;
+  document.getElementById("valitse-vetotyyppi").value = pelaajaValinnat.vetotyyppi;
+  document.getElementById("vain-nousijat").checked = false;
+  naytaOttelut();
+  const kohde = document.querySelector(`#pelaaja-ottelut tr[data-id="${CSS.escape(rivi.dataset.id)}"]`);
+  if (kohde) {
+    kohde.scrollIntoView({ behavior: "smooth", block: "center" });
+    kohde.classList.add("korostus");
+  }
+}
+
 function kytkeVihjeet() {
   document.getElementById("pelaaja-vihjeet").addEventListener("click", tapahtuma => {
     if (tapahtuma.target.id === "vihjeet-kaikki") {
@@ -801,19 +913,11 @@ function kytkeVihjeet() {
       return;
     }
     const rivi = tapahtuma.target.closest(".vihjerivi");
-    if (!rivi) return;
-    pelaajaValinnat.ottelu = rivi.dataset.avain;
-    pelaajaValinnat.vetotyyppi = rivi.dataset.tyyppi;
-    pelaajaValinnat.vainNousijat = false;
-    document.getElementById("valitse-ottelu").value = pelaajaValinnat.ottelu;
-    document.getElementById("valitse-vetotyyppi").value = pelaajaValinnat.vetotyyppi;
-    document.getElementById("vain-nousijat").checked = false;
-    naytaOttelut();
-    const kohde = document.querySelector(`#pelaaja-ottelut tr[data-id="${CSS.escape(rivi.dataset.id)}"]`);
-    if (kohde) {
-      kohde.scrollIntoView({ behavior: "smooth", block: "center" });
-      kohde.classList.add("korostus");
-    }
+    if (rivi) siirryPelaajaan(rivi);
+  });
+  document.getElementById("pelaaja-tarkistettavat").addEventListener("click", tapahtuma => {
+    const rivi = tapahtuma.target.closest(".vihjerivi");
+    if (rivi) siirryPelaajaan(rivi);
   });
 }
 
@@ -1080,6 +1184,7 @@ function naytaOttelut() {
   }
 
   naytaVihjeet();
+  naytaTarkistettavat();
 }
 
 function etsiOttelu(avain) {
@@ -1263,6 +1368,7 @@ function kytkeOttelutapahtumat() {
     delete rivi.dataset.lahde;
     paivitaValue(rivi);
     naytaVihjeet();                   // oma parempi kerroin voi nostaa pelaajan vihjeeksi
+    naytaTarkistettavat();
   });
 
   kohde.addEventListener("change", tapahtuma => {

@@ -13,3 +13,6 @@ vanha_laske_value.py
 vanha_hae_kertoimet.py
 
 vanha_tarkista_tulokset.py
+
+# Kerrointestien raakavastaukset (testaa_oddspapi.py, testaa_oddsapiio.py)
+testidata/
