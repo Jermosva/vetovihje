@@ -44,6 +44,7 @@ function avattavaKortti(otsikko, info, sisalto, auki) {
 const PAIVIA_NAKYVISSA = 14;   // Vedot-välilehdellä uusimmat päivät, vanhemmat napin takana
 let kaikkiPaivat = false;      // true = näytetään myös vanhemmat päivät
 let naytetytVedot = [];        // muistissa, jotta lista voidaan piirtää uudelleen napista
+let ratkaistutAuki = false;    // Ratkaistut vedot -osio on oletuksena kiinni
 
 // Muuttaa luvun euroiksi: 11.6 -> "+11,60 €"
 function euro(luku) {
@@ -97,12 +98,57 @@ function naytaYhteenveto(vedot) {
   `;
 }
 
+// Yksi veto listan rivinä (sama ilme odottavissa ja ratkaistuissa)
+function vetoRivi(veto, alkamisaika) {
+  const sarja = veto.sarja ? "[" + veto.sarja + "] " : "";
+  const voitto = "voitto" in veto ? euro(veto.voitto) : "";
+  const clv = "clv" in veto ? " · CLV " + prosentti(veto.clv) : "";
+  // Mallin odotetut maalit (vain vedoissa, joissa malli osasi arvioida ottelun)
+  const odotetut = veto.odotetut
+    ? `<div class="tiedot">Odotetut maalit (60 min) ${veto.odotetut[0].toFixed(2).replace(".", ",")} – ${veto.odotetut[1].toFixed(2).replace(".", ",")}</div>`
+    : "";
+  // Odottavissa vedoissa alkamisaika, esim. "pe 5.12. klo 18.30"
+  const aika = alkamisaika && veto.alkaa
+    ? `<div class="tiedot alkaa">${new Date(veto.alkaa).toLocaleString("fi-FI",
+        { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</div>`
+    : "";
+
+  return `
+    <li>
+      <span class="merkki">${MERKIT[veto.tila] || ""}</span>
+      <div>
+        <div class="ottelu">${sarja}${veto.ottelu}</div>
+        ${aika}
+        <div class="tiedot">${veto.tyyppi} ${veto.valinta} @ ${veto.kerroin} (${veto.yhtio}) · value ${veto.value} %${clv}</div>
+        ${odotetut}
+      </div>
+      <span class="voitto">${voitto}</span>
+    </li>`;
+}
+
+// Odottavat vedot aina näkyvissä ylhäällä, ensimmäisenä alkava ensin
+function naytaOdottavat(vedot) {
+  const odottavat = vedot.filter(veto => !("voitto" in veto))
+    .sort((a, b) => String(a.alkaa || a.pvm).localeCompare(String(b.alkaa || b.pvm)));
+  const rivit = odottavat.map(veto => vetoRivi(veto, true)).join("");
+
+  document.getElementById("odottaa").innerHTML = `
+    <div class="odottaa-kortti">
+      <h2>⏳ Odottaa tulosta (${odottavat.length})</h2>
+      ${odottavat.length > 0
+        ? `<ul>${rivit}</ul>`
+        : `<p class="tiedot tyhja">Ei avoimia vetoja. Uudet vedot tulevat seuraavassa ajossa.</p>`}
+    </div>`;
+}
+
 function naytaPaivat(vedot) {
   naytetytVedot = vedot;
+  naytaOdottavat(vedot);
 
-  // 1. Ryhmitellään vedot pelipäivän mukaan
+  // 1. Ryhmitellään ratkaistut vedot pelipäivän mukaan (odottavat ovat omassa kortissaan)
+  const ratkaistut = vedot.filter(veto => "voitto" in veto);
   const paivat = {};
-  for (const veto of vedot) {
+  for (const veto of ratkaistut) {
     // Pelipäivä Suomen aikaa. "sv-SE" antaa päivämäärän muodossa 2026-10-07,
     // joka järjestyy oikein. Jos alkamisaika puuttuu, käytetään kirjauspäivää.
     const paiva = veto.alkaa
@@ -132,25 +178,7 @@ function naytaPaivat(vedot) {
       } else {
         kesken = true;
       }
-
-      const sarja = veto.sarja ? "[" + veto.sarja + "] " : "";
-      const voitto = "voitto" in veto ? euro(veto.voitto) : "";
-      const clv = "clv" in veto ? " · CLV " + prosentti(veto.clv) : "";
-      // Mallin odotetut maalit (vain vedoissa, joissa malli osasi arvioida ottelun)
-      const odotetut = veto.odotetut
-        ? `<div class="tiedot">Odotetut maalit (60 min) ${veto.odotetut[0].toFixed(2).replace(".", ",")} – ${veto.odotetut[1].toFixed(2).replace(".", ",")}</div>`
-        : "";
-
-      rivit += `
-        <li>
-          <span class="merkki">${MERKIT[veto.tila] || ""}</span>
-          <div>
-            <div class="ottelu">${sarja}${veto.ottelu}</div>
-            <div class="tiedot">${veto.tyyppi} ${veto.valinta} @ ${veto.kerroin} (${veto.yhtio}) · value ${veto.value} %${clv}</div>
-            ${odotetut}
-          </div>
-          <span class="voitto">${voitto}</span>
-        </li>`;
+      rivit += vetoRivi(veto, false);
     }
 
     // 4. Päivän tila
@@ -186,15 +214,39 @@ function naytaPaivat(vedot) {
       </div>`;
   }
 
-  document.getElementById("paivat").innerHTML = html;
+  // Ratkaistut vedot avattavana osiona: otsikossa määrä, saldo ja ROI
+  let saldo = 0;
+  let panokset = 0;
+  for (const veto of ratkaistut) {
+    saldo += veto.voitto;
+    panokset += veto.panos;
+  }
+  const roi = panokset > 0 ? saldo / panokset * 100 : 0;
+  const luokka = saldo >= 0 ? "plus" : "miinus";
+  document.getElementById("paivat").innerHTML = `
+    <details class="vetolista"${ratkaistutAuki ? " open" : ""}>
+      <summary>
+        <span class="avattava-otsikko">Ratkaistut vedot</span>
+        <span class="avattava-info">${ratkaistut.length} vetoa · <span class="${luokka}">${euro(saldo)}</span> · ROI ${prosentti(roi)}</span>
+      </summary>
+      ${html || `<p class="tiedot tyhja">Ei vielä ratkaistuja vetoja.</p>`}
+    </details>`;
 }
 
 // Vanhempien päivien nappi (kuuntelija koko listalle, koska lista piirretään uudelleen)
 document.getElementById("paivat").addEventListener("click", tapahtuma => {
   if (tapahtuma.target.id !== "nayta-vanhemmat") return;
   kaikkiPaivat = !kaikkiPaivat;
+  ratkaistutAuki = true;              // osio pysyy auki uudelleenpiirrossa
   naytaPaivat(naytetytVedot);
 });
+
+// Muistetaan, onko Ratkaistut vedot -osio auki (toggle ei kupli, joten capture-vaihe)
+document.getElementById("paivat").addEventListener("toggle", tapahtuma => {
+  if (tapahtuma.target.classList && tapahtuma.target.classList.contains("vetolista")) {
+    ratkaistutAuki = tapahtuma.target.open;
+  }
+}, true);
 
 // Laskee ratkaistuista vedoista luvut ryhmittäin.
 // ryhmanNimi on funktio, joka kertoo, mihin ryhmään veto kuuluu.
