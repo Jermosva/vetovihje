@@ -17939,5 +17939,16 @@
    "nimi": "Masi Härkönen"
   },
   "vaihtoja": 0
+ },
+ "2027_2701630": {
+  "koti": {
+   "id": 61073543,
+   "nimi": "Jesper Myrenberg"
+  },
+  "vieras": {
+   "id": 61073586,
+   "nimi": "Jakob Crespin"
+  },
+  "vaihtoja": 1
  }
 }
