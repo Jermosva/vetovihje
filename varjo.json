@@ -20987,11 +20987,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.4459,
     "clv": 11.5,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -21009,11 +21010,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.7291,
     "clv": 2.1,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": 4.0
   },
   {
     "sarja": "Liiga",
@@ -21031,11 +21033,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.5516,
     "clv": -1.8,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": 7.8
   },
   {
     "sarja": "Liiga",
@@ -21053,11 +21056,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.6498,
     "clv": 0.1,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": 5.4
   },
   {
     "sarja": "Liiga",
@@ -21075,11 +21079,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.5251,
     "clv": 1.4,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": 9.3
   },
   {
     "sarja": "Liiga",
@@ -21097,11 +21102,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.4019,
     "clv": 0.5,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -21119,11 +21125,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.6969,
     "clv": 2.4,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": 4.7
   },
   {
     "sarja": "Liiga",
@@ -21141,11 +21148,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.4278,
     "clv": 2.7,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -21163,11 +21171,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.2416,
     "clv": -0.9,
-    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00",
+    "voitto": 31.0
   },
   {
     "sarja": "NHL",
@@ -21377,8 +21386,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-02",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -21401,7 +21411,10 @@
     "pvm": "2026-12-02",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5592,
+    "clv": -0.5,
+    "clv_aika": "2026-12-02T20:45:50.629168+00:00"
   },
   {
     "sarja": "NHL",
@@ -21424,7 +21437,10 @@
     "pvm": "2026-12-02",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3343,
+    "clv": -2.4,
+    "clv_aika": "2026-12-02T20:45:50.629168+00:00"
   },
   {
     "sarja": "NHL",
@@ -21444,6 +21460,28 @@
       3.4,
       3.22
     ],
+    "pvm": "2026-12-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10,
+    "reilu_nyt": 0.5554,
+    "clv": 0.5,
+    "clv_aika": "2026-12-02T20:45:50.629168+00:00"
+  },
+  {
+    "sarja": "Liiga",
+    "id": "eb703cd244b584a74f7224bed1e84800",
+    "alkaa": "2026-12-03T16:30:00Z",
+    "ottelu": "Tappara - JYP",
+    "tyyppi": "Voittaja",
+    "valinta": "Tappara",
+    "kerroin": 1.67,
+    "yhtio": "888sport",
+    "value": 0.5,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.6019,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-02",
     "panos": 10,
     "tila": "avoin",
