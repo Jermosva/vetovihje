@@ -20580,11 +20580,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.2173,
     "clv": -4.4,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20603,11 +20604,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.219,
     "clv": -4.7,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20626,11 +20628,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.2284,
     "clv": -9.8,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20649,11 +20652,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.2284,
     "clv": -9.8,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20672,11 +20676,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.1647,
     "clv": -9.4,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20695,11 +20700,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.1682,
     "clv": -9.2,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20718,11 +20724,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.1803,
     "clv": -6.3,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20741,11 +20748,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.1803,
     "clv": -6.3,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20764,11 +20772,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 9,
     "reilu_nyt": 0.2135,
     "clv": -1.8,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": 36.0
   },
   {
     "sarja": "NHL",
@@ -20787,11 +20796,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 9,
     "reilu_nyt": 0.5629,
     "clv": -0.9,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": 7.6
   },
   {
     "sarja": "NHL",
@@ -20810,11 +20820,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 9,
     "reilu_nyt": 0.5629,
     "clv": -0.9,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": 7.6
   },
   {
     "sarja": "NHL",
@@ -20833,11 +20844,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.2132,
     "clv": -6.2,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20856,11 +20868,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 9,
     "reilu_nyt": 0.5977,
     "clv": -0.2,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": 6.7
   },
   {
     "sarja": "NHL",
@@ -20879,11 +20892,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.2988,
     "clv": 0.1,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20902,11 +20916,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.4909,
     "clv": 2.1,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20925,11 +20940,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 9,
     "reilu_nyt": 0.4909,
     "clv": 2.1,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -20948,11 +20964,12 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 9,
     "reilu_nyt": 0.2221,
     "clv": -2.3,
-    "clv_aika": "2026-12-01T20:45:54.310069+00:00"
+    "clv_aika": "2026-12-01T20:45:54.310069+00:00",
+    "voitto": 34.0
   },
   {
     "sarja": "Liiga",
@@ -20971,7 +20988,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.4459,
+    "clv": 11.5,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "Liiga",
@@ -20990,7 +21010,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.7291,
+    "clv": 2.1,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "Liiga",
@@ -21009,7 +21032,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5516,
+    "clv": -1.8,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "Liiga",
@@ -21028,7 +21054,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.6498,
+    "clv": 0.1,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "Liiga",
@@ -21047,7 +21076,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5251,
+    "clv": 1.4,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "Liiga",
@@ -21066,7 +21098,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.4019,
+    "clv": 0.5,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "Liiga",
@@ -21085,7 +21120,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.6969,
+    "clv": 2.4,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "Liiga",
@@ -21104,7 +21142,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.4278,
+    "clv": 2.7,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "Liiga",
@@ -21123,7 +21164,10 @@
     "pvm": "2026-12-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2416,
+    "clv": -0.9,
+    "clv_aika": "2026-12-02T10:45:57.574088+00:00"
   },
   {
     "sarja": "NHL",
@@ -21145,8 +21189,9 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -21168,8 +21213,9 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -21191,8 +21237,9 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 5.0
   },
   {
     "sarja": "NHL",
@@ -21214,8 +21261,9 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 6.4
   },
   {
     "sarja": "NHL",
@@ -21237,8 +21285,9 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -21260,8 +21309,9 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 14.3
   },
   {
     "sarja": "NHL",
@@ -21283,8 +21333,9 @@
     ],
     "pvm": "2026-12-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 7.0
   },
   {
     "sarja": "NHL",
@@ -21305,6 +21356,95 @@
       3.09
     ],
     "pvm": "2026-12-01",
+    "panos": 10,
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "ca7dbf3197debb3df4dd6066d7488fba",
+    "alkaa": "2026-12-02T16:30:00Z",
+    "ottelu": "KalPa - HPK",
+    "tyyppi": "1X2",
+    "valinta": "HPK",
+    "kerroin": 3.6,
+    "yhtio": "Coolbet",
+    "value": 0.8,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.2801,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "81a0c36038e6d89ebe4df0fcce190466",
+    "alkaa": "2026-12-03T00:40:00Z",
+    "ottelu": "Montréal Canadiens - Tampa Bay Lightning",
+    "tyyppi": "Voittaja",
+    "valinta": "Montréal Canadiens",
+    "kerroin": 1.78,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.2,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.5629,
+    "malli_tn": 0.431,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      2.93,
+      3.37
+    ],
+    "pvm": "2026-12-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "81a0c36038e6d89ebe4df0fcce190466",
+    "alkaa": "2026-12-03T00:40:00Z",
+    "ottelu": "Montréal Canadiens - Tampa Bay Lightning",
+    "tyyppi": "1X2",
+    "valinta": "Tampa Bay Lightning",
+    "kerroin": 2.92,
+    "yhtio": "1xBet",
+    "value": 4.4,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3375,
+    "malli_tn": 0.4381,
+    "esto": null,
+    "odotetut": [
+      2.93,
+      3.37
+    ],
+    "pvm": "2026-12-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "8a7c76b3c978cbf6c99ae29602b9aae8",
+    "alkaa": "2026-12-03T01:10:00Z",
+    "ottelu": "St Louis Blues - Pittsburgh Penguins",
+    "tyyppi": "Voittaja",
+    "valinta": "St Louis Blues",
+    "kerroin": 1.81,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.7,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.5564,
+    "malli_tn": 0.5281,
+    "esto": null,
+    "odotetut": [
+      3.4,
+      3.22
+    ],
+    "pvm": "2026-12-02",
     "panos": 10,
     "tila": "avoin",
     "versio": 10
