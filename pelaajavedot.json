@@ -712,5 +712,22 @@
     "panos": 10,
     "tn": 0.1997,
     "value": 49.8
+  },
+  {
+    "id": "pv-20261203-25113804-pisteet_1-yis0",
+    "pvm": "2026-12-03",
+    "avain": "2027_2701503",
+    "alkaa": "2026-12-03T16:30:00Z",
+    "ottelu": "Tappara - JYP",
+    "pelaaja_id": 25113804,
+    "pelaaja": "Otto Rauhala",
+    "joukkue": "Tappara",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 3.35,
+    "yhtio": "Unibet",
+    "panos": 10,
+    "tn": 0.3538,
+    "value": 18.5
   }
 ]
