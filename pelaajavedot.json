@@ -729,5 +729,22 @@
     "panos": 10,
     "tn": 0.3538,
     "value": 18.5
+  },
+  {
+    "id": "pv-20261203-30728763-pisteet_2-beyu",
+    "pvm": "2026-12-03",
+    "avain": "2027_2701503",
+    "alkaa": "2026-12-03T16:30:00Z",
+    "ottelu": "Tappara - JYP",
+    "pelaaja_id": 30728763,
+    "pelaaja": "Valtteri Ojantakanen",
+    "joukkue": "JYP",
+    "tyyppi": "pisteet",
+    "raja": 2,
+    "kerroin": 6.38,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.1725,
+    "value": 10.1
   }
 ]
