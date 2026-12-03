@@ -610,5 +610,22 @@
     "panos": 10,
     "tn": 0.5222,
     "value": 11.2
+  },
+  {
+    "id": "pv-20261203-33209030-pisteet_1-afsr",
+    "pvm": "2026-12-03",
+    "avain": "2027_2701503",
+    "alkaa": "2026-12-03T16:30:00Z",
+    "ottelu": "Tappara - JYP",
+    "pelaaja_id": 33209030,
+    "pelaaja": "Jere Lassila",
+    "joukkue": "JYP",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 2.15,
+    "yhtio": "Muu",
+    "panos": 10,
+    "tn": 0.5022,
+    "value": 8
   }
 ]
