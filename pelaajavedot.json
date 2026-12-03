@@ -695,5 +695,22 @@
     "panos": 10,
     "tn": 0.2053,
     "value": 9.2
+  },
+  {
+    "id": "pv-20261203-60963326-maalit_1-vrrs",
+    "pvm": "2026-12-03",
+    "avain": "2027_2701503",
+    "alkaa": "2026-12-03T16:30:00Z",
+    "ottelu": "Tappara - JYP",
+    "pelaaja_id": 60963326,
+    "pelaaja": "Ondrej Pavel",
+    "joukkue": "Tappara",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 7.5,
+    "yhtio": "Muu",
+    "panos": 10,
+    "tn": 0.1997,
+    "value": 49.8
   }
 ]
