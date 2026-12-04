@@ -882,5 +882,22 @@
     "panos": 10,
     "tn": 0.5457,
     "value": 11.3
+  },
+  {
+    "id": "pv-20261204-33502478-pisteet_2-vrar",
+    "pvm": "2026-12-04",
+    "avain": "2027_2701504",
+    "alkaa": "2026-12-04T16:30:00Z",
+    "ottelu": "Jukurit - SaiPa",
+    "pelaaja_id": 33502478,
+    "pelaaja": "Jeremi Tammela",
+    "joukkue": "Jukurit",
+    "tyyppi": "pisteet",
+    "raja": 2,
+    "kerroin": 8.35,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.1736,
+    "value": 45
   }
 ]
