@@ -814,5 +814,22 @@
     "panos": 10,
     "tn": 0.5341,
     "value": 7.4
+  },
+  {
+    "id": "pv-20261204-25461491-pisteet_1-lcl2",
+    "pvm": "2026-12-04",
+    "avain": "2027_2701507",
+    "alkaa": "2026-12-04T16:30:00Z",
+    "ottelu": "Sport - KalPa",
+    "pelaaja_id": 25461491,
+    "pelaaja": "Jonne Tammela",
+    "joukkue": "KalPa",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 2.2,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.5162,
+    "value": 13.6
   }
 ]
