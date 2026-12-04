@@ -848,5 +848,22 @@
     "panos": 10,
     "tn": 0.4955,
     "value": 9
+  },
+  {
+    "id": "pv-20261204-40225344-pisteet_1-7x24",
+    "pvm": "2026-12-04",
+    "avain": "2027_2701506",
+    "alkaa": "2026-12-04T16:30:00Z",
+    "ottelu": "TPS - Ässät",
+    "pelaaja_id": 40225344,
+    "pelaaja": "Paavo Fugleberg",
+    "joukkue": "TPS",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 2.43,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.4711,
+    "value": 14.5
   }
 ]
