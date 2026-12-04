@@ -18038,5 +18038,60 @@
    "nimi": "Oskari Setänen"
   },
   "vaihtoja": 0
+ },
+ "2027_2701504": {
+  "koti": {
+   "id": 61073543,
+   "nimi": "Jesper Myrenberg"
+  },
+  "vieras": {
+   "id": 33502782,
+   "nimi": "Kari Piiroinen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701507": {
+  "koti": {
+   "id": 40056206,
+   "nimi": "Masi Härkönen"
+  },
+  "vieras": {
+   "id": 32581335,
+   "nimi": "Rasmus Korhonen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701506": {
+  "koti": {
+   "id": 29857823,
+   "nimi": "Markus Ruusu"
+  },
+  "vieras": {
+   "id": 60960744,
+   "nimi": "Jan Bednar"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701505": {
+  "koti": {
+   "id": 25113956,
+   "nimi": "Antti Raanta"
+  },
+  "vieras": {
+   "id": 60660609,
+   "nimi": "Niklas Rubin"
+  },
+  "vaihtoja": 1
+ },
+ "2027_2701508": {
+  "koti": {
+   "id": 61072734,
+   "nimi": "Tim Juel"
+  },
+  "vieras": {
+   "id": 31267715,
+   "nimi": "Eetu Randelin"
+  },
+  "vaihtoja": 0
  }
 }
