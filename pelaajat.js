@@ -491,12 +491,14 @@ function laskePelaajanEnnuste(malli, pelaaja, joukkue, kerroin, tasot) {
     kausi: { ottelut: 0, maalit: 0, syotot: 0, pisteet: 0 },
     viime: { ottelut: 0, maalit: 0, syotot: 0, pisteet: 0 },
   };
-  const lamM = t.taso[0] * em * kerroin;
-  const lamS = t.taso[1] * es * kerroin;
+  // Liigatason kerroin lasketaan pelaajamalli.py:ssä, sivu käyttää samaa arvoa
+  const liiga = malli.liigakerroin || [1, 1];
+  const lamM = t.taso[0] * em * kerroin * liiga[0];
+  const lamS = t.taso[1] * es * kerroin * liiga[1];
   const lamP = lamM + lamS;
 
   // Nousija: odotus verrattuna pelaajan tasoon ennen tätä kautta
-  const aiempi = (t.aiempi[0] * em + t.aiempi[1] * es) * kerroin;
+  const aiempi = (t.aiempi[0] * em * liiga[0] + t.aiempi[1] * es * liiga[1]) * kerroin;
   const nosto = lamP / aiempi - 1;
   const nousija = nosto >= malli.nousija_raja && t.kausi.ottelut >= malli.nousija_min_pelit
     ? { nosto: pyorista(nosto, 2), aiempi: pyorista(aiempi, 3), nyt: pyorista(lamP, 3) }

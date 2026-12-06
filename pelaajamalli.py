@@ -27,7 +27,8 @@ POISSON = "poisson.json"
 ENNUSTEET = "pelaajaennusteet.json"
 VARJO = "pelaajavarjo.json"
 LIIGA_KAUSI = 2027
-VERSIO = 2                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta
+VERSIO = 3                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
+                          # 3 = ketjuvaimennus ja liigatason kerroin
 
 # Walk-forward-testissä valitut arvot (ks. testin tuloste)
 PUOLIINTUMINEN = 480      # päivää: näin vanha peli painaa puolet tuoreesta
@@ -39,6 +40,19 @@ MUOTO_PAINO = 0.3         # muodon paino (0 = ei muotoa, 1 = vain muoto). Testis
                           # hyviä kaikilla pelaajilla, mutta nousijoilla 0,3 osui oikeaan (0,2 aliarvioi)
 MUOTO_KUTISTUS = 1        # muodon tasoa vedetään kohti pitkän ajan tasoa
 OTTELUKERROIN_PAINO = 0.5  # 1 = ottelukerroin täysimääräisenä, 0 = ei vaikutusta
+# Ketjun vaikutuksen vaimennus: roolin keskitaso = paikan keskitaso^(1-g) × roolin^g.
+# Ykkösketjun korkea keskitaso johtuu osin siitä, että sinne pannaan parhaat pelaajat, ja
+# pelaajan oma taso sisältää jo laadun (muuten laatu lasketaan kahteen kertaan). Walk-forward
+# 2024-25…2026-27: 1.0 selvästi huonoin, 0.6 paras kaikilla kolmella kaudella (0.7 lähes sama).
+KETJU_PAINO = 0.6
+# Liigatason kerroin: liigan tuore tehotaso suhteessa pitkän ajan tasoon. Tarvitaan, koska
+# pelaajan taso lasketaan suhteessa nykyiseen keskitasoon, jolloin liigan tason muutos
+# (esim. kauden 2026-27 maalimäärän lasku ~10 %) kumoutuu laskennassa. Kerroin kohdistuu
+# odotusarvoon (lambda), ei todennäköisyyteen. Walk-forward kolmella kaudella: 60 pv ja
+# paino 0,5 paras keskiarvoltaan; kutistus pitää kertoimen lähellä 1:tä, kun dataa on vähän.
+LIIGATASO_PUOLIINTUMINEN = 60    # päivää
+LIIGATASO_PAINO = 0.5            # 1 = koko ero, 0 = ei kerrointa
+LIIGATASO_KUTISTUS = 1000        # pelaajapelejä, joilla tuore taso vedetään kohti pitkää
 NOUSIJA_RAJA = 0.25       # nousija: odotus vähintään 25 % yli pelaajan tason ennen tätä kautta
 NOUSIJA_MIN_PELIT = 8     # ja tällä kaudella vähintään näin monta peliä
 AIKAKATKAISU = 30         # sekuntia: jumiin jäänyt haku ei saa pysäyttää GitHub Actionsia
@@ -112,9 +126,11 @@ def paino(paiva, kausi, hetki, kausi_nyt, puoliintuminen, kausikerroin):
 
 
 def roolien_tahdit(pelit, hetki, puoliintuminen=PUOLIINTUMINEN, kausikerroin=KAUSIKERROIN,
-                   ryhma="rooli"):
+                   ryhma="rooli", ketju_paino=KETJU_PAINO):
     # Liigan keskitaso jokaiselle roolille: (maaleja per peli, syöttöjä per peli).
     # ryhma="paikka" antaa keskitason pelkälle pelipaikalle (H/P).
+    # Roolien tasot vaimennetaan kohti pelipaikan tasoa (KETJU_PAINO). Samat vaimennetut tasot
+    # käytetään sekä pelaajan historian odotuksiin että illan odotukseen.
     kausi_nyt = kausi_vuosi(hetki)
     summat = {}     # rooli -> [paino, maalit, syötöt]
     for p in pelit:
@@ -124,7 +140,47 @@ def roolien_tahdit(pelit, hetki, puoliintuminen=PUOLIINTUMINEN, kausikerroin=KAU
             s[0] += w
             s[1] += w * r["m"]
             s[2] += w * r["s"]
-    return {rooli: (s[1] / s[0], s[2] / s[0]) for rooli, s in summat.items() if s[0] > 0}
+    tahdit = {rooli: (s[1] / s[0], s[2] / s[0]) for rooli, s in summat.items() if s[0] > 0}
+    if ryhma != "rooli" or ketju_paino == 1:
+        return tahdit
+
+    # Pelipaikan taso tavallisista ketjuista ja pareista, jokainen yhtä painavana
+    paikka = {}
+    for p, roolit in [("H", ["H1", "H2", "H3", "H4"]), ("P", ["P1", "P2", "P3"])]:
+        r = [tahdit[x] for x in roolit if x in tahdit]
+        if r:
+            paikka[p] = (sum(a for a, _ in r) / len(r), sum(b for _, b in r) / len(r))
+    g = ketju_paino
+    return {rooli: ((paikka[rooli[0]][0] ** (1 - g) * em ** g, paikka[rooli[0]][1] ** (1 - g) * es ** g)
+                    if rooli[0] in paikka else (em, es))
+            for rooli, (em, es) in tahdit.items()}
+
+
+def liigakerroin(pelit, hetki, puoliintuminen=PUOLIINTUMINEN, kausikerroin=KAUSIKERROIN):
+    # (maalien kerroin, syöttöjen kerroin): liigan tuore taso (LIIGATASO_PUOLIINTUMINEN) suhteessa
+    # pitkän ajan tasoon, jolla pelaajien tasot on laskettu. Kauden alussa tuoreessa tasossa
+    # on vähän pelejä, joten se vedetään kohti pitkää tasoa (LIIGATASO_KUTISTUS).
+    kausi_nyt = kausi_vuosi(hetki)
+    tuore = [0.0, 0.0, 0.0]          # paino, maalit, syötöt
+    pitka = [0.0, 0.0, 0.0]
+    for p in pelit:
+        if p["paiva"] >= hetki:
+            continue
+        n = len(p["rivit"])
+        m = sum(r["m"] for r in p["rivit"])
+        s = sum(r["s"] for r in p["rivit"])
+        wt = 0.5 ** ((hetki - p["paiva"]).days / LIIGATASO_PUOLIINTUMINEN)
+        wp = paino(p["paiva"], p["kausi"], hetki, kausi_nyt, puoliintuminen, kausikerroin)
+        for summa, w in [(tuore, wt), (pitka, wp)]:
+            summa[0] += w * n
+            summa[1] += w * m
+            summa[2] += w * s
+    if pitka[0] == 0 or pitka[1] == 0 or pitka[2] == 0:
+        return 1.0, 1.0
+    pitka_m, pitka_s = pitka[1] / pitka[0], pitka[2] / pitka[0]
+    tuore_m = (tuore[1] + LIIGATASO_KUTISTUS * pitka_m) / (tuore[0] + LIIGATASO_KUTISTUS)
+    tuore_s = (tuore[2] + LIIGATASO_KUTISTUS * pitka_s) / (tuore[0] + LIIGATASO_KUTISTUS)
+    return (tuore_m / pitka_m) ** LIIGATASO_PAINO, (tuore_s / pitka_s) ** LIIGATASO_PAINO
 
 
 def pelaajan_summat(historia, hetki, tahdit, muoto_pelit=MUOTO_PELIT,
@@ -248,7 +304,10 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
                 "pvm": None, "versio": VERSIO, "viime_pelit": MUOTO_PELIT, "ottelut": []}
 
     hetki = date.fromisoformat(paiva)
-    tahdit = roolien_tahdit([p for p in pelit if p["paiva"] < hetki], hetki)
+    aiemmat = [p for p in pelit if p["paiva"] < hetki]
+    tahdit = roolien_tahdit(aiemmat, hetki)
+    liiga = liigakerroin(aiemmat, hetki)
+    print(f"Liigatason kerroin: maalit {liiga[0]:.3f}, syötöt {liiga[1]:.3f}")
     pelaajien_historia = historiat(pelit, hetki)
     kausi_nyt = kausi_vuosi(hetki)
     eilen = (hetki - timedelta(days=1)).isoformat()
@@ -303,7 +362,7 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
                 for p in kp:
                     t = pelaajatasot.get(str(p["id"])) or pelaajan_tasot(
                         pelaajien_historia.get(p["id"], []), hetki, tahdit, kausi_nyt)
-                    rivit.append(pelaajan_ennuste(p, joukkue, kerroin, tahdit, t))
+                    rivit.append(pelaajan_ennuste(p, joukkue, kerroin, tahdit, t, liiga))
 
         rivit.sort(key=lambda r: r["tn"]["pisteet_1"], reverse=True)
         ottelut.append({"avain": avain, "alkaa": peli["start"], "koti": koti, "vieras": vieras,
@@ -317,7 +376,9 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
     # Mallin osat, joilla sivu laskee ennusteet itse (sama laskenta kuin pelaajan_ennuste)
     malli = {"tahdit": {r: [round(em, 5), round(es, 5)] for r, (em, es) in tahdit.items()},
              "ottelukerroin_paino": OTTELUKERROIN_PAINO, "mv_paino": pmalli.get("mv_paino", 0),
-             "nousija_raja": NOUSIJA_RAJA, "nousija_min_pelit": NOUSIJA_MIN_PELIT}
+             "nousija_raja": NOUSIJA_RAJA, "nousija_min_pelit": NOUSIJA_MIN_PELIT,
+             # Sivu käyttää samaa kerrointa (lasketaan vain täällä)
+             "liigakerroin": [round(liiga[0], 4), round(liiga[1], 4)], "ketju_paino": KETJU_PAINO}
     return {"paivitetty": datetime.now().astimezone().isoformat(timespec="minutes"),
             "pvm": paiva, "versio": VERSIO, "viime_pelit": MUOTO_PELIT, "malli": malli,
             "ottelut": ottelut}
@@ -346,17 +407,17 @@ def pelaajan_tasot(historia, hetki, tahdit, kausi_nyt):
     }
 
 
-def pelaajan_ennuste(p, joukkue, kerroin, tahdit, t):
-    # Illan ennuste: pelaajan taso × illan roolin keskitaso × ottelukerroin
+def pelaajan_ennuste(p, joukkue, kerroin, tahdit, t, liiga=(1.0, 1.0)):
+    # Illan ennuste: pelaajan taso × illan roolin keskitaso × ottelukerroin × liigatason kerroin
     paikka = pelipaikka(p)
     r = rooli(paikka, p.get("roleCode"), p["line"])
     em, es = tahdit.get(r, tahdit.get(paikka + "4", (0.05, 0.1)))
-    lam_m = t["taso"][0] * em * kerroin
-    lam_s = t["taso"][1] * es * kerroin
+    lam_m = t["taso"][0] * em * kerroin * liiga[0]
+    lam_s = t["taso"][1] * es * kerroin * liiga[1]
 
     # Nousija: mallin odotus verrattuna pelaajan tasoon ennen tätä kautta. Vetoyhtiöt
-    # nojaavat usein tähän vanhaan tasoon. Ottelukerroin supistuu suhteesta pois.
-    aiempi_lam = (t["aiempi"][0] * em + t["aiempi"][1] * es) * kerroin
+    # nojaavat usein tähän vanhaan tasoon. Ottelu- ja liigakerroin supistuvat suhteesta pois.
+    aiempi_lam = (t["aiempi"][0] * em * liiga[0] + t["aiempi"][1] * es * liiga[1]) * kerroin
     nosto = (lam_m + lam_s) / aiempi_lam - 1
     nousija = None
     if nosto >= NOUSIJA_RAJA and t["kausi"]["ottelut"] >= NOUSIJA_MIN_PELIT:
@@ -517,6 +578,8 @@ def paivita_varjo(ennusteet, kambi):
         varjo[ottelu["avain"]] = {
             "pvm": ennusteet["pvm"], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
             "versio": VERSIO,
+            # Millä liigatason kertoimella ennusteet laskettiin (maalit, syötöt)
+            "liigakerroin": ennusteet.get("malli", {}).get("liigakerroin"),
             "ennusteet": [[p["id"], round(p["tn"]["maalit_1"], 3), round(p["tn"]["syotot_1"], 3),
                            round(p["tn"]["pisteet_1"], 3), round(p["tn"]["pisteet_2"], 3)]
                           for p in ottelu["pelaajat"]],
@@ -588,6 +651,7 @@ def keraa_ennusteet(pelit, kertoimet, puoliintuminen=PUOLIINTUMINEN, kausikerroi
                 tahdit = roolien_tahdit(pelit[:i], p["paiva"], puoliintuminen, kausikerroin)
                 # Pelkkä pelipaikka (vertailukohta)
                 paikkatahdit = roolien_tahdit(pelit[:i], p["paiva"], puoliintuminen, kausikerroin, "paikka")
+                liiga = liigakerroin(pelit[:i], p["paiva"], puoliintuminen, kausikerroin)
 
         if p["paiva"].isoformat() < ARVIOINTI_ALKAA or p["avain"] not in kertoimet:
             continue
@@ -608,7 +672,7 @@ def keraa_ennusteet(pelit, kertoimet, puoliintuminen=PUOLIINTUMINEN, kausikerroi
                 "paikka": paikkatahdit[r["paikka"]],
                 "kerroin": kertoimet[p["avain"]][r["koti"]],
                 "kausi": (len(kauden), sum(x[3] for x in kauden), sum(x[4] for x in kauden)),
-                "m": r["m"], "s": r["s"], "rooli": r["rooli"],
+                "m": r["m"], "s": r["s"], "rooli": r["rooli"], "liiga": liiga,
             })
     return ennusteet
 
@@ -628,7 +692,9 @@ def lambdat(e, tapa, asetukset):
     taso_m, taso_s = tasot(e["koko"], e["muodot"][a["muoto_pelit"]], a["kutistus_m"], a["kutistus_s"],
                            a["muoto_paino"], MUOTO_KUTISTUS)
     kerroin = e["kerroin"] ** a["ottelukerroin"]
-    return taso_m * e["em"] * kerroin, taso_s * e["es"] * kerroin
+    # Liigatason kerroin (asetus "liigataso": False = vertailu ilman kerrointa)
+    lm, ls = e["liiga"] if a.get("liigataso", True) else (1.0, 1.0)
+    return taso_m * e["em"] * kerroin * lm, taso_s * e["es"] * kerroin * ls
 
 
 def pisteyta(ennusteet, tapa="malli", asetukset=None, kalibraatio=False):
@@ -723,6 +789,11 @@ def testaa(pelit, nimet):
     print()
     print(f"PARAS: puoliintuminen {puoliintuminen}, kausikerroin {kausikerroin}, {a}")
     print(f"Nykyiset asetukset: {oletus}")
+
+    # Liigatason kerroin päälle ja pois samoilla ennusteilla
+    print(f"{'(Brier, log loss)':44} {otsikko}")
+    rivi("Ilman liigatason kerrointa", pisteyta(enn, "malli", dict(a, liigataso=False)))
+    rivi("Liigatason kerroin", pisteyta(enn, "malli", a))
 
     # Kalibraatio: kun malli sanoo 40 %, toteutuuko noin 40 %?
     _, lokerot = pisteyta(enn, "malli", a, kalibraatio=True)
