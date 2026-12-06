@@ -23528,7 +23528,10 @@
     "pvm": "2026-12-06",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.4732,
+    "clv": 1.7,
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
   },
   {
     "sarja": "NHL",
@@ -23551,7 +23554,10 @@
     "pvm": "2026-12-06",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3096,
+    "clv": 0.6,
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
   },
   {
     "sarja": "NHL",
@@ -23574,7 +23580,10 @@
     "pvm": "2026-12-06",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5534,
+    "clv": 0.2,
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
   },
   {
     "sarja": "NHL",
@@ -23597,7 +23606,10 @@
     "pvm": "2026-12-06",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3167,
+    "clv": -5.6,
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
   },
   {
     "sarja": "NHL",
@@ -23620,7 +23632,10 @@
     "pvm": "2026-12-06",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2155,
+    "clv": -2.8,
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
   },
   {
     "sarja": "NHL",
@@ -23639,6 +23654,101 @@
     "odotetut": [
       3.19,
       3.29
+    ],
+    "pvm": "2026-12-06",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10,
+    "reilu_nyt": 0.2972,
+    "clv": -6.4,
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
+  },
+  {
+    "sarja": "NHL",
+    "id": "fc29626a06f77b9446666bdf1a483756",
+    "alkaa": "2026-12-07T00:10:00Z",
+    "ottelu": "Chicago Blackhawks - Edmonton Oilers",
+    "tyyppi": "1X2",
+    "valinta": "Edmonton Oilers",
+    "kerroin": 1.82,
+    "yhtio": "1xBet",
+    "value": 0.5,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.5534,
+    "malli_tn": 0.5462,
+    "esto": null,
+    "odotetut": [
+      2.64,
+      3.81
+    ],
+    "pvm": "2026-12-06",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "e3fc5666497f17fd331bb57e617f154e",
+    "alkaa": "2026-12-07T00:10:00Z",
+    "ottelu": "Montréal Canadiens - Ottawa Senators",
+    "tyyppi": "1X2",
+    "valinta": "Ottawa Senators",
+    "kerroin": 2.69,
+    "yhtio": "1xBet",
+    "value": 0.4,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3702,
+    "malli_tn": 0.3847,
+    "esto": null,
+    "odotetut": [
+      2.96,
+      3.04
+    ],
+    "pvm": "2026-12-06",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "cf6055f70698c0f9d6223f6a4dc1302e",
+    "alkaa": "2026-12-07T01:10:00Z",
+    "ottelu": "Seattle Kraken - Buffalo Sabres",
+    "tyyppi": "1X2",
+    "valinta": "Buffalo Sabres",
+    "kerroin": 2.04,
+    "yhtio": "1xBet",
+    "value": 0.3,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.4915,
+    "malli_tn": 0.3918,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      3.19,
+      3.29
+    ],
+    "pvm": "2026-12-06",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "c45695f1811358f446d3279241687219",
+    "alkaa": "2026-12-07T18:10:00Z",
+    "ottelu": "New York Islanders - Colorado Avalanche",
+    "tyyppi": "Voittaja",
+    "valinta": "Colorado Avalanche",
+    "kerroin": 1.73,
+    "yhtio": "888sport",
+    "value": 0.5,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.5776,
+    "malli_tn": 0.5941,
+    "esto": null,
+    "odotetut": [
+      2.61,
+      3.18
     ],
     "pvm": "2026-12-06",
     "panos": 10,
