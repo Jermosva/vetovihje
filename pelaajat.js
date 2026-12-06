@@ -34,6 +34,11 @@ const VIHJE_TYYPIT = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"];
 // Malli yli 10 %-yksikköä yhtiön arviota korkeammalla = todennäköinen mallin virhe
 // (esim. ketju vaihtunut, loukkaantuminen), merkitään varoituksella
 const VIHJE_RISTIRIITA = 0.10;
+// Markkinaan sidottu todennäköisyys: Kambin reilun tn:n osuus logit-asteikolla. Arvo tulee
+// pelaajaennusteet.json:sta (pelaajamalli.py), tämä on vain varalla vanhalle tiedostolle.
+const MARKKINA_PAINO_OLETUS = 0.9;
+// Value korostetaan vihreällä, kun se on vähintään tämä
+const VALUE_KOROSTUS = 0.05;
 const KALIBRAATIO_MIN_N = 50;     // tätä pienemmät kalibraatiorivit näytetään himmeinä
 // "Tarkista nämä" -lista: value enintään 15 %-yks. alle vihjeen vaatiman (muilla yhtiöillä voi
 // olla tarpeeksi parempi kerroin) tai pelaaja on nousija
@@ -91,6 +96,7 @@ const pelaajaValinnat = {
   ottelu: "kaikki",
   vetotyyppi: OLETUS_VETOTYYPPI,
   vainNousijat: false,
+  jarjestys: "tn",        // "tn" = todennäköisin ensin, "kambi" = suurin ero Kambin kertoimeen
   kaikki: { varma: false, iso: false },   // false = vihjelistoissa vain parhaat
   auki: new Set(),        // avatut ottelukortit (ottelun avain)
 };
@@ -216,7 +222,9 @@ function puraVetotyyppi(avain) {
 // Rakentaa tallennettavan vedon tiedostosopimuksen mukaan
 function rakennaVeto(ennusteet, ottelu, pelaaja, vetotyyppi, kerroin, yhtio, panos) {
   const { tyyppi, raja } = puraVetotyyppi(vetotyyppi);
-  const tn = pelaaja.tn[vetotyyppi];
+  // tn = markkinaan sidottu todennäköisyys, jolla value lasketaan (vain malli, jos Kambilla ei reilua tn:ää)
+  const t = pelaajanTn(ottelu, pelaaja, vetotyyppi);
+  const tn = t.tn;
   return {
     id: "pv-" + ennusteet.pvm.replace(/-/g, "") + "-" + pelaaja.id + "-" + vetotyyppi + "-" + satunnainenTunniste(),
     pvm: ennusteet.pvm,
@@ -233,6 +241,12 @@ function rakennaVeto(ennusteet, ottelu, pelaaja, vetotyyppi, kerroin, yhtio, pan
     panos: panos,
     tn: tn,
     value: laskeValue(tn, kerroin),
+    // Hintavertailua varten: Kambin kerroin ja reilu tn samalta hetkeltä, mallin oma tn
+    kambi_kerroin: t.kambi ? t.kambi.kerroin : null,
+    kambi_reilu: t.kambi && typeof t.kambi.markkina === "number" ? Math.round(t.kambi.markkina * 10000) / 10000 : null,
+    malli_tn: typeof t.malli === "number" ? Math.round(t.malli * 10000) / 10000 : null,
+    markkina_tn: typeof tn === "number" ? Math.round(tn * 10000) / 10000 : null,
+    kirjattu: new Date().toISOString(),
   };
 }
 
@@ -248,11 +262,15 @@ function yhdistaTulokset(vedot, tulokset) {
 // Mitätöity veto palautetaan, joten se ei vaikuta osumiin eikä ROI:hin.
 function laskePelaajasaldo(yhdistetyt) {
   const ryhmat = {};
-  for (const nimi of ["Maali", "Syöttö", "Piste", "Yhteensä"]) {
+  const kambiRyhmat = ["Kerroin ≥ 5 % yli Kambin", "Kerroin alle 5 % yli Kambin", "Ei Kambin kerrointa"];
+  for (const nimi of ["Maali", "Syöttö", "Piste", "Yhteensä", ...kambiRyhmat]) {
     ryhmat[nimi] = { vedot: 0, osumat: 0, saldo: 0, panokset: 0, avoimet: 0 };
   }
   for (const veto of yhdistetyt) {
-    for (const nimi of [TYYPPIEN_NIMET[veto.tyyppi], "Yhteensä"]) {
+    // Hintaero: oliko syötetty kerroin vähintään 5 % Kambin kerrointa korkeampi?
+    const kambiRyhma = typeof veto.kambi_kerroin !== "number" ? kambiRyhmat[2]
+      : veto.kerroin >= veto.kambi_kerroin * 1.05 ? kambiRyhmat[0] : kambiRyhmat[1];
+    for (const nimi of [TYYPPIEN_NIMET[veto.tyyppi], "Yhteensä", kambiRyhma]) {
       const r = ryhmat[nimi];
       if (!r) continue;
       if (veto.tila === "avoin") {
@@ -687,6 +705,33 @@ function pelaajanKerroin(ottelu, pelaaja, avain) {
   return kambi ? { kerroin: kambi.kerroin, lahde: KAMBI_YHTIO, markkina: markkina } : null;
 }
 
+// ---------- Markkinaan sidottu todennäköisyys (sama laskenta kuin pelaajamalli.py) ----------
+
+function logitArvo(p) {
+  const q = Math.min(Math.max(p, 1e-6), 1 - 1e-6);
+  return Math.log(q / (1 - q));
+}
+
+function sidoMarkkinaan(malliTn, kambiReilu, paino) {
+  if (typeof kambiReilu !== "number" || typeof malliTn !== "number") return malliTn;
+  return 1 / (1 + Math.exp(-(paino * logitArvo(kambiReilu) + (1 - paino) * logitArvo(malliTn))));
+}
+
+function markkinaPaino() {
+  const malli = pelaajaData.ennusteet && pelaajaData.ennusteet.malli;
+  return malli && typeof malli.markkina_paino === "number" ? malli.markkina_paino : MARKKINA_PAINO_OLETUS;
+}
+
+// Pelaajan todennäköisyys vetotyypille: markkinaan sidottu, jos Kambilla on reilu tn,
+// muuten mallin oma ("vain malli"). Palauttaa myös mallin tn:n ja Kambin kertoimen.
+function pelaajanTn(ottelu, pelaaja, avain) {
+  const malli = pelaaja.tn[avain];
+  const kambi = pelaajanKertoimet(ottelu, pelaaja)[avain] || null;
+  const sidottu = Boolean(kambi) && typeof kambi.markkina === "number" && typeof malli === "number";
+  return { tn: sidottu ? sidoMarkkinaan(malli, kambi.markkina, markkinaPaino()) : malli,
+           malli: malli, kambi: kambi, sidottu: sidottu };
+}
+
 async function haeKambi(polku) {
   const vastaus = await fetch(KAMBI_OSOITE + polku + (polku.includes("?") ? "&" : "?") +
     "lang=en_GB&market=FI", { cache: "no-store" });
@@ -744,10 +789,11 @@ function laskeVihjeet() {
     for (const pelaaja of ottelu.pelaajat || []) {
       for (const avain of VIHJE_TYYPIT) {
         const paras = pelaajanKerroin(ottelu, pelaaja, avain);
-        const tn = pelaaja.tn[avain];
+        const t = pelaajanTn(ottelu, pelaaja, avain);
+        const tn = t.tn;
         if (!paras || typeof tn !== "number" || tn * paras.kerroin < 1 + vaadittuValue(avain, tn)) continue;
-        vihjeet.push({ ottelu, pelaaja, avain, tn, kerroin: paras.kerroin, lahde: paras.lahde,
-                       luokka: vihjeLuokka(avain, tn),
+        vihjeet.push({ ottelu, pelaaja, avain, tn, malli: t.malli, sidottu: t.sidottu,
+                       kerroin: paras.kerroin, lahde: paras.lahde, luokka: vihjeLuokka(avain, tn),
                        markkina: paras.markkina, value: laskeValue(tn, paras.kerroin) });
       }
     }
@@ -760,7 +806,7 @@ function laskeVihjeet() {
 function vihjeRivi(v) {
   const nousija = v.pelaaja.nousija
     ? ` <span class="nousija">▲ +${Math.round(v.pelaaja.nousija.nosto * 100)} %</span>` : "";
-  const ristiriita = v.markkina !== null && v.tn - v.markkina > VIHJE_RISTIRIITA
+  const ristiriita = v.markkina !== null && v.malli - v.markkina > VIHJE_RISTIRIITA
     ? ` <span title="Malli on selvästi yhtiön arviota korkeammalla: tarkista kokoonpano ja uutiset">⚠</span>` : "";
   const oma = v.lahde === "oma" ? ` <span class="merkinta">oma</span>` : "";
   const markkina = v.markkina === null ? "" : ` · markkina ${tnTekstina(v.markkina)}`;
@@ -771,7 +817,8 @@ function vihjeRivi(v) {
         <span class="vihje-value plus">${prosenttina(v.value)}</span>
       </div>
       <div class="tiedot">${suojaa(v.pelaaja.joukkue)} · <b>${VETOTYYPIT[v.avain]} @ ${desimaali(v.kerroin, 2)}</b>${oma}
-        · raja ${rajakerroinTekstina(v.tn)} · malli ${tnTekstina(v.tn)}${markkina}</div>
+        · raja ${rajakerroinTekstina(v.tn)} · tn ${tnTekstina(v.tn)}${v.sidottu
+          ? " (malli " + tnTekstina(v.malli) + ")" : ` <span class="merkinta">vain malli</span>`}${markkina}</div>
     </li>`;
 }
 
@@ -844,7 +891,7 @@ function laskeTarkistettavat() {
       let vihjeita = 0;
       for (const avain of VIHJE_TYYPIT) {
         const kerroin = pelaajanKerroin(ottelu, pelaaja, avain);
-        const tn = pelaaja.tn[avain];
+        const tn = pelaajanTn(ottelu, pelaaja, avain).tn;
         if (!kerroin || typeof tn !== "number") continue;
         const value = tn * kerroin.kerroin - 1;
         const puuttuu = vaadittuValue(avain, tn) - value;     // paljonko valueta puuttuu vihjeestä
@@ -905,7 +952,7 @@ function naytaTarkistettavat() {
     const tyyppi = e.paras ? e.paras.avain : "pisteet_1";
     // Tavoitekertoimet "siruina": lähimpänä rajaa oleva vetotyyppi korostettuna
     const tavoitteet = VIHJE_TYYPIT.map(avain =>
-      `<span class="tavoite${e.paras && e.paras.avain === avain ? " valittu" : ""}">${VETOTYYPIT[avain]} ${tavoitekerroin(e.pelaaja.tn[avain], avain)}</span>`
+      `<span class="tavoite${e.paras && e.paras.avain === avain ? " valittu" : ""}">${VETOTYYPIT[avain]} ${tavoitekerroin(pelaajanTn(e.ottelu, e.pelaaja, avain).tn, avain)}</span>`
     ).join("");
     return `
       <li class="vihjerivi" data-avain="${suojaa(e.ottelu.avain)}" data-id="${suojaa(e.pelaaja.id)}" data-tyyppi="${tyyppi}">
@@ -1073,12 +1120,23 @@ function naytaSuodattimet() {
     <label>Vetotyyppi
       <select id="valitse-vetotyyppi">${tyyppivaihtoehdot}</select>
     </label>
+    <label>Järjestys
+      <select id="valitse-jarjestys">
+        <option value="tn"${pelaajaValinnat.jarjestys === "tn" ? " selected" : ""}>Todennäköisin ensin</option>
+        <option value="kambi"${pelaajaValinnat.jarjestys === "kambi" ? " selected" : ""}>Suurin ero Kambin kertoimeen</option>
+      </select>
+    </label>
     <label class="valintaruutu">
       <input type="checkbox" id="vain-nousijat"${pelaajaValinnat.vainNousijat ? " checked" : ""}> Vain nousijat
     </label>
     ${ohje(`Vedot sisältävät jatkoajan, eivät voittolaukauksia. Veikkaus tarjoaa vain maali- ja syöttövetoja.
       ▲ = nousija: mallin pisteodotus on prosentin verran korkeampi kuin pelaajan taso ennen tätä kautta.
-      Raja = pienin kerroin, jolla veto on kannattava. Avaa ottelu nähdäksesi sen pelaajat.`)}`;
+      Todennäköisyys on markkinaan sidottu: ${Math.round(markkinaPaino() * 100)} % Kambin (Unibet) reilusta
+      todennäköisyydestä ja loput mallista, koska Kambi on osoittautunut mallia tarkemmaksi. "Vain malli" = Kambilla
+      ei ole vedolle reilua todennäköisyyttä (maalivedot). Raja = pienin kerroin, jolla veto on kannattava.
+      Järjestys "Suurin ero Kambin kertoimeen" nostaa kärkeen pelaajat, joilla Kambin kerroin on lähimpänä rajaa:
+      niissä muiden yhtiöiden (esim. EpicBet) kertoimet ylittävät rajan todennäköisimmin. Avaa ottelu nähdäksesi
+      sen pelaajat.`)}`;
 
   document.getElementById("valitse-ottelu").value = pelaajaValinnat.ottelu;
 
@@ -1088,6 +1146,7 @@ function naytaSuodattimet() {
     if (kohde.id === "valitse-ottelu") pelaajaValinnat.ottelu = kohde.value;
     else if (kohde.id === "valitse-vetotyyppi") pelaajaValinnat.vetotyyppi = kohde.value;
     else if (kohde.id === "vain-nousijat") pelaajaValinnat.vainNousijat = kohde.checked;
+    else if (kohde.id === "valitse-jarjestys") pelaajaValinnat.jarjestys = kohde.value;
     else return;
     naytaOttelut();
   });
@@ -1104,13 +1163,19 @@ function onPelattu(pelaajaId, vetotyyppi) {
 
 // Pienet "tn + rajakerroin" -solut yleiskatsaukseen
 // Todennäköisyys ja rajakerroin omiin sarakkeisiinsa, samaan tapaan kuin valitulla vetotyypillä
-function tnSolu(tn) {
-  return `<td>${tnTekstina(tn)}</td><td>${rajakerroinTekstina(tn)}</td>`;
+// Todennäköisyys ja rajakerroin omiin sarakkeisiinsa. Pienellä alla mallin oma tn
+// (tai "vain malli", jos Kambilla ei ole reilua tn:ää) ja Kambin kerroin.
+function tnSolu(t) {
+  const alla = t.sidottu ? "malli " + tnTekstina(t.malli) : "vain malli";
+  const kambi = t.kambi ? `<div class="kambi-tieto">${KAMBI_YHTIO} ${desimaali(t.kambi.kerroin, 2)}</div>` : "";
+  return `<td>${tnTekstina(t.tn)}<div class="kambi-tieto">${alla}</div></td>` +
+         `<td>${rajakerroinTekstina(t.tn)}${kambi}</td>`;
 }
 
 function pelaajaRivi(ottelu, pelaaja) {
   const vetotyyppi = pelaajaValinnat.vetotyyppi;
-  const tn = pelaaja.tn[vetotyyppi];
+  const valittu = pelaajanTn(ottelu, pelaaja, vetotyyppi);
+  const tn = valittu.tn;
   const kausi = pelaaja.kausi || {};
   const viime = pelaaja.viime || {};
 
@@ -1142,16 +1207,28 @@ function pelaajaRivi(ottelu, pelaaja) {
       <td>${suojaa(pelaaja.ketju)}</td>
       <td>${suojaa(kausi.ottelut)} / ${suojaa(kausi.maalit)} / ${suojaa(kausi.syotot)} / ${suojaa(kausi.pisteet)}</td>
       <td>${suojaa(viime.maalit)}+${suojaa(viime.syotot)} (${suojaa(viime.ottelut)} o)</td>
-      ${tnSolu(pelaaja.tn.maalit_1)}
-      ${tnSolu(pelaaja.tn.syotot_1)}
-      ${tnSolu(pelaaja.tn.pisteet_1)}
-      <td class="valittu">${tnTekstina(tn)}</td>
+      ${tnSolu(pelaajanTn(ottelu, pelaaja, "maalit_1"))}
+      ${tnSolu(pelaajanTn(ottelu, pelaaja, "syotot_1"))}
+      ${tnSolu(pelaajanTn(ottelu, pelaaja, "pisteet_1"))}
+      <td class="valittu">${tnTekstina(tn)}<div class="kambi-tieto">${valittu.sidottu
+        ? "malli " + tnTekstina(valittu.malli) : "vain malli"}</div></td>
       <td class="valittu">${rajakerroinTekstina(tn)}</td>
       <td class="valittu"><input class="kerroin-syotto" type="text" inputmode="decimal"
         autocomplete="off" placeholder="kerroin" value="${suojaa(kerroinTeksti)}">${kambiTieto}</td>
       <td class="valittu value-solu"></td>
       <td class="tallenna-solu"></td>
     </tr>`;
+}
+
+// Taulukon järjestys: todennäköisin ensin, tai suurin ero Kambin kertoimeen = Kambin kerroin
+// lähimpänä rajakerrointa tai sen yli (Kambin value). Kärjessä muiden yhtiöiden kertoimet
+// ylittävät rajan todennäköisimmin. Pelaajat ilman Kambin kerrointa viimeisenä.
+function jarjestysArvo(ottelu, pelaaja, vetotyyppi) {
+  const t = pelaajanTn(ottelu, pelaaja, vetotyyppi);
+  if (pelaajaValinnat.jarjestys === "kambi") {
+    return t.kambi && typeof t.tn === "number" ? t.tn * t.kambi.kerroin - 1 : -9;
+  }
+  return t.tn || 0;
 }
 
 function naytaOttelut() {
@@ -1176,7 +1253,7 @@ function naytaOttelut() {
     } else {
       // Suodatetaan nousijat ja järjestetään todennäköisin ensin
       let pelaajat = (ottelu.pelaajat || []).filter(p => !pelaajaValinnat.vainNousijat || p.nousija);
-      pelaajat = pelaajat.slice().sort((a, b) => (b.tn[vetotyyppi] || 0) - (a.tn[vetotyyppi] || 0));
+      pelaajat = pelaajat.slice().sort((a, b) => jarjestysArvo(ottelu, b, vetotyyppi) - jarjestysArvo(ottelu, a, vetotyyppi));
 
       if (pelaajat.length === 0) {
         sisalto = pelaajaValinnat.vainNousijat
@@ -1252,7 +1329,7 @@ function etsiPelaaja(ottelu, id) {
 function paivitaValue(rivi) {
   const ottelu = etsiOttelu(rivi.dataset.avain);
   const pelaaja = etsiPelaaja(ottelu, rivi.dataset.id);
-  const tn = pelaaja.tn[pelaajaValinnat.vetotyyppi];
+  const tn = pelaajanTn(ottelu, pelaaja, pelaajaValinnat.vetotyyppi).tn;
   const syotto = rivi.querySelector(".kerroin-syotto");
   const valueSolu = rivi.querySelector(".value-solu");
   const tallennaSolu = rivi.querySelector(".tallenna-solu");
@@ -1269,11 +1346,11 @@ function paivitaValue(rivi) {
 
   const value = laskeValue(tn, kerroin);
   valueSolu.textContent = prosenttina(value);
-  // Kerroin yli rajakertoimen = tn × kerroin > 1 = vihreä
-  if (tn * kerroin > 1) {
+  // Value vähintään 5 % = vihreä, alle rajan = punainen, siltä väliltä ei korostusta
+  if (tn * kerroin >= 1 + VALUE_KOROSTUS) {
     valueSolu.classList.add("plus");
     syotto.classList.add("hyva");
-  } else {
+  } else if (tn * kerroin < 1) {
     valueSolu.classList.add("miinus");
   }
   if (!tallennaSolu.querySelector("button")) {
@@ -1619,15 +1696,17 @@ function laskeSeuranta(varjo) {
       const toteuma = { maalit_1: maalit >= 1, syotot_1: syotot >= 1,
                         pisteet_1: maalit + syotot >= 1, pisteet_2: maalit + syotot >= 2 };
       for (const avain in sarakkeet) {
-        const tn = rivi[sarakkeet[avain]];
+        const malliTn = rivi[sarakkeet[avain]];
         const kerroinTieto = kertoimetPelaaja[avain];
-        if (typeof tn !== "number" || !kerroinTieto) continue;
+        if (typeof malliTn !== "number" || !kerroinTieto) continue;
         const [kerroin, markkina] = kerroinTieto;
+        // Markkinaan sidottu todennäköisyys samalla tavalla kuin sivulla (vain malli, jos ei reilua tn:ää)
+        const tn = sidoMarkkinaan(malliTn, markkina, markkinaPaino());
         if (tn * kerroin < 1 + vaadittuValue(avain, tn)) continue;      // ei vihje
         lisaa(vihjeLuokka(avain, tn) === "varma" ? "Varmat value" : "Isot value", toteuma[avain], kerroin);
         lisaa(VETOTYYPIT[avain], toteuma[avain], kerroin);
         lisaa("Kaikki vihjeet", toteuma[avain], kerroin);
-        const ristiriita = markkina !== null && tn - markkina > VIHJE_RISTIRIITA;
+        const ristiriita = markkina !== null && malliTn - markkina > VIHJE_RISTIRIITA;
         lisaa(ristiriita ? "Vain ⚠-vihjeet" : "Ilman ⚠-vihjeitä", toteuma[avain], kerroin);
       }
     }

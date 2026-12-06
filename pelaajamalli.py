@@ -27,8 +27,9 @@ POISSON = "poisson.json"
 ENNUSTEET = "pelaajaennusteet.json"
 VARJO = "pelaajavarjo.json"
 LIIGA_KAUSI = 2027
-VERSIO = 4                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
-                          # 3 = ketjuvaimennus ja liigatason kerroin, 4 = ottelukerroin 0,75 ja kotietu
+VERSIO = 5                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
+                          # 3 = ketjuvaimennus ja liigatason kerroin, 4 = ottelukerroin 0,75 ja kotietu,
+                          # 5 = todennäköisyys sidottu Kambin reiluun todennäköisyyteen (MARKKINA_PAINO)
 
 # Walk-forward-testissä valitut arvot (ks. testin tuloste)
 PUOLIINTUMINEN = 480      # päivää: näin vanha peli painaa puolet tuoreesta
@@ -46,6 +47,11 @@ OTTELUKERROIN_PAINO = 0.75
 # kaudella: 0,75 + 1,02 paras (ei heikennä yhtään kautta). Väsymys (pelasi eilen) ja vastustajan
 # lepo eivät näyttäneet puuttuvan mallista, joten niihin ei lisätty mitään.
 KOTIETU = 1.02
+# Markkinaan sidottu todennäköisyys: kun Kambilla on vedolle reilu todennäköisyys (yli/alle-pari,
+# marginaali poistettu), tn = sigmoid(w × logit(kambi_reilu) + (1 − w) × logit(malli_tn)).
+# Varjokirjanpidossa (2 120 pelaaja-peliä) Kambin reilu tn oli selvästi mallia tarkempi
+# (1+ piste log loss 0,6362 vs 0,6470) ja 0,9 hieman paras. Ilman reilua tn:ää käytetään mallia.
+MARKKINA_PAINO = 0.9
 # Ketjun vaikutuksen vaimennus: roolin keskitaso = paikan keskitaso^(1-g) × roolin^g.
 # Ykkösketjun korkea keskitaso johtuu osin siitä, että sinne pannaan parhaat pelaajat, ja
 # pelaajan oma taso sisältää jo laadun (muuten laatu lasketaan kahteen kertaan). Walk-forward
@@ -238,6 +244,17 @@ def ottelukerroin(pmalli, joukkue, vastustaja, koti, vastustajan_mv, joukkue_eil
     return kerroin
 
 
+def sido_markkinaan(malli_tn, kambi_reilu, paino=MARKKINA_PAINO):
+    # Markkinaan sidottu todennäköisyys logit-asteikolla (sama laskenta kuin sivulla)
+    if kambi_reilu is None or malli_tn is None:
+        return malli_tn
+
+    def logit(p):
+        p = min(max(p, 1e-6), 1 - 1e-6)
+        return math.log(p / (1 - p))
+    return 1 / (1 + math.exp(-(paino * logit(kambi_reilu) + (1 - paino) * logit(malli_tn))))
+
+
 def vahintaan(lam, k):
     # Poisson: P(X ≥ k) = 1 − P(0) − ... − P(k−1)
     return 1 - sum(math.exp(-lam) * lam ** i / math.factorial(i) for i in range(k))
@@ -385,7 +402,7 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
              "nousija_raja": NOUSIJA_RAJA, "nousija_min_pelit": NOUSIJA_MIN_PELIT,
              # Sivu käyttää samaa kerrointa (lasketaan vain täällä)
              "liigakerroin": [round(liiga[0], 4), round(liiga[1], 4)], "ketju_paino": KETJU_PAINO,
-             "kotietu": KOTIETU}
+             "kotietu": KOTIETU, "markkina_paino": MARKKINA_PAINO}
     return {"paivitetty": datetime.now().astimezone().isoformat(timespec="minutes"),
             "pvm": paiva, "versio": VERSIO, "viime_pelit": MUOTO_PELIT, "malli": malli,
             "ottelut": ottelut}
@@ -582,6 +599,7 @@ def paivita_varjo(ennusteet, kambi):
         vanha = varjo.get(ottelu["avain"])
         if vanha and vanha.get("tulokset") is not None:
             continue
+        kertoimet_nyt = kambi.get(ottelu["avain"]) or (vanha or {}).get("kertoimet") or {}
         varjo[ottelu["avain"]] = {
             "pvm": ennusteet["pvm"], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
             "versio": VERSIO,
@@ -591,7 +609,13 @@ def paivita_varjo(ennusteet, kambi):
                            round(p["tn"]["pisteet_1"], 3), round(p["tn"]["pisteet_2"], 3)]
                           for p in ottelu["pelaajat"]],
             # Kambi poistaa pelaajavedot pelin alettua: silloin vanhat kertoimet jäävät voimaan
-            "kertoimet": kambi.get(ottelu["avain"]) or (vanha or {}).get("kertoimet") or {},
+            "kertoimet": kertoimet_nyt,
+            # Markkinaan sidottu todennäköisyys niille vedoille, joille Kambilla on reilu tn
+            "markkina_tn": {
+                str(p["id"]): {t: round(sido_markkinaan(p["tn"][t], k[1]), 4)
+                               for t, k in kertoimet_nyt.get(str(p["id"]), {}).items()
+                               if k[1] is not None and t in p["tn"]}
+                for p in ottelu["pelaajat"] if kertoimet_nyt.get(str(p["id"]))},
             "tulokset": None,
         }
         lisatty += 1
