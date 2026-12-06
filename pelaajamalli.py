@@ -27,8 +27,8 @@ POISSON = "poisson.json"
 ENNUSTEET = "pelaajaennusteet.json"
 VARJO = "pelaajavarjo.json"
 LIIGA_KAUSI = 2027
-VERSIO = 3                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
-                          # 3 = ketjuvaimennus ja liigatason kerroin
+VERSIO = 4                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
+                          # 3 = ketjuvaimennus ja liigatason kerroin, 4 = ottelukerroin 0,75 ja kotietu
 
 # Walk-forward-testissä valitut arvot (ks. testin tuloste)
 PUOLIINTUMINEN = 480      # päivää: näin vanha peli painaa puolet tuoreesta
@@ -39,7 +39,13 @@ MUOTO_PELIT = 15          # montako viimeistä peliä on "muoto"
 MUOTO_PAINO = 0.3         # muodon paino (0 = ei muotoa, 1 = vain muoto). Testissä 0,2–0,3 yhtä
                           # hyviä kaikilla pelaajilla, mutta nousijoilla 0,3 osui oikeaan (0,2 aliarvioi)
 MUOTO_KUTISTUS = 1        # muodon tasoa vedetään kohti pitkän ajan tasoa
-OTTELUKERROIN_PAINO = 0.5  # 1 = ottelukerroin täysimääräisenä, 0 = ei vaikutusta
+# 1 = ottelukerroin täysimääräisenä, 0 = ei vaikutusta. Residuaalitesti (2024-25…2026-27):
+# painolla 0,5 malli yliarvioi vieraspelit (−1,2 %-yks.) ja vahvemmat vastustajat (−1,3).
+OTTELUKERROIN_PAINO = 0.75
+# Kotietu pelaajan odotukseen: × KOTIETU kotona, / KOTIETU vieraissa. Walk-forward kolmella
+# kaudella: 0,75 + 1,02 paras (ei heikennä yhtään kautta). Väsymys (pelasi eilen) ja vastustajan
+# lepo eivät näyttäneet puuttuvan mallista, joten niihin ei lisätty mitään.
+KOTIETU = 1.02
 # Ketjun vaikutuksen vaimennus: roolin keskitaso = paikan keskitaso^(1-g) × roolin^g.
 # Ykkösketjun korkea keskitaso johtuu osin siitä, että sinne pannaan parhaat pelaajat, ja
 # pelaajan oma taso sisältää jo laadun (muuten laatu lasketaan kahteen kertaan). Walk-forward
@@ -358,7 +364,7 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
         rivit = []
         if valmis:
             for on_koti, kp, joukkue in [(True, koti_kp, koti), (False, vieras_kp, vieras)]:
-                kerroin = kertoimet[on_koti] ** OTTELUKERROIN_PAINO
+                kerroin = kertoimet[on_koti] ** OTTELUKERROIN_PAINO * (KOTIETU if on_koti else 1 / KOTIETU)
                 for p in kp:
                     t = pelaajatasot.get(str(p["id"])) or pelaajan_tasot(
                         pelaajien_historia.get(p["id"], []), hetki, tahdit, kausi_nyt)
@@ -378,7 +384,8 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
              "ottelukerroin_paino": OTTELUKERROIN_PAINO, "mv_paino": pmalli.get("mv_paino", 0),
              "nousija_raja": NOUSIJA_RAJA, "nousija_min_pelit": NOUSIJA_MIN_PELIT,
              # Sivu käyttää samaa kerrointa (lasketaan vain täällä)
-             "liigakerroin": [round(liiga[0], 4), round(liiga[1], 4)], "ketju_paino": KETJU_PAINO}
+             "liigakerroin": [round(liiga[0], 4), round(liiga[1], 4)], "ketju_paino": KETJU_PAINO,
+             "kotietu": KOTIETU}
     return {"paivitetty": datetime.now().astimezone().isoformat(timespec="minutes"),
             "pvm": paiva, "versio": VERSIO, "viime_pelit": MUOTO_PELIT, "malli": malli,
             "ottelut": ottelut}
@@ -673,6 +680,8 @@ def keraa_ennusteet(pelit, kertoimet, puoliintuminen=PUOLIINTUMINEN, kausikerroi
                 "kerroin": kertoimet[p["avain"]][r["koti"]],
                 "kausi": (len(kauden), sum(x[3] for x in kauden), sum(x[4] for x in kauden)),
                 "m": r["m"], "s": r["s"], "rooli": r["rooli"], "liiga": liiga,
+                # Tilannetekijöiden tarkistusta varten (koti/vieras, lepo, peräkkäiset pelit)
+                "avain": p["avain"], "paiva": p["paiva"], "joukkue": r["joukkue"], "koti": r["koti"],
             })
     return ennusteet
 
@@ -692,6 +701,8 @@ def lambdat(e, tapa, asetukset):
     taso_m, taso_s = tasot(e["koko"], e["muodot"][a["muoto_pelit"]], a["kutistus_m"], a["kutistus_s"],
                            a["muoto_paino"], MUOTO_KUTISTUS)
     kerroin = e["kerroin"] ** a["ottelukerroin"]
+    kotietu = a.get("kotietu", KOTIETU)
+    kerroin *= kotietu if e.get("koti") else 1 / kotietu
     # Liigatason kerroin (asetus "liigataso": False = vertailu ilman kerrointa)
     lm, ls = e["liiga"] if a.get("liigataso", True) else (1.0, 1.0)
     return taso_m * e["em"] * kerroin * lm, taso_s * e["es"] * kerroin * ls

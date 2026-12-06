@@ -18,19 +18,26 @@ const LIIGA_PELI_OSOITE = "https://liiga.fi/api/v2/games/";
 const KAMBI_OSOITE = "https://eu-offering-api.kambicdn.com/offering/v2018/ub/";
 const KAMBI_YHTIOT = "Unibet / Paf / LeoVegas";
 const KAMBI_YHTIO = "Unibet";      // tallennuslomakkeen oletus, kun kerroin tulee Kambista
-// Vihjelistaan vain, kun kerroin on vähintään 10 % yli rajakertoimen. Pienemmät erot ovat
-// todennäköisemmin mallin virhettä kuin oikea ylikerroin.
-const VIHJE_MARGINAALI = 0.10;
+// Vihjeet kahdessa listassa valinnan helpottamiseksi:
+//  Varmat value: mallin todennäköisyys vähintään VARMA_RAJA (vetotyypeittäin), value ≥ VARMA_MIN_VALUE
+//  Isot value: todennäköisyys alle rajan, value ≥ ISO_MIN_VALUE (pitkissä kertoimissa mallin
+//  pienikin virhe näkyy isona valuena, joten vaaditaan enemmän)
+const VARMA_RAJA = { maalit_1: 0.25, syotot_1: 0.30, pisteet_1: 0.35, pisteet_2: 0.20 };
+const VARMA_MIN_VALUE = 0.08;     // ≥40 %:n arviot ovat yhä hieman yläkanttiin: ei alle 8 %
+const ISO_MIN_VALUE = 0.15;
+// Isot value -listaan vain, jos todennäköisyys on vähintään tämä (kerroin enintään noin 12,5).
+// Hyvin pienissä todennäköisyyksissä mallin pienikin virhe on suhteessa valtava.
+const ISO_MIN_TN = 0.08;
+const VIHJEITA_LISTASSA = 5;      // kummastakin listasta näkyvissä, loput "Näytä kaikki" -napin takana
 // Vain walk-forward-testissä mitatut vetotyypit (2+ maalia ja 3+ pistettä ei testattu)
 const VIHJE_TYYPIT = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"];
 // Malli yli 10 %-yksikköä yhtiön arviota korkeammalla = todennäköinen mallin virhe
 // (esim. ketju vaihtunut, loukkaantuminen), merkitään varoituksella
 const VIHJE_RISTIRIITA = 0.10;
-const VIHJEITA_NAKYVISSA = 10;    // loput "Näytä kaikki" -napin takana
 const KALIBRAATIO_MIN_N = 50;     // tätä pienemmät kalibraatiorivit näytetään himmeinä
-// "Tarkista nämä" -lista: kerroin enintään 5 % alle mallin rajan (muilla yhtiöillä voi
+// "Tarkista nämä" -lista: value enintään 15 %-yks. alle vihjeen vaatiman (muilla yhtiöillä voi
 // olla tarpeeksi parempi kerroin) tai pelaaja on nousija
-const TARKISTA_ALARAJA = -0.05;
+const TARKISTA_VALI = 0.15;
 const TARKISTA_MAARA = 10;
 // liiga.fi:n nimi -> Kambin nimen osa (muut nimet täsmäävät sellaisenaan, esim. "Sport" ~ "Vaasan Sport")
 const KAMBI_JOUKKUEET = { "K-Espoo": "Espoo" };
@@ -84,7 +91,7 @@ const pelaajaValinnat = {
   ottelu: "kaikki",
   vetotyyppi: OLETUS_VETOTYYPPI,
   vainNousijat: false,
-  kaikkiVihjeet: false,   // false = vihjelistassa vain parhaat
+  kaikki: { varma: false, iso: false },   // false = vihjelistoissa vain parhaat
   auki: new Set(),        // avatut ottelukortit (ottelun avain)
 };
 
@@ -537,8 +544,9 @@ function laskeOttelunPelaajat(malli, ottelu, data) {
     const taso = (ottelu.vahdit || {})[vastustajanVahti] || 0;
     return (pohja * (1 - malli.mv_paino * taso)) ** malli.ottelukerroin_paino;
   };
-  const kotiKerroin = kerroin(ottelu.kerroin_pohja[0], aloittaja(data.awayTeamPlayers));
-  const vierasKerroin = kerroin(ottelu.kerroin_pohja[1], aloittaja(data.homeTeamPlayers));
+  const kotietu = malli.kotietu || 1;      // × kotona, / vieraissa (sama kuin pelaajamalli.py)
+  const kotiKerroin = kerroin(ottelu.kerroin_pohja[0], aloittaja(data.awayTeamPlayers)) * kotietu;
+  const vierasKerroin = kerroin(ottelu.kerroin_pohja[1], aloittaja(data.homeTeamPlayers)) / kotietu;
 
   const tasot = ottelu.pelaajatasot || {};
   const rivit = [
@@ -716,6 +724,19 @@ async function paivitaKambi() {
 
 // ---------- Näkymä: vihjelista ----------
 
+// Kummalle listalle veto kuuluu ja kuinka paljon valueta se vaatii
+// null = liian pieni todennäköisyys kummallekaan listalle
+function vihjeLuokka(avain, tn) {
+  if (tn >= VARMA_RAJA[avain]) return "varma";
+  return tn >= ISO_MIN_TN ? "iso" : null;
+}
+
+function vaadittuValue(avain, tn) {
+  const luokka = vihjeLuokka(avain, tn);
+  if (luokka === null) return Infinity;      // ei koskaan vihje
+  return luokka === "varma" ? VARMA_MIN_VALUE : ISO_MIN_VALUE;
+}
+
 // Kaikki illan vedot, joissa paras kerroin (Kambi tai oma) on selvästi yli mallin rajakertoimen
 function laskeVihjeet() {
   const vihjeet = [];
@@ -724,14 +745,54 @@ function laskeVihjeet() {
       for (const avain of VIHJE_TYYPIT) {
         const paras = pelaajanKerroin(ottelu, pelaaja, avain);
         const tn = pelaaja.tn[avain];
-        if (!paras || typeof tn !== "number" || tn * paras.kerroin < 1 + VIHJE_MARGINAALI) continue;
+        if (!paras || typeof tn !== "number" || tn * paras.kerroin < 1 + vaadittuValue(avain, tn)) continue;
         vihjeet.push({ ottelu, pelaaja, avain, tn, kerroin: paras.kerroin, lahde: paras.lahde,
+                       luokka: vihjeLuokka(avain, tn),
                        markkina: paras.markkina, value: laskeValue(tn, paras.kerroin) });
       }
     }
   }
   vihjeet.sort((a, b) => b.value - a.value);
   return vihjeet;
+}
+
+// Yksi vihje kahden rivin korttina: nimi ja value, alla veto ja luvut
+function vihjeRivi(v) {
+  const nousija = v.pelaaja.nousija
+    ? ` <span class="nousija">▲ +${Math.round(v.pelaaja.nousija.nosto * 100)} %</span>` : "";
+  const ristiriita = v.markkina !== null && v.tn - v.markkina > VIHJE_RISTIRIITA
+    ? ` <span title="Malli on selvästi yhtiön arviota korkeammalla: tarkista kokoonpano ja uutiset">⚠</span>` : "";
+  const oma = v.lahde === "oma" ? ` <span class="merkinta">oma</span>` : "";
+  const markkina = v.markkina === null ? "" : ` · markkina ${tnTekstina(v.markkina)}`;
+  return `
+    <li class="vihjerivi" data-avain="${suojaa(v.ottelu.avain)}" data-id="${suojaa(v.pelaaja.id)}" data-tyyppi="${v.avain}">
+      <div class="vihje-ylarivi">
+        <span class="vihje-nimi">${suojaa(v.pelaaja.nimi)}${nousija}${ristiriita}</span>
+        <span class="vihje-value plus">${prosenttina(v.value)}</span>
+      </div>
+      <div class="tiedot">${suojaa(v.pelaaja.joukkue)} · <b>${VETOTYYPIT[v.avain]} @ ${desimaali(v.kerroin, 2)}</b>${oma}
+        · raja ${rajakerroinTekstina(v.tn)} · malli ${tnTekstina(v.tn)}${markkina}</div>
+    </li>`;
+}
+
+// Yksi vihjelista (varmat tai isot): 5 parasta, loput napin takana
+function vihjelistaKortti(luokka, otsikko, selite, vihjeet) {
+  const kaikki = pelaajaValinnat.kaikki[luokka];
+  const nakyvat = kaikki ? vihjeet : vihjeet.slice(0, VIHJEITA_LISTASSA);
+  const sisalto = vihjeet.length === 0
+    ? `<p class="selite">Ei kohteita tällä hetkellä.</p>`
+    : `<ul class="vihjelista">${nakyvat.map(vihjeRivi).join("")}</ul>`;
+  const nappi = vihjeet.length > VIHJEITA_LISTASSA
+    ? `<button type="button" class="pieni-nappi nayta-kaikki" data-luokka="${luokka}">${kaikki
+      ? "Näytä vain " + VIHJEITA_LISTASSA + " parasta" : "Näytä kaikki (" + vihjeet.length + ")"}</button>`
+    : "";
+  return `
+    <div class="peli-kortti vihjekortti ${luokka}">
+      <h2>${otsikko} <span class="lukumaara">${vihjeet.length}</span></h2>
+      ${selite}
+      ${sisalto}
+      ${nappi}
+    </div>`;
 }
 
 function naytaVihjeet() {
@@ -747,51 +808,27 @@ function naytaVihjeet() {
     kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Kertoimien haku epäonnistui. Syötä kertoimet itse taulukkoon.</p></div>`;
     return;
   }
-
-  const vihjeet = laskeVihjeet();
-  const selite = ohje(`Vedot, joissa kerroin on vähintään ${Math.round(VIHJE_MARGINAALI * 100)} % yli mallin
-    rajakertoimen. Jos olet syöttänyt taulukkoon paremman kertoimen (esim. Epicbet), käytetään sitä (merkintä "oma").
-    Raja = pienin kannattava kerroin, malli = mallin todennäköisyys, markkina = yhtiön oma arvio ilman marginaalia.
-    ⚠ = malli yli ${Math.round(VIHJE_RISTIRIITA * 100)} %-yks. markkinaa korkeammalla: tarkista kokoonpano ja uutiset
-    ennen pelaamista. Paina vihjettä nähdäksesi pelaajan taulukossa.`);
-  if (vihjeet.length === 0) {
-    const kokoonpanoja = (pelaajaData.ennusteet.ottelut || []).some(o => o.kokoonpano);
-    kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">${kokoonpanoja
-      ? "Ei ylikertoimia tällä hetkellä."
-      : "Kokoonpanoja ei ole vielä julkaistu (pelipäivänä klo 12)."}</p></div>`;
+  if (!(pelaajaData.ennusteet.ottelut || []).some(o => o.kokoonpano)) {
+    kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Kokoonpanoja ei ole vielä julkaistu (pelipäivänä klo 12).</p></div>`;
     return;
   }
 
-  const nakyvat = pelaajaValinnat.kaikkiVihjeet ? vihjeet : vihjeet.slice(0, VIHJEITA_NAKYVISSA);
-  const rivit = nakyvat.map(v => {
-    const nousija = v.pelaaja.nousija
-      ? ` <span class="nousija">▲ +${Math.round(v.pelaaja.nousija.nosto * 100)} %</span>` : "";
-    const ristiriita = v.markkina !== null && v.tn - v.markkina > VIHJE_RISTIRIITA
-      ? ` <span title="Malli on selvästi yhtiön arviota korkeammalla: tarkista kokoonpano ja uutiset">⚠</span>` : "";
-    // Kaksi riviä: nimi ja value, alla veto ja luvut. Mahtuu puhelimelle ilman vieritystä.
-    const oma = v.lahde === "oma" ? ` <span class="merkinta">oma</span>` : "";
-    const markkina = v.markkina === null ? "" : ` · markkina ${tnTekstina(v.markkina)}`;
-    return `
-      <li class="vihjerivi" data-avain="${suojaa(v.ottelu.avain)}" data-id="${suojaa(v.pelaaja.id)}" data-tyyppi="${v.avain}">
-        <div class="vihje-ylarivi">
-          <span class="vihje-nimi">${suojaa(v.pelaaja.nimi)}${nousija}${ristiriita}</span>
-          <span class="vihje-value plus">${prosenttina(v.value)}</span>
-        </div>
-        <div class="tiedot">${suojaa(v.pelaaja.joukkue)} · <b>${VETOTYYPIT[v.avain]} @ ${desimaali(v.kerroin, 2)}</b>${oma}
-          · raja ${rajakerroinTekstina(v.tn)} · malli ${tnTekstina(v.tn)}${markkina}</div>
-      </li>`;
-  }).join("");
+  const vihjeet = laskeVihjeet();
+  const rajat = VIHJE_TYYPIT.map(a => `${VETOTYYPIT[a]} ${Math.round(VARMA_RAJA[a] * 100)} %`).join(", ");
+  const yhteinen = `Kertoimet Unibetin, Pafin ja LeoVegasin syötteestä, tai itse syöttämäsi parempi kerroin (merkintä "oma").
+    Raja = pienin kannattava kerroin, malli = mallin todennäköisyys, markkina = yhtiön oma arvio ilman marginaalia.
+    ⚠ = malli yli ${Math.round(VIHJE_RISTIRIITA * 100)} %-yks. markkinaa korkeammalla: tarkista kokoonpano ja uutiset.
+    Paina vihjettä nähdäksesi pelaajan taulukossa.`;
 
-  kohde.innerHTML = `
-    <div class="peli-kortti">
-      ${otsikko}
-      ${selite}
-      <ul class="vihjelista">${rivit}</ul>
-      ${vihjeet.length > VIHJEITA_NAKYVISSA
-        ? `<button type="button" class="pieni-nappi" id="vihjeet-kaikki">${pelaajaValinnat.kaikkiVihjeet
-          ? "Näytä vain " + VIHJEITA_NAKYVISSA + " parasta" : "Näytä kaikki (" + vihjeet.length + ")"}</button>`
-        : ""}
-    </div>`;
+  kohde.innerHTML =
+    vihjelistaKortti("varma", "✅ Varmat value", ohje(`Todennäköiset osumat: mallin todennäköisyys vähintään
+      vetotyypin raja (${rajat}) ja value vähintään +${Math.round(VARMA_MIN_VALUE * 100)} %. ${yhteinen}`),
+      vihjeet.filter(v => v.luokka === "varma")) +
+    vihjelistaKortti("iso", "🎯 Isot value", ohje(`Pidemmät kertoimet: todennäköisyys alle varmojen rajan, joten
+      vaaditaan value vähintään +${Math.round(ISO_MIN_VALUE * 100)} % (pitkissä kertoimissa mallin pienikin virhe
+      näkyy isona valuena). Todennäköisyys kuitenkin vähintään ${Math.round(ISO_MIN_TN * 100)} %, eli kerroin
+      enintään noin ${desimaali(1 / ISO_MIN_TN, 1)}. Osuvat harvemmin, joten panos kannattaa pitää pienenä. ${yhteinen}`),
+      vihjeet.filter(v => v.luokka === "iso"));
 }
 
 // ---------- Näkymä: Tarkista nämä (muiden yhtiöiden kertoimet käsin) ----------
@@ -810,10 +847,11 @@ function laskeTarkistettavat() {
         const tn = pelaaja.tn[avain];
         if (!kerroin || typeof tn !== "number") continue;
         const value = tn * kerroin.kerroin - 1;
-        if (value >= VIHJE_MARGINAALI) {
+        const puuttuu = vaadittuValue(avain, tn) - value;     // paljonko valueta puuttuu vihjeestä
+        if (puuttuu <= 0) {
           vihjeita += 1;              // tämä on jo vihjelistassa
-        } else if (value >= TARKISTA_ALARAJA && (!paras || value > paras.value)) {
-          paras = { avain, kerroin: kerroin.kerroin, value };
+        } else if (puuttuu <= TARKISTA_VALI && (!paras || puuttuu < paras.puuttuu)) {
+          paras = { avain, kerroin: kerroin.kerroin, value, puuttuu };
         }
       }
       if (paras || (pelaaja.nousija && vihjeita < VIHJE_TYYPIT.length)) {
@@ -822,14 +860,15 @@ function laskeTarkistettavat() {
     }
   }
   // Lähimpänä rajaa ensin, pelkät nousijat (ei kerrointa lähellä rajaa) viimeisenä
-  ehdokkaat.sort((a, b) => (b.paras ? b.paras.value : -1) - (a.paras ? a.paras.value : -1));
+  ehdokkaat.sort((a, b) => (a.paras ? a.paras.puuttuu : 1) - (b.paras ? b.paras.puuttuu : 1));
   return ehdokkaat.slice(0, TARKISTA_MAARA);
 }
 
-// "≥ 2,65": pienin kerroin, jolla veto nousee vihjelistaan (sama marginaali kuin vihjeissä)
-function tavoitekerroin(tn) {
+// "≥ 2,65": pienin kerroin, jolla veto nousee vihjelistaan (sama raja kuin vihjelistoissa)
+function tavoitekerroin(tn, avain) {
   if (typeof tn !== "number" || tn <= 0) return "–";
-  const tavoite = (1 + VIHJE_MARGINAALI) / tn;
+  const tavoite = (1 + vaadittuValue(avain, tn)) / tn;
+  if (!isFinite(tavoite)) return "–";
   return tavoite > 50 ? "–" : "≥ " + desimaali(tavoite, 2);
 }
 
@@ -866,7 +905,7 @@ function naytaTarkistettavat() {
     const tyyppi = e.paras ? e.paras.avain : "pisteet_1";
     // Tavoitekertoimet "siruina": lähimpänä rajaa oleva vetotyyppi korostettuna
     const tavoitteet = VIHJE_TYYPIT.map(avain =>
-      `<span class="tavoite${e.paras && e.paras.avain === avain ? " valittu" : ""}">${VETOTYYPIT[avain]} ${tavoitekerroin(e.pelaaja.tn[avain])}</span>`
+      `<span class="tavoite${e.paras && e.paras.avain === avain ? " valittu" : ""}">${VETOTYYPIT[avain]} ${tavoitekerroin(e.pelaaja.tn[avain], avain)}</span>`
     ).join("");
     return `
       <li class="vihjerivi" data-avain="${suojaa(e.ottelu.avain)}" data-id="${suojaa(e.pelaaja.id)}" data-tyyppi="${tyyppi}">
@@ -906,8 +945,9 @@ function siirryPelaajaan(rivi) {
 
 function kytkeVihjeet() {
   document.getElementById("pelaaja-vihjeet").addEventListener("click", tapahtuma => {
-    if (tapahtuma.target.id === "vihjeet-kaikki") {
-      pelaajaValinnat.kaikkiVihjeet = !pelaajaValinnat.kaikkiVihjeet;
+    if (tapahtuma.target.classList.contains("nayta-kaikki")) {
+      const luokka = tapahtuma.target.dataset.luokka;
+      pelaajaValinnat.kaikki[luokka] = !pelaajaValinnat.kaikki[luokka];
       naytaVihjeet();
       return;
     }
@@ -1583,7 +1623,8 @@ function laskeSeuranta(varjo) {
         const kerroinTieto = kertoimetPelaaja[avain];
         if (typeof tn !== "number" || !kerroinTieto) continue;
         const [kerroin, markkina] = kerroinTieto;
-        if (tn * kerroin < 1 + VIHJE_MARGINAALI) continue;      // ei vihje
+        if (tn * kerroin < 1 + vaadittuValue(avain, tn)) continue;      // ei vihje
+        lisaa(vihjeLuokka(avain, tn) === "varma" ? "Varmat value" : "Isot value", toteuma[avain], kerroin);
         lisaa(VETOTYYPIT[avain], toteuma[avain], kerroin);
         lisaa("Kaikki vihjeet", toteuma[avain], kerroin);
         const ristiriita = markkina !== null && tn - markkina > VIHJE_RISTIRIITA;
@@ -1596,7 +1637,7 @@ function laskeSeuranta(varjo) {
 
 function seurantaKortti(varjo) {
   const ryhmat = laskeSeuranta(varjo);
-  const jarjestys = ["Kaikki vihjeet", "Ilman ⚠-vihjeitä", "Vain ⚠-vihjeet",
+  const jarjestys = ["Kaikki vihjeet", "Varmat value", "Isot value", "Ilman ⚠-vihjeitä", "Vain ⚠-vihjeet",
                      "Maali 1+", "Syöttö 1+", "Piste 1+", "Piste 2+"];
   let rivit = "";
   for (const nimi of jarjestys) {

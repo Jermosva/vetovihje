@@ -874,3 +874,25 @@ details.vetolista .paiva > summary {
   padding: 12px 16px;
   font-size: 15px;
 }
+
+/* ---------- Kaksi vihjelistaa ---------- */
+#pelaaja-vihjeet .vihjekortti.iso {
+  border-left-color: var(--sininen);
+}
+
+.vihjekortti h2 .lukumaara {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  font-size: 13px;
+  text-align: center;
+  background: var(--vihrea-vaalea);
+  color: #2d6a17;
+}
+
+.vihjekortti.iso h2 .lukumaara {
+  background: var(--sininen-vaalea);
+  color: var(--sininen);
+}
