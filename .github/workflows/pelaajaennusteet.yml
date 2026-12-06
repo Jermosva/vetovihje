@@ -50,7 +50,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           # Lisätään vain olemassa olevat tiedostot: puuttuva tiedosto kaataisi koko git addin
-          for f in liiga_maalivahdit.json liiga_pelaajat.json pelaajaennusteet.json pelaajavarjo.json; do
+          for f in liiga_maalivahdit.json liiga_pelaajat.json pelaajaennusteet.json pelaajavarjo.json pelaajakertoimet.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git commit -m "Pelaajaennusteet" || echo "Ei muutoksia"

@@ -896,3 +896,42 @@ details.vetolista .paiva > summary {
   background: var(--sininen-vaalea);
   color: var(--sininen);
 }
+
+/* ---------- Yhtiöiden kertoimet ---------- */
+#pelaaja-yhtiot .yhtiokortti {
+  border-left: 5px solid var(--sininen);
+}
+
+.yhtio-tilat {
+  font-size: 13px;
+  color: var(--heikko);
+  margin-bottom: 6px;
+}
+
+#coolbet-liitos {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+  font-size: 12px !important;
+}
+
+/* Paras kerroin yhtiöiden sarakkeissa */
+.pelaajataulukko td.paras {
+  font-weight: 700;
+  color: #2d6a17;
+}
+
+.kirjanmerkki {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--vihrea);
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+details.avattava-ohje > summary {
+  padding: 0;
+  font-size: 15px;
+}

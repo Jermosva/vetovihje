@@ -27,9 +27,11 @@ POISSON = "poisson.json"
 ENNUSTEET = "pelaajaennusteet.json"
 VARJO = "pelaajavarjo.json"
 LIIGA_KAUSI = 2027
-VERSIO = 5                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
+VERSIO = 6                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
                           # 3 = ketjuvaimennus ja liigatason kerroin, 4 = ottelukerroin 0,75 ja kotietu,
-                          # 5 = todennäköisyys sidottu Kambin reiluun todennäköisyyteen (MARKKINA_PAINO)
+                          # 5 = todennäköisyys sidottu Kambin reiluun todennäköisyyteen (MARKKINA_PAINO),
+                          # 6 = Veikkauksen kertoimet ja kerroinkuvat (pelaajakertoimet.py), Kambista
+                          #     myös 2+ maalia ja 2+ syöttöä
 
 # Walk-forward-testissä valitut arvot (ks. testin tuloste)
 PUOLIINTUMINEN = 480      # päivää: näin vanha peli painaa puolet tuoreesta
@@ -74,7 +76,8 @@ AIKAKATKAISU = 30         # sekuntia: jumiin jäänyt haku ei saa pysäyttää G
 # Sama logiikka kuin sivulla (pelaajat.js), jotta mitataan samoja vihjeitä.
 KAMBI_OSOITE = "https://eu-offering-api.kambicdn.com/offering/v2018/ub/"
 KAMBI_JOUKKUEET = {"K-Espoo": "Espoo"}     # liiga.fi:n nimi -> Kambin nimen osa
-KAMBI_TYYPIT = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"]   # testatut vetotyypit
+# Tallennettavat vetotyypit (vertailuun muiden yhtiöiden kanssa myös 2+ maalia ja 2+ syöttöä)
+KAMBI_TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"]
 
 TESTAA = False            # True = aja walk-forward-testi (hidas), False = vain illan ennusteet
 ARVIOINTI_ALKAA = "2025-09-01"   # arvioidaan kaudet 2025–26 ja 2026–27
@@ -869,6 +872,9 @@ def testaa(pelit, nimet):
     for r in sorted(tahdit):
         print(f"  {r:4} {tahdit[r][0]:.3f} {tahdit[r][1]:.3f}")
 
+    # Yhtiöiden hintaero Kambiin kerroinkuvista (kun kuvia on tarpeeksi)
+    import pelaajakertoimet
+    pelaajakertoimet.kerroinkuvaraportti(pelit)
 
 # ===== PÄÄOHJELMA =====
 if __name__ == "__main__":
@@ -893,6 +899,15 @@ if __name__ == "__main__":
         kambi = {}
     print("Unibetin kertoimet", sum(len(k) for k in kambi.values()), "pelaajalle")
     paivita_varjo(ennusteet, kambi)
+
+    # Veikkauksen kertoimet ja kerroinkuva (Veikkaus + samalla hetkellä haettu Kambi).
+    # Yhden yhtiön virhe ei saa kaataa ajoa.
+    try:
+        import pelaajakertoimet
+        veikkaus = pelaajakertoimet.hae_veikkaus_kertoimet(ennusteet["ottelut"])
+        pelaajakertoimet.lisaa_kerroinkuvat(pelaajakertoimet.KUVAT, "Veikkaus", veikkaus, kambi)
+    except Exception as virhe:
+        print("VIRHE: Veikkaus / kerroinkuvat:", repr(virhe))
 
     # Tuloste: illan todennäköisimmät pistemiehet ja nousijat
     kaikki = [p for o in ennusteet["ottelut"] for p in o["pelaajat"]]

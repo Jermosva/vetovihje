@@ -47,6 +47,24 @@ const TARKISTA_MAARA = 10;
 // liiga.fi:n nimi -> Kambin nimen osa (muut nimet täsmäävät sellaisenaan, esim. "Sport" ~ "Vaasan Sport")
 const KAMBI_JOUKKUEET = { "K-Espoo": "Espoo" };
 
+// Muiden yhtiöiden pelaajavedot Kambin rinnalle. Joukkueet yhdistetään samalla aliaksella
+// (esim. EpicBetin "Vaasan Sport" ja Veikkauksen "Sport" sisältävät liiga.fi:n nimen "Sport").
+const MUUT_YHTIOT = ["Veikkaus", "EpicBet", "Coolbet"];
+const PELAAJAVETO_TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"];
+const VEIKKAUS_OSOITE = "https://vedot-icasino.veikkaus.fi/api/openbet/content/";
+const VEIKKAUS_LIIGA = 550;           // drilldownTagIds: Finland Liiga
+const EPICBET_OSOITE = "https://epicbet.com/s/core-proxy/public/";
+const EPICBET_LIIGA = 2419;           // leagueCategoryId: Liiga
+const EPICBET_ERA = 50;               // kertoimet enintään näin monelle markkinalle kerrallaan
+const COOLBET_MAX_IKA_H = 3;          // liitetyt Coolbet-kertoimet kelpaavat enintään 3 tuntia
+const COOLBET_AVAIN = "pelaajavedot_coolbet";
+const KUVAT_AVAIN = "pelaajavedot_kuvat";       // kerroinkuvat selaimen muistissa ilman tokenia
+// Sivun kerroinkuvat omaan tiedostoonsa: GitHub Actions kirjoittaa pelaajakertoimet.json:iin,
+// eikä kahden kirjoittajan commitit saa törmätä samassa tiedostossa
+const KUVAT_API_OSOITE = "https://api.github.com/repos/Jermosva/vetovihje/contents/pelaajakertoimet_selain.json";
+const KUVA_VALI_MIN = 30;
+const KUVA_SAILYTYS_PV = 60;
+
 // Vetotyypit valintalistaan: avain -> näytettävä nimi
 const VETOTYYPIT = {
   "maalit_1": "Maali 1+",
@@ -63,7 +81,7 @@ const OLETUS_VETOTYYPPI = "pisteet_1";
 const TYYPPIEN_NIMET = { "maalit": "Maali", "syotot": "Syöttö", "pisteet": "Piste" };
 
 const YHTIOT = ["Veikkaus", "Paf", "Unibet", "LeoVegas", "Expekt", "ComeOn",
-                "Betsson", "NordicBet", "Betsafe", "EpicBet", "Muu"];
+                "Betsson", "NordicBet", "Betsafe", "EpicBet", "Coolbet", "Muu"];
 const OLETUS_PANOS = 10;
 
 // Vedon tila -> merkki (samat kuin päävälilehdellä)
@@ -90,13 +108,22 @@ const pelaajaData = {
   kokoonpanotHaettu: null,  // milloin illan kokoonpanot haettiin liiga.fi:stä
   kambi: {},            // ottelun avain -> pelaajan nimi -> vetotyyppi -> {kerroin, markkina}
   kambiTila: "haetaan", // "haetaan" | "ok" | "virhe"
+  kambiHaettu: null,
+  // Muut yhtiöt: kertoimet = ottelun avain -> pelaajan nimi -> vetotyyppi -> {kerroin, markkina}
+  // ja = false, jos vedot ovat vain varsinaiselta peliajalta (silloin ei verrata suoraan)
+  muut: {
+    Veikkaus: { tila: "haetaan", kertoimet: {}, haettu: null, ja: true, virhe: null },
+    EpicBet: { tila: "haetaan", kertoimet: {}, haettu: null, ja: true, virhe: null },
+    Coolbet: { tila: "ei liitetty", kertoimet: {}, haettu: null, ja: true, virhe: null },
+  },
 };
 
 const pelaajaValinnat = {
   ottelu: "kaikki",
   vetotyyppi: OLETUS_VETOTYYPPI,
   vainNousijat: false,
-  jarjestys: "tn",        // "tn" = todennäköisin ensin, "kambi" = suurin ero Kambin kertoimeen
+  jarjestys: "tn",        // "tn" = todennäköisin, "kambi" = suurin ero Kambin kertoimeen, "value" = paras value
+  parasYhtio: "kaikki",   // "kaikki" tai "epic_cool" = vain ne, joissa EpicBet tai Coolbet on paras
   kaikki: { varma: false, iso: false },   // false = vihjelistoissa vain parhaat
   auki: new Set(),        // avatut ottelukortit (ottelun avain)
 };
@@ -436,6 +463,8 @@ async function lataaPelaajadata() {
       // Ei odoteta: sivu näkyy heti, ja ennusteet ja kertoimet päivittyvät, kun ne saapuvat
       paivitaKokoonpanot();
       paivitaKambi();
+      paivitaMuut();
+      naytaKirjanmerkki();
     } else {
       document.getElementById("pelaaja-ottelut").innerHTML = `<div class="viestikortti">${suojaa(
         latausviesti(ennusteet, "Pelaajaennusteita ei ole vielä julkaistu. Ne päivittyvät pelipäivinä."))}</div>`;
@@ -664,7 +693,11 @@ function luePelaajakertoimet(vetotarjoukset) {
 // järjestyksessä: sama nimi, samat nimen osat eri järjestyksessä ("Makinen Ilari"),
 // sama sukunimi ja etunimen alkukirjain ("Matt Caito" ~ "Matthew Caito").
 function pelaajanKertoimet(ottelu, pelaaja) {
-  const kertoimetOttelu = pelaajaData.kambi[ottelu.avain];
+  return etsiPelaajanKertoimet(pelaajaData.kambi[ottelu.avain], ottelu, pelaaja);
+}
+
+// Pelaajan kertoimet yhtiön ottelukohtaisesta kartasta (nimi -> vetotyyppi -> kerroin)
+function etsiPelaajanKertoimet(kertoimetOttelu, ottelu, pelaaja) {
   if (!kertoimetOttelu) return {};
   const nimi = vertailunimi(pelaaja.nimi);
   if (kertoimetOttelu[nimi]) return kertoimetOttelu[nimi];
@@ -696,13 +729,18 @@ function pelaajanKertoimet(ottelu, pelaaja) {
 // Paras tiedossa oleva kerroin: itse syötetty (esim. EpicBet) tai Kambin, kumpi suurempi.
 // Palauttaa {kerroin, lahde, markkina} tai null. markkina tulee aina Kambista.
 function pelaajanKerroin(ottelu, pelaaja, avain) {
+  // Paras kerroin kaikista yhtiöistä tai itse syötetty, kumpi suurempi. markkina = Kambin reilu tn.
   const kambi = pelaajanKertoimet(ottelu, pelaaja)[avain] || null;
-  const oma = lueKerroin(kertoimet[kerroinAvain(pelaaja.id, avain)] || "");
   const markkina = kambi ? kambi.markkina : null;
-  if (oma !== null && (!kambi || oma > kambi.kerroin)) {
+  let paras = null;
+  for (const k of kaikkiKertoimet(ottelu, pelaaja, avain)) {
+    if (!paras || k.kerroin > paras.kerroin) paras = k;
+  }
+  const oma = lueKerroin(kertoimet[kerroinAvain(pelaaja.id, avain)] || "");
+  if (oma !== null && (!paras || oma > paras.kerroin)) {
     return { kerroin: oma, lahde: "oma", markkina: markkina };
   }
-  return kambi ? { kerroin: kambi.kerroin, lahde: KAMBI_YHTIO, markkina: markkina } : null;
+  return paras ? { kerroin: paras.kerroin, lahde: paras.yhtio, markkina: markkina } : null;
 }
 
 // ---------- Markkinaan sidottu todennäköisyys (sama laskenta kuin pelaajamalli.py) ----------
@@ -761,9 +799,11 @@ async function paivitaKambi() {
       }
     }));
     pelaajaData.kambiTila = "ok";
+    pelaajaData.kambiHaettu = new Date().toISOString();
   } catch (virhe) {
     pelaajaData.kambiTila = "virhe";
   }
+  naytaYhtiot();
   naytaOttelut();
 }
 
@@ -808,7 +848,7 @@ function vihjeRivi(v) {
     ? ` <span class="nousija">▲ +${Math.round(v.pelaaja.nousija.nosto * 100)} %</span>` : "";
   const ristiriita = v.markkina !== null && v.malli - v.markkina > VIHJE_RISTIRIITA
     ? ` <span title="Malli on selvästi yhtiön arviota korkeammalla: tarkista kokoonpano ja uutiset">⚠</span>` : "";
-  const oma = v.lahde === "oma" ? ` <span class="merkinta">oma</span>` : "";
+  const oma = ` <span class="merkinta">${suojaa(v.lahde)}</span>`;          // kenen kerroin
   const markkina = v.markkina === null ? "" : ` · markkina ${tnTekstina(v.markkina)}`;
   return `
     <li class="vihjerivi" data-avain="${suojaa(v.ottelu.avain)}" data-id="${suojaa(v.pelaaja.id)}" data-tyyppi="${v.avain}">
@@ -862,7 +902,7 @@ function naytaVihjeet() {
 
   const vihjeet = laskeVihjeet();
   const rajat = VIHJE_TYYPIT.map(a => `${VETOTYYPIT[a]} ${Math.round(VARMA_RAJA[a] * 100)} %`).join(", ");
-  const yhteinen = `Kertoimet Unibetin, Pafin ja LeoVegasin syötteestä, tai itse syöttämäsi parempi kerroin (merkintä "oma").
+  const yhteinen = `Paras kerroin Unibetista (Kambi), Veikkauksesta, EpicBetistä tai Coolbetista, tai itse syöttämäsi parempi (merkintä "oma").
     Raja = pienin kannattava kerroin, malli = mallin todennäköisyys, markkina = yhtiön oma arvio ilman marginaalia.
     ⚠ = malli yli ${Math.round(VIHJE_RISTIRIITA * 100)} %-yks. markkinaa korkeammalla: tarkista kokoonpano ja uutiset.
     Paina vihjettä nähdäksesi pelaajan taulukossa.`;
@@ -1007,6 +1047,436 @@ function kytkeVihjeet() {
   });
 }
 
+// ---------- Muiden yhtiöiden kertoimet: Veikkaus, EpicBet ja Coolbet ----------
+// Kaikki kertoimet muodossa {kerroin, markkina}: markkina = yhtiön reilu tn (vain kaksipuolisissa
+// vedoissa, eli Kambi ja Coolbet). Yhden yhtiön virhe ei estä muita.
+
+async function haeJson(osoite, asetukset) {
+  const vastaus = await fetch(osoite, Object.assign({ cache: "no-store" }, asetukset || {}));
+  if (!vastaus.ok) throw new Error("HTTP " + vastaus.status);
+  return vastaus.json();
+}
+
+// Kuinka monta kerrointa yhtiöllä on (kaikki ottelut, pelaajat ja vetotyypit)
+function kertoimiaYhteensa(kartta) {
+  let n = 0;
+  for (const ottelu of Object.values(kartta || {})) {
+    for (const pelaaja of Object.values(ottelu || {})) n += Object.keys(pelaaja).length;
+  }
+  return n;
+}
+
+// Liigan ottelu, joka vastaa yhtiön ottelua (joukkueet ja alkamisaika ±3 h)
+function etsiLiigaOttelu(koti, vieras, alkaa) {
+  const aika = new Date(alkaa).getTime();
+  return (pelaajaData.ennusteet.ottelut || []).find(o =>
+    samaJoukkue(o.koti, koti) && samaJoukkue(o.vieras, vieras) &&
+    Math.abs(new Date(o.alkaa).getTime() - aika) < 3 * 3600 * 1000) || null;
+}
+
+// --- Veikkaus (avoin rajapinta, sama jäsennys kuin pelaajakertoimet.py) ---
+function veikkausVedot(markkinat) {
+  const tulos = {};
+  for (const m of markkinat || []) {
+    const koodi = m.groupCode || "";
+    const nimi = m.name || "";
+    if (koodi.endsWith("_1ST_PERIOD") || koodi.startsWith("GOALSCORER_")) continue;
+    for (const v of m.outcomes || []) {
+      const hinta = v.prices && v.prices[0] && Number(v.prices[0].decimal);
+      if (!hinta) continue;
+      let tyyppi, pelaaja, raja;
+      if (koodi === "PLAYER_TOTAL_POINTS_UNDEFINED" || koodi === "PLAYER_TOTAL_ASSISTS_UNDEFINED") {
+        // "<Pelaaja> Tehopisteet yhteensä (...)", vaihtoehdot "1+" ja "2+"
+        tyyppi = koodi === "PLAYER_TOTAL_POINTS_UNDEFINED" ? "pisteet" : "syotot";
+        pelaaja = nimi.split(tyyppi === "pisteet" ? " Tehopisteet" : " Syöttöpisteet")[0];
+        raja = (v.name || "").match(/^(\d)\+/);
+      } else if (koodi === "PLAYER_TOTAL_GOALS") {
+        // "Pelaaja 1+ maalia (sis. JA)", vaihtoehdon nimi = pelaaja
+        tyyppi = "maalit";
+        pelaaja = v.name || "";
+        raja = nimi.match(/(\d)\+/);
+      } else {
+        continue;
+      }
+      if (!raja || !pelaaja) continue;
+      const avain = tyyppi + "_" + raja[1];
+      if (!PELAAJAVETO_TYYPIT.includes(avain)) continue;
+      const n = vertailunimi(pelaaja);
+      (tulos[n] = tulos[n] || {})[avain] = { kerroin: hinta, markkina: null };
+    }
+  }
+  return tulos;
+}
+
+async function paivitaVeikkaus() {
+  const y = pelaajaData.muut.Veikkaus;
+  const lista = await haeJson(VEIKKAUS_OSOITE + "event-list?drilldownTagIds=" + VEIKKAUS_LIIGA +
+    "&eventSortsIncluded=MTCH&orderEventsBy=startTime&excludeExpiredMarkets=true" +
+    "&excludeResultedEvents=true&channel=I&lang=fi-FI");
+  const tapahtumat = (lista.data && lista.data.events) || [];
+  await Promise.all(tapahtumat.map(async t => {
+    const osat = (t.name || "").split(" - ");
+    const ottelu = osat.length === 2 ? etsiLiigaOttelu(osat[0], osat[1], t.startTime) : null;
+    if (!ottelu) return;
+    try {
+      const data = await haeJson(VEIKKAUS_OSOITE + "events-by-ids?eventIds=" + t.id +
+        "&includeChildMarkets=true&channel=I&lang=fi-FI");
+      const tapahtuma = data.data && data.data.events && data.data.events[0];
+      if (tapahtuma) y.kertoimet[ottelu.avain] = veikkausVedot(tapahtuma.markets);
+    } catch (virhe) {
+      console.warn("Veikkaus", t.name, virhe.message);
+    }
+  }));
+}
+
+// --- EpicBet (vain selaimessa: CORS sallii tämän sivun, palvelimelta Cloudflare estää) ---
+function epicbetOsoite(polku, syote) {
+  return EPICBET_OSOITE + polku + "?input=" + encodeURIComponent(JSON.stringify(syote));
+}
+
+// Ryhmän nimi ("Pelaajan Maalit" / "Pelaajan Pisteet" / "Pelaajan syötöt") + raja (0,5 = 1+)
+function epicbetVetotyyppi(ryhma, raja) {
+  const nimi = (ryhma || "").toLowerCase();
+  const tyyppi = nimi.startsWith("pelaajan maalit") ? "maalit"
+    : nimi.startsWith("pelaajan pisteet") ? "pisteet"
+    : nimi.startsWith("pelaajan syötöt") ? "syotot" : null;
+  if (!tyyppi) return null;
+  const avain = tyyppi + "_" + Math.round(Number(raja) + 0.5);
+  return PELAAJAVETO_TYYPIT.includes(avain) ? avain : null;
+}
+
+// Kertoimet markkinoille. Rajapinnan syötteeksi kokeillaan ensin pelkkää id-listaa.
+async function haeEpicbetKertoimet(idt) {
+  for (const syote of [idt, { marketIds: idt }]) {
+    try {
+      const data = await haeJson(epicbetOsoite("sport-odds/activeOdds.getPreMatchByMarketIds", syote));
+      const lista = data.result && data.result.data;
+      if (Array.isArray(lista)) return lista;
+    } catch (virhe) {
+      // kokeillaan seuraavaa syötemuotoa
+    }
+  }
+  throw new Error("kertoimien haku epäonnistui");
+}
+
+async function paivitaEpicBet() {
+  const y = pelaajaData.muut.EpicBet;
+  const lista = await haeJson(epicbetOsoite("sport-base/match.getFoByLeague", {
+    country: "FI", hasStream: false, isBetaEnabled: false, language: "fi",
+    leagueCategoryId: EPICBET_LIIGA, limit: 11, period: "all",       // limit oltava tasan 11
+  }));
+  const ottelut = (lista.result && lista.result.data && lista.result.data.matches) || [];
+  for (const m of ottelut) {
+    const ottelu = etsiLiigaOttelu(m.homeTeamName, m.awayTeamName, m.startDate);
+    if (!ottelu || !m.hasPlayersMarkets) continue;
+    try {
+      const data = await haeJson(epicbetOsoite("sport-base/match.getSidebets",
+        { country: "FI", language: "fi", marketType: "players", matchId: m.id }));
+      const markkinat = [];
+      for (const ryhma of (data.result && data.result.data && data.result.data.marketGroups) || []) {
+        if (/varsinai/i.test(ryhma.name || "")) y.ja = false;     // vain varsinainen peliaika
+        for (const mk of ryhma.markets || []) {
+          const avain = epicbetVetotyyppi(ryhma.name, mk.line);
+          if (!avain || !mk.playerName || !mk.outcomes || !mk.outcomes[0]) continue;
+          markkinat.push({ markkina: mk.id, vaihtoehto: String(mk.outcomes[0].id),
+                           nimi: vertailunimi(mk.playerName), avain: avain });
+        }
+      }
+      const hinnat = {};
+      for (let i = 0; i < markkinat.length; i += EPICBET_ERA) {
+        const rivit = await haeEpicbetKertoimet(markkinat.slice(i, i + EPICBET_ERA).map(x => x.markkina));
+        for (const r of rivit) {
+          if (r.status === "open" && Number(r.value) > 1) hinnat[String(r.outcomeId)] = Number(r.value);
+        }
+      }
+      const tulos = {};
+      for (const mk of markkinat) {
+        if (!hinnat[mk.vaihtoehto]) continue;
+        (tulos[mk.nimi] = tulos[mk.nimi] || {})[mk.avain] = { kerroin: hinnat[mk.vaihtoehto], markkina: null };
+      }
+      y.kertoimet[ottelu.avain] = tulos;
+    } catch (virhe) {
+      console.warn("EpicBet", m.homeTeamName, m.awayTeamName, virhe.message);
+    }
+  }
+}
+
+// --- Coolbet (kirjanmerkki coolbet.com:ssa -> leikepöytä -> liitetään tänne) ---
+// Kaksipuolisesta (yli + alle) parista reilu tn potenssimenetelmällä kuten Kambissa
+function potenssiReilu(yli, alle) {
+  if (!(yli > 1) || !(alle > 1)) return null;
+  let a = 0.5, b = 3;
+  for (let i = 0; i < 60; i++) {
+    const k = (a + b) / 2;
+    if ((1 / yli) ** k + (1 / alle) ** k > 1) a = k; else b = k;
+  }
+  const k = (a + b) / 2;
+  return (1 / yli) ** k / ((1 / yli) ** k + (1 / alle) ** k);
+}
+
+// Tarkistaa liitetyn tekstin ja ottaa kertoimet käyttöön. Palauttaa liitettyjen pelaajien määrän.
+function kaytaCoolbet(teksti) {
+  let data;
+  try {
+    data = JSON.parse(teksti);
+  } catch (virhe) {
+    throw new Error("Teksti ei ole kirjanmerkin tulosta (ei JSONia).");
+  }
+  if (!data || data.yhtio !== "Coolbet" || !Array.isArray(data.ottelut)) {
+    throw new Error("Teksti ei ole Coolbet-kirjanmerkin tulosta.");
+  }
+  const ika = (Date.now() - new Date(data.haettu).getTime()) / 3600000;
+  if (!(ika <= COOLBET_MAX_IKA_H)) {
+    throw new Error("Kertoimet ovat yli " + COOLBET_MAX_IKA_H + " tuntia vanhoja. Hae uudet kirjanmerkillä.");
+  }
+  const y = pelaajaData.muut.Coolbet;
+  y.kertoimet = {};
+  let pelaajia = 0;
+  for (const o of data.ottelut) {
+    const ottelu = etsiLiigaOttelu(o.koti, o.vieras, o.alkaa);
+    if (!ottelu) continue;
+    const tulos = {};
+    for (const p of o.pelaajat || []) {
+      if (!PELAAJAVETO_TYYPIT.includes(p.tyyppi) || !(Number(p.yli) > 1)) continue;
+      const n = vertailunimi(p.nimi);
+      (tulos[n] = tulos[n] || {})[p.tyyppi] = { kerroin: Number(p.yli), markkina: potenssiReilu(Number(p.yli), Number(p.alle)) };
+    }
+    pelaajia += Object.keys(tulos).length;
+    y.kertoimet[ottelu.avain] = tulos;
+  }
+  y.tila = "ok";
+  y.haettu = data.haettu;
+  return pelaajia;
+}
+
+// Kaikkien yhtiöiden kertoimet pelaajalle ja vetotyypille: [{yhtio, kerroin, markkina}]
+function kaikkiKertoimet(ottelu, pelaaja, avain) {
+  const lista = [];
+  const kambi = pelaajanKertoimet(ottelu, pelaaja)[avain];
+  if (kambi) lista.push({ yhtio: KAMBI_YHTIO, kerroin: kambi.kerroin, markkina: kambi.markkina });
+  for (const yhtio of MUUT_YHTIOT) {
+    const y = pelaajaData.muut[yhtio];
+    if (y.ja === false) continue;            // vain varsinaiselta peliajalta: ei verrata suoraan
+    const k = etsiPelaajanKertoimet(y.kertoimet[ottelu.avain], ottelu, pelaaja)[avain];
+    if (k) lista.push({ yhtio: yhtio, kerroin: k.kerroin, markkina: k.markkina });
+  }
+  return lista;
+}
+
+// Hakee Veikkauksen ja EpicBetin, lukee muistista liitetyn Coolbetin ja piirtää uudelleen
+async function paivitaMuut() {
+  const liitetty = lueMuisti(COOLBET_AVAIN);
+  if (liitetty) {
+    try {
+      kaytaCoolbet(liitetty);
+    } catch (virhe) {
+      pelaajaData.muut.Coolbet.tila = "vanha";
+    }
+  }
+  await Promise.all([["Veikkaus", paivitaVeikkaus], ["EpicBet", paivitaEpicBet]].map(async ([yhtio, haku]) => {
+    const y = pelaajaData.muut[yhtio];
+    try {
+      await haku();
+      y.tila = "ok";
+      y.haettu = new Date().toISOString();
+    } catch (virhe) {
+      y.tila = "virhe";
+      y.virhe = virhe.message;
+      console.warn(yhtio, virhe.message);
+    }
+  }));
+  naytaYhtiot();
+  naytaOttelut();
+}
+
+// ---------- Näkymä: yhtiöiden tila, Coolbet-liitos ja kerroinkuvat ----------
+
+function yhtionTila(nimi, y, maara) {
+  if (y.tila === "haetaan") return `${nimi}: haetaan...`;
+  if (y.tila === "virhe") return `${nimi}: <span class="miinus">ei saatu (${suojaa(y.virhe || "virhe")})</span>`;
+  if (y.tila === "ei liitetty") return `${nimi}: ei liitetty`;
+  if (y.tila === "vanha") return `${nimi}: liitetyt kertoimet vanhentuneet`;
+  const ja = y.ja === false ? " · vain varsinainen peliaika, ei vertailla" : "";
+  return `${nimi}: ${maara} kerrointa${y.haettu ? ", haettu " + kelloSuomeksi(y.haettu) : ""}${ja}`;
+}
+
+function naytaYhtiot() {
+  const kohde = document.getElementById("pelaaja-yhtiot");
+  if (!kohde || !pelaajaData.ennusteet) return;
+  const kambi = { tila: pelaajaData.kambiTila === "virhe" ? "virhe" : pelaajaData.kambiTila === "haetaan" ? "haetaan" : "ok",
+                  haettu: pelaajaData.kambiHaettu };
+  const tilat = [yhtionTila(KAMBI_YHTIO, kambi, kertoimiaYhteensa(pelaajaData.kambi))]
+    .concat(MUUT_YHTIOT.map(n => yhtionTila(n, pelaajaData.muut[n], kertoimiaYhteensa(pelaajaData.muut[n].kertoimet))));
+  kohde.innerHTML = `
+    <div class="peli-kortti yhtiokortti">
+      <h2>Kertoimet</h2>
+      <div class="yhtio-tilat">${tilat.map(t => `<div>${t}</div>`).join("")}</div>
+      <details class="ohje">
+        <summary>Liitä Coolbet-kertoimet</summary>
+        <div>
+          <textarea id="coolbet-liitos" rows="3" placeholder="Liitä tähän Coolbet-kirjanmerkin kopioima teksti"></textarea>
+          <button type="button" class="pieni-nappi" id="coolbet-liita">Liitä</button>
+          <span class="lomakeviesti" id="coolbet-viesti"></span>
+        </div>
+      </details>
+      <button type="button" class="pieni-nappi" id="tallenna-kuva">Tallenna kerroinkuva</button>
+      <span class="lomakeviesti" id="kuva-viesti"></span>
+      ${ohje(`Sivu hakee Unibetin (Kambi), Veikkauksen ja EpicBetin kertoimet itse. Coolbet estää haun tältä
+        sivulta, joten sen kertoimet haetaan kirjanmerkillä coolbet.com:ssa ja liitetään tähän (ohje sivun lopussa).
+        Liigan pelaajavedot ilmestyvät yhtiöille vasta ottelupäivänä. Kerroinkuva tallentaa EpicBetin ja Coolbetin
+        kertoimet yhdessä saman hetken Kambi-kertoimien kanssa, jotta hintaero voidaan mitata (tallentuu myös
+        aina, kun tallennat vedon).`)}
+    </div>`;
+}
+
+function kytkeYhtiot() {
+  const kohde = document.getElementById("pelaaja-yhtiot");
+  kohde.addEventListener("click", async tapahtuma => {
+    if (tapahtuma.target.id === "coolbet-liita") {
+      const teksti = document.getElementById("coolbet-liitos").value.trim();
+      const viesti = document.getElementById("coolbet-viesti");
+      try {
+        const pelaajia = kaytaCoolbet(teksti);
+        kirjoitaMuisti(COOLBET_AVAIN, teksti);
+        naytaYhtiot();
+        naytaOttelut();
+        document.getElementById("coolbet-viesti").textContent = "Liitetty " + pelaajia + " pelaajaa.";
+      } catch (virhe) {
+        viesti.className = "lomakeviesti miinus";
+        viesti.textContent = virhe.message;
+      }
+    } else if (tapahtuma.target.id === "tallenna-kuva") {
+      const viesti = document.getElementById("kuva-viesti");
+      viesti.textContent = "Tallennetaan...";
+      try {
+        viesti.textContent = await tallennaKerroinkuvat((pelaajaData.ennusteet.ottelut || []).map(o => o.avain));
+      } catch (virhe) {
+        viesti.textContent = "Tallennus epäonnistui: " + virhe.message;
+      }
+    }
+  });
+}
+
+// Kirjanmerkin asennus: linkki rakennetaan coolbet_kirjanmerkki.js-tiedostosta (yksi lähde)
+async function naytaKirjanmerkki() {
+  const kohde = document.getElementById("pelaaja-kirjanmerkki");
+  if (!kohde) return;
+  let linkki = `<p class="selite">Kirjanmerkin lataus epäonnistui.</p>`;
+  try {
+    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=1", { cache: "no-store" });
+    if (vastaus.ok) {
+      const koodi = await vastaus.text();
+      linkki = `<a class="kirjanmerkki" href="javascript:${encodeURIComponent(koodi)}"
+        title="Raahaa kirjanmerkkipalkkiin">Coolbet → Vetovihje</a>`;
+    }
+  } catch (virhe) {
+    // linkki jää virheilmoitukseksi
+  }
+  kohde.innerHTML = `
+    <details class="peli-kortti avattava-ohje">
+      <summary>Asenna Coolbet-kirjanmerkki</summary>
+      <ol class="selite">
+        <li>Raahaa alla oleva linkki selaimen kirjanmerkkipalkkiin.</li>
+        <li>Avaa www.coolbet.com ja paina kirjanmerkkiä: Liigan pelaajavetojen kertoimet kopioituvat leikepöydälle.</li>
+        <li>Palaa Vetovihjeeseen ja liitä teksti kohtaan "Liitä Coolbet-kertoimet".</li>
+      </ol>
+      ${linkki}
+    </details>`;
+}
+
+// --- Kerroinkuvat: EpicBet / Coolbet + samalla hetkellä haettu Kambi ---
+function teeKerroinkuvat(avaimet) {
+  const aika = new Date().toISOString();
+  const kuvat = [];
+  for (const avain of avaimet) {
+    const ottelu = etsiOttelu(avain);
+    if (!ottelu) continue;
+    const kambi = {};
+    for (const p of ottelu.pelaajat || []) {
+      const k = pelaajanKertoimet(ottelu, p);
+      if (Object.keys(k).length) {
+        kambi[p.id] = Object.fromEntries(Object.entries(k).map(([t, v]) => [t, [v.kerroin, v.markkina]]));
+      }
+    }
+    for (const yhtio of ["EpicBet", "Coolbet"]) {
+      const y = pelaajaData.muut[yhtio];
+      const kertoimetPelaajat = {};
+      for (const p of ottelu.pelaajat || []) {
+        const k = etsiPelaajanKertoimet(y.kertoimet[avain], ottelu, p);
+        if (Object.keys(k).length) {
+          kertoimetPelaajat[p.id] = Object.fromEntries(Object.entries(k).map(([t, v]) => [t, [v.kerroin, v.markkina]]));
+        }
+      }
+      if (Object.keys(kertoimetPelaajat).length) {
+        kuvat.push({ avain, kuva: { aika, yhtio, ja: y.ja !== false, kertoimet: kertoimetPelaajat, kambi } });
+      }
+    }
+  }
+  return kuvat;
+}
+
+// Lisää kuvat (enintään yksi / ottelu / yhtiö / 30 min) ja poistaa yli 60 päivää vanhat
+function lisaaKuviin(kaikki, uudet) {
+  const nyt = Date.now();
+  let lisatty = 0;
+  for (const { avain, kuva } of uudet) {
+    const lista = kaikki[avain] = kaikki[avain] || [];
+    const viimeisin = Math.max(-Infinity, ...lista.filter(k => k.yhtio === kuva.yhtio).map(k => new Date(k.aika).getTime()));
+    if (nyt - viimeisin < KUVA_VALI_MIN * 60000) continue;
+    lista.push(kuva);
+    lisatty += 1;
+  }
+  for (const avain of Object.keys(kaikki)) {
+    kaikki[avain] = kaikki[avain].filter(k => nyt - new Date(k.aika).getTime() < KUVA_SAILYTYS_PV * 86400000);
+    if (!kaikki[avain].length) delete kaikki[avain];
+  }
+  return lisatty;
+}
+
+// Yksi ottelu per rivi, kuten Pythonin tallentamissa tiedostoissa
+function kuvatTekstiksi(kuvat) {
+  return "{\n" + Object.keys(kuvat).sort().map(a => JSON.stringify(a) + ": " + JSON.stringify(kuvat[a])).join(",\n") + "\n}\n";
+}
+
+async function tallennaKerroinkuvat(avaimet) {
+  const uudet = teeKerroinkuvat(avaimet);
+  if (!uudet.length) return "Ei EpicBetin tai Coolbetin kertoimia tallennettavaksi.";
+  if (!lueToken()) {
+    let kuvat = {};
+    try { kuvat = JSON.parse(lueMuisti(KUVAT_AVAIN) || "{}"); } catch (virhe) { kuvat = {}; }
+    const lisatty = lisaaKuviin(kuvat, uudet);
+    kirjoitaMuisti(KUVAT_AVAIN, JSON.stringify(kuvat));
+    return `Tallennettu ${lisatty} kuvaa selaimen muistiin (ei GitHub-tokenia).`;
+  }
+  let lisatty = 0;
+  for (let yritys = 1; yritys <= 2; yritys++) {
+    const vastaus = await fetch(KUVAT_API_OSOITE + "?ref=main", { headers: apiOtsakkeet(), cache: "no-store" });
+    let kuvat = {};
+    let sha = null;
+    if (vastaus.ok) {
+      const tiedosto = await vastaus.json();
+      if (tiedosto.encoding !== "base64" && tiedosto.size > 0) throw new Error("kuvatiedosto on liian suuri API:lle");
+      sha = tiedosto.sha;
+      const teksti = base64Tekstiksi(tiedosto.content || "").trim();
+      kuvat = teksti ? JSON.parse(teksti) : {};
+    } else if (vastaus.status !== 404) {
+      throw apiVirhe(vastaus.status);
+    }
+    lisatty = lisaaKuviin(kuvat, uudet);
+    if (!lisatty) return "Kuvat on jo tallennettu alle 30 minuuttia sitten.";
+    const runko = { message: "Kerroinkuva: " + lisatty + " kpl", content: tekstiBase64(kuvatTekstiksi(kuvat)), branch: "main" };
+    if (sha) runko.sha = sha;
+    const tallennus = await fetch(KUVAT_API_OSOITE, {
+      method: "PUT",
+      headers: Object.assign({ "Content-Type": "application/json" }, apiOtsakkeet()),
+      body: JSON.stringify(runko),
+    });
+    if (tallennus.ok) return `Tallennettu ${lisatty} kerroinkuvaa GitHubiin.`;
+    if (!((tallennus.status === 409 || tallennus.status === 422) && yritys === 1)) throw apiVirhe(tallennus.status);
+  }
+  return "Tallennus epäonnistui.";
+}
+
 // ---------- GitHub API ----------
 
 function apiOtsakkeet() {
@@ -1124,6 +1594,13 @@ function naytaSuodattimet() {
       <select id="valitse-jarjestys">
         <option value="tn"${pelaajaValinnat.jarjestys === "tn" ? " selected" : ""}>Todennäköisin ensin</option>
         <option value="kambi"${pelaajaValinnat.jarjestys === "kambi" ? " selected" : ""}>Suurin ero Kambin kertoimeen</option>
+        <option value="value"${pelaajaValinnat.jarjestys === "value" ? " selected" : ""}>Paras value</option>
+      </select>
+    </label>
+    <label>Paras kerroin
+      <select id="valitse-paras">
+        <option value="kaikki"${pelaajaValinnat.parasYhtio === "kaikki" ? " selected" : ""}>Kaikki</option>
+        <option value="epic_cool"${pelaajaValinnat.parasYhtio === "epic_cool" ? " selected" : ""}>EpicBet tai Coolbet</option>
       </select>
     </label>
     <label class="valintaruutu">
@@ -1147,6 +1624,7 @@ function naytaSuodattimet() {
     else if (kohde.id === "valitse-vetotyyppi") pelaajaValinnat.vetotyyppi = kohde.value;
     else if (kohde.id === "vain-nousijat") pelaajaValinnat.vainNousijat = kohde.checked;
     else if (kohde.id === "valitse-jarjestys") pelaajaValinnat.jarjestys = kohde.value;
+    else if (kohde.id === "valitse-paras") pelaajaValinnat.parasYhtio = kohde.value;
     else return;
     naytaOttelut();
   });
@@ -1189,18 +1667,22 @@ function pelaajaRivi(ottelu, pelaaja) {
   const pelattu = onPelattu(pelaaja.id, vetotyyppi)
     ? ` <span class="pelattu" title="Tästä on jo tallennettu veto">pelattu</span>` : "";
 
-  // Oma syötetty kerroin ensin, muuten Kambin (Unibet/Paf/LeoVegas) kerroin
+  // Yhtiöiden kertoimet omiin sarakkeisiinsa, paras korostettuna. Kerroinkenttään oma
+  // syötetty kerroin, muuten paras yhtiön kerroin (ja tallennuslomakkeeseen sen yhtiö).
   const omaKerroin = kertoimet[kerroinAvain(pelaaja.id, vetotyyppi)];
-  const kambi = pelaajanKertoimet(ottelu, pelaaja)[vetotyyppi];
-  const kambista = !omaKerroin && Boolean(kambi);
-  const kerroinTeksti = omaKerroin || (kambi ? desimaali(kambi.kerroin, 2) : "");
-  // Unibetin kerroin näkyy aina vertailuna, vaikka olisi syöttänyt oman (esim. EpicBet)
-  const kambiTieto = kambi
-    ? `<div class="kambi-tieto">${KAMBI_YHTIO} ${desimaali(kambi.kerroin, 2)}${kambi.markkina !== null ? " · markkina " + tnTekstina(kambi.markkina) : ""}</div>`
-    : "";
+  const kaikki = kaikkiKertoimet(ottelu, pelaaja, vetotyyppi);
+  const parasYhtio = kaikki.reduce((p, k) => (!p || k.kerroin > p.kerroin ? k : p), null);
+  const yhtioSolut = [KAMBI_YHTIO].concat(MUUT_YHTIOT).map(yhtio => {
+    const k = kaikki.find(x => x.yhtio === yhtio);
+    const paras = k && parasYhtio && parasYhtio.yhtio === yhtio && kaikki.length > 1;
+    return `<td class="valittu${paras ? " paras" : ""}">${k ? desimaali(k.kerroin, 2) : "–"}</td>`;
+  }).join("");
+  const kerroinTeksti = omaKerroin || (parasYhtio ? desimaali(parasYhtio.kerroin, 2) : "");
+  const lahde = !omaKerroin && parasYhtio ? parasYhtio.yhtio : "";
+  const kambiTieto = lahde ? `<div class="kambi-tieto">${suojaa(lahde)}</div>` : "";
 
   return `
-    <tr data-avain="${suojaa(ottelu.avain)}" data-id="${suojaa(pelaaja.id)}"${kambista ? ' data-lahde="kambi"' : ""}>
+    <tr data-avain="${suojaa(ottelu.avain)}" data-id="${suojaa(pelaaja.id)}"${lahde ? ` data-lahde="${suojaa(lahde)}"` : ""}>
       <td class="nimi">${suojaa(pelaaja.nimi)}${nousija}${pelattu}</td>
       <td>${suojaa(pelaaja.joukkue)}</td>
       <td>${suojaa(pelaaja.pp)}</td>
@@ -1213,6 +1695,7 @@ function pelaajaRivi(ottelu, pelaaja) {
       <td class="valittu">${tnTekstina(tn)}<div class="kambi-tieto">${valittu.sidottu
         ? "malli " + tnTekstina(valittu.malli) : "vain malli"}</div></td>
       <td class="valittu">${rajakerroinTekstina(tn)}</td>
+      ${yhtioSolut}
       <td class="valittu"><input class="kerroin-syotto" type="text" inputmode="decimal"
         autocomplete="off" placeholder="kerroin" value="${suojaa(kerroinTeksti)}">${kambiTieto}</td>
       <td class="valittu value-solu"></td>
@@ -1227,6 +1710,10 @@ function jarjestysArvo(ottelu, pelaaja, vetotyyppi) {
   const t = pelaajanTn(ottelu, pelaaja, vetotyyppi);
   if (pelaajaValinnat.jarjestys === "kambi") {
     return t.kambi && typeof t.tn === "number" ? t.tn * t.kambi.kerroin - 1 : -9;
+  }
+  if (pelaajaValinnat.jarjestys === "value") {
+    const paras = pelaajanKerroin(ottelu, pelaaja, vetotyyppi);
+    return paras && typeof t.tn === "number" ? t.tn * paras.kerroin - 1 : -9;
   }
   return t.tn || 0;
 }
@@ -1253,6 +1740,12 @@ function naytaOttelut() {
     } else {
       // Suodatetaan nousijat ja järjestetään todennäköisin ensin
       let pelaajat = (ottelu.pelaajat || []).filter(p => !pelaajaValinnat.vainNousijat || p.nousija);
+      if (pelaajaValinnat.parasYhtio === "epic_cool") {
+        pelaajat = pelaajat.filter(p => {
+          const paras = pelaajanKerroin(ottelu, p, vetotyyppi);
+          return paras && (paras.lahde === "EpicBet" || paras.lahde === "Coolbet");
+        });
+      }
       pelaajat = pelaajat.slice().sort((a, b) => jarjestysArvo(ottelu, b, vetotyyppi) - jarjestysArvo(ottelu, a, vetotyyppi));
 
       if (pelaajat.length === 0) {
@@ -1270,6 +1763,8 @@ function naytaOttelut() {
                   <th>Kausi O/M/S/P</th><th>Viime ${suojaa(viimePelit)} M+S</th>
                   <th>Maali 1+</th><th>Raja</th><th>Syöttö 1+</th><th>Raja</th><th>Piste 1+</th><th>Raja</th>
                   <th class="valittu">${tyypinNimi}</th><th class="valittu">Raja</th>
+                  <th class="valittu">Unibet</th><th class="valittu">Veikkaus</th>
+                  <th class="valittu">EpicBet</th><th class="valittu">Coolbet</th>
                   <th class="valittu">Kerroin</th><th class="valittu">Value</th><th></th>
                 </tr>
               </thead>
@@ -1290,11 +1785,15 @@ function naytaOttelut() {
     const auki = pelaajaValinnat.ottelu === ottelu.avain || pelaajaValinnat.auki.has(ottelu.avain);
     const maara = ottelu.kokoonpano ? (ottelu.pelaajat || []).length + " pelaajaa" : "ei kokoonpanoa";
     const vihjeTeksti = vihjeita[ottelu.avain] ? ` · <span class="plus">${vihjeita[ottelu.avain]} vihjettä</span>` : "";
+    // Yhtiöt julkaisevat Liigan pelaajavedot vasta ottelupäivänä
+    const vetoja = Object.keys(pelaajaData.kambi[ottelu.avain] || {}).length +
+      MUUT_YHTIOT.reduce((n, y) => n + Object.keys(pelaajaData.muut[y].kertoimet[ottelu.avain] || {}).length, 0);
+    const tulevat = pelaajaData.kambiTila !== "haetaan" && vetoja === 0 ? " · pelaajavedot tulevat ottelupäivänä" : "";
     html += `
       <details class="peli-kortti ottelukortti" data-avain="${suojaa(ottelu.avain)}"${auki ? " open" : ""}>
         <summary>
           <span class="peli-nimi">${suojaa(ottelunNimi(ottelu))}${alkanut}</span>
-          <span class="peli-info">${maara}${vihjeTeksti}</span>
+          <span class="peli-info">${maara}${vihjeTeksti}${tulevat}</span>
         </summary>
         ${odotetut}
         ${sisalto}
@@ -1367,7 +1866,8 @@ function avaaTallennuslomake(rivi) {
   }
 
   // Kambin kerroin -> Unibet oletuksena, muuten viimeksi käytetty yhtiö
-  const viimeYhtio = rivi.dataset.lahde === "kambi" ? KAMBI_YHTIO : (lueMuisti(YHTIO_AVAIN) || YHTIOT[0]);
+  // Parhaan kertoimen yhtiö valmiiksi, muuten viimeksi käytetty
+  const viimeYhtio = YHTIOT.includes(rivi.dataset.lahde) ? rivi.dataset.lahde : (lueMuisti(YHTIO_AVAIN) || YHTIOT[0]);
   let vaihtoehdot = "";
   for (const yhtio of YHTIOT) {
     vaihtoehdot += `<option${yhtio === viimeYhtio ? " selected" : ""}>${yhtio}</option>`;
@@ -1376,7 +1876,7 @@ function avaaTallennuslomake(rivi) {
   const lomakerivi = document.createElement("tr");
   lomakerivi.className = "lomakerivi";
   lomakerivi.innerHTML = `
-    <td colspan="17">
+    <td colspan="21">
       <form class="tallennuslomake">
         <label>Yhtiö <select name="yhtio">${vaihtoehdot}</select></label>
         <label>Panos <input name="panos" type="text" inputmode="decimal" value="${OLETUS_PANOS}"></label>
@@ -1427,8 +1927,9 @@ async function tallennaLomake(lomake) {
   const veto = rakennaVeto(pelaajaData.ennusteet, ottelu, pelaaja,
     pelaajaValinnat.vetotyyppi, kerroin, yhtio, panos);
 
-  // Ilman tokenia näytetään veto kopioitavaksi
+  // Ilman tokenia näytetään veto kopioitavaksi (kerroinkuva jää selaimen muistiin)
   if (!lueToken()) {
+    tallennaKerroinkuvat([ottelu.avain]).catch(() => {});
     naytaKopioitava(lomakerivi.querySelector("td"), veto);
     return;
   }
@@ -1443,6 +1944,8 @@ async function tallennaLomake(lomake) {
       veto.raja + "+ @ " + veto.kerroin;
     pelaajaData.vedot = await muokkaaVetoja(lista => lista.concat([veto]), viestiGithubiin);
     pelaajaData.vedotLadattu = true;
+    // Kerroinkuva samalla (EpicBet / Coolbet + Kambi samalta hetkeltä). Virhe ei haittaa vetoa.
+    tallennaKerroinkuvat([ottelu.avain]).catch(virhe => console.warn("Kerroinkuva", virhe.message));
     // Piirretään heti uudelleen: raw-osoite voi näyttää vanhaa listaa vielä minuutteja
     naytaOttelut();
     naytaPelaajasaldo(false);
@@ -1886,6 +2389,7 @@ function naytaValilehti() {
 if (typeof document !== "undefined") {
   kytkeOttelutapahtumat();
   kytkeVihjeet();
+  kytkeYhtiot();
   kytkeAsetukset();
   window.addEventListener("hashchange", naytaValilehti);
   naytaValilehti();

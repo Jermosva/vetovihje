@@ -68,7 +68,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           # Lisätään vain olemassa olevat tiedostot: puuttuva tiedosto kaataisi koko git addin
-          for f in kirjanpito.json varjo.json liiga_maalivahdit.json liiga_pelaajat.json liiga_pelitilastot.json pelaajaennusteet.json pelaajavarjo.json pelaajavedot_tulokset.json; do
+          for f in kirjanpito.json varjo.json liiga_maalivahdit.json liiga_pelaajat.json liiga_pelitilastot.json pelaajaennusteet.json pelaajavarjo.json pelaajavedot_tulokset.json pelaajakertoimet.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git commit -m "Automaattinen päivitys" || echo "Ei muutoksia"
