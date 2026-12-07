@@ -23501,11 +23501,12 @@
     ],
     "pvm": "2026-12-05",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.4446,
     "clv": -2.2,
-    "clv_aika": "2026-12-06T10:45:49.261221+00:00"
+    "clv_aika": "2026-12-06T10:45:49.261221+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -23527,11 +23528,12 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.4732,
     "clv": 1.7,
-    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -23553,11 +23555,12 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.3096,
     "clv": 0.6,
-    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -23579,11 +23582,12 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.5534,
     "clv": 0.2,
-    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00",
+    "voitto": 8.1
   },
   {
     "sarja": "NHL",
@@ -23605,11 +23609,12 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.3167,
     "clv": -5.6,
-    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -23631,11 +23636,12 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.2155,
     "clv": -2.8,
-    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -23657,11 +23663,12 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.2972,
     "clv": -6.4,
-    "clv_aika": "2026-12-06T20:45:52.597944+00:00"
+    "clv_aika": "2026-12-06T20:45:52.597944+00:00",
+    "voitto": 21.5
   },
   {
     "sarja": "NHL",
@@ -23683,8 +23690,9 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 8.2
   },
   {
     "sarja": "NHL",
@@ -23706,8 +23714,9 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 16.9
   },
   {
     "sarja": "NHL",
@@ -23729,8 +23738,9 @@
     ],
     "pvm": "2026-12-06",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -23751,6 +23761,147 @@
       3.18
     ],
     "pvm": "2026-12-06",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10,
+    "reilu_nyt": 0.5913,
+    "clv": 2.3,
+    "clv_aika": "2026-12-07T10:46:23.426219+00:00"
+  },
+  {
+    "sarja": "NHL",
+    "id": "ff0a8c2b49b00276753ddd05aeb56f7e",
+    "alkaa": "2026-12-08T00:10:00Z",
+    "ottelu": "Tampa Bay Lightning - Columbus Blue Jackets",
+    "tyyppi": "1X2",
+    "valinta": "Tampa Bay Lightning",
+    "kerroin": 2.11,
+    "yhtio": "1xBet",
+    "value": 0.9,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4673,
+    "malli_tn": 0.5228,
+    "esto": null,
+    "odotetut": [
+      3.52,
+      2.51
+    ],
+    "pvm": "2026-12-07",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "ff0a8c2b49b00276753ddd05aeb56f7e",
+    "alkaa": "2026-12-08T00:10:00Z",
+    "ottelu": "Tampa Bay Lightning - Columbus Blue Jackets",
+    "tyyppi": "Voittaja",
+    "valinta": "Tampa Bay Lightning",
+    "kerroin": 1.67,
+    "yhtio": "William Hill",
+    "value": 0.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.5848,
+    "malli_tn": 0.6607,
+    "esto": null,
+    "odotetut": [
+      3.52,
+      2.51
+    ],
+    "pvm": "2026-12-07",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "9d93c623423eec36efdac5ce24a6d018",
+    "alkaa": "2026-12-08T00:10:00Z",
+    "ottelu": "New York Rangers - New Jersey Devils",
+    "tyyppi": "Voittaja",
+    "valinta": "New York Rangers",
+    "kerroin": 2.32,
+    "yhtio": "Veikkaus (FI)",
+    "value": 3.6,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4067,
+    "malli_tn": 0.605,
+    "esto": null,
+    "odotetut": [
+      3.14,
+      2.51
+    ],
+    "pvm": "2026-12-07",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "9d93c623423eec36efdac5ce24a6d018",
+    "alkaa": "2026-12-08T00:10:00Z",
+    "ottelu": "New York Rangers - New Jersey Devils",
+    "tyyppi": "1X2",
+    "valinta": "New York Rangers",
+    "kerroin": 3.1,
+    "yhtio": "1xBet",
+    "value": 5.5,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3095,
+    "malli_tn": 0.4641,
+    "esto": null,
+    "odotetut": [
+      3.14,
+      2.51
+    ],
+    "pvm": "2026-12-07",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "573d9b8ae3e2f618032243b97266ea81",
+    "alkaa": "2026-12-08T02:10:00Z",
+    "ottelu": "Vancouver Canucks - Washington Capitals",
+    "tyyppi": "1X2",
+    "valinta": "Vancouver Canucks",
+    "kerroin": 5.0,
+    "yhtio": "Unibet (FI)",
+    "value": 2.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.1948,
+    "malli_tn": 0.2432,
+    "esto": null,
+    "odotetut": [
+      2.82,
+      3.91
+    ],
+    "pvm": "2026-12-07",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "573d9b8ae3e2f618032243b97266ea81",
+    "alkaa": "2026-12-08T02:10:00Z",
+    "ottelu": "Vancouver Canucks - Washington Capitals",
+    "tyyppi": "Voittaja",
+    "valinta": "Washington Capitals",
+    "kerroin": 1.36,
+    "yhtio": "888sport",
+    "value": 0.7,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.7402,
+    "malli_tn": 0.6631,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      2.82,
+      3.91
+    ],
+    "pvm": "2026-12-07",
     "panos": 10,
     "tila": "avoin",
     "versio": 10
