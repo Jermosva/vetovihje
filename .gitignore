@@ -16,3 +16,10 @@ vanha_tarkista_tulokset.py
 
 # Kerrointestien raakavastaukset (testaa_oddspapi.py, testaa_oddsapiio.py)
 testidata/
+
+# analyysi: raakadata ja välitulokset (luodaan lataa.py/rakenna.py)
+analyysi/data
+analyysi/pelit.json
+analyysi/rivit.json
+analyysi/mv.json
+__pycache__/
