@@ -4,6 +4,7 @@ import os
 import re
 import time
 import unicodedata
+from collections import Counter
 from datetime import datetime, date, timedelta
 import requests
 
@@ -23,15 +24,19 @@ from hae_maalivahdit import TAUKO, pelipaikka
 
 # ===== ASETUKSET =====
 PELAAJADATA = "liiga_pelaajat.json"
+MAALIVAHDIT = "liiga_maalivahdit.json"     # aloittavat maalivahdit (oletettu vahti ennakkoon)
+PELITILASTOT = "liiga_pelitilastot.json"   # peliajat (ennakko-osion taustatiedot)
 POISSON = "poisson.json"
 ENNUSTEET = "pelaajaennusteet.json"
 VARJO = "pelaajavarjo.json"
 LIIGA_KAUSI = 2027
-VERSIO = 6                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
+VERSIO = 7                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpanosta,
                           # 3 = ketjuvaimennus ja liigatason kerroin, 4 = ottelukerroin 0,75 ja kotietu,
                           # 5 = todennäköisyys sidottu Kambin reiluun todennäköisyyteen (MARKKINA_PAINO),
                           # 6 = Veikkauksen kertoimet ja kerroinkuvat (pelaajakertoimet.py), Kambista
                           #     myös 2+ maalia ja 2+ syöttöä
+                          # 7 = ennakkoennusteet ennen kokoonpanojen julkaisua: kokoonpanoksi oletetaan
+                          #     joukkueen edellisen pelin kokoonpano (ks. ENNAKKO-asetukset)
 
 # Walk-forward-testissä valitut arvot (ks. testin tuloste)
 PUOLIINTUMINEN = 480      # päivää: näin vanha peli painaa puolet tuoreesta
@@ -78,6 +83,15 @@ KAMBI_OSOITE = "https://eu-offering-api.kambicdn.com/offering/v2018/ub/"
 KAMBI_JOUKKUEET = {"K-Espoo": "Espoo"}     # liiga.fi:n nimi -> Kambin nimen osa
 # Tallennettavat vetotyypit (vertailuun muiden yhtiöiden kanssa myös 2+ maalia ja 2+ syöttöä)
 KAMBI_TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"]
+
+# Ennakkoennusteet: yhtiöt julkaisevat Liigan pelaajavedot jo 1–2 päivää ennen ottelua, mutta
+# kokoonpano julkaistaan vasta pelipäivänä klo 12. Walk-forward (Liiga 2024–2027, 25 044
+# pelaaja-peliä): edellisen pelin pelaajista 91,5 % pelaa seuraavan pelin, heistä 84,2 % samassa
+# ketjussa, ja ennuste edellisen pelin kokoonpanolla on lähes yhtä hyvä kuin oikealla (log loss
+# piste 0,59132 vs 0,59091). Ennakkoennusteita ei tallenneta varjokirjanpitoon.
+ENNAKKO_PAIVAT = 2        # ennakkoennusteet otteluille, jotka ovat enintään näin monen päivän päästä
+ENNAKKO_MV_PELIT = 5      # oletettu maalivahti: eniten aloituksia joukkueen näin monesta viime pelistä
+ENNAKKO_KETJU_PELIT = 3   # luottamus: pelasiko pelaaja samassa ketjussa joukkueen näin monessa viime pelissä
 
 TESTAA = False            # True = aja walk-forward-testi (hidas), False = vain illan ennusteet
 ARVIOINTI_ALKAA = "2025-09-01"   # arvioidaan kaudet 2025–26 ja 2026–27
@@ -301,21 +315,164 @@ def hae_json(osoite):
 def illan_pelit(ohjelma, tanaan):
     # Ensimmäinen pelipäivä tänään tai myöhemmin, jolla on päättymättömiä pelejä. Mukaan
     # koko päivä, myös jo alkaneet pelit, jotta myöhässä käynnistyvä ajo ei pudota niitä.
+    # Lisäksi päättymättömät pelit ENNAKKO_PAIVAT päivän sisällä (ennakkoennusteet).
     tulevat = [p for p in ohjelma if not p["ended"] and p["start"][:10] >= tanaan.isoformat()]
     if not tulevat:
         return None, []
     paiva = min(p["start"][:10] for p in tulevat)
-    return paiva, sorted([p for p in ohjelma if p["start"][:10] == paiva], key=lambda p: p["start"])
+    raja = (tanaan + timedelta(days=ENNAKKO_PAIVAT)).isoformat()
+    valitut = [p for p in ohjelma if p["start"][:10] == paiva
+               or (paiva < p["start"][:10] <= raja and not p["ended"])]
+    return paiva, sorted(valitut, key=lambda p: p["start"])
 
 
-def kokoonpano(pelaajat):
-    # Illan kokoonpano: kenttäpelaajat, joilla on ketju, ja aloittava maalivahti
-    kentalla = [p for p in pelaajat if p.get("line") is not None and p.get("role") != "GOALIE"]
+def pelasi_edellisena_paivana(ohjelma, joukkue, paiva, viimeisimmat):
+    # Väsymys: pelasiko joukkue ottelupäivää edeltävänä päivänä. Otteluohjelmasta, jotta myös
+    # huomisen ottelun väsymys tunnetaan (tämän päivän peli ei ole vielä joukkuemallissa).
+    eilen = (date.fromisoformat(paiva) - timedelta(days=1)).isoformat()
+    if viimeisimmat.get(joukkue) == eilen:
+        return True
+    return any(p["start"][:10] == eilen and joukkue in (p["homeTeamName"], p["awayTeamName"])
+               for p in ohjelma)
+
+
+def kokoonpano(pelaajat, pois_sivussa=False):
+    # Illan kokoonpano: kenttäpelaajat, joilla on ketju, ja aloittava maalivahti.
+    # pois_sivussa = jätetään pois loukkaantuneet ja pelikieltoiset (oletettu kokoonpano)
+    kentalla = [p for p in pelaajat if p.get("line") is not None and p.get("role") != "GOALIE"
+                and not (pois_sivussa and (p.get("injured") or p.get("suspended")))]
     vahti = None
     for p in pelaajat:
         if p.get("role") == "GOALIE" and p.get("line") == 1:
             vahti = p["id"]
     return kentalla, vahti
+
+
+# ===== ENNAKKO: OLETETTU KOKOONPANO =====
+def lue_ennakkodata(pelit):
+    # Ennakkoennusteiden tausta jo pelatuista peleistä:
+    #   kokoonpanot[joukkue] = [(pelin avain, {pelaaja_id: rooli})], uusin ensin
+    #   aloittajat[joukkue]  = [(pelin avain, vahdin id, nimi)], uusin ensin
+    #   peliajat[pelaaja_id] = [(alkaa, peliaika sekunteina)], vanhin ensin
+    kokoonpanot = {}
+    for p in reversed(pelit):
+        joukkueet = {}
+        for r in p["rivit"]:
+            joukkueet.setdefault(r["joukkue"], {})[r["id"]] = r["rooli"]
+        for joukkue, roolit in joukkueet.items():
+            kokoonpanot.setdefault(joukkue, []).append((p["avain"], roolit))
+
+    vahdit = {}
+    if os.path.exists(MAALIVAHDIT):
+        with open(MAALIVAHDIT, "r", encoding="utf-8") as tiedosto:
+            vahdit = json.load(tiedosto)
+    aloittajat = {}
+    for p in reversed(pelit):
+        v = vahdit.get(p["avain"]) or {}
+        for puoli, joukkue in [("koti", p["koti"]), ("vieras", p["vieras"])]:
+            if (v.get(puoli) or {}).get("id"):
+                aloittajat.setdefault(joukkue, []).append((p["avain"], v[puoli]["id"], v[puoli].get("nimi")))
+
+    peliajat = {}
+    if os.path.exists(PELITILASTOT):
+        with open(PELITILASTOT, "r", encoding="utf-8") as tiedosto:
+            tilastot = json.load(tiedosto)
+        i_id = tilastot["kentat"].index("playerId")
+        i_aika = tilastot["kentat"].index("timeofice")
+        for peli in tilastot["pelit"].values():
+            for rivi in peli["pelaajat"]:
+                if rivi[i_aika]:
+                    peliajat.setdefault(rivi[i_id], []).append((peli["alkaa"], rivi[i_aika]))
+        for lista in peliajat.values():
+            lista.sort()
+    return {"kokoonpanot": kokoonpanot, "aloittajat": aloittajat, "peliajat": peliajat}
+
+
+def edellinen_kokoonpano(ohjelma, joukkue, ennen, haetut):
+    # Joukkueen edellisen ottelun liiga.fi-kokoonpano (line, role, roleCode): uusin ennen tätä
+    # ottelua oleva peli, jonka kokoonpano on julkaistu (myös tänään pelattava peli, jos sen
+    # kokoonpano on jo tiedossa). Pois pelaajat, jotka olivat siinä pelissä loukkaantuneita tai
+    # pelikiellossa. -> (pelin avain, alkaa, kenttäpelaajat, aloittava vahti) tai None
+    aiemmat = sorted([p for p in ohjelma if p["start"] < ennen
+                      and joukkue in (p["homeTeamName"], p["awayTeamName"])],
+                     key=lambda p: p["start"], reverse=True)
+    for peli in aiemmat[:2]:
+        avain = str(peli["season"]) + "_" + str(peli["id"])
+        if avain not in haetut:
+            haetut[avain] = hae_json("https://liiga.fi/api/v2/games/" + str(peli["season"]) + "/" + str(peli["id"]))
+            time.sleep(TAUKO)
+        data = haetut[avain]
+        if data is None:
+            return None
+        puoli = "homeTeamPlayers" if peli["homeTeamName"] == joukkue else "awayTeamPlayers"
+        pelaajat = data.get(puoli, [])
+        kentalla, vahti = kokoonpano(pelaajat, pois_sivussa=True)
+        if kentalla:
+            vahdin_nimi = next((p["firstName"] + " " + p["lastName"] for p in pelaajat if p["id"] == vahti), None)
+            return avain, peli["start"], kentalla, (vahti, vahdin_nimi)
+    return None
+
+
+def oletettu_vahti(aloittajat, lahde_avain, lahde_vahti):
+    # Aloittaja, jolla eniten aloituksia joukkueen ENNAKKO_MV_PELIT viime pelistä (tasatilanteessa
+    # tuorein). Oletetun kokoonpanon peli lisätään alkuun, jos se ei ole vielä datassa (kesken).
+    lista = list(aloittajat)
+    if lahde_vahti[0] is not None and all(a != lahde_avain for a, _, _ in lista):
+        lista.insert(0, (lahde_avain, lahde_vahti[0], lahde_vahti[1]))
+    viime = lista[:ENNAKKO_MV_PELIT]
+    if not viime:
+        return None, None
+    maarat = Counter(v for _, v, _ in viime)
+    eniten = max(maarat.values())
+    return next((v, nimi) for _, v, nimi in viime if maarat[v] == eniten)
+
+
+def oletetut_kokoonpanot(ohjelma, peli, data, haetut, ennakkodata):
+    # Molempien joukkueiden oletettu kokoonpano ja maalivahti. None, jos jommaltakummalta
+    # puuttuu edellinen peli (esim. kauden ensimmäinen ottelu) tai haku epäonnistui.
+    tulos = {}
+    for puoli, joukkue, avain_pelaajat in [("K", peli["homeTeamName"], "homeTeamPlayers"),
+                                            ("V", peli["awayTeamName"], "awayTeamPlayers")]:
+        edellinen = edellinen_kokoonpano(ohjelma, joukkue, peli["start"], haetut)
+        if edellinen is None:
+            return None
+        lahde_avain, alkaa, kentalla, lahde_vahti = edellinen
+        # Joukkueesta lähtenyt pelaaja ei voi pelata: mukaan vain tämän ottelun pelaajistossa olevat
+        pelaajisto = {p["id"] for p in data.get(avain_pelaajat, [])}
+        if pelaajisto:
+            kentalla = [p for p in kentalla if p["id"] in pelaajisto]
+        vahti = oletettu_vahti(ennakkodata["aloittajat"].get(joukkue, []), lahde_avain, lahde_vahti)
+        roolit = {p["id"]: rooli(pelipaikka(p), p.get("roleCode"), p["line"]) for p in kentalla}
+        tulos[puoli] = {"pelaajat": kentalla, "vahti": vahti, "alkaa": alkaa, "avain": lahde_avain,
+                        "roolit": roolit, "joukkue": joukkue}
+    return tulos
+
+
+def ennakkotiedot(pelaaja_id, puoli, historia, kausi_nyt, ennakkodata):
+    # Ennakkoennusteen lisäkentät: luottamus ja pelaajan tausta (tietoa, ei erillinen signaali,
+    # koska malli ja markkina huomioivat nämä jo)
+    rooli_ed = puoli["roolit"][pelaaja_id]
+    viime = list(ennakkodata["kokoonpanot"].get(puoli["joukkue"], []))
+    if all(a != puoli["avain"] for a, _ in viime):
+        viime.insert(0, (puoli["avain"], puoli["roolit"]))
+    sama_ketju = all(r.get(pelaaja_id) == rooli_ed for _, r in viime[:ENNAKKO_KETJU_PELIT])
+
+    pisteet = [h[3] + h[4] for h in historia]
+    kauden = [h[3] + h[4] for h in historia if h[1] == kausi_nyt]
+    ajat = [aika for _, aika in ennakkodata["peliajat"].get(pelaaja_id, [])[-5:]]
+    return {
+        "ennakko": True, "kokoonpano": "oletettu",
+        # pelasi_edellisen on aina tosi: oletettu kokoonpano otetaan edellisestä pelistä
+        "luottamus": {"pelasi_edellisen": True, "sama_ketju_3": sama_ketju},
+        "tausta": {
+            "p5": sum(pisteet[-5:]), "p10": sum(pisteet[-10:]), "pelit": len(pisteet),
+            "ppg": round(sum(kauden) / len(kauden), 2) if kauden else None,
+            "osuma": round(sum(1 for x in kauden if x >= 1) / len(kauden), 3) if kauden else None,
+            "kauden_pelit": len(kauden),
+            "toi5": round(sum(ajat) / len(ajat)) if ajat else None,       # sekuntia
+            "rooli_ed": rooli_ed,
+        },
+    }
 
 
 def tee_ennusteet(pelit, nimet, pmalli, tanaan):
@@ -336,8 +493,10 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
     print(f"Liigatason kerroin: maalit {liiga[0]:.3f}, syötöt {liiga[1]:.3f}")
     pelaajien_historia = historiat(pelit, hetki)
     kausi_nyt = kausi_vuosi(hetki)
-    eilen = (hetki - timedelta(days=1)).isoformat()
     viimeisimmat = pmalli.get("viimeisin_peli", {})
+    ennakko_raja = (tanaan + timedelta(days=ENNAKKO_PAIVAT)).isoformat()
+    ennakkodata = None        # luetaan vasta, kun ennakkoennusteita tarvitaan
+    haetut = {}               # tällä ajolla haetut liiga.fi-pelit (pelin avain -> data)
 
     ottelut = []
     for peli in illan:
@@ -347,12 +506,25 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
         time.sleep(TAUKO)
         if data is None:
             return None
+        haetut[avain] = data
         koti_kp, koti_mv = kokoonpano(data.get("homeTeamPlayers", []))
         vieras_kp, vieras_mv = kokoonpano(data.get("awayTeamPlayers", []))
         valmis = len(koti_kp) > 0 and len(vieras_kp) > 0
 
-        koti_eilen = viimeisimmat.get(koti) == eilen
-        vieras_eilen = viimeisimmat.get(vieras) == eilen
+        # Ennakko: kokoonpanoa ei ole vielä julkaistu -> oletetaan joukkueen edellisen pelin
+        # kokoonpano ja useimmin aloittanut maalivahti. Oikea kokoonpano korvaa ennakon heti.
+        ennakko = None
+        if not valmis and not peli["ended"] and peli["start"][:10] <= ennakko_raja:
+            if ennakkodata is None:
+                ennakkodata = lue_ennakkodata(pelit)
+            ennakko = oletetut_kokoonpanot(ohjelma, peli, data, haetut, ennakkodata)
+            if ennakko:
+                koti_kp, koti_mv = ennakko["K"]["pelaajat"], ennakko["K"]["vahti"][0]
+                vieras_kp, vieras_mv = ennakko["V"]["pelaajat"], ennakko["V"]["vahti"][0]
+
+        # Väsymys ottelupäivän mukaan (ennakko-ottelu voi olla huomenna)
+        koti_eilen = pelasi_edellisena_paivana(ohjelma, koti, peli["start"][:10], viimeisimmat)
+        vieras_eilen = pelasi_edellisena_paivana(ohjelma, vieras, peli["start"][:10], viimeisimmat)
         kertoimet = {
             True: ottelukerroin(pmalli, koti, vieras, True, vieras_mv, koti_eilen, vieras_eilen),
             False: ottelukerroin(pmalli, vieras, koti, False, koti_mv, vieras_eilen, koti_eilen),
@@ -382,22 +554,33 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
                  ottelukerroin(pmalli, vieras, koti, False, None, vieras_eilen, koti_eilen)]
 
         rivit = []
-        if valmis:
-            for on_koti, kp, joukkue in [(True, koti_kp, koti), (False, vieras_kp, vieras)]:
+        if valmis or ennakko:
+            for on_koti, kp, joukkue, puoli in [(True, koti_kp, koti, "K"), (False, vieras_kp, vieras, "V")]:
                 kerroin = kertoimet[on_koti] ** OTTELUKERROIN_PAINO * (KOTIETU if on_koti else 1 / KOTIETU)
                 for p in kp:
-                    t = pelaajatasot.get(str(p["id"])) or pelaajan_tasot(
-                        pelaajien_historia.get(p["id"], []), hetki, tahdit, kausi_nyt)
-                    rivit.append(pelaajan_ennuste(p, joukkue, kerroin, tahdit, t, liiga))
+                    historia = pelaajien_historia.get(p["id"], [])
+                    t = pelaajatasot.get(str(p["id"])) or pelaajan_tasot(historia, hetki, tahdit, kausi_nyt)
+                    rivi = pelaajan_ennuste(p, joukkue, kerroin, tahdit, t, liiga)
+                    if ennakko:
+                        rivi.update(ennakkotiedot(p["id"], ennakko[puoli], historia, kausi_nyt, ennakkodata))
+                    rivit.append(rivi)
 
         rivit.sort(key=lambda r: r["tn"]["pisteet_1"], reverse=True)
-        ottelut.append({"avain": avain, "alkaa": peli["start"], "koti": koti, "vieras": vieras,
-                        "paattynyt": peli["ended"],
-                        "odotetut_maalit": [round(x, 2) for x in odotetut],
-                        "kokoonpano": valmis, "pelaajat": rivit,
-                        "kerroin_pohja": [round(x, 4) for x in pohja],
-                        "vahdit": vahdit, "pelaajatasot": pelaajatasot})
-        print(f"{koti} - {vieras}: " + (f"{len(rivit)} pelaajaa" if valmis else "kokoonpano puuttuu"))
+        ottelu = {"avain": avain, "alkaa": peli["start"], "koti": koti, "vieras": vieras,
+                  "paattynyt": peli["ended"],
+                  "odotetut_maalit": [round(x, 2) for x in odotetut],
+                  "kokoonpano": valmis, "pelaajat": rivit,
+                  "kerroin_pohja": [round(x, 4) for x in pohja],
+                  "vahdit": vahdit, "pelaajatasot": pelaajatasot}
+        if ennakko:
+            # kokoonpano pysyy epätotena: ennakkoennusteet eivät mene varjokirjanpitoon
+            ottelu["ennakko"] = True
+            ottelu["oletetut_vahdit"] = [ennakko["K"]["vahti"][1], ennakko["V"]["vahti"][1]]
+            ottelu["oletettu_pohja"] = [ennakko["K"]["alkaa"], ennakko["V"]["alkaa"]]
+        ottelut.append(ottelu)
+        tila = f"{len(rivit)} pelaajaa" if valmis else \
+            f"ennakko, oletettu kokoonpano {len(rivit)} pelaajaa" if ennakko else "kokoonpano puuttuu"
+        print(f"{peli['start'][:10]} {koti} - {vieras}: {tila}")
 
     # Mallin osat, joilla sivu laskee ennusteet itse (sama laskenta kuin pelaajan_ennuste)
     malli = {"tahdit": {r: [round(em, 5), round(es, 5)] for r, (em, es) in tahdit.items()},
@@ -545,7 +728,7 @@ def hae_kambi_kertoimet(ottelut):
         return {}
     tulos = {}
     for ottelu in ottelut:
-        if not ottelu["kokoonpano"]:
+        if not ottelu["pelaajat"]:           # ei kokoonpanoa eikä ennakkoennusteita
             continue
         alkaa = datetime.fromisoformat(ottelu["alkaa"].replace("Z", "+00:00"))
         pari = None
@@ -597,14 +780,15 @@ def paivita_varjo(ennusteet, kambi):
     varjo = lue_varjo()
     lisatty = 0
     for ottelu in ennusteet["ottelut"]:
-        if not ottelu["kokoonpano"] or ottelu.get("paattynyt"):
+        # Ennakkoennusteet (oletettu kokoonpano) eivät koskaan korvaa oikean kokoonpanon ennusteita
+        if not ottelu["kokoonpano"] or ottelu.get("ennakko") or ottelu.get("paattynyt"):
             continue
         vanha = varjo.get(ottelu["avain"])
         if vanha and vanha.get("tulokset") is not None:
             continue
         kertoimet_nyt = kambi.get(ottelu["avain"]) or (vanha or {}).get("kertoimet") or {}
         varjo[ottelu["avain"]] = {
-            "pvm": ennusteet["pvm"], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
+            "pvm": ottelu["alkaa"][:10], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
             "versio": VERSIO,
             # Millä liigatason kertoimella ennusteet laskettiin (maalit, syötöt)
             "liigakerroin": ennusteet.get("malli", {}).get("liigakerroin"),
@@ -624,6 +808,29 @@ def paivita_varjo(ennusteet, kambi):
         lisatty += 1
     tallenna_varjo(varjo)
     print("Varjokirjanpitoon tallennettu", lisatty, "pelin ennusteet")
+
+
+def tulosta_ennakko(ennusteet, kambi):
+    # Ennakko-otteluiden tarkistus: oletetun kokoonpanon koko, esimerkkipelaajat ja Kambi-yhdistys
+    for ottelu in ennusteet["ottelut"]:
+        if not ottelu.get("ennakko"):
+            continue
+        print()
+        print(f"ENNAKKO {ottelu['alkaa'][:16]} {ottelu['koti']} - {ottelu['vieras']}:"
+              f" oletettu kokoonpano {len(ottelu['pelaajat'])} pelaajaa,"
+              f" maalivahdit {ottelu['oletetut_vahdit'][0]} / {ottelu['oletetut_vahdit'][1]},"
+              f" pohjana pelit {ottelu['oletettu_pohja'][0][:10]} / {ottelu['oletettu_pohja'][1][:10]}")
+        kertoimet = kambi.get(ottelu["avain"], {})
+        for p in ottelu["pelaajat"][:3]:
+            k = kertoimet.get(str(p["id"]), {}).get("pisteet_1")
+            markkina = sido_markkinaan(p["tn"]["pisteet_1"], k[1] if k else None)
+            aika = p["tausta"]["toi5"]
+            print(f"  {p['nimi']:25} {p['tausta']['rooli_ed']:4} peliaika "
+                  f"{(str(aika // 60) + ':' + str(aika % 60).zfill(2)) if aika else '–':>6}"
+                  f"  1+ piste markkina_tn {markkina:.1%} (malli {p['tn']['pisteet_1']:.1%}"
+                  f"{', Kambi reilu ' + format(k[1], '.1%') if k and k[1] else ', ei Kambin reilua'})"
+                  f"{'' if p['luottamus']['sama_ketju_3'] else '  ⚠ ketju vaihtunut'}")
+        print(f"  Kambin kertoimiin yhdistetty {len(kertoimet)} / {len(ottelu['pelaajat'])} pelaajaa")
 
 
 # ===== WALK-FORWARD-TESTI =====
@@ -872,9 +1079,11 @@ def testaa(pelit, nimet):
     for r in sorted(tahdit):
         print(f"  {r:4} {tahdit[r][0]:.3f} {tahdit[r][1]:.3f}")
 
-    # Yhtiöiden hintaero Kambiin kerroinkuvista (kun kuvia on tarpeeksi)
+    # Yhtiöiden hintaero Kambiin kerroinkuvista (kun kuvia on tarpeeksi) ja kertoimien
+    # muutos ennakosta pelipäivään
     import pelaajakertoimet
     pelaajakertoimet.kerroinkuvaraportti(pelit)
+    pelaajakertoimet.ennakkoraportti()
 
 # ===== PÄÄOHJELMA =====
 if __name__ == "__main__":
@@ -899,18 +1108,21 @@ if __name__ == "__main__":
         kambi = {}
     print("Unibetin kertoimet", sum(len(k) for k in kambi.values()), "pelaajalle")
     paivita_varjo(ennusteet, kambi)
+    tulosta_ennakko(ennusteet, kambi)
 
-    # Veikkauksen kertoimet ja kerroinkuva (Veikkaus + samalla hetkellä haettu Kambi).
+    # Veikkauksen kertoimet ja kerroinkuva (Veikkaus + samalla hetkellä haettu Kambi), myös
+    # ennakko-otteluista: niistä nähdään, miten kertoimet muuttuvat ennakosta pelipäivään.
     # Yhden yhtiön virhe ei saa kaataa ajoa.
     try:
         import pelaajakertoimet
         veikkaus = pelaajakertoimet.hae_veikkaus_kertoimet(ennusteet["ottelut"])
-        pelaajakertoimet.lisaa_kerroinkuvat(pelaajakertoimet.KUVAT, "Veikkaus", veikkaus, kambi)
+        alut = {o["avain"]: o["alkaa"] for o in ennusteet["ottelut"]}
+        pelaajakertoimet.lisaa_kerroinkuvat(pelaajakertoimet.KUVAT, "Veikkaus", veikkaus, kambi, alut=alut)
     except Exception as virhe:
         print("VIRHE: Veikkaus / kerroinkuvat:", repr(virhe))
 
-    # Tuloste: illan todennäköisimmät pistemiehet ja nousijat
-    kaikki = [p for o in ennusteet["ottelut"] for p in o["pelaajat"]]
+    # Tuloste: illan todennäköisimmät pistemiehet ja nousijat (vain oikeat kokoonpanot)
+    kaikki = [p for o in ennusteet["ottelut"] if o["kokoonpano"] for p in o["pelaajat"]]
     print()
     print("Pelipäivä:", ennusteet["pvm"])
     print("Todennäköisimmät 1+ piste:")

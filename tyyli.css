@@ -14,6 +14,8 @@
   --sininen-vaalea: #e2edf8;
   --oranssi: #c27c0e;          /* varoitukset, Tarkista nämä */
   --oranssi-vaalea: #fdf0da;
+  --violetti: #7a52b3;         /* Ennakko value pelaajat */
+  --violetti-vaalea: #efe8f8;
   --varjo: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
@@ -934,4 +936,70 @@ details.vetolista .paiva > summary {
 details.avattava-ohje > summary {
   padding: 0;
   font-size: 15px;
+}
+
+/* ---------- Ennakko value pelaajat (ennen kokoonpanojen julkaisua) ---------- */
+#pelaaja-ennakko .peli-kortti {
+  border-left: 5px solid var(--violetti);
+}
+
+.ennakkokortti h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.ennakkokortti h2 .lukumaara {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  font-size: 13px;
+  text-align: center;
+  background: var(--violetti-vaalea);
+  color: var(--violetti);
+}
+
+.ennakko-varoitus {
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--oranssi-vaalea);
+  color: #7a4d05;
+  font-size: 14px;
+}
+
+.ennakko-valinnat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 6px;
+}
+
+.ennakko-valinnat label {
+  font-size: 13px;
+  color: var(--heikko);
+}
+
+.ennakko-valinnat select {
+  display: block;
+  max-width: 100%;
+}
+
+.ketju-vaihtunut {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--oranssi-vaalea);
+  color: #7a4d05;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+details.ennakko-ottelu > summary::after {
+  color: var(--violetti);
+}
+
+#pelaaja-saldo h3 {
+  font-size: 15px;
+  margin: 14px 0 4px;
 }

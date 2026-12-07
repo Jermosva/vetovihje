@@ -64,6 +64,10 @@ const KUVAT_AVAIN = "pelaajavedot_kuvat";       // kerroinkuvat selaimen muistis
 const KUVAT_API_OSOITE = "https://api.github.com/repos/Jermosva/vetovihje/contents/pelaajakertoimet_selain.json";
 const KUVA_VALI_MIN = 30;
 const KUVA_SAILYTYS_PV = 60;
+// Ennakko value pelaajat: ottelut, joiden kokoonpanoa ei ole vielä julkaistu. pelaajamalli.py
+// (VERSIO 7) laskee niille ennusteet olettaen joukkueen edellisen pelin kokoonpanon.
+const ENNAKKO_VAROITUS = "Kokoonpano oletettu edellisestä pelistä. Noin 1/12 pelaajista ei pelaa seuraavaa peliä. " +
+  "Tarkista yhtiön sääntö: mitätöidäänkö veto, jos pelaaja ei pelaa.";
 
 // Vetotyypit valintalistaan: avain -> näytettävä nimi
 const VETOTYYPIT = {
@@ -126,6 +130,8 @@ const pelaajaValinnat = {
   parasYhtio: "kaikki",   // "kaikki" tai "epic_cool" = vain ne, joissa EpicBet tai Coolbet on paras
   kaikki: { varma: false, iso: false },   // false = vihjelistoissa vain parhaat
   auki: new Set(),        // avatut ottelukortit (ottelun avain)
+  // Ennakko-osion omat valinnat: oletuksena paras value ensin
+  ennakko: { vetotyyppi: OLETUS_VETOTYYPPI, jarjestys: "value" },
 };
 
 // Syötetyt kertoimet muistissa: "pvm|pelaaja_id|vetotyyppi" -> "2,15"
@@ -246,15 +252,29 @@ function puraVetotyyppi(avain) {
   return { tyyppi: tyyppi, raja: Number(raja) };
 }
 
+// Ennakko-ottelu: kokoonpanoa ei ole vielä julkaistu, ennusteet oletetulla kokoonpanolla
+function onEnnakko(ottelu) {
+  return Boolean(ottelu) && !ottelu.kokoonpano && ottelu.ennakko === true && (ottelu.pelaajat || []).length > 0;
+}
+
+// Ottelun pelipäivä Suomen aikaa "2026-12-08" (ennakko-ottelu voi olla eri päivänä kuin pvm)
+function ottelunPvm(ottelu, ennusteet) {
+  return ottelu.alkaa
+    ? new Date(ottelu.alkaa).toLocaleDateString("sv-SE", { timeZone: "Europe/Helsinki" })
+    : ennusteet.pvm;
+}
+
 // Rakentaa tallennettavan vedon tiedostosopimuksen mukaan
 function rakennaVeto(ennusteet, ottelu, pelaaja, vetotyyppi, kerroin, yhtio, panos) {
   const { tyyppi, raja } = puraVetotyyppi(vetotyyppi);
   // tn = markkinaan sidottu todennäköisyys, jolla value lasketaan (vain malli, jos Kambilla ei reilua tn:ää)
   const t = pelaajanTn(ottelu, pelaaja, vetotyyppi);
   const tn = t.tn;
+  const pvm = ottelunPvm(ottelu, ennusteet);
+  const alkuun = ottelu.alkaa ? (new Date(ottelu.alkaa).getTime() - Date.now()) / 3600000 : null;
   return {
-    id: "pv-" + ennusteet.pvm.replace(/-/g, "") + "-" + pelaaja.id + "-" + vetotyyppi + "-" + satunnainenTunniste(),
-    pvm: ennusteet.pvm,
+    id: "pv-" + pvm.replace(/-/g, "") + "-" + pelaaja.id + "-" + vetotyyppi + "-" + satunnainenTunniste(),
+    pvm: pvm,
     avain: ottelu.avain,
     alkaa: ottelu.alkaa,
     ottelu: ottelu.koti + " - " + ottelu.vieras,
@@ -274,6 +294,10 @@ function rakennaVeto(ennusteet, ottelu, pelaaja, vetotyyppi, kerroin, yhtio, pan
     malli_tn: typeof t.malli === "number" ? Math.round(t.malli * 10000) / 10000 : null,
     markkina_tn: typeof tn === "number" ? Math.round(tn * 10000) / 10000 : null,
     kirjattu: new Date().toISOString(),
+    // Ennakkoveto = kirjattu ennen kokoonpanon julkaisua (oletettu kokoonpano). Ratkaisussa
+    // tallennetaan sulkeutuva kerroin samalta yhtiöltä (pelaajatulokset.py).
+    ennakko: onEnnakko(ottelu),
+    tunnit_alkuun: alkuun === null ? null : Math.round(alkuun * 10) / 10,
   };
 }
 
@@ -308,6 +332,33 @@ function laskePelaajasaldo(yhdistetyt) {
         r.saldo += veto.voitto;
         if (veto.tila === "osui") r.osumat += 1;
       }
+    }
+  }
+  return ryhmat;
+}
+
+// Ennakkovedot (kirjattu ennen kokoonpanon julkaisua) ja pelipäivän vedot erikseen:
+// määrä, osumat, odotetut osumat (vedon todennäköisyyksien summa), tulos ja ennakkovedoille
+// keskimääräinen CLV (vedon kerroin / sulkeutuva kerroin − 1, pelaajatulokset.py).
+function laskeEnnakkoErittely(yhdistetyt) {
+  const ryhmat = {};
+  for (const nimi of ["Ennakkovedot", "Pelipäivän vedot"]) {
+    ryhmat[nimi] = { vetoja: 0, vedot: 0, osumat: 0, odotetut: 0, saldo: 0, panokset: 0, clv: 0, clvN: 0 };
+  }
+  for (const veto of yhdistetyt) {
+    const r = ryhmat[veto.ennakko ? "Ennakkovedot" : "Pelipäivän vedot"];
+    r.vetoja += 1;
+    if (veto.tila === "osui" || veto.tila === "ei osunut") {
+      r.vedot += 1;
+      r.panokset += veto.panos;
+      r.saldo += veto.voitto;
+      if (veto.tila === "osui") r.osumat += 1;
+      const tn = typeof veto.markkina_tn === "number" ? veto.markkina_tn : veto.tn;
+      if (typeof tn === "number") r.odotetut += tn;
+    }
+    if (veto.sulkeutuva && typeof veto.sulkeutuva.clv === "number") {
+      r.clv += veto.sulkeutuva.clv;
+      r.clvN += 1;
     }
   }
   return ryhmat;
@@ -397,8 +448,10 @@ function siivoaKertoimet(pvm) {
   kirjoitaMuisti(KERROIN_AVAIN, JSON.stringify(kertoimet));
 }
 
-function kerroinAvain(pelaajaId, vetotyyppi) {
-  return pelaajaData.ennusteet.pvm + "|" + pelaajaId + "|" + vetotyyppi;
+// Ennakko-ottelun kertoimet omalla avaimellaan: sama pelaaja voi pelata tänään ja huomenna
+function kerroinAvain(pelaajaId, vetotyyppi, ottelu) {
+  const ennakko = onEnnakko(ottelu) ? "|" + ottelu.avain : "";
+  return pelaajaData.ennusteet.pvm + "|" + pelaajaId + "|" + vetotyyppi + ennakko;
 }
 
 // ---------- Tiedostojen lataus ----------
@@ -603,6 +656,7 @@ function laskeOttelunPelaajat(malli, ottelu, data) {
   rivit.sort((a, b) => b.tn.pisteet_1 - a.tn.pisteet_1);
   ottelu.pelaajat = rivit;
   ottelu.kokoonpano = true;
+  ottelu.ennakko = false;            // oikea kokoonpano julkaistu: ennakkoennusteita ei enää näytetä
   return true;
 }
 
@@ -736,7 +790,7 @@ function pelaajanKerroin(ottelu, pelaaja, avain) {
   for (const k of kaikkiKertoimet(ottelu, pelaaja, avain)) {
     if (!paras || k.kerroin > paras.kerroin) paras = k;
   }
-  const oma = lueKerroin(kertoimet[kerroinAvain(pelaaja.id, avain)] || "");
+  const oma = lueKerroin(kertoimet[kerroinAvain(pelaaja.id, avain, ottelu)] || "");
   if (oma !== null && (!paras || oma > paras.kerroin)) {
     return { kerroin: oma, lahde: "oma", markkina: markkina };
   }
@@ -826,6 +880,7 @@ function vaadittuValue(avain, tn) {
 function laskeVihjeet() {
   const vihjeet = [];
   for (const ottelu of pelaajaData.ennusteet.ottelut || []) {
+    if (!ottelu.kokoonpano) continue;          // ennakko-otteluilla oma osionsa
     for (const pelaaja of ottelu.pelaajat || []) {
       for (const avain of VIHJE_TYYPIT) {
         const paras = pelaajanKerroin(ottelu, pelaaja, avain);
@@ -896,7 +951,9 @@ function naytaVihjeet() {
     return;
   }
   if (!(pelaajaData.ennusteet.ottelut || []).some(o => o.kokoonpano)) {
-    kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Kokoonpanoja ei ole vielä julkaistu (pelipäivänä klo 12).</p></div>`;
+    const ennakko = (pelaajaData.ennusteet.ottelut || []).some(onEnnakko)
+      ? " Ennakkoarviot oletetulla kokoonpanolla ovat yllä kohdassa Ennakko value pelaajat." : "";
+    kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Kokoonpanoja ei ole vielä julkaistu (pelipäivänä klo 12).${ennakko}</p></div>`;
     return;
   }
 
@@ -926,6 +983,7 @@ function naytaVihjeet() {
 function laskeTarkistettavat() {
   const ehdokkaat = [];
   for (const ottelu of pelaajaData.ennusteet.ottelut || []) {
+    if (!ottelu.kokoonpano) continue;
     for (const pelaaja of ottelu.pelaajat || []) {
       let paras = null;               // lähimpänä rajaa oleva vetotyyppi
       let vihjeita = 0;
@@ -1323,7 +1381,7 @@ function naytaYhtiot() {
       <span class="lomakeviesti" id="kuva-viesti"></span>
       ${ohje(`Sivu hakee Unibetin (Kambi), Veikkauksen ja EpicBetin kertoimet itse. Coolbet estää haun tältä
         sivulta, joten sen kertoimet haetaan kirjanmerkillä coolbet.com:ssa ja liitetään tähän (ohje sivun lopussa).
-        Liigan pelaajavedot ilmestyvät yhtiöille vasta ottelupäivänä. Kerroinkuva tallentaa EpicBetin ja Coolbetin
+        Liigan pelaajavedot ilmestyvät yhtiöille yleensä 1–2 päivää ennen ottelua. Kerroinkuva tallentaa EpicBetin ja Coolbetin
         kertoimet yhdessä saman hetken Kambi-kertoimien kanssa, jotta hintaero voidaan mitata (tallentuu myös
         aina, kun tallennat vedon).`)}
     </div>`;
@@ -1408,7 +1466,8 @@ function teeKerroinkuvat(avaimet) {
         }
       }
       if (Object.keys(kertoimetPelaajat).length) {
-        kuvat.push({ avain, kuva: { aika, yhtio, ja: y.ja !== false, kertoimet: kertoimetPelaajat, kambi } });
+        kuvat.push({ avain, kuva: { aika, yhtio, ja: y.ja !== false, kertoimet: kertoimetPelaajat, kambi,
+                                    alkaa: ottelu.alkaa } });
       }
     }
   }
@@ -1565,7 +1624,11 @@ function naytaPelaajaOtsikko() {
 }
 
 function ottelunNimi(ottelu) {
-  return ottelu.koti + " - " + ottelu.vieras + " klo " + kelloSuomeksi(ottelu.alkaa);
+  const e = pelaajaData.ennusteet;
+  const paiva = e && ottelu.alkaa && ottelunPvm(ottelu, e) !== e.pvm
+    ? " " + new Date(ottelu.alkaa).toLocaleDateString("fi-FI",
+      { weekday: "short", day: "numeric", month: "numeric", timeZone: "Europe/Helsinki" }) : "";
+  return ottelu.koti + " - " + ottelu.vieras + paiva + " klo " + kelloSuomeksi(ottelu.alkaa);
 }
 
 function naytaSuodattimet() {
@@ -1632,10 +1695,10 @@ function naytaSuodattimet() {
 
 // ---------- Näkymä: ottelukortit ja pelaajataulukot ----------
 
-// Onko tälle pelaajalle jo tallennettu veto tästä vetotyypistä tänään?
-function onPelattu(pelaajaId, vetotyyppi) {
+// Onko tälle pelaajalle jo tallennettu veto tästä vetotyypistä tähän otteluun?
+function onPelattu(ottelu, pelaajaId, vetotyyppi) {
   const { tyyppi, raja } = puraVetotyyppi(vetotyyppi);
-  return pelaajaData.vedot.some(veto => veto.pvm === pelaajaData.ennusteet.pvm &&
+  return pelaajaData.vedot.some(veto => (veto.avain ? veto.avain === ottelu.avain : veto.pvm === pelaajaData.ennusteet.pvm) &&
     veto.pelaaja_id === pelaajaId && veto.tyyppi === tyyppi && veto.raja === raja);
 }
 
@@ -1648,6 +1711,23 @@ function tnSolu(t) {
   const kambi = t.kambi ? `<div class="kambi-tieto">${KAMBI_YHTIO} ${desimaali(t.kambi.kerroin, 2)}</div>` : "";
   return `<td>${tnTekstina(t.tn)}<div class="kambi-tieto">${alla}</div></td>` +
          `<td>${rajakerroinTekstina(t.tn)}${kambi}</td>`;
+}
+
+// Yhtiöiden kertoimet omiin sarakkeisiinsa, paras korostettuna. Kerroinkenttään oma
+// syötetty kerroin, muuten paras yhtiön kerroin (ja tallennuslomakkeeseen sen yhtiö).
+function kerroinSarakkeet(ottelu, pelaaja, vetotyyppi) {
+  const omaKerroin = kertoimet[kerroinAvain(pelaaja.id, vetotyyppi, ottelu)];
+  const kaikki = kaikkiKertoimet(ottelu, pelaaja, vetotyyppi);
+  const parasYhtio = kaikki.reduce((p, k) => (!p || k.kerroin > p.kerroin ? k : p), null);
+  const yhtioSolut = [KAMBI_YHTIO].concat(MUUT_YHTIOT).map(yhtio => {
+    const k = kaikki.find(x => x.yhtio === yhtio);
+    const paras = k && parasYhtio && parasYhtio.yhtio === yhtio && kaikki.length > 1;
+    return `<td class="valittu${paras ? " paras" : ""}">${k ? desimaali(k.kerroin, 2) : "–"}</td>`;
+  }).join("");
+  const kerroinTeksti = omaKerroin || (parasYhtio ? desimaali(parasYhtio.kerroin, 2) : "");
+  const lahde = !omaKerroin && parasYhtio ? parasYhtio.yhtio : "";
+  const kambiTieto = lahde ? `<div class="kambi-tieto">${suojaa(lahde)}</div>` : "";
+  return { yhtioSolut, kerroinTeksti, lahde, kambiTieto };
 }
 
 function pelaajaRivi(ottelu, pelaaja) {
@@ -1664,25 +1744,12 @@ function pelaajaRivi(ottelu, pelaaja) {
     const etumerkki = nosto > 0 ? "+" : "";
     nousija = ` <span class="nousija" title="Mallin pisteodotus on ${nosto} % korkeampi kuin pelaajan taso ennen tätä kautta">▲ ${etumerkki}${nosto} %</span>`;
   }
-  const pelattu = onPelattu(pelaaja.id, vetotyyppi)
+  const pelattu = onPelattu(ottelu, pelaaja.id, vetotyyppi)
     ? ` <span class="pelattu" title="Tästä on jo tallennettu veto">pelattu</span>` : "";
-
-  // Yhtiöiden kertoimet omiin sarakkeisiinsa, paras korostettuna. Kerroinkenttään oma
-  // syötetty kerroin, muuten paras yhtiön kerroin (ja tallennuslomakkeeseen sen yhtiö).
-  const omaKerroin = kertoimet[kerroinAvain(pelaaja.id, vetotyyppi)];
-  const kaikki = kaikkiKertoimet(ottelu, pelaaja, vetotyyppi);
-  const parasYhtio = kaikki.reduce((p, k) => (!p || k.kerroin > p.kerroin ? k : p), null);
-  const yhtioSolut = [KAMBI_YHTIO].concat(MUUT_YHTIOT).map(yhtio => {
-    const k = kaikki.find(x => x.yhtio === yhtio);
-    const paras = k && parasYhtio && parasYhtio.yhtio === yhtio && kaikki.length > 1;
-    return `<td class="valittu${paras ? " paras" : ""}">${k ? desimaali(k.kerroin, 2) : "–"}</td>`;
-  }).join("");
-  const kerroinTeksti = omaKerroin || (parasYhtio ? desimaali(parasYhtio.kerroin, 2) : "");
-  const lahde = !omaKerroin && parasYhtio ? parasYhtio.yhtio : "";
-  const kambiTieto = lahde ? `<div class="kambi-tieto">${suojaa(lahde)}</div>` : "";
+  const { yhtioSolut, kerroinTeksti, lahde, kambiTieto } = kerroinSarakkeet(ottelu, pelaaja, vetotyyppi);
 
   return `
-    <tr data-avain="${suojaa(ottelu.avain)}" data-id="${suojaa(pelaaja.id)}"${lahde ? ` data-lahde="${suojaa(lahde)}"` : ""}>
+    <tr data-avain="${suojaa(ottelu.avain)}" data-id="${suojaa(pelaaja.id)}" data-tyyppi="${vetotyyppi}"${lahde ? ` data-lahde="${suojaa(lahde)}"` : ""}>
       <td class="nimi">${suojaa(pelaaja.nimi)}${nousija}${pelattu}</td>
       <td>${suojaa(pelaaja.joukkue)}</td>
       <td>${suojaa(pelaaja.pp)}</td>
@@ -1706,12 +1773,13 @@ function pelaajaRivi(ottelu, pelaaja) {
 // Taulukon järjestys: todennäköisin ensin, tai suurin ero Kambin kertoimeen = Kambin kerroin
 // lähimpänä rajakerrointa tai sen yli (Kambin value). Kärjessä muiden yhtiöiden kertoimet
 // ylittävät rajan todennäköisimmin. Pelaajat ilman Kambin kerrointa viimeisenä.
-function jarjestysArvo(ottelu, pelaaja, vetotyyppi) {
+function jarjestysArvo(ottelu, pelaaja, vetotyyppi, jarjestys) {
   const t = pelaajanTn(ottelu, pelaaja, vetotyyppi);
-  if (pelaajaValinnat.jarjestys === "kambi") {
+  const tapa = jarjestys || pelaajaValinnat.jarjestys;
+  if (tapa === "kambi") {
     return t.kambi && typeof t.tn === "number" ? t.tn * t.kambi.kerroin - 1 : -9;
   }
-  if (pelaajaValinnat.jarjestys === "value") {
+  if (tapa === "value") {
     const paras = pelaajanKerroin(ottelu, pelaaja, vetotyyppi);
     return paras && typeof t.tn === "number" ? t.tn * paras.kerroin - 1 : -9;
   }
@@ -1736,7 +1804,9 @@ function naytaOttelut() {
 
     let sisalto;
     if (!ottelu.kokoonpano) {
-      sisalto = `<p class="selite">Kokoonpanoa ei ole vielä julkaistu (julkaistaan pelipäivänä klo 12, ennusteet päivittyvät sen jälkeen useaan kertaan iltapäivällä)</p>`;
+      const ennakko = onEnnakko(ottelu)
+        ? " Ennakkoarviot oletetulla kokoonpanolla ovat sivun alussa kohdassa Ennakko value pelaajat." : "";
+      sisalto = `<p class="selite">Kokoonpanoa ei ole vielä julkaistu (julkaistaan pelipäivänä klo 12, ennusteet päivittyvät sen jälkeen useaan kertaan iltapäivällä).${ennakko}</p>`;
     } else {
       // Suodatetaan nousijat ja järjestetään todennäköisin ensin
       let pelaajat = (ottelu.pelaajat || []).filter(p => !pelaajaValinnat.vainNousijat || p.nousija);
@@ -1783,12 +1853,13 @@ function naytaOttelut() {
 
     // Kortti on kiinni, ellei käyttäjä ole avannut sitä tai valinnut vain tämän ottelun
     const auki = pelaajaValinnat.ottelu === ottelu.avain || pelaajaValinnat.auki.has(ottelu.avain);
-    const maara = ottelu.kokoonpano ? (ottelu.pelaajat || []).length + " pelaajaa" : "ei kokoonpanoa";
+    const maara = ottelu.kokoonpano ? (ottelu.pelaajat || []).length + " pelaajaa"
+      : onEnnakko(ottelu) ? "ei kokoonpanoa · ennakko sivun alussa" : "ei kokoonpanoa";
     const vihjeTeksti = vihjeita[ottelu.avain] ? ` · <span class="plus">${vihjeita[ottelu.avain]} vihjettä</span>` : "";
-    // Yhtiöt julkaisevat Liigan pelaajavedot vasta ottelupäivänä
+    // Yhtiöt julkaisevat Liigan pelaajavedot yleensä 1–2 päivää ennen ottelua
     const vetoja = Object.keys(pelaajaData.kambi[ottelu.avain] || {}).length +
       MUUT_YHTIOT.reduce((n, y) => n + Object.keys(pelaajaData.muut[y].kertoimet[ottelu.avain] || {}).length, 0);
-    const tulevat = pelaajaData.kambiTila !== "haetaan" && vetoja === 0 ? " · pelaajavedot tulevat ottelupäivänä" : "";
+    const tulevat = pelaajaData.kambiTila !== "haetaan" && vetoja === 0 ? " · ei vielä pelaajavetoja" : "";
     html += `
       <details class="peli-kortti ottelukortti" data-avain="${suojaa(ottelu.avain)}"${auki ? " open" : ""}>
         <summary>
@@ -1814,6 +1885,148 @@ function naytaOttelut() {
 
   naytaVihjeet();
   naytaTarkistettavat();
+  naytaEnnakko();
+}
+
+// ---------- Näkymä: Ennakko value pelaajat ----------
+// Ottelut, joiden kokoonpanoa ei ole vielä julkaistu: pelaajamalli.py on laskenut ennusteet
+// olettaen joukkueen edellisen pelin kokoonpanon. Value lasketaan samoin kuin pelipäivänä
+// (90 % Kambin reilusta tn:stä), joten Kambin ennakkokertoimet riittävät vertailuun.
+// Taustasarakkeet ovat tietoa, eivät erillinen signaali: malli ja markkina huomioivat ne jo.
+
+// 1154 sekuntia -> "19:14"
+function peliaikaTekstina(sekunnit) {
+  if (typeof sekunnit !== "number") return "–";
+  const s = Math.round(sekunnit);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+// Value ≥ VALUE_KOROSTUS parhaalla tiedossa olevalla kertoimella?
+function onValuePelaaja(ottelu, pelaaja, vetotyyppi) {
+  const paras = pelaajanKerroin(ottelu, pelaaja, vetotyyppi);
+  const tn = pelaajanTn(ottelu, pelaaja, vetotyyppi).tn;
+  return Boolean(paras) && typeof tn === "number" && tn * paras.kerroin >= 1 + VALUE_KOROSTUS;
+}
+
+function ennakkoRivi(ottelu, pelaaja, vetotyyppi) {
+  const t = pelaajanTn(ottelu, pelaaja, vetotyyppi);
+  const tausta = pelaaja.tausta || {};
+  const luottamus = pelaaja.luottamus || {};
+  const nousija = pelaaja.nousija && typeof pelaaja.nousija.nosto === "number"
+    ? ` <span class="nousija" title="Mallin pisteodotus on selvästi korkeampi kuin pelaajan taso ennen tätä kautta">▲ +${Math.round(pelaaja.nousija.nosto * 100)} %</span>` : "";
+  const vaihtunut = luottamus.sama_ketju_3 === false
+    ? ` <span class="ketju-vaihtunut" title="Pelaaja ei pelannut samassa ketjussa joukkueen kolmessa viime pelissä: rooli voi vaihtua">⚠ ketju vaihtunut</span>` : "";
+  const pelattu = onPelattu(ottelu, pelaaja.id, vetotyyppi)
+    ? ` <span class="pelattu" title="Tästä on jo tallennettu veto">pelattu</span>` : "";
+  const { yhtioSolut, kerroinTeksti, lahde, kambiTieto } = kerroinSarakkeet(ottelu, pelaaja, vetotyyppi);
+  const pelit = typeof tausta.pelit === "number" && tausta.pelit < 10
+    ? `<div class="kambi-tieto">${tausta.pelit} peliä</div>` : "";
+  const ppg = typeof tausta.ppg === "number" ? desimaali(tausta.ppg, 2) : "–";
+  const osuma = typeof tausta.osuma === "number" ? Math.round(tausta.osuma * 100) + " %" : "–";
+
+  return `
+    <tr data-avain="${suojaa(ottelu.avain)}" data-id="${suojaa(pelaaja.id)}" data-tyyppi="${vetotyyppi}"${lahde ? ` data-lahde="${suojaa(lahde)}"` : ""}>
+      <td class="nimi">${suojaa(pelaaja.nimi)}${nousija}${vaihtunut}${pelattu}</td>
+      <td>${suojaa(pelaaja.joukkue)}</td>
+      <td>${suojaa(tausta.rooli_ed || (pelaaja.pp + pelaaja.ketju))}</td>
+      <td>${suojaa(tausta.p5)} / ${suojaa(tausta.p10)}${pelit}</td>
+      <td>${ppg}</td>
+      <td>${osuma}</td>
+      <td>${peliaikaTekstina(tausta.toi5)}</td>
+      <td class="valittu">${tnTekstina(t.tn)}<div class="kambi-tieto">${t.sidottu
+        ? "malli " + tnTekstina(t.malli) : "vain malli"}</div></td>
+      <td class="valittu">${rajakerroinTekstina(t.tn)}</td>
+      ${yhtioSolut}
+      <td class="valittu"><input class="kerroin-syotto" type="text" inputmode="decimal"
+        autocomplete="off" placeholder="kerroin" value="${suojaa(kerroinTeksti)}">${kambiTieto}</td>
+      <td class="valittu value-solu"></td>
+      <td class="tallenna-solu"></td>
+    </tr>`;
+}
+
+function naytaEnnakko() {
+  const kohde = document.getElementById("pelaaja-ennakko");
+  if (!kohde || !pelaajaData.ennusteet) return;
+  const ottelut = (pelaajaData.ennusteet.ottelut || []).filter(onEnnakko);
+  if (ottelut.length === 0) {
+    kohde.innerHTML = "";             // kaikilla otteluilla on kokoonpano (tai ei tulevia otteluita)
+    return;
+  }
+
+  const valinnat = pelaajaValinnat.ennakko;
+  const vetotyyppi = valinnat.vetotyyppi;
+  const tyyppiVaihtoehdot = Object.keys(VETOTYYPIT).map(a =>
+    `<option value="${a}"${a === vetotyyppi ? " selected" : ""}>${VETOTYYPIT[a]}</option>`).join("");
+  const jarjestykset = [["value", "Paras value"], ["tn", "Todennäköisin ensin"], ["kambi", "Suurin ero Kambin kertoimeen"]];
+  const jarjestysVaihtoehdot = jarjestykset.map(([a, nimi]) =>
+    `<option value="${a}"${a === valinnat.jarjestys ? " selected" : ""}>${nimi}</option>`).join("");
+
+  let valueYhteensa = 0;
+  const kortit = ottelut.map(ottelu => {
+    const pelaajat = (ottelu.pelaajat || []).slice().sort((a, b) =>
+      jarjestysArvo(ottelu, b, vetotyyppi, valinnat.jarjestys) - jarjestysArvo(ottelu, a, vetotyyppi, valinnat.jarjestys));
+    const valueMaara = pelaajat.filter(p => onValuePelaaja(ottelu, p, vetotyyppi)).length;
+    valueYhteensa += valueMaara;
+    const auki = pelaajaValinnat.auki.has(ottelu.avain);
+    const vahdit = Array.isArray(ottelu.oletetut_vahdit) && ottelu.oletetut_vahdit.some(Boolean)
+      ? `<p class="selite">Oletetut maalivahdit: ${suojaa(ottelu.oletetut_vahdit[0] || "–")} – ${suojaa(ottelu.oletetut_vahdit[1] || "–")}
+        (eniten aloituksia viidestä viime pelistä)</p>` : "";
+    const vetoja = Object.keys(pelaajaData.kambi[ottelu.avain] || {}).length +
+      MUUT_YHTIOT.reduce((n, y) => n + Object.keys(pelaajaData.muut[y].kertoimet[ottelu.avain] || {}).length, 0);
+    const info = pelaajaData.kambiTila === "haetaan" ? "haetaan kertoimia..."
+      : vetoja === 0 ? "ei vielä pelaajavetoja"
+      : valueMaara > 0 ? `<span class="plus">${valueMaara} value ≥ ${Math.round(VALUE_KOROSTUS * 100)} %</span>` : "ei valueta";
+    return `
+      <details class="peli-kortti ottelukortti ennakko-ottelu" data-avain="${suojaa(ottelu.avain)}"${auki ? " open" : ""}>
+        <summary>
+          <span class="peli-nimi">${suojaa(ottelunNimi(ottelu))}</span>
+          <span class="peli-info">${pelaajat.length} pelaajaa · ${info}</span>
+        </summary>
+        ${vahdit}
+        <div class="taulukko-vieritys">
+          <table class="pelaajataulukko">
+            <thead>
+              <tr>
+                <th class="nimi">Nimi</th><th>Joukkue</th><th>Ketju ed.</th><th>P 5 / 10</th>
+                <th>P/peli</th><th>Osuma</th><th>Peliaika 5</th>
+                <th class="valittu">${VETOTYYPIT[vetotyyppi]}</th><th class="valittu">Raja</th>
+                <th class="valittu">Unibet</th><th class="valittu">Veikkaus</th>
+                <th class="valittu">EpicBet</th><th class="valittu">Coolbet</th>
+                <th class="valittu">Kerroin</th><th class="valittu">Value</th><th></th>
+              </tr>
+            </thead>
+            <tbody>${pelaajat.map(p => ennakkoRivi(ottelu, p, vetotyyppi)).join("")}</tbody>
+          </table>
+        </div>
+      </details>`;
+  }).join("");
+
+  kohde.innerHTML = `
+    <div class="peli-kortti ennakkokortti">
+      <h2>📅 Ennakko value pelaajat <span class="lukumaara">${valueYhteensa}</span></h2>
+      <p class="ennakko-varoitus">⚠ ${ENNAKKO_VAROITUS}</p>
+      ${ohje(`Otteluille, joiden kokoonpanoa ei ole vielä julkaistu (julkaistaan pelipäivänä klo 12). Yhtiöt julkaisevat
+        Liigan pelaajavedot jo 1–2 päivää ennen ottelua, ja ennakkokertoimet voivat olla parempia kuin pelipäivän.
+        Kokoonpanoksi on oletettu joukkueen edellisen pelin kokoonpano ja maalivahdiksi useimmin aloittanut.
+        Testissä ennuste edellisen pelin kokoonpanolla oli lähes yhtä tarkka kuin oikealla kokoonpanolla.
+        Todennäköisyys on markkinaan sidottu kuten pelipäivänä (${Math.round(markkinaPaino() * 100)} % Kambin reilusta
+        todennäköisyydestä), value ≥ ${Math.round(VALUE_KOROSTUS * 100)} % korostetaan vihreällä.
+        <b>Ketju ed.</b> = rooli edellisessä pelissä, <b>P 5 / 10</b> = pisteet 5 ja 10 viime pelissä,
+        <b>P/peli</b> ja <b>Osuma</b> = tämän kauden pisteet per peli ja kuinka monessa pelissä vähintään 1 piste,
+        <b>Peliaika 5</b> = keskimääräinen peliaika 5 viime pelissä. ⚠ ketju vaihtunut = pelaaja ei pelannut
+        samassa ketjussa joukkueen kolmessa viime pelissä. Ottelu siirtyy tavalliseen taulukkoon, kun oikea
+        kokoonpano julkaistaan. Tallennettu veto merkitään ennakkovedoksi, ja Statsit-välilehti vertaa ennakko- ja
+        pelipäivän vetoja.`)}
+      <div class="ennakko-valinnat">
+        <label>Vetotyyppi <select id="ennakko-tyyppi">${tyyppiVaihtoehdot}</select></label>
+        <label>Järjestys <select id="ennakko-jarjestys">${jarjestysVaihtoehdot}</select></label>
+      </div>
+    </div>
+    ${kortit}`;
+
+  for (const rivi of kohde.querySelectorAll("tr[data-id]")) {
+    paivitaValue(rivi);
+  }
 }
 
 function etsiOttelu(avain) {
@@ -1824,11 +2037,16 @@ function etsiPelaaja(ottelu, id) {
   return (ottelu.pelaajat || []).find(p => String(p.id) === String(id));
 }
 
+// Rivin vetotyyppi (ennakko-osiolla on oma valintansa)
+function rivinTyyppi(rivi) {
+  return rivi.dataset.tyyppi || pelaajaValinnat.vetotyyppi;
+}
+
 // Päivittää rivin value-solun ja Tallenna-napin heti kertoimen syötön jälkeen
 function paivitaValue(rivi) {
   const ottelu = etsiOttelu(rivi.dataset.avain);
   const pelaaja = etsiPelaaja(ottelu, rivi.dataset.id);
-  const tn = pelaajanTn(ottelu, pelaaja, pelaajaValinnat.vetotyyppi).tn;
+  const tn = pelaajanTn(ottelu, pelaaja, rivinTyyppi(rivi)).tn;
   const syotto = rivi.querySelector(".kerroin-syotto");
   const valueSolu = rivi.querySelector(".value-solu");
   const tallennaSolu = rivi.querySelector(".tallenna-solu");
@@ -1876,7 +2094,7 @@ function avaaTallennuslomake(rivi) {
   const lomakerivi = document.createElement("tr");
   lomakerivi.className = "lomakerivi";
   lomakerivi.innerHTML = `
-    <td colspan="21">
+    <td colspan="${rivi.children.length}">
       <form class="tallennuslomake">
         <label>Yhtiö <select name="yhtio">${vaihtoehdot}</select></label>
         <label>Panos <input name="panos" type="text" inputmode="decimal" value="${OLETUS_PANOS}"></label>
@@ -1892,7 +2110,8 @@ function avaaTallennuslomake(rivi) {
 // Veikkaus ei tarjoa pistevetoja: varoitetaan, mutta ei estetä
 function paivitaVeikkausVaroitus(lomake) {
   const viesti = lomake.querySelector(".lomakeviesti");
-  const pisteet = puraVetotyyppi(pelaajaValinnat.vetotyyppi).tyyppi === "pisteet";
+  const rivi = lomake.closest("tr").previousElementSibling;
+  const pisteet = puraVetotyyppi(rivi ? rivinTyyppi(rivi) : pelaajaValinnat.vetotyyppi).tyyppi === "pisteet";
   if (lomake.yhtio.value === "Veikkaus" && pisteet) {
     viesti.className = "lomakeviesti varoitus";
     viesti.textContent = "Huom: Veikkaus ei tarjoa pistevetoja. Tarkista yhtiö.";
@@ -1925,7 +2144,7 @@ async function tallennaLomake(lomake) {
   const yhtio = lomake.yhtio.value;
   kirjoitaMuisti(YHTIO_AVAIN, yhtio);
   const veto = rakennaVeto(pelaajaData.ennusteet, ottelu, pelaaja,
-    pelaajaValinnat.vetotyyppi, kerroin, yhtio, panos);
+    rivinTyyppi(rivi), kerroin, yhtio, panos);
 
   // Ilman tokenia näytetään veto kopioitavaksi (kerroinkuva jää selaimen muistiin)
   if (!lueToken()) {
@@ -1984,9 +2203,15 @@ async function kopioi(nappi) {
   viesti.textContent = "Kopioitu ✓";
 }
 
-// Kaikki taulukon napit ja syötöt käsitellään yhdessä paikassa (tapahtumien delegointi)
+// Kaikki taulukon napit ja syötöt käsitellään yhdessä paikassa (tapahtumien delegointi).
+// Sama käsittely ottelutaulukoille ja ennakko-osiolle.
 function kytkeOttelutapahtumat() {
-  const kohde = document.getElementById("pelaaja-ottelut");
+  for (const id of ["pelaaja-ottelut", "pelaaja-ennakko"]) {
+    kytkeTaulukkotapahtumat(document.getElementById(id));
+  }
+}
+
+function kytkeTaulukkotapahtumat(kohde) {
 
   kohde.addEventListener("toggle", tapahtuma => {
     const kortti = tapahtuma.target;
@@ -2000,7 +2225,7 @@ function kytkeOttelutapahtumat() {
     if (!syotto.classList.contains("kerroin-syotto")) return;
     const rivi = syotto.closest("tr");
     // Muistetaan kerroin, ettei se katoa sivun uudelleenlatauksessa
-    const avain = kerroinAvain(rivi.dataset.id, pelaajaValinnat.vetotyyppi);
+    const avain = kerroinAvain(rivi.dataset.id, rivinTyyppi(rivi), etsiOttelu(rivi.dataset.avain));
     if (syotto.value.trim() === "") delete kertoimet[avain];
     else kertoimet[avain] = syotto.value.trim();
     kirjoitaMuisti(KERROIN_AVAIN, JSON.stringify(kertoimet));
@@ -2012,8 +2237,12 @@ function kytkeOttelutapahtumat() {
   });
 
   kohde.addEventListener("change", tapahtuma => {
-    if (tapahtuma.target.name === "yhtio") {
-      paivitaVeikkausVaroitus(tapahtuma.target.form);
+    const valinta = tapahtuma.target;
+    if (valinta.name === "yhtio") {
+      paivitaVeikkausVaroitus(valinta.form);
+    } else if (valinta.id === "ennakko-tyyppi" || valinta.id === "ennakko-jarjestys") {
+      pelaajaValinnat.ennakko[valinta.id === "ennakko-tyyppi" ? "vetotyyppi" : "jarjestys"] = valinta.value;
+      naytaEnnakko();
     }
   });
 
@@ -2065,6 +2294,26 @@ function naytaPelaajasaldo(tuloksetVirhe) {
   const virheteksti = tuloksetVirhe
     ? `<p class="selite">Tulosten lataus epäonnistui, joten kaikki vedot näkyvät avoimina.</p>` : "";
 
+  // Ennakko- ja pelipäivän vedot erikseen
+  const erittely = laskeEnnakkoErittely(yhdistetyt);
+  let ennakkoRivit = "";
+  for (const nimi in erittely) {
+    const r = erittely[nimi];
+    const roi = r.panokset > 0 ? r.saldo / r.panokset * 100 : 0;
+    const luokka = r.saldo >= 0 ? "plus" : "miinus";
+    const clv = r.clvN > 0 ? `<span class="${r.clv >= 0 ? "plus" : "miinus"}">${prosenttina(r.clv / r.clvN)}</span> (${r.clvN})` : "–";
+    ennakkoRivit += `
+      <tr>
+        <td>${nimi}</td>
+        <td>${r.vetoja}</td>
+        <td>${r.osumat}/${r.vedot}</td>
+        <td>${desimaali(r.odotetut, 1)}</td>
+        <td class="${luokka}">${euroina(r.saldo)}</td>
+        <td class="${luokka}">${desimaali(roi, 1)} %</td>
+        <td>${clv}</td>
+      </tr>`;
+  }
+
   // Vetolista: uusin ensin
   const jarjestetyt = yhdistetyt.slice().sort((a, b) =>
     String(b.alkaa || b.pvm).localeCompare(String(a.alkaa || a.pvm)) || String(b.id).localeCompare(String(a.id)));
@@ -2093,6 +2342,16 @@ function naytaPelaajasaldo(tuloksetVirhe) {
       const tyyppi = TYYPPIEN_NIMET[veto.tyyppi] || veto.tyyppi;
       const value = typeof veto.value === "number" ? desimaali(veto.value, 1) : "";
       const kerroin = typeof veto.kerroin === "number" ? desimaali(veto.kerroin, 2) : veto.kerroin;
+      // Ennakkoveto: kuinka kauan ennen ottelua kirjattu ja sulkeutuva kerroin (kun ratkaistu)
+      let ennakko = "";
+      if (veto.ennakko) {
+        ennakko = " · ennakko" + (typeof veto.tunnit_alkuun === "number" ? " " + Math.round(veto.tunnit_alkuun) + " h ennen" : "");
+        const k = veto.sulkeutuva;
+        if (k && typeof k.kerroin === "number") {
+          ennakko += " · sulkeutuva " + desimaali(k.kerroin, 2) + (k.lahde === "kambi_reilu" ? " (Kambin reilu)" : "") +
+            ", CLV " + prosenttina(k.clv);
+        }
+      }
 
       const tilaLuokka = veto.tila === "osui" ? "osui" : veto.tila === "ei osunut" ? "ei-osunut" : "";
       paivanRivit += `
@@ -2100,7 +2359,7 @@ function naytaPelaajasaldo(tuloksetVirhe) {
           <span class="merkki">${VETOMERKIT[veto.tila] || ""}</span>
           <div>
             <div class="ottelu">${suojaa(veto.pelaaja)} · ${suojaa(tyyppi)} ${suojaa(veto.raja)}+</div>
-            <div class="tiedot">@ ${suojaa(kerroin)} (${suojaa(veto.yhtio)}) · value ${suojaa(value)} %${suojaa(toteuma)}</div>
+            <div class="tiedot">@ ${suojaa(kerroin)} (${suojaa(veto.yhtio)}) · value ${suojaa(value)} %${suojaa(toteuma)}${suojaa(ennakko)}</div>
             <div class="tiedot">${suojaa(veto.ottelu)} ${suojaa(paiva)}</div>
             ${poista}
           </div>
@@ -2137,6 +2396,18 @@ function naytaPelaajasaldo(tuloksetVirhe) {
           <tr><th></th><th>Osumat</th><th>Saldo</th><th>ROI</th><th>Avoimet</th></tr>
         </thead>
         <tbody>${rivit}</tbody>
+      </table>
+      <h3>Ennakkovedot vs. pelipäivän vedot</h3>
+      ${ohje(`Ennakkovedot = kirjattu Ennakko value pelaajat -osiosta ennen kokoonpanon julkaisua. Vetoja = kaikki
+        vedot (myös avoimet ja mitätöidyt), Osumat = osuneet / ratkaistut, Odotetut = ratkaistujen vetojen
+        todennäköisyyksien summa (kuinka monen pitäisi osua). CLV = vedon kerroin verrattuna sulkeutuvaan kertoimeen:
+        saman yhtiön viimeisin kerroinkuva ennen ottelua, tai Kambin reilu kerroin, jos yhtiöltä ei ole kuvaa.
+        Plus = sait paremman kertoimen kuin ennen ottelua oli tarjolla.`)}
+      <table>
+        <thead>
+          <tr><th></th><th>Vetoja</th><th>Osumat</th><th>Odotetut</th><th>Saldo</th><th>ROI</th><th>CLV</th></tr>
+        </thead>
+        <tbody>${ennakkoRivit}</tbody>
       </table>`);
 
   // Koko osio kiinni oletuksena, ettei sivu veny: otsikossa saldo ja avoimet

@@ -5,7 +5,7 @@
   <!-- viewport: sivu skaalautuu oikein puhelimella -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vetovihje</title>
-  <link rel="stylesheet" href="tyyli.css?v=16">
+  <link rel="stylesheet" href="tyyli.css?v=17">
 </head>
 <body>
   <h1>Veto<span>vihje</span></h1>
@@ -32,6 +32,8 @@
       <button type="button" id="asetukset-nappi" class="pieni-nappi">Asetukset</button>
     </div>
     <section id="pelaaja-asetukset" class="erittely-kortti" hidden></section>
+    <!-- Ennakko value pelaajat: tulevat ottelut ennen kokoonpanon julkaisua (oletettu kokoonpano) -->
+    <section id="pelaaja-ennakko"></section>
     <!-- Vihjelista: ylikertoimet Unibetin/Pafin/LeoVegasin kertoimilla -->
     <section id="pelaaja-vihjeet"></section>
     <!-- Tarkista nämä: pelaajat, joiden kerroin kannattaa katsoa muilta yhtiöiltä -->
@@ -63,6 +65,6 @@
   </div>
 
   <script src="sovellus.js?v=12"></script>
-  <script src="pelaajat.js?v=14"></script>
+  <script src="pelaajat.js?v=15"></script>
 </body>
 </html>

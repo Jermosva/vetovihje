@@ -26,6 +26,13 @@ KUVA_VALI_MIN = 30              # samalle ottelulle ja yhtiölle korkeintaan yks
 KUVA_SAILYTYS_PV = 60           # yli 60 päivää vanhat kuvat poistetaan
 RAPORTTI_MIN_OTTELUT = 20       # testaa()-raportti, kun kuvia on vähintään näin monesta ottelusta
 VALUE_RAJA = 0.05               # raportin "value ≥ 5 %" -kertoimet (Kambin reilua tn:ää vastaan)
+# Kertoimien muutos ennakosta pelipäivään (pelaajamalli VERSIO 7): ennakkokuva = yli 18 h ennen
+# alkua, pelipäivän kuva = alle 4 h ennen alkua. Raportti, kun molemmat on vähintään 10 ottelusta.
+ENNAKKO_TUNNIT = 18
+PELIPAIVA_TUNNIT = 4
+ENNAKKO_RAPORTTI_MIN = 10
+KAMBI_NIMI = "Unibet (Kambi)"   # Kambin kertoimet kuvien "kambi"-kentästä omana yhtiönään
+KAMBI_PERHE = {"Unibet", "Paf", "LeoVegas"}    # vetojen yhtiöt, joiden kertoimet tulevat Kambista
 
 
 # ===== VEIKKAUS =====
@@ -81,7 +88,7 @@ def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA):
     tapahtumat = (lista.get("data") or {}).get("events") or []
     tulos = {}
     for ottelu in ottelut:
-        if not ottelu.get("kokoonpano"):
+        if not ottelu.get("pelaajat"):       # ei kokoonpanoa eikä ennakkoennusteita
             continue
         alkaa = datetime.fromisoformat(ottelu["alkaa"].replace("Z", "+00:00"))
         pari = None
@@ -132,11 +139,27 @@ def yhdista_pelaajiin(yhtio, ottelu, vedot):
 
 
 # ===== KERROINKUVAT =====
+def aikaleima(teksti):
+    # ISO-aika -> datetime (myös selaimen "2026-12-08T10:30:00.000Z"-muoto)
+    return datetime.fromisoformat(teksti.replace("Z", "+00:00"))
+
+
 def lue_kuvat(tiedosto):
     if os.path.exists(tiedosto):
         with open(tiedosto, "r", encoding="utf-8") as f:
             return json.load(f)
     return {}
+
+
+def lue_kaikki_kuvat():
+    # Actionsin (Veikkaus) ja sivun (EpicBet / Coolbet) kuvat yhteen: ottelun avain -> kuvat aikajärjestyksessä
+    kuvat = {}
+    for tiedosto in [KUVAT, KUVAT_SELAIN]:
+        for avain, lista in lue_kuvat(tiedosto).items():
+            kuvat.setdefault(avain, []).extend(lista)
+    for lista in kuvat.values():
+        lista.sort(key=lambda k: aikaleima(k["aika"]))
+    return kuvat
 
 
 def tallenna_kuvat(tiedosto, kuvat):
@@ -147,10 +170,12 @@ def tallenna_kuvat(tiedosto, kuvat):
         f.write("{\n" + ",\n".join(rivit) + "\n}\n")
 
 
-def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None):
+def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None, alut=None):
     # Lisää jokaiselle ottelulle kuvan: yhtiön kertoimet + samalla hetkellä haetut Kambin kertoimet.
     # Korkeintaan yksi kuva / ottelu / yhtiö / KUVA_VALI_MIN, yli KUVA_SAILYTYS_PV vanhat poistetaan.
+    # alut = ottelun avain -> alkamisaika: kuvasta nähdään, kuinka kauan ennen ottelua se otettiin.
     aika = aika or datetime.now(timezone.utc)
+    alut = alut or {}
     kuvat = lue_kuvat(tiedosto)
     lisatty = 0
     for avain, pelaajat in kertoimet.items():
@@ -160,8 +185,11 @@ def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None):
         viimeisin = max((datetime.fromisoformat(k["aika"]) for k in lista if k["yhtio"] == yhtio), default=None)
         if viimeisin and aika - viimeisin < timedelta(minutes=KUVA_VALI_MIN):
             continue
-        lista.append({"aika": aika.isoformat(timespec="seconds"), "yhtio": yhtio, "ja": True,
-                      "kertoimet": pelaajat, "kambi": kambi.get(avain, {})})
+        kuva = {"aika": aika.isoformat(timespec="seconds"), "yhtio": yhtio, "ja": True,
+                "kertoimet": pelaajat, "kambi": kambi.get(avain, {})}
+        if alut.get(avain):
+            kuva["alkaa"] = alut[avain]
+        lista.append(kuva)
         lisatty += 1
     raja = aika - timedelta(days=KUVA_SAILYTYS_PV)
     for avain in list(kuvat):
@@ -178,10 +206,7 @@ def kerroinkuvaraportti(pelit):
     # Yhtiöittäin ja vetotyypeittäin: keskimääräinen kerroin / Kambin reilu kerroin samalta
     # hetkeltä, osuus Kambin reilun yläpuolella ja value ≥ 5 % -kertoimien toteutunut tuotto
     # tasapanoksin. Jokaisesta (ottelu, pelaaja, tyyppi, yhtiö) käytetään viimeisintä kuvaa.
-    kuvat = {}
-    for tiedosto in [KUVAT, KUVAT_SELAIN]:
-        for avain, lista in lue_kuvat(tiedosto).items():
-            kuvat.setdefault(avain, []).extend(lista)
+    kuvat = lue_kaikki_kuvat()
     tulokset = {p["avain"]: {r["id"]: (r["m"], r["s"]) for r in p["rivit"]} for p in pelit}
     ratkaistut = [a for a in kuvat if a in tulokset]
     print()
@@ -193,7 +218,7 @@ def kerroinkuvaraportti(pelit):
 
     viimeisimmat = {}         # (avain, yhtiö, pelaaja, tyyppi) -> (kerroin, kambi_reilu)
     for avain, lista in kuvat.items():
-        for kuva in sorted(lista, key=lambda k: k["aika"]):
+        for kuva in lista:
             if kuva.get("ja") is False:
                 continue          # vain varsinainen peliaika: ei verrata suoraan
             for pid, tyypit in kuva["kertoimet"].items():
@@ -219,6 +244,117 @@ def kerroinkuvaraportti(pelit):
         roi = f"{r['v_tuotto'] / r['v_n'] * 100:+.1f} %" if r["v_n"] else "–"
         print(f"{yhtio:10} {tyyppi:10} {r['n']:5}  {r['suhde'] / r['n']:19.3f}  {r['yli'] / r['n']:9.0%}"
               f"  {r['v_n']:12}  {roi}")
+
+
+def ottelujen_alut():
+    # Ottelun avain -> alkamisaika vanhoille kuville, joissa sitä ei ole (pelatut + tulevat ottelut)
+    alut = {}
+    for tiedosto, lista in [("liiga_pelaajat.json", lambda d: d.get("pelit", {}).items()),
+                            ("pelaajaennusteet.json", lambda d: [(o["avain"], o) for o in d.get("ottelut", [])])]:
+        if os.path.exists(tiedosto):
+            with open(tiedosto, "r", encoding="utf-8") as f:
+                for avain, peli in lista(json.load(f)):
+                    if peli.get("alkaa"):
+                        alut[avain] = peli["alkaa"]
+    return alut
+
+
+def ennakkoraportti():
+    # Kannattaako lyödä ennakkoon? Yhtiöittäin ja vetotyypeittäin: kertoimen muutos ennakkokuvasta
+    # (yli ENNAKKO_TUNNIT h ennen alkua) pelipäivän kuvaan (alle PELIPAIVA_TUNNIT h), laskeneiden ja
+    # nousseiden osuus sekä ennakkokertoimen value Kambin pelipäivän reilua tn:ää vastaan.
+    # Kummastakin jaksosta käytetään viimeisintä kuvaa.
+    kuvat = lue_kaikki_kuvat()
+    alut = ottelujen_alut()
+    havainnot = {}        # (avain, yhtiö, pelaaja, tyyppi) -> {"ennakko": kerroin, "pelipaiva": kerroin}
+    kambi_reilu = {}      # (avain, pelaaja, tyyppi) -> Kambin reilu tn viimeisimmässä pelipäivän kuvassa
+    jaksot = {}           # avain -> jaksot, joista on kuva
+    for avain, lista in kuvat.items():
+        for kuva in lista:
+            alkaa = kuva.get("alkaa") or alut.get(avain)
+            if not alkaa or kuva.get("ja") is False:
+                continue
+            tunnit = (aikaleima(alkaa) - aikaleima(kuva["aika"])).total_seconds() / 3600
+            jakso = "ennakko" if tunnit > ENNAKKO_TUNNIT else \
+                "pelipaiva" if 0 < tunnit < PELIPAIVA_TUNNIT else None
+            if jakso is None:
+                continue
+            jaksot.setdefault(avain, set()).add(jakso)
+            for yhtio, kertoimet in [(kuva["yhtio"], kuva["kertoimet"]), (KAMBI_NIMI, kuva.get("kambi") or {})]:
+                for pid, tyypit in kertoimet.items():
+                    for tyyppi, (kerroin, reilu) in tyypit.items():
+                        havainnot.setdefault((avain, yhtio, pid, tyyppi), {})[jakso] = kerroin
+                        if yhtio == KAMBI_NIMI and jakso == "pelipaiva" and reilu:
+                            kambi_reilu[(avain, pid, tyyppi)] = reilu
+
+    molemmat = [a for a, j in jaksot.items() if len(j) == 2]
+    print()
+    print("===== KERTOIMIEN MUUTOS ENNAKOSTA PELIPÄIVÄÄN =====")
+    print(f"Otteluita, joista sekä ennakkokuva (yli {ENNAKKO_TUNNIT} h ennen alkua) että pelipäivän kuva"
+          f" (alle {PELIPAIVA_TUNNIT} h): {len(molemmat)}")
+    if len(molemmat) < ENNAKKO_RAPORTTI_MIN:
+        print(f"Ei vielä tarpeeksi dataa: raportti tulostetaan, kun tällaisia otteluita on vähintään"
+              f" {ENNAKKO_RAPORTTI_MIN}.")
+        return
+
+    ryhmat = {}
+    for (avain, yhtio, pid, tyyppi), h in havainnot.items():
+        if "ennakko" not in h or "pelipaiva" not in h:
+            continue
+        r = ryhmat.setdefault((yhtio, tyyppi), {"n": 0, "muutos": 0.0, "laski": 0, "nousi": 0,
+                                                 "v_n": 0, "value": 0.0, "v_yli": 0})
+        r["n"] += 1
+        r["muutos"] += h["pelipaiva"] / h["ennakko"] - 1
+        r["laski"] += h["pelipaiva"] < h["ennakko"]
+        r["nousi"] += h["pelipaiva"] > h["ennakko"]
+        reilu = kambi_reilu.get((avain, pid, tyyppi))
+        if reilu:
+            value = h["ennakko"] * reilu - 1
+            r["v_n"] += 1
+            r["value"] += value
+            r["v_yli"] += value >= VALUE_RAJA
+    print("Muutos = pelipäivän kerroin / ennakkokerroin − 1. Value = ennakkokerroin × Kambin pelipäivän reilu tn − 1.")
+    print(f"{'yhtiö':15} {'tyyppi':10} {'n':>5}  muutos  laski  nousi   value (n)   value ≥5 %")
+    for (yhtio, tyyppi), r in sorted(ryhmat.items()):
+        value = f"{r['value'] / r['v_n'] * 100:+5.1f} % ({r['v_n']})" if r["v_n"] else "–"
+        osuus = f"{r['v_yli'] / r['v_n']:.0%}" if r["v_n"] else "–"
+        print(f"{yhtio:15} {tyyppi:10} {r['n']:5}  {r['muutos'] / r['n'] * 100:+5.1f} %  {r['laski'] / r['n']:4.0%}"
+              f"  {r['nousi'] / r['n']:4.0%}  {value:>13}  {osuus:>6}")
+
+
+# ===== SULKEUTUVA KERROIN (pelaajatulokset.py) =====
+def sulkeutuva_kerroin(veto, kuvat):
+    # Ennakkovedon sulkeutuva kerroin: samalta yhtiöltä viimeisin kerroinkuva ennen ottelun alkua
+    # (ja vedon kirjaamisen jälkeen). Unibetin, Pafin ja LeoVegasin kerroin = Kambin kerroin. Jos
+    # samalta yhtiöltä ei ole kuvaa, käytetään Kambin viimeistä reilua kerrointa (1 / reilu tn).
+    # CLV = vedon kerroin / sulkeutuva kerroin − 1 (plus = saatiin parempi hinta kuin lopuksi).
+    alkaa = aikaleima(veto["alkaa"])
+    kirjattu = aikaleima(veto["kirjattu"]) if veto.get("kirjattu") else None
+    pid = str(veto["pelaaja_id"])
+    tyyppi = veto["tyyppi"] + "_" + str(veto["raja"])
+    oma = reilu = None
+    for kuva in kuvat.get(veto["avain"], []):
+        aika = aikaleima(kuva["aika"])
+        if aika >= alkaa or (kirjattu and aika <= kirjattu):
+            continue
+        kambi = (kuva.get("kambi") or {}).get(pid, {}).get(tyyppi)
+        if veto["yhtio"] in KAMBI_PERHE:
+            if kambi:
+                oma = (kambi[0], kuva["aika"])
+        elif kuva["yhtio"] == veto["yhtio"] and kuva.get("ja") is not False:
+            k = kuva["kertoimet"].get(pid, {}).get(tyyppi)
+            if k:
+                oma = (k[0], kuva["aika"])
+        if kambi and kambi[1]:
+            reilu = (round(1 / kambi[1], 3), kuva["aika"])
+    if oma:
+        (kerroin, aika), lahde = oma, "yhtio"
+    elif reilu:
+        (kerroin, aika), lahde = reilu, "kambi_reilu"
+    else:
+        return None
+    return {"kerroin": kerroin, "lahde": lahde, "aika": aika,
+            "clv": round((veto["kerroin"] / kerroin - 1) * 100, 1)}
 
 
 if __name__ == "__main__":

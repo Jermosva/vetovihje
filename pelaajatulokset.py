@@ -107,6 +107,7 @@ def ratkaise_vedot():
     tulokset = lue(TULOKSET, {})
 
     uusia = 0
+    kuvat = None              # kerroinkuvat luetaan vasta, kun ennakkoveto ratkaistaan
     for veto in vedot:
         if veto["id"] in tulokset or tulevaisuudessa(veto["pvm"]):
             continue
@@ -141,6 +142,15 @@ def ratkaise_vedot():
                 voitto = -veto["panos"]
 
         tulokset[veto["id"]] = {"tila": tila, "toteuma": toteuma, "voitto": voitto}
+        # Ennakkoveto (kirjattu ennen kokoonpanon julkaisua): sulkeutuva kerroin ja CLV kerroinkuvista
+        if veto.get("ennakko"):
+            try:
+                import pelaajakertoimet
+                if kuvat is None:
+                    kuvat = pelaajakertoimet.lue_kaikki_kuvat()
+                tulokset[veto["id"]]["sulkeutuva"] = pelaajakertoimet.sulkeutuva_kerroin(veto, kuvat)
+            except Exception as virhe:
+                print("VIRHE: sulkeutuva kerroin:", veto["id"], repr(virhe))
         uusia += 1
         print(veto["ottelu"], "|", veto["pelaaja"], veto["tyyppi"], str(veto["raja"]) + "+",
               "| toteuma", toteuma, "->", tila)
