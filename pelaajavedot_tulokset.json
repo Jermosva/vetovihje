@@ -273,5 +273,10 @@
   "tila": "ei osunut",
   "toteuma": 0,
   "voitto": -10
+ },
+ "pv-20261208-30010552-maalit_1-pbng": {
+  "tila": "osui",
+  "toteuma": 1,
+  "voitto": 16.0
  }
 }
