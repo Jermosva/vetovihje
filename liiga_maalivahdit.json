@@ -18170,5 +18170,49 @@
    "nimi": "Stefanos Lekkas"
   },
   "vaihtoja": 0
+ },
+ "2027_2701516": {
+  "koti": {
+   "id": 31635062,
+   "nimi": "Oskari Salminen"
+  },
+  "vieras": {
+   "id": 29857823,
+   "nimi": "Markus Ruusu"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701517": {
+  "koti": {
+   "id": 33502782,
+   "nimi": "Kari Piiroinen"
+  },
+  "vieras": {
+   "id": 40176719,
+   "nimi": "Petteri Rimpinen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701518": {
+  "koti": {
+   "id": 40311150,
+   "nimi": "Vili Varonen"
+  },
+  "vieras": {
+   "id": 40056206,
+   "nimi": "Masi Härkönen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701519": {
+  "koti": {
+   "id": 21589720,
+   "nimi": "Christian Heljanko"
+  },
+  "vieras": {
+   "id": 24158200,
+   "nimi": "Jussi Olkinuora"
+  },
+  "vaihtoja": 0
  }
 }
