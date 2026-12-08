@@ -933,29 +933,5 @@
     "panos": 10,
     "tn": 0.3263,
     "value": 27.9
-  },
-  {
-    "id": "pv-20261208-30010552-maalit_1-se91",
-    "pvm": "2026-12-08",
-    "avain": "2027_2701516",
-    "alkaa": "2026-12-08T16:30:00Z",
-    "ottelu": "JYP - TPS",
-    "pelaaja_id": 30010552,
-    "pelaaja": "Leevi Tukiainen",
-    "joukkue": "JYP",
-    "tyyppi": "maalit",
-    "raja": 1,
-    "kerroin": 2.6,
-    "yhtio": "EpicBet",
-    "panos": 400,
-    "tn": 0.4313,
-    "value": 12.1,
-    "kambi_kerroin": 2.35,
-    "kambi_reilu": null,
-    "malli_tn": 0.4313,
-    "markkina_tn": 0.4313,
-    "kirjattu": "2026-12-07T11:45:48.650Z",
-    "ennakko": true,
-    "tunnit_alkuun": 28.7
   }
 ]
