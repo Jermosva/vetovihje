@@ -981,5 +981,29 @@
     "kirjattu": "2026-12-09T17:19:54.624Z",
     "ennakko": false,
     "tunnit_alkuun": -0.8
+  },
+  {
+    "id": "pv-20261209-61123026-maalit_1-hqk8",
+    "pvm": "2026-12-09",
+    "avain": "2027_2701522",
+    "alkaa": "2026-12-09T16:30:00Z",
+    "ottelu": "K-Espoo - HPK",
+    "pelaaja_id": 61123026,
+    "pelaaja": "Renars Krastenbergs",
+    "joukkue": "HPK",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 3.35,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.3851,
+    "value": 29,
+    "kambi_kerroin": null,
+    "kambi_reilu": null,
+    "malli_tn": 0.3851,
+    "markkina_tn": 0.3851,
+    "kirjattu": "2026-12-09T17:20:38.533Z",
+    "ennakko": false,
+    "tunnit_alkuun": -0.8
   }
 ]
