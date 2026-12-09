@@ -2339,5 +2339,28 @@
     "clv": 1.0,
     "clv_aika": "2026-11-30T20:45:52.592233+00:00",
     "voitto": -10
+  },
+  {
+    "sarja": "NHL",
+    "id": "1d1338a5a4c07d81b0447543512eebc0",
+    "alkaa": "2026-12-10T00:10:00Z",
+    "ottelu": "New Jersey Devils - Detroit Red Wings",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 5.0,
+    "yhtio": "LeoVegas (FI)",
+    "value": 4.4,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.1963,
+    "malli_tn": 0.2593,
+    "esto": null,
+    "odotetut": [
+      2.93,
+      2.78
+    ],
+    "pvm": "2026-12-09",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
   }
 ]
