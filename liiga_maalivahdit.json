@@ -18214,5 +18214,71 @@
    "nimi": "Jussi Olkinuora"
   },
   "vaihtoja": 0
+ },
+ "2027_2701346": {
+  "koti": {
+   "id": 60862726,
+   "nimi": "Frantisek Poletin"
+  },
+  "vieras": {
+   "id": 61011727,
+   "nimi": "Mantas Armalis"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701520": {
+  "koti": {
+   "id": 40130882,
+   "nimi": "Matthieu Herpin"
+  },
+  "vieras": {
+   "id": 40311150,
+   "nimi": "Vili Varonen"
+  },
+  "vaihtoja": 1
+ },
+ "2027_2701521": {
+  "koti": {
+   "id": 60760868,
+   "nimi": "Stefanos Lekkas"
+  },
+  "vieras": {
+   "id": 29857823,
+   "nimi": "Markus Ruusu"
+  },
+  "vaihtoja": 1
+ },
+ "2027_2701522": {
+  "koti": {
+   "id": 40176719,
+   "nimi": "Petteri Rimpinen"
+  },
+  "vieras": {
+   "id": 40107053,
+   "nimi": "Kim Saarinen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701524": {
+  "koti": {
+   "id": 60960744,
+   "nimi": "Jan Bednar"
+  },
+  "vieras": {
+   "id": 31267715,
+   "nimi": "Eetu Randelin"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701525": {
+  "koti": {
+   "id": 61074401,
+   "nimi": "Olle Eriksson Ek"
+  },
+  "vieras": {
+   "id": 60660609,
+   "nimi": "Niklas Rubin"
+  },
+  "vaihtoja": 0
  }
 }
