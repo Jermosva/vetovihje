@@ -24639,11 +24639,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.5028,
     "clv": 1.6,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -24661,11 +24662,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.3886,
     "clv": 1.0,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": 16.0
   },
   {
     "sarja": "Liiga",
@@ -24683,11 +24685,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.5574,
     "clv": -8.6,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -24705,11 +24708,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.6776,
     "clv": 1.6,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": 5.0
   },
   {
     "sarja": "Liiga",
@@ -24727,11 +24731,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.5532,
     "clv": 0.7,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -24749,11 +24754,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.7389,
     "clv": 0.5,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": 3.6
   },
   {
     "sarja": "Liiga",
@@ -24771,11 +24777,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.4445,
     "clv": -4.9,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -24793,11 +24800,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.7196,
     "clv": 2.9,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": 4.3
   },
   {
     "sarja": "Liiga",
@@ -24815,11 +24823,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-08",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.5729,
     "clv": 2.0,
-    "clv_aika": "2026-12-09T10:46:17.207265+00:00"
+    "clv_aika": "2026-12-09T10:46:17.207265+00:00",
+    "voitto": 7.8
   },
   {
     "sarja": "NHL",
@@ -24909,8 +24918,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-09",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 13.4
   },
   {
     "sarja": "NHL",
@@ -24933,7 +24943,10 @@
     "pvm": "2026-12-09",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2601,
+    "clv": 4.0,
+    "clv_aika": "2026-12-09T20:45:56.097975+00:00"
   },
   {
     "sarja": "NHL",
@@ -24956,7 +24969,10 @@
     "pvm": "2026-12-09",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.1993,
+    "clv": -0.4,
+    "clv_aika": "2026-12-09T20:45:56.097975+00:00"
   },
   {
     "sarja": "NHL",
@@ -24979,7 +24995,10 @@
     "pvm": "2026-12-09",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.6371,
+    "clv": -5.7,
+    "clv_aika": "2026-12-09T20:45:56.097975+00:00"
   },
   {
     "sarja": "NHL",
@@ -25002,7 +25021,10 @@
     "pvm": "2026-12-09",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2047,
+    "clv": -5.4,
+    "clv_aika": "2026-12-09T20:45:56.097975+00:00"
   },
   {
     "sarja": "NHL",
@@ -25025,7 +25047,10 @@
     "pvm": "2026-12-09",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2438,
+    "clv": -6.2,
+    "clv_aika": "2026-12-09T20:45:56.097975+00:00"
   },
   {
     "sarja": "NHL",
@@ -25041,6 +25066,55 @@
     "markkina_tn": 0.2025,
     "malli_tn": 0.2565,
     "esto": null,
+    "odotetut": [
+      3.07,
+      2.59
+    ],
+    "pvm": "2026-12-09",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10,
+    "reilu_nyt": 0.1976,
+    "clv": -4.8,
+    "clv_aika": "2026-12-09T20:45:56.097975+00:00"
+  },
+  {
+    "sarja": "NHL",
+    "id": "1d1338a5a4c07d81b0447543512eebc0",
+    "alkaa": "2026-12-10T00:10:00Z",
+    "ottelu": "New Jersey Devils - Detroit Red Wings",
+    "tyyppi": "Voittaja",
+    "valinta": "Detroit Red Wings",
+    "kerroin": 2.65,
+    "yhtio": "Veikkaus (FI)",
+    "value": 2.1,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3629,
+    "malli_tn": 0.4747,
+    "esto": null,
+    "odotetut": [
+      2.93,
+      2.78
+    ],
+    "pvm": "2026-12-09",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "9d1fd3f54c81ab258ef6e2ffb752b346",
+    "alkaa": "2026-12-10T02:40:00Z",
+    "ottelu": "Los Angeles Kings - San Jose Sharks",
+    "tyyppi": "Voittaja",
+    "valinta": "Los Angeles Kings",
+    "kerroin": 1.51,
+    "yhtio": "Veikkaus (FI)",
+    "value": 1.1,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.6692,
+    "malli_tn": 0.5806,
+    "esto": "malli_ei_tue",
     "odotetut": [
       3.07,
       2.59
