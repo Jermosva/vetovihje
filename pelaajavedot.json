@@ -957,5 +957,29 @@
     "kirjattu": "2026-12-08T17:59:31.032Z",
     "ennakko": false,
     "tunnit_alkuun": -1.5
+  },
+  {
+    "id": "pv-20261209-60898910-pisteet_1-brfa",
+    "pvm": "2026-12-09",
+    "avain": "2027_2701520",
+    "alkaa": "2026-12-09T16:30:00Z",
+    "ottelu": "Jukurit - HIFK",
+    "pelaaja_id": 60898910,
+    "pelaaja": "Andrej Sustr",
+    "joukkue": "Jukurit",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 1.96,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.4399,
+    "value": -13.8,
+    "kambi_kerroin": null,
+    "kambi_reilu": null,
+    "malli_tn": 0.4399,
+    "markkina_tn": 0.4399,
+    "kirjattu": "2026-12-09T17:19:54.624Z",
+    "ennakko": false,
+    "tunnit_alkuun": -0.8
   }
 ]
