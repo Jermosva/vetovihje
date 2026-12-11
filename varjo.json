@@ -25580,11 +25580,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-10",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.5336,
     "clv": 0.8,
-    "clv_aika": "2026-12-11T10:46:30.268025+00:00"
+    "clv_aika": "2026-12-11T10:46:30.268025+00:00",
+    "voitto": 8.9
   },
   {
     "sarja": "Liiga",
@@ -25602,11 +25603,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-10",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.4664,
     "clv": 16.6,
-    "clv_aika": "2026-12-11T10:46:30.268025+00:00"
+    "clv_aika": "2026-12-11T10:46:30.268025+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -25624,11 +25626,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-10",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.6969,
     "clv": 0.4,
-    "clv_aika": "2026-12-11T10:46:30.268025+00:00"
+    "clv_aika": "2026-12-11T10:46:30.268025+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -25646,11 +25649,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-10",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.696,
     "clv": -0.5,
-    "clv_aika": "2026-12-11T10:46:30.268025+00:00"
+    "clv_aika": "2026-12-11T10:46:30.268025+00:00",
+    "voitto": 4.3
   },
   {
     "sarja": "Liiga",
@@ -25668,11 +25672,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-10",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.6955,
     "clv": 2.2,
-    "clv_aika": "2026-12-11T10:46:30.268025+00:00"
+    "clv_aika": "2026-12-11T10:46:30.268025+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -25810,8 +25815,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-11",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -25829,8 +25835,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-11",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -25848,8 +25855,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-11",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -25867,8 +25875,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-11",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 16.0
   },
   {
     "sarja": "Liiga",
@@ -25886,8 +25895,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-11",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -25910,7 +25920,10 @@
     "pvm": "2026-12-11",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5379,
+    "clv": 2.7,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
   },
   {
     "sarja": "NHL",
@@ -25933,7 +25946,10 @@
     "pvm": "2026-12-11",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2019,
+    "clv": -1.1,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
   },
   {
     "sarja": "NHL",
@@ -25956,7 +25972,10 @@
     "pvm": "2026-12-11",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.6985,
+    "clv": 2.7,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
   },
   {
     "sarja": "NHL",
@@ -25979,7 +25998,10 @@
     "pvm": "2026-12-11",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.1477,
+    "clv": -5.5,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
   },
   {
     "sarja": "NHL",
@@ -26002,7 +26024,10 @@
     "pvm": "2026-12-11",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.1538,
+    "clv": -1.6,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
   },
   {
     "sarja": "NHL",
@@ -26025,7 +26050,10 @@
     "pvm": "2026-12-11",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2165,
+    "clv": -13.4,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
   },
   {
     "sarja": "NHL",
@@ -26048,7 +26076,10 @@
     "pvm": "2026-12-11",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3673,
+    "clv": -2.7,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
   },
   {
     "sarja": "NHL",
@@ -26071,7 +26102,10 @@
     "pvm": "2026-12-11",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2189,
+    "clv": -4.8,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
   },
   {
     "sarja": "NHL",
@@ -26090,6 +26124,360 @@
     "odotetut": [
       2.52,
       2.87
+    ],
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10,
+    "reilu_nyt": 0.5371,
+    "clv": 2.6,
+    "clv_aika": "2026-12-11T20:45:59.927451+00:00"
+  },
+  {
+    "sarja": "Liiga",
+    "id": "5757d39c155e7030204591f6fef00de9",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "HPK - JYP",
+    "tyyppi": "Voittaja",
+    "valinta": "JYP",
+    "kerroin": 1.9,
+    "yhtio": "Veikkaus (FI)",
+    "value": 1.5,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.5343,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "5757d39c155e7030204591f6fef00de9",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "HPK - JYP",
+    "tyyppi": "1X2",
+    "valinta": "JYP",
+    "kerroin": 2.55,
+    "yhtio": "Coolbet",
+    "value": 2.6,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.4023,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "0d594423a19e2dcbf9fffa1110a1cb03",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "KooKoo - Ilves",
+    "tyyppi": "Voittaja",
+    "valinta": "KooKoo",
+    "kerroin": 4.05,
+    "yhtio": "Veikkaus (FI)",
+    "value": 1.1,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.2497,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "0d594423a19e2dcbf9fffa1110a1cb03",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "KooKoo - Ilves",
+    "tyyppi": "Yli/alle 5.5",
+    "valinta": "Over",
+    "kerroin": 1.97,
+    "yhtio": "Coolbet",
+    "value": 0.3,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.5091,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "ff7361593e2f52e49353c18d482800fd",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "KalPa - Jokerit",
+    "tyyppi": "Voittaja",
+    "valinta": "Jokerit",
+    "kerroin": 2.24,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.5,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.4488,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "ff7361593e2f52e49353c18d482800fd",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "KalPa - Jokerit",
+    "tyyppi": "Yli/alle 5.5",
+    "valinta": "Under",
+    "kerroin": 1.81,
+    "yhtio": "Coolbet",
+    "value": 0.5,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.5551,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "ff7361593e2f52e49353c18d482800fd",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "KalPa - Jokerit",
+    "tyyppi": "1X2",
+    "valinta": "Jokerit",
+    "kerroin": 3.15,
+    "yhtio": "Coolbet",
+    "value": 3.6,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.3289,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "668c074b0d5a0b9ac9bb470d829b93a5",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "Kiekko-Espoo - Lukko",
+    "tyyppi": "Voittaja",
+    "valinta": "Lukko",
+    "kerroin": 1.92,
+    "yhtio": "Veikkaus (FI)",
+    "value": 1.5,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.5285,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "668c074b0d5a0b9ac9bb470d829b93a5",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "Kiekko-Espoo - Lukko",
+    "tyyppi": "1X2",
+    "valinta": "Lukko",
+    "kerroin": 2.65,
+    "yhtio": "Coolbet",
+    "value": 4.9,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.396,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "271a35c50f92f78cc50e062a99ccff33",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "Ässät - Tappara",
+    "tyyppi": "1X2",
+    "valinta": "Ässät",
+    "kerroin": 3.3,
+    "yhtio": "Coolbet",
+    "value": 2.7,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.3111,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "4563ee054876f9ae7b70e88f7c86041f",
+    "alkaa": "2026-12-12T00:10:00Z",
+    "ottelu": "Philadelphia Flyers - Calgary Flames",
+    "tyyppi": "Voittaja",
+    "valinta": "Philadelphia Flyers",
+    "kerroin": 1.54,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.2,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.6506,
+    "malli_tn": 0.5965,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      2.89,
+      2.34
+    ],
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "07afdff9a3d27435fe0f66e6b6c563e5",
+    "alkaa": "2026-12-12T00:10:00Z",
+    "ottelu": "Detroit Red Wings - New York Rangers",
+    "tyyppi": "1X2",
+    "valinta": "New York Rangers",
+    "kerroin": 2.75,
+    "yhtio": "1xBet",
+    "value": 1.0,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.3673,
+    "malli_tn": 0.4203,
+    "esto": null,
+    "odotetut": [
+      2.52,
+      2.87
+    ],
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "cd4d6c252dcada028532b63ea337796f",
+    "alkaa": "2026-12-12T18:10:00Z",
+    "ottelu": "Boston Bruins - New Jersey Devils",
+    "tyyppi": "Voittaja",
+    "valinta": "Boston Bruins",
+    "kerroin": 2.35,
+    "yhtio": "Veikkaus (FI)",
+    "value": 9.1,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4178,
+    "malli_tn": 0.6503,
+    "esto": null,
+    "odotetut": [
+      3.46,
+      2.53
+    ],
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "cd4d6c252dcada028532b63ea337796f",
+    "alkaa": "2026-12-12T18:10:00Z",
+    "ottelu": "Boston Bruins - New Jersey Devils",
+    "tyyppi": "1X2",
+    "valinta": "Boston Bruins",
+    "kerroin": 3.05,
+    "yhtio": "LeoVegas (FI)",
+    "value": 8.7,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3176,
+    "malli_tn": 0.512,
+    "esto": null,
+    "odotetut": [
+      3.46,
+      2.53
+    ],
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "a3066dd507a75c9412afe7c8c369591b",
+    "alkaa": "2026-12-12T20:40:00Z",
+    "ottelu": "Minnesota Wild - Winnipeg Jets",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.6,
+    "yhtio": "LeoVegas (FI)",
+    "value": 0.5,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2085,
+    "malli_tn": 0.2585,
+    "esto": null,
+    "odotetut": [
+      3.03,
+      2.42
+    ],
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "841609ac3b663bebe3c992a14ad278a8",
+    "alkaa": "2026-12-12T20:40:00Z",
+    "ottelu": "Tampa Bay Lightning - Pittsburgh Penguins",
+    "tyyppi": "1X2",
+    "valinta": "Tampa Bay Lightning",
+    "kerroin": 2.09,
+    "yhtio": "1xBet",
+    "value": 0.5,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.481,
+    "malli_tn": 0.4862,
+    "esto": null,
+    "odotetut": [
+      3.75,
+      2.99
+    ],
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "841609ac3b663bebe3c992a14ad278a8",
+    "alkaa": "2026-12-12T20:40:00Z",
+    "ottelu": "Tampa Bay Lightning - Pittsburgh Penguins",
+    "tyyppi": "1X2",
+    "valinta": "Tampa Bay Lightning",
+    "kerroin": 2.09,
+    "yhtio": "1xBet",
+    "value": 0.7,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.481,
+    "malli_tn": 0.4862,
+    "esto": null,
+    "odotetut": [
+      3.75,
+      2.99
     ],
     "pvm": "2026-12-11",
     "panos": 10,
