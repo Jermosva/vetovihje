@@ -2366,5 +2366,28 @@
     "clv": -0.4,
     "clv_aika": "2026-12-09T20:45:56.097975+00:00",
     "voitto": -10
+  },
+  {
+    "sarja": "NHL",
+    "id": "4563ee054876f9ae7b70e88f7c86041f",
+    "alkaa": "2026-12-12T00:10:00Z",
+    "ottelu": "Philadelphia Flyers - Calgary Flames",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.9,
+    "yhtio": "LeoVegas (FI)",
+    "value": 5.7,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2035,
+    "malli_tn": 0.2644,
+    "esto": null,
+    "odotetut": [
+      2.89,
+      2.34
+    ],
+    "pvm": "2026-12-11",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
   }
 ]
