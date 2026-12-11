@@ -1029,5 +1029,29 @@
     "kirjattu": "2026-12-11T16:45:11.205Z",
     "ennakko": false,
     "tunnit_alkuun": -0.3
+  },
+  {
+    "id": "pv-20261211-30010552-maalit_1-m0ox",
+    "pvm": "2026-12-11",
+    "avain": "2027_2701527",
+    "alkaa": "2026-12-11T16:30:00Z",
+    "ottelu": "JYP - Jokerit",
+    "pelaaja_id": 30010552,
+    "pelaaja": "Leevi Tukiainen",
+    "joukkue": "JYP",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 2.39,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.4694,
+    "value": 12.2,
+    "kambi_kerroin": null,
+    "kambi_reilu": null,
+    "malli_tn": 0.4694,
+    "markkina_tn": 0.4694,
+    "kirjattu": "2026-12-11T18:06:36.762Z",
+    "ennakko": false,
+    "tunnit_alkuun": -1.6
   }
 ]
