@@ -298,5 +298,20 @@
   "tila": "ei osunut",
   "toteuma": 0,
   "voitto": -10
+ },
+ "pv-20261212-61123026-maalit_1-vpql": {
+  "tila": "osui",
+  "toteuma": 1,
+  "voitto": 17.0
+ },
+ "pv-20261212-30010552-maalit_1-ugdf": {
+  "tila": "ei osunut",
+  "toteuma": 0,
+  "voitto": -10
+ },
+ "pv-20261212-61073531-pisteet_1-hbka": {
+  "tila": "osui",
+  "toteuma": 2,
+  "voitto": 8.0
  }
 }
