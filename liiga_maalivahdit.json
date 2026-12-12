@@ -18346,5 +18346,71 @@
    "nimi": "Jesper Myrenberg"
   },
   "vaihtoja": 0
+ },
+ "2027_2701532": {
+  "koti": {
+   "id": 61073586,
+   "nimi": "Jacob Crespin"
+  },
+  "vieras": {
+   "id": 23249408,
+   "nimi": "Oskari Setänen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701533": {
+  "koti": {
+   "id": 60760868,
+   "nimi": "Stefanos Lekkas"
+  },
+  "vieras": {
+   "id": 21919594,
+   "nimi": "Tomi Karhunen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701534": {
+  "koti": {
+   "id": 40176719,
+   "nimi": "Petteri Rimpinen"
+  },
+  "vieras": {
+   "id": 40050277,
+   "nimi": "Daniel Salonen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701535": {
+  "koti": {
+   "id": 31267715,
+   "nimi": "Eetu Randelin"
+  },
+  "vieras": {
+   "id": 61011727,
+   "nimi": "Mantas Armalis"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701538": {
+  "koti": {
+   "id": 60960744,
+   "nimi": "Jan Bednar"
+  },
+  "vieras": {
+   "id": 21589720,
+   "nimi": "Christian Heljanko"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701536": {
+  "koti": {
+   "id": 60660609,
+   "nimi": "Niklas Rubin"
+  },
+  "vieras": {
+   "id": 40311150,
+   "nimi": "Vili Varonen"
+  },
+  "vaihtoja": 0
  }
 }
