@@ -1101,5 +1101,29 @@
     "kirjattu": "2026-12-12T15:58:28.891Z",
     "ennakko": false,
     "tunnit_alkuun": -1
+  },
+  {
+    "id": "pv-20261212-61073531-pisteet_1-hbka",
+    "pvm": "2026-12-12",
+    "avain": "2027_2701534",
+    "alkaa": "2026-12-12T15:00:00Z",
+    "ottelu": "K-Espoo - Lukko",
+    "pelaaja_id": 61073531,
+    "pelaaja": "Felix Robert",
+    "joukkue": "Lukko",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 1.8,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.4864,
+    "value": -12.4,
+    "kambi_kerroin": null,
+    "kambi_reilu": null,
+    "malli_tn": 0.4864,
+    "markkina_tn": 0.4864,
+    "kirjattu": "2026-12-12T15:59:57.729Z",
+    "ennakko": false,
+    "tunnit_alkuun": -1
   }
 ]
