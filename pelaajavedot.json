@@ -1125,5 +1125,29 @@
     "kirjattu": "2026-12-12T15:59:57.729Z",
     "ennakko": false,
     "tunnit_alkuun": -1
+  },
+  {
+    "id": "pv-20261214-22290364-maalit_1-um2g",
+    "pvm": "2026-12-14",
+    "avain": "2027_2701540",
+    "alkaa": "2026-12-14T16:30:00Z",
+    "ottelu": "K-Espoo - Jukurit",
+    "pelaaja_id": 22290364,
+    "pelaaja": "Jani Lajunen",
+    "joukkue": "K-Espoo",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 5.44,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.2401,
+    "value": 30.6,
+    "kambi_kerroin": null,
+    "kambi_reilu": null,
+    "malli_tn": 0.2401,
+    "markkina_tn": 0.2401,
+    "kirjattu": "2026-12-14T16:59:21.884Z",
+    "ennakko": false,
+    "tunnit_alkuun": -0.5
   }
 ]
