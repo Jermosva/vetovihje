@@ -27269,11 +27269,12 @@
     ],
     "pvm": "2026-12-13",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.5408,
     "clv": -3.7,
-    "clv_aika": "2026-12-13T20:45:57.775789+00:00"
+    "clv_aika": "2026-12-13T20:45:57.775789+00:00",
+    "voitto": 7.8
   },
   {
     "sarja": "NHL",
@@ -27295,11 +27296,12 @@
     ],
     "pvm": "2026-12-13",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.4318,
     "clv": -4.6,
-    "clv_aika": "2026-12-13T20:45:57.775789+00:00"
+    "clv_aika": "2026-12-13T20:45:57.775789+00:00",
+    "voitto": 12.1
   },
   {
     "sarja": "Liiga",
@@ -27318,7 +27320,10 @@
     "pvm": "2026-12-13",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5555,
+    "clv": -6.7,
+    "clv_aika": "2026-12-14T10:46:06.428495+00:00"
   },
   {
     "sarja": "NHL",
@@ -27339,6 +27344,166 @@
       2.89
     ],
     "pvm": "2026-12-13",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10,
+    "reilu_nyt": 0.2814,
+    "clv": -2.9,
+    "clv_aika": "2026-12-14T10:46:06.428495+00:00"
+  },
+  {
+    "sarja": "Liiga",
+    "id": "1ba93c0497ed5ebd4300fb0438b05214",
+    "alkaa": "2026-12-14T16:30:00Z",
+    "ottelu": "Kiekko-Espoo - Jukurit",
+    "tyyppi": "1X2",
+    "valinta": "Kiekko-Espoo",
+    "kerroin": 2.32,
+    "yhtio": "Coolbet",
+    "value": 0.1,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.4315,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-14",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "ab2c2eacc35e29d9a522b0a69d0a8f3b",
+    "alkaa": "2026-12-14T19:10:00Z",
+    "ottelu": "Ottawa Senators - Buffalo Sabres",
+    "tyyppi": "Voittaja",
+    "valinta": "Buffalo Sabres",
+    "kerroin": 2.6,
+    "yhtio": "888sport",
+    "value": 0.0,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3666,
+    "malli_tn": 0.4568,
+    "esto": null,
+    "odotetut": [
+      3.16,
+      2.89
+    ],
+    "pvm": "2026-12-14",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "c4649c4ee56efffa22f0aad2beac71dc",
+    "alkaa": "2026-12-15T00:10:00Z",
+    "ottelu": "Philadelphia Flyers - Florida Panthers",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.3,
+    "yhtio": "LeoVegas (FI)",
+    "value": 0.3,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2248,
+    "malli_tn": 0.2665,
+    "esto": null,
+    "odotetut": [
+      2.57,
+      2.79
+    ],
+    "pvm": "2026-12-14",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "c7ed911153c1c0493da9e34be3a3e19e",
+    "alkaa": "2026-12-15T00:40:00Z",
+    "ottelu": "Montréal Canadiens - Edmonton Oilers",
+    "tyyppi": "1X2",
+    "valinta": "Edmonton Oilers",
+    "kerroin": 2.6,
+    "yhtio": "LeoVegas (FI)",
+    "value": 0.4,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3772,
+    "malli_tn": 0.4218,
+    "esto": null,
+    "odotetut": [
+      3.2,
+      3.51
+    ],
+    "pvm": "2026-12-14",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "c7ed911153c1c0493da9e34be3a3e19e",
+    "alkaa": "2026-12-15T00:40:00Z",
+    "ottelu": "Montréal Canadiens - Edmonton Oilers",
+    "tyyppi": "Voittaja",
+    "valinta": "Edmonton Oilers",
+    "kerroin": 2.01,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4867,
+    "malli_tn": 0.547,
+    "esto": null,
+    "odotetut": [
+      3.2,
+      3.51
+    ],
+    "pvm": "2026-12-14",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "7ba233f382e63016355e276684b26426",
+    "alkaa": "2026-12-15T03:10:00Z",
+    "ottelu": "San Jose Sharks - Vancouver Canucks",
+    "tyyppi": "1X2",
+    "valinta": "Vancouver Canucks",
+    "kerroin": 3.95,
+    "yhtio": "Unibet (FI)",
+    "value": 1.7,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2427,
+    "malli_tn": 0.3161,
+    "esto": null,
+    "odotetut": [
+      3.49,
+      3.02
+    ],
+    "pvm": "2026-12-14",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "7ba233f382e63016355e276684b26426",
+    "alkaa": "2026-12-15T03:10:00Z",
+    "ottelu": "San Jose Sharks - Vancouver Canucks",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.74,
+    "yhtio": "1xBet",
+    "value": 0.5,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2049,
+    "malli_tn": 0.2409,
+    "esto": null,
+    "odotetut": [
+      3.49,
+      3.02
+    ],
+    "pvm": "2026-12-14",
     "panos": 10,
     "tila": "avoin",
     "versio": 10
