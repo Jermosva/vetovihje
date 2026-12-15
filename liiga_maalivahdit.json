@@ -18423,5 +18423,27 @@
    "nimi": "Jesper Myrenberg"
   },
   "vaihtoja": 0
+ },
+ "2027_2701539": {
+  "koti": {
+   "id": 61073605,
+   "nimi": "Christoffer Rifalk"
+  },
+  "vieras": {
+   "id": 40107053,
+   "nimi": "Kim Saarinen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701541": {
+  "koti": {
+   "id": 31267715,
+   "nimi": "Eetu Randelin"
+  },
+  "vieras": {
+   "id": 60760868,
+   "nimi": "Stefanos Lekkas"
+  },
+  "vaihtoja": 0
  }
 }
