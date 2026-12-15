@@ -1197,5 +1197,29 @@
     "kirjattu": "2026-12-14T17:00:24.735Z",
     "ennakko": false,
     "tunnit_alkuun": -0.5
+  },
+  {
+    "id": "pv-20261215-61123026-maalit_1-6li7",
+    "pvm": "2026-12-15",
+    "avain": "2027_2701539",
+    "alkaa": "2026-12-15T16:30:00Z",
+    "ottelu": "Ilves - HPK",
+    "pelaaja_id": 61123026,
+    "pelaaja": "Renars Krastenbergs",
+    "joukkue": "HPK",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 3.15,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.4141,
+    "value": 30.4,
+    "kambi_kerroin": 2.75,
+    "kambi_reilu": null,
+    "malli_tn": 0.4141,
+    "markkina_tn": 0.4141,
+    "kirjattu": "2026-12-15T13:05:07.462Z",
+    "ennakko": false,
+    "tunnit_alkuun": 3.4
   }
 ]
