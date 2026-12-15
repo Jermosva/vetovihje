@@ -1221,5 +1221,29 @@
     "kirjattu": "2026-12-15T13:05:07.462Z",
     "ennakko": false,
     "tunnit_alkuun": 3.4
+  },
+  {
+    "id": "pv-20261215-40130986-maalit_1-2taj",
+    "pvm": "2026-12-15",
+    "avain": "2027_2701539",
+    "alkaa": "2026-12-15T16:30:00Z",
+    "ottelu": "Ilves - HPK",
+    "pelaaja_id": 40130986,
+    "pelaaja": "Kasper Kostjukovs",
+    "joukkue": "HPK",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 10.1,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.1738,
+    "value": 75.5,
+    "kambi_kerroin": 5.8,
+    "kambi_reilu": null,
+    "malli_tn": 0.1738,
+    "markkina_tn": 0.1738,
+    "kirjattu": "2026-12-15T13:05:16.385Z",
+    "ennakko": false,
+    "tunnit_alkuun": 3.4
   }
 ]
