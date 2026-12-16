@@ -28218,11 +28218,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-15",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.5828,
     "clv": 0.2,
-    "clv_aika": "2026-12-16T10:46:13.892377+00:00"
+    "clv_aika": "2026-12-16T10:46:13.892377+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -28312,8 +28313,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-16",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -28331,8 +28333,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-16",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 8.0
   },
   {
     "sarja": "Liiga",
@@ -28350,8 +28353,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-16",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -28369,8 +28373,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-16",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 11.1
   },
   {
     "sarja": "NHL",
@@ -28393,7 +28398,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.4087,
+    "clv": -8.0,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28416,7 +28424,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3096,
+    "clv": -4.0,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28439,7 +28450,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2186,
+    "clv": -1.6,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28462,7 +28476,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.6097,
+    "clv": 2.4,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28485,7 +28502,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2068,
+    "clv": -4.9,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28508,7 +28528,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.593,
+    "clv": 2.0,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28531,7 +28554,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.1949,
+    "clv": 3.3,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28554,7 +28580,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5788,
+    "clv": 1.9,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28577,7 +28606,10 @@
     "pvm": "2026-12-16",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5788,
+    "clv": 1.9,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
   },
   {
     "sarja": "NHL",
@@ -28596,6 +28628,108 @@
     "odotetut": [
       3.72,
       2.51
+    ],
+    "pvm": "2026-12-16",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10,
+    "reilu_nyt": 0.1947,
+    "clv": -0.7,
+    "clv_aika": "2026-12-16T20:46:05.451925+00:00"
+  },
+  {
+    "sarja": "Liiga",
+    "id": "b719059f4bf56519709c9725f1677297",
+    "alkaa": "2026-12-17T16:30:00Z",
+    "ottelu": "Ilves - KooKoo",
+    "tyyppi": "Voittaja",
+    "valinta": "Ilves",
+    "kerroin": 1.19,
+    "yhtio": "Nordic Bet",
+    "value": 2.8,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.8636,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-16",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "b719059f4bf56519709c9725f1677297",
+    "alkaa": "2026-12-17T16:30:00Z",
+    "ottelu": "Ilves - KooKoo",
+    "tyyppi": "1X2",
+    "valinta": "Ilves",
+    "kerroin": 1.34,
+    "yhtio": "Coolbet",
+    "value": 0.7,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.7517,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-16",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "a426caed18c1480862e5f5e2e01f8a48",
+    "alkaa": "2026-12-17T16:30:00Z",
+    "ottelu": "Kärpät - Kiekko-Espoo",
+    "tyyppi": "Voittaja",
+    "valinta": "Kärpät",
+    "kerroin": 1.8,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.3,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.5571,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-16",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "a426caed18c1480862e5f5e2e01f8a48",
+    "alkaa": "2026-12-17T16:30:00Z",
+    "ottelu": "Kärpät - Kiekko-Espoo",
+    "tyyppi": "1X2",
+    "valinta": "Kärpät",
+    "kerroin": 2.4,
+    "yhtio": "Coolbet",
+    "value": 0.5,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.4186,
+    "malli_tn": null,
+    "esto": "malli_ei_tiedossa",
+    "pvm": "2026-12-16",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "a49a0cb4d2d6fcae0b51bc1552a1bd5b",
+    "alkaa": "2026-12-17T02:10:00Z",
+    "ottelu": "Anaheim Ducks - Vancouver Canucks",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 5.25,
+    "yhtio": "Unibet (FI)",
+    "value": 1.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.1835,
+    "malli_tn": 0.2297,
+    "esto": "kerroinkatto",
+    "odotetut": [
+      3.8,
+      2.98
     ],
     "pvm": "2026-12-16",
     "panos": 10,
