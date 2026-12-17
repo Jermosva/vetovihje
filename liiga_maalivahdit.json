@@ -18478,5 +18478,27 @@
    "nimi": "Daniel Salonen"
   },
   "vaihtoja": 0
+ },
+ "2027_2701546": {
+  "koti": {
+   "id": 61011727,
+   "nimi": "Mantas Armalis"
+  },
+  "vieras": {
+   "id": 31267715,
+   "nimi": "Eetu Randelin"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701547": {
+  "koti": {
+   "id": 60660609,
+   "nimi": "Niklas Rubin"
+  },
+  "vieras": {
+   "id": 40176719,
+   "nimi": "Petteri Rimpinen"
+  },
+  "vaihtoja": 0
  }
 }
