@@ -18500,5 +18500,71 @@
    "nimi": "Petteri Rimpinen"
   },
   "vaihtoja": 0
+ },
+ "2027_2701548": {
+  "koti": {
+   "id": 61073543,
+   "nimi": "Jesper Myrenberg"
+  },
+  "vieras": {
+   "id": 61074401,
+   "nimi": "Olle Eriksson Ek"
+  },
+  "vaihtoja": 3
+ },
+ "2027_2701549": {
+  "koti": {
+   "id": 23249408,
+   "nimi": "Oskari Setänen"
+  },
+  "vieras": {
+   "id": 31915960,
+   "nimi": "Roope Taponen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701550": {
+  "koti": {
+   "id": 60462059,
+   "nimi": "Patrik Bartosak"
+  },
+  "vieras": {
+   "id": 30117507,
+   "nimi": "Eetu Mäkiniemi"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701551": {
+  "koti": {
+   "id": 60897658,
+   "nimi": "Gustavs Grigals"
+  },
+  "vieras": {
+   "id": 61073586,
+   "nimi": "Jacob Crespin"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701552": {
+  "koti": {
+   "id": 33560782,
+   "nimi": "Max Väyrynen"
+  },
+  "vieras": {
+   "id": 25113956,
+   "nimi": "Antti Raanta"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701553": {
+  "koti": {
+   "id": 21589720,
+   "nimi": "Christian Heljanko"
+  },
+  "vieras": {
+   "id": 60760868,
+   "nimi": "Stefanos Lekkas"
+  },
+  "vaihtoja": 0
  }
 }
