@@ -2393,5 +2393,28 @@
     "clv": -1.1,
     "clv_aika": "2026-12-11T20:45:59.927451+00:00",
     "voitto": -10
+  },
+  {
+    "sarja": "NHL",
+    "id": "2f982585216f41d72d1cdb65bc842f25",
+    "alkaa": "2026-12-19T02:10:00Z",
+    "ottelu": "Colorado Avalanche - Carolina Hurricanes",
+    "tyyppi": "Voittaja",
+    "valinta": "Colorado Avalanche",
+    "kerroin": 2.11,
+    "yhtio": "Veikkaus (FI)",
+    "value": 4.0,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4775,
+    "malli_tn": 0.5553,
+    "esto": null,
+    "odotetut": [
+      3.39,
+      3.04
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
   }
 ]

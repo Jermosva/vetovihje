@@ -29211,11 +29211,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-17",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 10,
     "reilu_nyt": 0.6531,
     "clv": 2.5,
-    "clv_aika": "2026-12-18T10:46:29.458429+00:00"
+    "clv_aika": "2026-12-18T10:46:29.458429+00:00",
+    "voitto": 5.7
   },
   {
     "sarja": "Liiga",
@@ -29233,11 +29234,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-17",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.4553,
     "clv": 0.2,
-    "clv_aika": "2026-12-18T10:46:29.458429+00:00"
+    "clv_aika": "2026-12-18T10:46:29.458429+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -29255,11 +29257,12 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-17",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 10,
     "reilu_nyt": 0.7453,
     "clv": 1.4,
-    "clv_aika": "2026-12-18T10:46:29.458429+00:00"
+    "clv_aika": "2026-12-18T10:46:29.458429+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -29423,8 +29426,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-18",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -29442,8 +29446,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-18",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -29461,8 +29466,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-18",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "osui",
+    "versio": 10,
+    "voitto": 5.0
   },
   {
     "sarja": "Liiga",
@@ -29480,8 +29486,9 @@
     "esto": "malli_ei_tiedossa",
     "pvm": "2026-12-18",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 10
+    "tila": "ei osunut",
+    "versio": 10,
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -29504,7 +29511,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.4893,
+    "clv": 0.3,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29527,7 +29537,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2955,
+    "clv": -4.0,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29550,7 +29563,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2152,
+    "clv": -3.1,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29573,7 +29589,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3844,
+    "clv": -2.0,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29596,7 +29615,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5268,
+    "clv": 2.2,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29619,7 +29641,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.2697,
+    "clv": -4.3,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29642,7 +29667,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3624,
+    "clv": -1.4,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29665,7 +29693,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3624,
+    "clv": -1.4,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29688,7 +29719,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5209,
+    "clv": 1.1,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29711,7 +29745,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5209,
+    "clv": 1.1,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29734,7 +29771,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.4775,
+    "clv": -0.7,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29757,7 +29797,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.3727,
+    "clv": 0.6,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29780,7 +29823,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.6248,
+    "clv": 0.6,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29803,7 +29849,10 @@
     "pvm": "2026-12-18",
     "panos": 10,
     "tila": "avoin",
-    "versio": 10
+    "versio": 10,
+    "reilu_nyt": 0.5108,
+    "clv": 2.7,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
   },
   {
     "sarja": "NHL",
@@ -29822,6 +29871,216 @@
     "odotetut": [
       3.02,
       2.57
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10,
+    "reilu_nyt": 0.2132,
+    "clv": -4.0,
+    "clv_aika": "2026-12-18T20:46:27.651612+00:00"
+  },
+  {
+    "sarja": "NHL",
+    "id": "b289a84fdbc16580d286c13f654abbbe",
+    "alkaa": "2026-12-19T00:40:00Z",
+    "ottelu": "Buffalo Sabres - Montréal Canadiens",
+    "tyyppi": "Voittaja",
+    "valinta": "Buffalo Sabres",
+    "kerroin": 2.08,
+    "yhtio": "Veikkaus (FI)",
+    "value": 1.6,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4748,
+    "malli_tn": 0.542,
+    "esto": null,
+    "odotetut": [
+      3.37,
+      3.1
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "2f982585216f41d72d1cdb65bc842f25",
+    "alkaa": "2026-12-19T02:10:00Z",
+    "ottelu": "Colorado Avalanche - Carolina Hurricanes",
+    "tyyppi": "Voittaja",
+    "valinta": "Colorado Avalanche",
+    "kerroin": 2.11,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.7,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.4775,
+    "malli_tn": 0.5553,
+    "esto": null,
+    "odotetut": [
+      3.39,
+      3.04
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "231cef77d1401706afff447bf9c025f5",
+    "alkaa": "2026-12-19T03:10:00Z",
+    "ottelu": "Vegas Golden Knights - New York Islanders",
+    "tyyppi": "1X2",
+    "valinta": "New York Islanders",
+    "kerroin": 3.55,
+    "yhtio": "Unibet (FI)",
+    "value": 0.0,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.276,
+    "malli_tn": 0.3049,
+    "esto": null,
+    "odotetut": [
+      3.02,
+      2.57
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "36f0ad5c84d6bfd5e5d882cdab878c43",
+    "alkaa": "2026-12-19T17:10:00Z",
+    "ottelu": "New Jersey Devils - Boston Bruins",
+    "tyyppi": "Voittaja",
+    "valinta": "Boston Bruins",
+    "kerroin": 2.64,
+    "yhtio": "Veikkaus (FI)",
+    "value": 4.9,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3451,
+    "malli_tn": 0.6057,
+    "esto": null,
+    "odotetut": [
+      2.65,
+      3.3
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "36f0ad5c84d6bfd5e5d882cdab878c43",
+    "alkaa": "2026-12-19T17:10:00Z",
+    "ottelu": "New Jersey Devils - Boston Bruins",
+    "tyyppi": "1X2",
+    "valinta": "Boston Bruins",
+    "kerroin": 3.65,
+    "yhtio": "LeoVegas (FI)",
+    "value": 11.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2638,
+    "malli_tn": 0.4685,
+    "esto": null,
+    "odotetut": [
+      2.65,
+      3.3
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "a4a55417717b7089683e992491c27877",
+    "alkaa": "2026-12-19T18:10:00Z",
+    "ottelu": "Florida Panthers - Calgary Flames",
+    "tyyppi": "1X2",
+    "valinta": "Florida Panthers",
+    "kerroin": 1.78,
+    "yhtio": "1xBet",
+    "value": 1.2,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.5687,
+    "malli_tn": 0.522,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      3.46,
+      2.46
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "a4a55417717b7089683e992491c27877",
+    "alkaa": "2026-12-19T18:10:00Z",
+    "ottelu": "Florida Panthers - Calgary Flames",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.8,
+    "yhtio": "LeoVegas (FI)",
+    "value": 0.0,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.201,
+    "malli_tn": 0.2383,
+    "esto": null,
+    "odotetut": [
+      3.46,
+      2.46
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "0610068b49061396b19528ef8d03a7f7",
+    "alkaa": "2026-12-19T20:40:00Z",
+    "ottelu": "Edmonton Oilers - Utah Mammoth",
+    "tyyppi": "1X2",
+    "valinta": "Edmonton Oilers",
+    "kerroin": 2.36,
+    "yhtio": "1xBet",
+    "value": 1.9,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.4317,
+    "malli_tn": 0.4174,
+    "esto": null,
+    "odotetut": [
+      3.51,
+      3.24
+    ],
+    "pvm": "2026-12-18",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 10
+  },
+  {
+    "sarja": "NHL",
+    "id": "0610068b49061396b19528ef8d03a7f7",
+    "alkaa": "2026-12-19T20:40:00Z",
+    "ottelu": "Edmonton Oilers - Utah Mammoth",
+    "tyyppi": "1X2",
+    "valinta": "Edmonton Oilers",
+    "kerroin": 2.36,
+    "yhtio": "1xBet",
+    "value": 1.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4317,
+    "malli_tn": 0.4174,
+    "esto": null,
+    "odotetut": [
+      3.51,
+      3.24
     ],
     "pvm": "2026-12-18",
     "panos": 10,
