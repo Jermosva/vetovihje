@@ -1365,5 +1365,29 @@
     "kirjattu": "2026-12-19T12:15:32.645Z",
     "ennakko": false,
     "tunnit_alkuun": 2.7
+  },
+  {
+    "id": "pv-20261219-27471447-maalit_1-3izb",
+    "pvm": "2026-12-19",
+    "avain": "2027_2701555",
+    "alkaa": "2026-12-19T15:00:00Z",
+    "ottelu": "KalPa - Tappara",
+    "pelaaja_id": 27471447,
+    "pelaaja": "Aleksi Klemetti",
+    "joukkue": "KalPa",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 4.96,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.2132,
+    "value": 5.7,
+    "kambi_kerroin": 4,
+    "kambi_reilu": null,
+    "malli_tn": 0.2132,
+    "markkina_tn": 0.2132,
+    "kirjattu": "2026-12-19T12:19:02.593Z",
+    "ennakko": false,
+    "tunnit_alkuun": 2.7
   }
 ]
