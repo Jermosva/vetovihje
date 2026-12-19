@@ -1317,5 +1317,29 @@
     "kirjattu": "2026-12-19T11:55:53.355Z",
     "ennakko": false,
     "tunnit_alkuun": 3.1
+  },
+  {
+    "id": "pv-20261219-30687613-maalit_1-12oe",
+    "pvm": "2026-12-19",
+    "avain": "2027_2701557",
+    "alkaa": "2026-12-19T15:00:00Z",
+    "ottelu": "Lukko - Ilves",
+    "pelaaja_id": 30687613,
+    "pelaaja": "Antti Saarela",
+    "joukkue": "Lukko",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 4.35,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.2912,
+    "value": 26.7,
+    "kambi_kerroin": 3.8,
+    "kambi_reilu": null,
+    "malli_tn": 0.2912,
+    "markkina_tn": 0.2912,
+    "kirjattu": "2026-12-19T11:56:22.900Z",
+    "ennakko": false,
+    "tunnit_alkuun": 3.1
   }
 ]
