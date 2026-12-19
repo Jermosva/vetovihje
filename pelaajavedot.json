@@ -1341,5 +1341,29 @@
     "kirjattu": "2026-12-19T11:56:22.900Z",
     "ennakko": false,
     "tunnit_alkuun": 3.1
+  },
+  {
+    "id": "pv-20261219-22290364-maalit_1-xucb",
+    "pvm": "2026-12-19",
+    "avain": "2027_2701559",
+    "alkaa": "2026-12-19T15:00:00Z",
+    "ottelu": "Ässät - K-Espoo",
+    "pelaaja_id": 22290364,
+    "pelaaja": "Jani Lajunen",
+    "joukkue": "K-Espoo",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 5.44,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.1907,
+    "value": 3.7,
+    "kambi_kerroin": 5.3,
+    "kambi_reilu": null,
+    "malli_tn": 0.1907,
+    "markkina_tn": 0.1907,
+    "kirjattu": "2026-12-19T12:15:32.645Z",
+    "ennakko": false,
+    "tunnit_alkuun": 2.7
   }
 ]
