@@ -1365,5 +1365,29 @@
     "kirjattu": "2026-12-19T12:19:02.593Z",
     "ennakko": false,
     "tunnit_alkuun": 2.7
+  },
+  {
+    "id": "pv-20261219-33866651-syotot_1-xy8z",
+    "pvm": "2026-12-19",
+    "avain": "2027_2701555",
+    "alkaa": "2026-12-19T15:00:00Z",
+    "ottelu": "KalPa - Tappara",
+    "pelaaja_id": 33866651,
+    "pelaaja": "Konsta Kapanen",
+    "joukkue": "KalPa",
+    "tyyppi": "syotot",
+    "raja": 1,
+    "kerroin": 3.12,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.3576,
+    "value": 11.6,
+    "kambi_kerroin": null,
+    "kambi_reilu": null,
+    "malli_tn": 0.3576,
+    "markkina_tn": 0.3576,
+    "kirjattu": "2026-12-19T16:34:32.738Z",
+    "ennakko": false,
+    "tunnit_alkuun": -1.6
   }
 ]
