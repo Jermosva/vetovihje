@@ -1293,5 +1293,29 @@
     "kirjattu": "2026-12-19T11:55:38.145Z",
     "ennakko": false,
     "tunnit_alkuun": 3.1
+  },
+  {
+    "id": "pv-20261219-25657580-maalit_1-takv",
+    "pvm": "2026-12-19",
+    "avain": "2027_2701558",
+    "alkaa": "2026-12-19T15:00:00Z",
+    "ottelu": "Sport - Kärpät",
+    "pelaaja_id": 25657580,
+    "pelaaja": "Rasmus Rissanen",
+    "joukkue": "Kärpät",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 18.75,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.0909,
+    "value": 70.4,
+    "kambi_kerroin": 8,
+    "kambi_reilu": null,
+    "malli_tn": 0.0909,
+    "markkina_tn": 0.0909,
+    "kirjattu": "2026-12-19T11:55:53.355Z",
+    "ennakko": false,
+    "tunnit_alkuun": 3.1
   }
 ]
