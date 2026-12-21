@@ -1485,5 +1485,29 @@
     "kirjattu": "2026-12-21T15:50:12.275Z",
     "ennakko": false,
     "tunnit_alkuun": 0.2
+  },
+  {
+    "id": "pv-20261221-28506900-syotot_1-mpxg",
+    "pvm": "2026-12-21",
+    "avain": "2027_2701542",
+    "alkaa": "2026-12-21T16:00:00Z",
+    "ottelu": "TPS - Kärpät",
+    "pelaaja_id": 28506900,
+    "pelaaja": "Tommi Tikka",
+    "joukkue": "Kärpät",
+    "tyyppi": "syotot",
+    "raja": 1,
+    "kerroin": 3.96,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.3164228331409877,
+    "value": 25.3,
+    "kambi_kerroin": 2.9,
+    "kambi_reilu": 0.316,
+    "malli_tn": 0.3199,
+    "markkina_tn": 0.3164,
+    "kirjattu": "2026-12-21T15:51:06.344Z",
+    "ennakko": false,
+    "tunnit_alkuun": 0.1
   }
 ]
