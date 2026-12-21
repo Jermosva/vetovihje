@@ -13,7 +13,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 import coordinator as c
-from ai_team import develop
+from ai_team import develop, sandbox
 from ai_team.audit import ROOT, report
 
 RUNS = Path(os.getenv("VETO_RUNS") or ROOT/".ai-runs")
@@ -121,7 +121,7 @@ def start(folder, kind, **params):
     set_status(folder, tila="käynnissä", tyo=kind, pid=None, alku=now(), loppu=None, virhe=None)
     log(folder, "Aloitettu: "+LABELS[kind], "vaihe")
     env = c.clean_env("GEMINI_API_KEY")
-    env["PYTHONIOENCODING"] = "utf-8"
+    env.update(PYTHONIOENCODING="utf-8", VETO_JOB=folder.name)
     flags = (subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0
     with (folder/"worker.log").open("a",encoding="utf-8") as out:
         proc = subprocess.Popen([sys.executable,"-m","ai_team.jobs",str(folder)], cwd=ROOT, env=env,
@@ -140,6 +140,7 @@ def stop(folder):
             subprocess.run(["taskkill","/PID",str(pid),"/T","/F"], capture_output=True)
         else:
             os.killpg(int(pid), signal.SIGTERM)
+    sandbox.kill(folder.name)
     set_status(folder, tila="keskeytetty", loppu=now())
     log(folder, "Käyttäjä keskeytti työn", "virhe")
 
@@ -213,7 +214,8 @@ TASKS = {
     "palaute": feedback_task,
     "toteutus": implement_task,
     "testi": lambda folder, job, call, stop: develop.test(
-        folder, lambda text, kind="info": log(folder, text, kind), job.get("vertailu", True)),
+        folder, lambda text, kind="info": log(folder, text, kind), job.get("vertailu", True),
+        job.get("isanta", False)),
     "julkaisu": lambda folder, job, call, stop: develop.publish(
         folder, lambda text, kind="info": log(folder, text, kind)),
 }

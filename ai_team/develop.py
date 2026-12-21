@@ -11,12 +11,13 @@ import os
 import re
 import shutil
 import subprocess
-import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote
 import coordinator as c
+from ai_team import sandbox
 from ai_team.audit import ROOT
 
 MAX_ROUNDS = 5
@@ -24,8 +25,8 @@ TREES = Path(os.getenv("VETO_WORKTREES") or Path(os.getenv("LOCALAPPDATA") or Pa
 # Secrets, Git and CI settings, data ledgers and the AI team's own guardrails.
 PROTECTED = re.compile(r"(^|/)\.(env|git)|\.json$|^(coordinator|paneeli|kaynnista)\.py$"
                        r"|^(ai_team|\.ai-runs)/|^(AGENTS|CLAUDE)\.md$", re.I)
-MODEL_FILES = {"pelaajamalli.py", "poisson_malli.py", "hae_maalivahdit.py"}
-OTHER_MODELS = {"malli.py", "laske_value.py", "pelaajatulokset.py"}
+# Model files without an automatic comparison. COMPARISONS below covers the rest.
+OTHER_MODELS = {"pelaajatulokset.py"}
 CLAUDE_EDIT = ["-p","--restricted","--strict-mcp-config","--no-session-persistence",
                "--tools","Read","Edit","Write","Glob","Grep",
                "--permission-mode","acceptEdits","--permission-prompts","none",
@@ -265,30 +266,41 @@ def write_report(folder, state, call):
         "\n\n```\n"+stat+"```\n\n## Kierrokset\n"+rounds, encoding="utf-8")
 
 
-def run_code(args, cwd, timeout):
-    """Run AI-written code without credentials. This is not an OS-level sandbox."""
-    env = c.clean_env()
-    env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
-    try:
-        r = subprocess.run(args, cwd=cwd, capture_output=True, encoding="utf-8", errors="replace",
-                           timeout=timeout, env=env)
-    except subprocess.TimeoutExpired:
-        return 1, f"Aikakatkaisu {timeout} s"
-    return r.returncode, r.stdout+r.stderr
-
-
-def compare_models(state):
+def base_tree(state):
     old = Path(state["polku"]+"-pohja")
     if not old.exists():
         git("worktree","add","-q","--detach",str(old),state["pohja_sha"],cwd=state["repo"])
+    return old
+
+
+def both(state, key, args, timeout, allow_host, inputs=None, outputs=(), now=None):
+    """Record data with the trusted base version, then run old and new offline.
+
+    Returns ([(code, output, files)] for old and new, None) or (None, error text)."""
+    old, cache = base_tree(state), Path(state["polku"]+"-http")/key
+    shutil.rmtree(cache, ignore_errors=True)
+    code, out = sandbox.record(args, old, cache, timeout, inputs=inputs, now=now)
+    if code:
+        return None, f"🔴 Datan tallennus vanhalla versiolla epäonnistui:\n\n```\n{out[-2000:]}\n```"
     with ThreadPoolExecutor(2) as pool:
-        results = list(pool.map(lambda d: run_code([sys.executable,"-c",COMPARE], d, 2700),
-                                (old, Path(state["polku"]))))
+        runs = list(pool.map(lambda d: sandbox.run(args, d, timeout, inputs=inputs, outputs=outputs,
+                                                   cache=cache, now=now, allow_host=allow_host),
+                             (old, Path(state["polku"]))))
+    for (code, out, _), label in zip(runs, ("Vanha", "Uusi")):
+        if code:
+            return None, f"🔴 {label} versio kaatui:\n\n```\n{out[-3000:]}\n```"
+    return runs, None
+
+
+def compare_players(state, allow_host):
+    runs, error = both(state, "pelaajamalli", ["-c", COMPARE], 2700, allow_host)
+    if error:
+        return error, False
     scores = []
-    for (code, out), label in zip(results, ("Vanha", "Uusi")):
+    for _, out, _ in runs:
         line = [l for l in out.splitlines() if l.startswith("TULOS")]
-        if code or not line:
-            return f"🔴 {label} malli kaatui:\n\n```\n{out[-3000:]}\n```", False
+        if not line:
+            return f"🔴 Tulosta ei löytynyt:\n\n```\n{out[-2000:]}\n```", False
         scores.append(json.loads(line[-1][5:]))
     a, b = scores
     lines = [f"Pelaajaennusteita: vanha {a['n']}, uusi {b['n']}. Pienempi on parempi. "
@@ -303,15 +315,105 @@ def compare_models(state):
                      f"| {bo:.5f} | {bn:.5f} | {bn-bo:+.5f} |")
     if a["n"] != b["n"]:
         lines.append("\n🟠 Otoskoot eroavat, joten vertailu ei ole täysin sama.")
-    lines.append("\nMolemmat versiot käyttävät haaran pohjan dataa ja hakevat ottelut liiga.fi:stä "
-                 "erikseen. Ero ei yksin todista vedonlyöntietua.")
+    lines.append("\nMolemmat versiot käyttävät samaa tallennettua liiga.fi-dataa ilman verkkoyhteyttä. "
+                 "Ero ei yksin todista vedonlyöntietua.")
     return "\n".join(lines), not worse
 
 
-def test(folder, log=print, compare=True):
+def compare_elo(state, allow_host):
+    runs, error = both(state, "malli", ["malli.py"], 1800, allow_host)
+    if error:
+        return error, False
+    found = []
+    for _, out, _ in runs:
+        model, base = (re.search(rf"Brier, {k}:\s*([\d.]+)", out) for k in ("malli", "perustaso"))
+        best = re.search(r"Paras yhdistelmä: (.*)", out)
+        if not (model and base):
+            return f"🔴 Brier-tulosta ei löytynyt:\n\n```\n{out[-2000:]}\n```", False
+        found.append((float(model[1]), float(base[1]), best[1].strip() if best else "?"))
+    (ao, ab, ap), (no, nb, np_) = found
+    return ("Joukkueiden Elo-mallin paras Brier ruudukkohaulla. Pienempi on parempi. Haku ja arviointi "
+            "käyttävät samaa dataa, joten ero on optimistinen.\n\n"
+            "| | Vanha | Uusi | Ero |\n|---|---:|---:|---:|\n"
+            f"| {'🟢' if no <= ao else '🔴'} Brier, malli | {ao:.4f} | {no:.4f} | {no-ao:+.4f} |\n"
+            f"| Brier, perustaso | {ab:.4f} | {nb:.4f} | {nb-ab:+.4f} |\n\n"
+            f"Parametrit: vanha {ap} · uusi {np_}"), no <= ao
+
+
+def snapshots():
+    """Odds snapshots for the value comparison: ottelut.json and the local archive."""
+    found = [ROOT/"ottelut.json"] if (ROOT/"ottelut.json").exists() else []
+    return found+sorted((ROOT/".ai-runs/kerroinarkisto").glob("*.json"))
+
+
+def value_table(name, moment, picks, candidates, settled):
+    def stats(chosen):
+        done = [(r["kerroin"], settled[k]) for k, r in chosen.items() if k in settled]
+        net = sum(odds-1 if hit == "osui" else -1 for odds, hit in done)
+        return (len(chosen), len(done), sum(hit == "osui" for _, hit in done),
+                f"{net/len(done):+.1%}" if done else "–")
+    (an, ad, ah, ar), (bn, bd, bh, br) = stats(picks[0]), stats(picks[1])
+    line = lambda r: f"- {r['ottelu']} · {r['tyyppi']} {r['valinta']} @ {r['kerroin']} (value {r['value']} %)"
+    text = (f"#### Snapshot {name}, tilanne {moment[:16].replace('T',' ')}\n\n| | Vanha | Uusi |\n"
+            f"|---|---:|---:|\n| Vedot | {an} | {bn} |\n| Ehdokkaat | {candidates[0]} | {candidates[1]} |\n"
+            f"| Ratkaistu historiassa | {ad} | {bd} |\n| Osumat | {ah} | {bh} |\n"
+            f"| ROI ratkaistuista | {ar} | {br} |")
+    for label, chosen, other in (("Vain vanha valitsee", picks[0], picks[1]),
+                                 ("Vain uusi valitsee", picks[1], picks[0])):
+        only = [chosen[k] for k in chosen.keys()-other.keys()]
+        if only:
+            text += f"\n\n{label}:\n"+"\n".join(map(line, only[:10]))
+    return text
+
+
+def compare_value(state, allow_host):
+    shots = snapshots()
+    if not shots:
+        return "Kerroinsnapshotteja ei löytynyt. Tallenna ottelut.json-tiedostoja kansioon .ai-runs/kerroinarkisto.", None
+    settled = {}
+    for ledger in ("varjo.json", "kirjanpito.json"):
+        for row in json.loads((base_tree(state)/ledger).read_text(encoding="utf-8")):
+            if row.get("tila") in ("osui", "ei osunut"):
+                settled[(row["id"], row["tyyppi"], row["valinta"])] = row["tila"]
+    parts, same = [], True
+    with tempfile.TemporaryDirectory() as tmp:
+        empty = Path(tmp)/"tyhja.json"
+        empty.write_text("[]", encoding="utf-8")
+        for i, shot in enumerate(shots):
+            first = min(g["commence_time"] for g in json.loads(shot.read_text(encoding="utf-8")))
+            moment = (datetime.fromisoformat(first.replace("Z","+00:00"))-timedelta(minutes=1)).isoformat()
+            runs, error = both(state, f"value-{i}", ["laske_value.py"], 1200, allow_host,
+                               inputs={"ottelut.json":shot,"kirjanpito.json":empty,"varjo.json":empty},
+                               outputs=("kirjanpito.json","varjo.json"), now=moment)
+            if error:
+                return error, False
+            picks = [{(r["id"], r["tyyppi"], r["valinta"]): r
+                      for r in json.loads(files.get("kirjanpito.json") or "[]")} for _, _, files in runs]
+            candidates = [len(json.loads(files.get("varjo.json") or "[]")) for _, _, files in runs]
+            same &= picks[0].keys() == picks[1].keys()
+            parts.append(value_table(shot.name, moment, picks, candidates, settled))
+    return ("Päätösvertailu: molemmat versiot ajetaan samalla kerroinsnapshotilla, jäädytetyllä kellolla ja "
+            "tyhjillä kirjanpidoilla. Tulos haetaan historiallisesta kirjanpidosta, kun sama veto löytyy "
+            "sieltä. 🟢 päätökset ovat samat, 🟠 päätökset eroavat. Pieni otos ei todista eroa.\n\n"
+            +"\n\n".join(parts)), (True if same else None)
+
+
+COMPARISONS = [("Pelaajamalli", {"pelaajamalli.py","poisson_malli.py","hae_maalivahdit.py"}, compare_players),
+               ("Joukkueiden Elo-malli", {"malli.py"}, compare_elo),
+               ("Value-vedot", {"laske_value.py","poisson_malli.py"}, compare_value)]
+MODEL_FILES = set().union(*(files for _, files, _ in COMPARISONS))
+
+
+def test(folder, log=print, compare=True, allow_host=False):
     state = load(folder)
     if not state:
         raise RuntimeError("Toteutusta ei ole vielä tehty.")
+    exe, reason = sandbox.ready()
+    if not exe and not allow_host:
+        raise sandbox.Missing(reason+" Testejä ei ajettu.")
+    where = ("Docker-kontti ilman verkkoa ja salaisuuksia ("+reason+")" if exe else
+             "isäntäkone ilman avaimia käyttäjän luvalla (ei hiekkalaatikkoa)")
+    log("Ajoympäristö: "+where)
     work, files = Path(state["polku"]), changed(state)
     errors = syntax(work, files)
     # (name, passed: True/False/None = not applicable, text, text is Markdown)
@@ -321,24 +423,28 @@ def test(folder, log=print, compare=True):
         rows.append(("Yksikkötestit", None, "Haarassa ei ole test_*.py-testejä.", True))
     for d in suites:
         log(f"Yksikkötestit: {d}")
-        code, out = run_code([sys.executable,"-m","unittest","discover","-s",d,"-p","test_*.py"],
-                             work, 900)
+        code, out, _ = sandbox.run(["-m","unittest","discover","-s",d,"-p","test_*.py"], work, 900,
+                                   allow_host=allow_host)
         rows.append((f"Yksikkötestit ({d})", code == 0, out[-6000:], False))
-    if MODEL_FILES & set(files) and compare:
-        log("Historiallinen vertailu vanhalla ja uudella pelaajamallilla. Tämä voi kestää useita minuutteja.")
-        table, ok = compare_models(state)
-        rows.append(("Historiallinen vertailu", ok, table, True))
-    elif MODEL_FILES & set(files):
-        rows.append(("Historiallinen vertailu", None, "Ohitettiin käyttäjän valinnasta.", True))
-    elif OTHER_MODELS & set(files):
-        rows.append(("Historiallinen vertailu", None, "Muutos koskee tiedostoja "+
+    for title, triggers, func in COMPARISONS:
+        if not triggers & set(files):
+            continue
+        if compare:
+            log(f"Historiallinen vertailu: {title}. Tämä voi kestää useita minuutteja.")
+            table, ok = func(state, allow_host)
+            rows.append((f"Vertailu: {title}", ok, table, True))
+        else:
+            rows.append((f"Vertailu: {title}", None, "Ohitettiin käyttäjän valinnasta.", True))
+    if OTHER_MODELS & set(files):
+        rows.append(("Vertailu: muut mallit", None, "Muutos koskee tiedostoja "+
                      ", ".join(sorted(OTHER_MODELS & set(files)))+
                      ". Niille ei ole automaattista vertailua, joten vertaa käsin.", True))
     ok = all(r[1] is not False for r in rows)
     mark = {True:"🟢", False:"🔴", None:"🟠"}
     head = git("rev-parse","HEAD",cwd=work).strip()
     text = (f"# Testit\n\n{'🟢 Kaikki testit läpäistiin.' if ok else '🔴 Testeissä on virheitä.'} "
-            f"Commit {head[:7]}, {now()}.\n\n"+"\n".join(f"- {mark[r[1]]} {r[0]}" for r in rows)+"\n"+
+            f"Commit {head[:7]}, {now()}. Ajoympäristö: {where}.\n\n"+
+            "\n".join(f"- {mark[r[1]]} {r[0]}" for r in rows)+"\n"+
             "".join(f"\n## {mark[passed]} {name}\n\n"+(body if md else "```\n"+body.strip()+"\n```")+"\n"
                     for name, passed, body, md in rows))
     (folder/"test.md").write_text(text, encoding="utf-8")

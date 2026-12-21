@@ -91,12 +91,29 @@ def main():
         py=environment("pal",["git+https://github.com/BeehiveInnovations/pal-mcp-server.git@v9.7.0"])
         run(py,"ai_team/pal_chat.py",env=google_env())
         return
-    if mode not in ("paneeli","gemini","test","leaks"):
-        sys.exit("Valitse paneeli, gemini, test, leaks, pal tai openhands.")
+    if mode=="docker":
+        # Test sandbox for AI-written code: install, build the image and check the isolation.
+        from ai_team import sandbox
+        install_tool("docker","Docker.DockerDesktop",lambda tool:sandbox.docker())
+        exe,reason=sandbox.ready()
+        if not exe:
+            sys.exit(reason+" Hyväksy Docker Desktopin ehdot, odota moottorin käynnistymistä ja aja komento uudelleen.")
+        print("Rakennetaan testikuva:",sandbox.image(exe))
+        results=sandbox.selftest()
+        for check,(ok,value) in results.items():
+            print(("OK   " if ok else "VIRHE"),check+":",value)
+        if not all(ok for ok,_ in results.values()):
+            sys.exit("Hiekkalaatikon eristys ei ole kunnossa.")
+        return
+    if mode not in ("paneeli","gemini","gemini-testi","test","leaks"):
+        sys.exit("Valitse paneeli, gemini, gemini-testi, test, leaks, docker, pal tai openhands.")
     if mode=="leaks":
         leaks()
         return
     py=environment("ui",["streamlit>=1.43,<2","optuna>=4,<6","google-genai>=1,<3"])
+    if mode=="gemini-testi":
+        run(py,"-m","ai_team.google_review",env=google_env())
+        return
     if mode=="test":
         # test_panel.py drives paneeli.py with Streamlit's AppTest.
         run(py,"-m","unittest","discover","-s","ai_team")
@@ -108,8 +125,8 @@ def main():
         print("Gitleaks-asennus tai tarkistus kesken. Tarkista komennolla python kaynnista.py leaks.")
     env=os.environ.copy()
     if mode=="gemini":
+        # The newest stable Flash model is chosen automatically unless VETO_GEMINI_MODEL is set.
         env=google_env()
-        env["VETO_GEMINI_MODEL"]=input("Mallin tunnus Google AI Studiosta (gemini-...): ").strip()
     run(py,"-m","streamlit","run","paneeli.py","--server.address=127.0.0.1",
         "--browser.gatherUsageStats=false",env=env)
 

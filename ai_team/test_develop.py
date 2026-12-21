@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import coordinator as c
-from ai_team import develop as d
+from ai_team import develop as d, sandbox
 from ai_team.develop import git
 
 REAL_SCAN = d.scan
@@ -128,23 +128,67 @@ class Develop(unittest.TestCase):
                 "    def test_f(self):\n        self.assertEqual(pelaajamalli.f(), 1)\n", encoding="utf-8")
             return "Lisäsin testin."
         self.implement(["HYVÄKSYTTY"], edit=edit)
-        with patch.object(d, "compare_models", lambda state: ("| taulukko |", True)):
-            self.assertTrue(d.test(self.folder))
-        text = (self.folder/"test.md").read_text(encoding="utf-8")
-        self.assertIn("🟢 Yksikkötestit (.)", text)
-        self.assertIn("🟢 Historiallinen vertailu", text)
-        self.assertTrue(json.loads((self.folder/"test.json").read_text())["ok"])
-        work = Path(d.load(self.folder)["polku"])
-        (work/"test_malli.py").write_text((work/"test_malli.py").read_text().replace("), 1)", "), 2)"))
-        d.commit(work, "rikki")
-        self.assertFalse(d.test(self.folder, compare=False))
+        comparisons = [("Pelaajamalli", {"pelaajamalli.py"}, lambda state, host: ("| taulukko |", True)),
+                       ("Value-vedot", {"laske_value.py"}, lambda state, host: self.fail("ei muutettu"))]
+        with patch.object(sandbox, "ready", lambda: (None, "Docker puuttuu.")):
+            with self.assertRaises(sandbox.Missing):
+                d.test(self.folder)
+            with patch.object(d, "COMPARISONS", comparisons):
+                self.assertTrue(d.test(self.folder, allow_host=True))
+            text = (self.folder/"test.md").read_text(encoding="utf-8")
+            self.assertIn("🟢 Yksikkötestit (.)", text)
+            self.assertIn("🟢 Vertailu: Pelaajamalli", text)
+            self.assertIn("isäntäkone", text)
+            self.assertTrue(json.loads((self.folder/"test.json").read_text())["ok"])
+            work = Path(d.load(self.folder)["polku"])
+            (work/"test_malli.py").write_text((work/"test_malli.py").read_text().replace("), 1)", "), 2)"))
+            d.commit(work, "rikki")
+            self.assertFalse(d.test(self.folder, compare=False, allow_host=True))
         self.assertIn("🔴 Yksikkötestit", (self.folder/"test.md").read_text(encoding="utf-8"))
 
     def test_ai_code_runs_without_credentials(self):
-        with patch.dict("os.environ", {"ODDS_API_KEY":"x", "GITHUB_TOKEN":"y"}):
-            code, out = d.run_code(["python","-c","import os;print(sorted(k for k in os.environ "
-                                    "if 'KEY' in k or 'TOKEN' in k))"], self.root, 30)
+        with patch.dict("os.environ", {"ODDS_API_KEY":"x", "GITHUB_TOKEN":"y"}), \
+                patch.object(sandbox, "ready", lambda: (None, "")):
+            code, out, _ = sandbox.run(["-c","import os;print(sorted(k for k in os.environ "
+                                        "if 'KEY' in k or 'TOKEN' in k))"], self.root/"repo", 30,
+                                       allow_host=True)
         self.assertEqual((code, out.strip()), (0, "[]"))
+
+    def test_elo_comparison(self):
+        out = "Paras yhdistelmä: K = {} | kotietu = 50\nBrier, malli:     {}\nBrier, perustaso: 0.2500\n"
+        runs = [(0, out.format(20, "0.2400"), {}), (0, out.format(30, "0.2380"), {})]
+        with patch.object(d, "both", lambda *a, **k: (runs, None)):
+            text, ok = d.compare_elo({}, False)
+        self.assertTrue(ok)
+        self.assertIn("| 🟢 Brier, malli | 0.2400 | 0.2380 | -0.0020 |", text)
+        with patch.object(d, "both", lambda *a, **k: (runs[::-1], None)):
+            self.assertFalse(d.compare_elo({}, False)[1])
+
+    def test_value_comparison(self):
+        base = self.root/"pohja"
+        base.mkdir()
+        bet = lambda i, odds: {"id":i,"tyyppi":"Voittaja","valinta":"HIFK","kerroin":odds,"value":5,"ottelu":"HIFK - TPS"}
+        (base/"varjo.json").write_text(json.dumps([{**bet("a",2.0),"tila":"osui"},
+                                                   {**bet("b",2.0),"tila":"ei osunut"}]), encoding="utf-8")
+        (base/"kirjanpito.json").write_text("[]", encoding="utf-8")
+        shot = self.root/"ottelut.json"
+        shot.write_text(json.dumps([{"commence_time":"2026-10-06T15:30:00Z"}]), encoding="utf-8")
+        seen = {}
+        def both(state, key, args, timeout, host, **options):
+            seen.update(options)
+            old = {"kirjanpito.json": json.dumps([bet("a",2.0)]), "varjo.json": "[1, 2]"}
+            new = {"kirjanpito.json": json.dumps([bet("a",2.0), bet("b",2.0)]), "varjo.json": "[1, 2, 3]"}
+            return [(0, "", old), (0, "", new)], None
+        with patch.object(d, "snapshots", lambda: [shot]), patch.object(d, "base_tree", lambda s: base), \
+                patch.object(d, "both", both):
+            text, ok = d.compare_value({}, False)
+        self.assertIsNone(ok)
+        self.assertEqual(seen["now"], "2026-10-06T15:29:00+00:00")
+        self.assertEqual(seen["outputs"], ("kirjanpito.json", "varjo.json"))
+        self.assertEqual(sorted(seen["inputs"]), ["kirjanpito.json", "ottelut.json", "varjo.json"])
+        for part in ("| Vedot | 1 | 2 |", "| Ehdokkaat | 2 | 3 |", "| ROI ratkaistuista | +100.0% | +0.0% |",
+                     "Vain uusi valitsee:\n- HIFK - TPS"):
+            self.assertIn(part, text)
 
     def test_publish_pushes_branch_only(self):
         self.implement(["HYVÄKSYTTY"])

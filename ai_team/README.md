@@ -30,12 +30,26 @@ python kaynnista.py avaa AI Control Centerin. Ehdotukset-sivulla on viisi toimin
 - 🟢 Hyväksy luo haaran ai/<ajon tunnus> origin/mainin pohjalta erilliseen työhakemistoon %LOCALAPPDATA%\vetovihje-ai. Claude toteuttaa muutokset, ja Codex sekä halutessasi Gemini tarkastavat ne. Kierroksia on enintään viisi. Työ päättyy, kun kaikki tarkastajat kirjoittavat HYVÄKSYTTY.
 - 🔴 Hylkää tallentaa päätöksen ja halutessasi myös rivin tähän muistiin.
 - 🟠 Pyydä muutoksia jatkaa keskustelua tai toteutusta palautteesi pohjalta. Aiempi historia säilyy.
-- 🔵 Testaa ajaa syntaksitarkistuksen ja haaran test_*.py-testit. Kun pelaajamalli.py, poisson_malli.py tai hae_maalivahdit.py muuttuu, vanhaa ja uutta mallia verrataan historiallisella walk-forward-testillä. Muissa mallitiedostoissa vertailu tehdään käsin.
+- 🔵 Testaa ajaa syntaksitarkistuksen ja haaran test_*.py-testit Docker-kontissa. Kontilla ei ole verkkoyhteyttä, salaisuuksia eikä kirjoitusoikeutta projektiin. Kun mallitiedosto muuttuu, vanhaa ja uutta versiota verrataan samalla datalla. Pohjahaaran luotettu koodi hakee liiga.fi-datan ensin isäntäkoneella ja tallentaa vastaukset, minkä jälkeen molemmat versiot lukevat ne kontissa ilman verkkoa.
+  - pelaajamalli.py, poisson_malli.py ja hae_maalivahdit.py: walk-forward-testin Brier ja log loss vetotyypeittäin.
+  - malli.py: joukkueiden Elo-mallin paras Brier ja valitut parametrit.
+  - laske_value.py ja poisson_malli.py: päätösvertailu kerroinsnapshotilla. Molemmat versiot ajetaan samalla ottelut.json-tiedostolla, jäädytetyllä kellolla ja tyhjillä kirjanpidoilla. Raportti listaa valitut vedot ja niiden tuloksen historiallisessa kirjanpidossa. Lisää snapshotteja voi tallentaa kansioon .ai-runs/kerroinarkisto.
+  - pelaajatulokset.py vertaillaan käsin.
 - 🟣 Julkaise näyttää muutokset. Vasta erillisellä vahvistuksella haara puskataan ja pull request luodaan. Ilman GitHub CLI:tä paneeli antaa valmiin linkin pull requestin luomiseen. Main-haaraan ei yhdistetä mitään.
 
-Rajoitukset: Claude toimii --restricted-tilassa pelkillä tiedostotyökaluilla omassa työhakemistossaan. Komentojen ajo, .env ja hakemiston ulkopuoliset tiedostot on estetty. Ennen jokaista committia palautetaan muutokset .env-, .git- ja .github-tiedostoihin, JSON-dataan, ai_team-kansioon, coordinator.py-, paneeli.py- ja kaynnista.py-tiedostoihin sekä AGENTS.md- ja CLAUDE.md-tiedostoihin. Gitleaks tarkistaa jokaisen lähtevän viestin, commitin ja julkaisun. Testit ajavat tekoälyn koodia ilman avaimia sisältäviä ympäristömuuttujia. Se ei kuitenkaan ole käyttöjärjestelmän hiekkalaatikko, joten tarkista muutokset ennen testausta. Tiedostot dev.json, dev.md, test.md, events.jsonl ja decision.json jäävät ajokansioon.
+Rajoitukset: Claude toimii --restricted-tilassa pelkillä tiedostotyökaluilla omassa työhakemistossaan. Komentojen ajo, .env ja hakemiston ulkopuoliset tiedostot on estetty. Ennen jokaista committia palautetaan muutokset .env-, .git- ja .github-tiedostoihin, JSON-dataan, ai_team-kansioon, coordinator.py-, paneeli.py- ja kaynnista.py-tiedostoihin sekä AGENTS.md- ja CLAUDE.md-tiedostoihin. Gitleaks tarkistaa jokaisen lähtevän viestin, commitin ja julkaisun. Tekoälyn koodi ajetaan vain Docker-kontissa: --network none, --read-only, --cap-drop ALL, no-new-privileges, käyttäjä 65534, muisti- ja prosessirajat sekä projektista luettava kopio. Ilman Dockeria testejä ei ajeta, ellei käyttäjä erikseen salli ajoa isäntäkoneella. Keskeytys pysäyttää myös kontit. python kaynnista.py docker asentaa Docker Desktopin, rakentaa testikuvan ja tarkistaa eristyksen. Tiedostot dev.json, dev.md, test.md, events.jsonl ja decision.json jäävät ajokansioon.
 
 ## Kaksi konetta
+
+Kehityshaara on feature/ai-team. Kunnes se yhdistetään mainiin, molemmat koneet työskentelevät siinä. Ensimmäisellä kerralla toisella koneella:
+
+    git fetch origin
+    git switch feature/ai-team
+    python kaynnista.py leaks
+    python kaynnista.py test
+    python coordinator.py --doctor
+
+Kirjaudu Claude Codeen ja Codexiin VS Code -lisäosissa. Komento gh auth login kirjaa sisään GitHub CLI:n ja python kaynnista.py docker asentaa testien hiekkalaatikon. Pre-commit-hook, .ai-runs ja työhakemistot ovat konekohtaisia, eikä niitä siirretä Gitissä. Aloita jatkossa aina komennolla git pull --ff-only.
 
 Kirjaa tarkistettu päätös komennolla python coordinator.py --remember "Päätös ja perustelu". Tarkista git diff ja siirrä ai_team/MEMORY.md Gitin kautta. Säilytä paikalliset raportit koneella. Hae toisella koneella saman haaran muutokset komennolla git pull --ff-only ja tarkista kirjautumiset. Jos Git ilmoittaa haarojen eronneen, tarkista historia ennen yhdistämistä.
 

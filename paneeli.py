@@ -3,7 +3,7 @@ import json
 import os
 import streamlit as st
 import coordinator as c
-from ai_team import develop, jobs
+from ai_team import develop, jobs, sandbox
 from ai_team.lab import optimize
 
 st.set_page_config(page_title="Vetovihje | AI Control Center", page_icon="🏒", layout="wide")
@@ -13,7 +13,7 @@ EVENT = {"vaihe":"▶️","työ":"⏳","vastaus":"💬","valmis":"🟢","virhe":
 
 def extras():
     names = []
-    if os.getenv("GEMINI_API_KEY") and os.getenv("VETO_GEMINI_MODEL"):
+    if os.getenv("GEMINI_API_KEY"):
         names.append("gemini")
     if os.getenv("VETO_OLLAMA_MODEL"):
         names.append("ollama")
@@ -102,17 +102,24 @@ def changes(folder):
 @st.dialog("🔵 Testaa toteutus", width="large")
 def tests(folder):
     state = develop.load(folder)
-    st.warning("Testit ajavat tekoälyn kirjoittamaa koodia tällä koneella. Ajo tapahtuu haaran omassa "
-               "työhakemistossa ilman API-avaimia, mutta se ei ole käyttöjärjestelmän hiekkalaatikko. "
-               "Tarkista muutokset ennen ajoa.", title="Tarkista muutokset ensin")
+    exe, reason = sandbox.ready()
+    host = False
+    if exe:
+        st.success("Tekoälyn koodi ajetaan Docker-kontissa ilman verkkoyhteyttä, salaisuuksia ja "
+                   "kirjoitusoikeutta projektiin. "+reason, title="Hiekkalaatikko käytössä")
+    else:
+        st.error(reason, title="Hiekkalaatikko ei ole käytettävissä")
+        host = st.toggle("Salli ajo tällä koneella ilman Dockeria (ei suositella)",
+                         help="Koodi ajetaan väliaikaisessa kopiossa ilman avaimia, mutta sillä on "
+                              "verkkoyhteys ja samat oikeudet kuin sinulla.")
     st.code(develop.diff(state, stat=True) or "Ei muutoksia", language=None)
     model = bool(develop.MODEL_FILES & set(develop.changed(state)))
     compare = st.toggle("Vertaa vanhaa ja uutta mallia historiallisella datalla", value=model,
                         disabled=not model,
-                        help="Koskee pelaajamallin muutoksia. Hakee ottelut liiga.fi:stä ja kestää "
-                             "useita minuutteja.")
-    if st.button("Aja testit", type="primary"):
-        jobs.start(folder, "testi", vertailu=compare)
+                        help="Pelaajamalli, joukkueiden Elo-malli ja value-vedot. Vanha versio hakee "
+                             "datan ensin, ja molemmat versiot ajetaan samalla datalla ilman verkkoa.")
+    if st.button("Aja testit", type="primary", disabled=not (exe or host)):
+        jobs.start(folder, "testi", vertailu=compare, isanta=host)
         st.rerun()
 
 
@@ -308,6 +315,8 @@ else:
             st.warning(name+" puuttuu")
     leaks = c.gitleaks()
     (st.success if leaks else st.error)("Gitleaks · "+(leaks or "ei löytynyt. Aja python kaynnista.py leaks."))
+    exe, reason = sandbox.ready()
+    (st.success if exe else st.warning)("Testien hiekkalaatikko · "+reason)
     st.write("GitHub CLI · "+(develop.gh() or "ei asennettu. Julkaisu avaa pull requestin selaimessa."))
     st.write("Tekoälyn työhakemistot · "+str(develop.TREES))
     st.write("PAL · "+("asennettu" if (jobs.RUNS/"pal/Scripts/pal-mcp-server.exe").exists() else "ei asennettu"))
