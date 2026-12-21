@@ -1557,5 +1557,29 @@
     "kirjattu": "2026-12-21T15:59:23.328Z",
     "ennakko": false,
     "tunnit_alkuun": 0
+  },
+  {
+    "id": "pv-20261221-31886905-pisteet_1-4vnw",
+    "pvm": "2026-12-21",
+    "avain": "2027_2701542",
+    "alkaa": "2026-12-21T16:00:00Z",
+    "ottelu": "TPS - Kärpät",
+    "pelaaja_id": 31886905,
+    "pelaaja": "Sisu Yliniemi",
+    "joukkue": "TPS",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 2.07,
+    "yhtio": "Unibet",
+    "panos": 10,
+    "tn": 0.4410385294182918,
+    "value": -8.7,
+    "kambi_kerroin": 2.07,
+    "kambi_reilu": 0.4435,
+    "malli_tn": 0.4186,
+    "markkina_tn": 0.441,
+    "kirjattu": "2026-12-21T15:59:47.442Z",
+    "ennakko": false,
+    "tunnit_alkuun": 0
   }
 ]
