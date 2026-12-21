@@ -18643,5 +18643,27 @@
    "nimi": "Kari Piiroinen"
   },
   "vaihtoja": 0
+ },
+ "2027_2701542": {
+  "koti": {
+   "id": 30117507,
+   "nimi": "Eetu Mäkiniemi"
+  },
+  "vieras": {
+   "id": 60660609,
+   "nimi": "Niklas Rubin"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701561": {
+  "koti": {
+   "id": 40056206,
+   "nimi": "Masi Härkönen"
+  },
+  "vieras": {
+   "id": 21589720,
+   "nimi": "Christian Heljanko"
+  },
+  "vaihtoja": 0
  }
 }
