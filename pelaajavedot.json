@@ -1485,5 +1485,29 @@
     "kirjattu": "2026-12-21T15:50:12.275Z",
     "ennakko": false,
     "tunnit_alkuun": 0.2
+  },
+  {
+    "id": "pv-20261221-40015008-syotot_1-ef4a",
+    "pvm": "2026-12-21",
+    "avain": "2027_2701542",
+    "alkaa": "2026-12-21T16:00:00Z",
+    "ottelu": "TPS - Kärpät",
+    "pelaaja_id": 40015008,
+    "pelaaja": "Vili Munkki",
+    "joukkue": "TPS",
+    "tyyppi": "syotot",
+    "raja": 1,
+    "kerroin": 4.12,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.3012,
+    "value": 24.1,
+    "kambi_kerroin": null,
+    "kambi_reilu": null,
+    "malli_tn": 0.3012,
+    "markkina_tn": 0.3012,
+    "kirjattu": "2026-12-21T15:50:35.861Z",
+    "ennakko": false,
+    "tunnit_alkuun": 0.2
   }
 ]
