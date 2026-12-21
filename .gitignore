@@ -23,3 +23,5 @@ analyysi/pelit.json
 analyysi/rivit.json
 analyysi/mv.json
 __pycache__/
+
+/.ai-runs/

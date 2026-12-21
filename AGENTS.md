@@ -1,0 +1,1 @@
+Read ai_team/MEMORY.md before work. Use python coordinator.py --offline for local metrics and python -m unittest discover -s ai_team for tests. Keep secrets and .ai-runs local. Review generated advice before applying edits. Do not start nested model sessions inside an automated review.
