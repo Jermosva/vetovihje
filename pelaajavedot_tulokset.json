@@ -378,5 +378,35 @@
   "tila": "osui",
   "toteuma": 1,
   "voitto": 16.4
+ },
+ "pv-20261221-40015008-maalit_1-tz79": {
+  "tila": "ei osunut",
+  "toteuma": 0,
+  "voitto": -10
+ },
+ "pv-20261221-40373820-syotot_1-kc36": {
+  "tila": "ei osunut",
+  "toteuma": 0,
+  "voitto": -10
+ },
+ "pv-20261221-28506900-syotot_1-mpxg": {
+  "tila": "ei osunut",
+  "toteuma": 0,
+  "voitto": -10
+ },
+ "pv-20261221-31896306-pisteet_1-zc83": {
+  "tila": "ei osunut",
+  "toteuma": 0,
+  "voitto": -10
+ },
+ "pv-20261221-31803661-pisteet_1-urts": {
+  "tila": "osui",
+  "toteuma": 1,
+  "voitto": 12.8
+ },
+ "pv-20261221-31886905-pisteet_1-4vnw": {
+  "tila": "ei osunut",
+  "toteuma": 0,
+  "voitto": -10
  }
 }
