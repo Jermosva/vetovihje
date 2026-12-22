@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import sys
 import time
@@ -16,7 +17,8 @@ PELAAJAVEDOT = "pelaajavedot.json"           # sivu kirjoittaa, täällä vain l
 TULOKSET = "pelaajavedot_tulokset.json"      # vain tämä tiedosto kirjoittaa
 VARJO = "pelaajavarjo.json"
 PELAAJADATA = "liiga_pelaajat.json"          # jo haetut pelit (hae_maalivahdit.py)
-TYYPIT = ["maalit", "syotot", "pisteet"]
+TYYPIT = ["maalit", "syotot", "pisteet", "laukaukset"]     # laukaukset vain NHL:stä
+NHL_ETULIITE = "NHL_"                        # NHL-ottelun avain: "NHL_2026020500"
 
 # Jokainen peli haetaan korkeintaan kerran ajon aikana: avain -> tilasto tai None
 valimuisti = {}
@@ -74,13 +76,45 @@ def verkosta(avain):
     return tilasto_riveista(koti + vieras)
 
 
+def nhl_verkosta(avain):
+    # NHL:n ottelupöytäkirja -> {pelaaja_id: (maalit, syötöt, laukaukset)}. Jatkoaika on mukana,
+    # voittolaukauskisa ei. Pelaaja ilman peliaikaa ei ole pelannut: veto mitätöityy.
+    osoite = "https://api-web.nhle.com/v1/gamecenter/" + avain[len(NHL_ETULIITE):] + "/boxscore"
+    try:
+        vastaus = requests.get(osoite, timeout=30)
+        time.sleep(TAUKO)
+        if vastaus.status_code != 200:
+            print("VIRHE: peli", avain, vastaus.status_code)
+            return None
+        data = vastaus.json()
+        if data["gameState"] not in ["OFF", "FINAL"]:
+            return None
+        tilasto = {}
+        for puoli in ["homeTeam", "awayTeam"]:
+            joukkue = data["playerByGameStats"][puoli]
+            pelaajat = [p for p in joukkue["forwards"] + joukkue["defense"] if p["toi"] != "00:00"]
+            if not pelaajat:
+                print("VAROITUS: peli", avain, "on päättynyt, mutta pelaajat puuttuvat")
+                return None
+            for p in pelaajat:
+                tilasto[p["playerId"]] = (p["goals"], p["assists"], p["sog"])
+        return tilasto
+    except (requests.RequestException, ValueError, KeyError, TypeError) as virhe:
+        print("VIRHE: peli", avain, repr(virhe))
+        return None
+
+
 def pelin_tilasto(avain):
     # None = peli ei ole päättynyt (tai tietoja ei saatu).
-    # Muuten {pelaaja_id: (maalit, syötöt)} kaikille kokoonpanon kenttäpelaajille.
+    # Muuten {pelaaja_id: (maalit, syötöt)} kaikille kokoonpanon kenttäpelaajille
+    # (NHL:ssä lisäksi laukaukset).
     if avain not in valimuisti:
-        tilasto = tiedostosta(avain)
-        if tilasto is None:
-            tilasto = verkosta(avain)
+        if avain.startswith(NHL_ETULIITE):
+            tilasto = nhl_verkosta(avain)
+        else:
+            tilasto = tiedostosta(avain)
+            if tilasto is None:
+                tilasto = verkosta(avain)
         valimuisti[avain] = tilasto
     return valimuisti[avain]
 
@@ -120,17 +154,22 @@ def ratkaise_vedot():
             continue
 
         pelaaja_id = int(veto["pelaaja_id"])
+        if veto["tyyppi"] == "laukaukset" and not veto["avain"].startswith(NHL_ETULIITE):
+            print("VAROITUS: laukausvetoa ei voi ratkaista tästä sarjasta:", veto["id"])
+            continue
         if pelaaja_id not in tilasto:
             # Pelaaja ei ollut kokoonpanossa: veto mitätöidään
             tila = "mitätöity"
             toteuma = None
             voitto = 0
         else:
-            maalit, syotot = tilasto[pelaaja_id]
+            maalit, syotot = tilasto[pelaaja_id][:2]
             if veto["tyyppi"] == "maalit":
                 toteuma = maalit
             elif veto["tyyppi"] == "syotot":
                 toteuma = syotot
+            elif veto["tyyppi"] == "laukaukset":
+                toteuma = tilasto[pelaaja_id][2]
             else:
                 toteuma = maalit + syotot
 
@@ -147,7 +186,8 @@ def ratkaise_vedot():
             try:
                 import pelaajakertoimet
                 if kuvat is None:
-                    kuvat = pelaajakertoimet.lue_kaikki_kuvat()
+                    kuvat = pelaajakertoimet.lue_kaikki_kuvat(
+                        [pelaajakertoimet.KUVAT, pelaajakertoimet.KUVAT_NHL, pelaajakertoimet.KUVAT_SELAIN])
                 tulokset[veto["id"]]["sulkeutuva"] = pelaajakertoimet.sulkeutuva_kerroin(veto, kuvat)
             except Exception as virhe:
                 print("VIRHE: sulkeutuva kerroin:", veto["id"], repr(virhe))
@@ -180,8 +220,55 @@ def ratkaise_vedot():
             continue
         vetoja, osuneita, panokset, saldo = yhteenveto[tyyppi]
         roi = saldo / panokset * 100 if panokset > 0 else 0
-        print(f"  {tyyppi:8} vetoja {vetoja:3} | osuneita {osuneita:3}"
+        print(f"  {tyyppi:10} vetoja {vetoja:3} | osuneita {osuneita:3}"
               f" | saldo {saldo:8.2f} € | ROI {roi:6.1f} %")
+
+
+def vertaa_malleja(varjo):
+    # Matemaattinen malli, markkina (Kambin reilu tn) ja näiden yhdistelmä SAMOILLA vedoilla:
+    # {vetotyyppi: {"n": n, "malli": (Brier, log loss), "markkina": ..., "yhdistetty": ...}}.
+    # Mukana vain ennen peliä tallennetut arvot, mitään ei lasketa jälkikäteen uudelleen.
+    sarakkeet = {"maalit_1": 1, "syotot_1": 2, "pisteet_1": 3, "pisteet_2": 4}   # paikka ennusteissa
+    summat = {}
+    for peli in varjo.values():
+        if peli.get("tulokset") is None:
+            continue
+        toteumat = {rivi[0]: (rivi[1], rivi[2]) for rivi in peli["tulokset"]}
+        for rivi in peli["ennusteet"]:
+            if rivi[0] not in toteumat:
+                continue                     # ei pelannut: veto olisi mitätöity
+            maalit, syotot = toteumat[rivi[0]]
+            maarat = {"maalit": maalit, "syotot": syotot, "pisteet": maalit + syotot}
+            kertoimet = (peli.get("kertoimet") or {}).get(str(rivi[0]), {})
+            yhdistetyt = (peli.get("markkina_tn") or {}).get(str(rivi[0]), {})
+            for avain, sarake in sarakkeet.items():
+                kerroin = kertoimet.get(avain)
+                if not kerroin or kerroin[1] is None or avain not in yhdistetyt:
+                    continue
+                tyyppi, raja = avain.split("_")
+                osui = 1 if maarat[tyyppi] >= int(raja) else 0
+                s = summat.setdefault(avain, {"n": 0, "malli": [0.0, 0.0], "markkina": [0.0, 0.0],
+                                              "yhdistetty": [0.0, 0.0]})
+                s["n"] += 1
+                for nimi, tn in [("malli", rivi[sarake]), ("markkina", kerroin[1]),
+                                 ("yhdistetty", yhdistetyt[avain])]:
+                    x = min(max(tn, 0.001), 0.999)      # log(0) ei onnistu
+                    s[nimi][0] += (tn - osui) ** 2
+                    s[nimi][1] -= math.log(x if osui else 1 - x)
+    return {avain: {"n": s["n"], **{nimi: (s[nimi][0] / s["n"], s[nimi][1] / s["n"])
+                                    for nimi in ["malli", "markkina", "yhdistetty"]}}
+            for avain, s in summat.items()}
+
+
+def tulosta_vertailu(varjo):
+    vertailu = vertaa_malleja(varjo)
+    if not vertailu:
+        return
+    print("Malli vs. markkina samoilla vedoilla (Brier / log loss, pienempi = parempi):")
+    for avain, v in vertailu.items():
+        osat = " | ".join(f"{nimi} {v[nimi][0]:.4f} / {v[nimi][1]:.4f}"
+                          for nimi in ["malli", "markkina", "yhdistetty"])
+        print(f"  {avain:10} n {v['n']:5} | {osat}")
 
 
 def ratkaise_varjo():
@@ -225,6 +312,7 @@ def ratkaise_varjo():
     if pelaajia > 0:
         print(f"Kalibraatio pisteet_1: ennuste {ennuste / pelaajia:.3f}"
               f" | toteutunut {toteutui / pelaajia:.3f} ({pelaajia} pelaajaa, {peleja} peliä)")
+    tulosta_vertailu(varjo)
 
 
 def paivita():

@@ -676,6 +676,15 @@ def kambi_vetotyyppi(markkina, raja):
     return avain if avain in KAMBI_TYYPIT else None
 
 
+def kambi_raja(vaihtoehto):
+    # Kambin raja on tuhannesosina: 2000 = "vähintään 2". Yli/alle-vedon puolikas raja
+    # pyöristetään ylös: yli 0,5 = 1+, yli 2,5 = 3+ (round(2.5) olisi 2)
+    linja = vaihtoehto.get("line") or 1000
+    if linja % 1000 == 500:
+        return linja // 1000 + 1
+    return round(linja / 1000)
+
+
 def lue_pelaajakertoimet(tarjoukset):
     # -> {pelaajan vertailunimi: {vetotyyppi: [kerroin, markkina]}}
     # markkina = yhtiön oma todennäköisyys ilman marginaalia (None, jos "Ei" puuttuu)
@@ -686,11 +695,11 @@ def lue_pelaajakertoimet(tarjoukset):
             if not vaihtoehto.get("participant") or vaihtoehto.get("status") != "OPEN" \
                     or not vaihtoehto.get("odds"):
                 continue
-            raja = round((vaihtoehto.get("line") or 1000) / 1000)
-            avain = kambi_vetotyyppi(tarjous["criterion"].get("englishLabel", ""), raja)
+            avain = kambi_vetotyyppi(tarjous["criterion"].get("englishLabel", ""), kambi_raja(vaihtoehto))
             if avain is None:
                 continue
-            kohde = ei if vaihtoehto.get("type") == "OT_NO" else kylla
+            # "Alle" on sama kuin "Ei": sen kerrointa ei saa tulkita osumakertoimeksi
+            kohde = ei if vaihtoehto.get("type") in ("OT_NO", "OT_UNDER") else kylla
             kohde[(vertailunimi(vaihtoehto["participant"]), avain)] = vaihtoehto["odds"] / 1000
     tulos = {}
     for (nimi, avain), kerroin in kylla.items():
@@ -720,9 +729,10 @@ def pelaajan_kertoimet(kertoimet, nimi, omat_nimet):
     return {}
 
 
-def hae_kambi_kertoimet(ottelut):
+def hae_kambi_kertoimet(ottelut, polku="ice_hockey/finland/liiga/all", samat=sama_joukkue):
     # -> {ottelun avain: {"pelaaja_id": {vetotyyppi: [kerroin, markkina]}}}
-    lista = hae_json(KAMBI_OSOITE + "listView/ice_hockey/finland/liiga/all/matches.json"
+    # polku ja samat (joukkuenimien vertailu) vaihtuvat sarjan mukaan (ks. nhl_pelaajamalli.py)
+    lista = hae_json(KAMBI_OSOITE + "listView/" + polku + "/matches.json"
                      "?lang=en_GB&market=FI")
     if lista is None:
         return {}
@@ -735,8 +745,8 @@ def hae_kambi_kertoimet(ottelut):
         for k in lista.get("events", []):
             tapahtuma = k["event"]
             kambi_alkaa = datetime.fromisoformat(tapahtuma["start"].replace("Z", "+00:00"))
-            if sama_joukkue(ottelu["koti"], tapahtuma.get("homeName")) \
-                    and sama_joukkue(ottelu["vieras"], tapahtuma.get("awayName")) \
+            if samat(ottelu["koti"], tapahtuma.get("homeName")) \
+                    and samat(ottelu["vieras"], tapahtuma.get("awayName")) \
                     and abs((kambi_alkaa - alkaa).total_seconds()) < 3 * 3600:
                 pari = tapahtuma["id"]
         if pari is None:
@@ -772,11 +782,13 @@ def tallenna_varjo(varjo):
         tiedosto.write("{\n" + ",\n".join(rivit) + "\n}\n")
 
 
-def paivita_varjo(ennusteet, kambi):
+def paivita_varjo(ennusteet, kambi, nyt=None):
     # Varjokirjanpito: kaikkien kokoonpanon pelaajien ennusteet ennen peliä ja
     # Unibetin kertoimet. tarkista_tulokset.py täyttää tulokset pelin jälkeen.
-    # Alkanutkin peli kelpaa: kokoonpano, pelaajien tasot ja joukkuemalli ovat kaikki
-    # ennen peliä tiedossa olevaa tietoa (päättymätön peli ei ole vielä missään datassa).
+    # Alkanutkin peli kelpaa, jos sitä ei ole vielä tallennettu: kokoonpano, pelaajien tasot ja
+    # joukkuemalli ovat kaikki ennen peliä tiedossa olevaa tietoa. Pelin alettua aiempi rivi ei
+    # enää muutu, eikä pelin aikaisia kertoimia (live) tallenneta ennakkokertoimina.
+    nyt = nyt or datetime.now().astimezone()
     varjo = lue_varjo()
     lisatty = 0
     for ottelu in ennusteet["ottelut"]:
@@ -786,7 +798,11 @@ def paivita_varjo(ennusteet, kambi):
         vanha = varjo.get(ottelu["avain"])
         if vanha and vanha.get("tulokset") is not None:
             continue
-        kertoimet_nyt = kambi.get(ottelu["avain"]) or (vanha or {}).get("kertoimet") or {}
+        alkanut = nyt >= datetime.fromisoformat(ottelu["alkaa"].replace("Z", "+00:00"))
+        if alkanut and vanha:
+            continue
+        kertoimet_nyt = {} if alkanut else \
+            kambi.get(ottelu["avain"]) or (vanha or {}).get("kertoimet") or {}
         varjo[ottelu["avain"]] = {
             "pvm": ottelu["alkaa"][:10], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
             "versio": VERSIO,

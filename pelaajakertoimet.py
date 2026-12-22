@@ -22,6 +22,7 @@ VEIKKAUS_JOUKKUEET = {}
 TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"]
 KUVAT = "pelaajakertoimet.json"            # Actions: Veikkaus + Kambi
 KUVAT_SELAIN = "pelaajakertoimet_selain.json"   # sivu: EpicBet / Coolbet + Kambi
+KUVAT_NHL = "nhl_pelaajakertoimet.json"    # nhl_pelaajamalli.py: Veikkaus + Kambi
 KUVA_VALI_MIN = 30              # samalle ottelulle ja yhtiölle korkeintaan yksi kuva 30 minuutissa
 KUVA_SAILYTYS_PV = 60           # yli 60 päivää vanhat kuvat poistetaan
 RAPORTTI_MIN_OTTELUT = 20       # testaa()-raportti, kun kuvia on vähintään näin monesta ottelusta
@@ -78,7 +79,7 @@ def veikkaus_sama_joukkue(liiga_nimi, veikkaus_nimi):
     return a != "" and b != "" and (a in b or b in a)
 
 
-def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA):
+def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA, samat=veikkaus_sama_joukkue):
     # -> {ottelun avain: {"pelaaja_id": {vetotyyppi: [kerroin, None]}}}
     lista = hae_json(VEIKKAUS_OSOITE + "event-list?drilldownTagIds=" + str(tagi)
                      + "&eventSortsIncluded=MTCH&orderEventsBy=startTime&excludeExpiredMarkets=true"
@@ -97,7 +98,7 @@ def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA):
             if len(osat) != 2 or not t.get("startTime"):
                 continue
             t_alkaa = datetime.fromisoformat(t["startTime"].replace("Z", "+00:00"))
-            if veikkaus_sama_joukkue(ottelu["koti"], osat[0]) and veikkaus_sama_joukkue(ottelu["vieras"], osat[1]) \
+            if samat(ottelu["koti"], osat[0]) and samat(ottelu["vieras"], osat[1]) \
                     and abs((t_alkaa - alkaa).total_seconds()) < 3 * 3600:
                 pari = t["id"]
         if pari is None:
@@ -151,10 +152,10 @@ def lue_kuvat(tiedosto):
     return {}
 
 
-def lue_kaikki_kuvat():
+def lue_kaikki_kuvat(tiedostot=(KUVAT, KUVAT_SELAIN)):
     # Actionsin (Veikkaus) ja sivun (EpicBet / Coolbet) kuvat yhteen: ottelun avain -> kuvat aikajärjestyksessä
     kuvat = {}
-    for tiedosto in [KUVAT, KUVAT_SELAIN]:
+    for tiedosto in tiedostot:
         for avain, lista in lue_kuvat(tiedosto).items():
             kuvat.setdefault(avain, []).extend(lista)
     for lista in kuvat.values():
