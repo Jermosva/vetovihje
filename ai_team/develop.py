@@ -464,6 +464,69 @@ def compare_url(remote, branch, title, body):
                   f"?expand=1&title={quote(title)}&body={quote(body[:2000])}")
 
 
+def summary(folder):
+    """Plain-language part of dev.md."""
+    text = (folder/"dev.md").read_text(encoding="utf-8").partition("\n## Muutokset\n")[0]
+    return text.replace("# Toteutus","").strip()
+
+
+def tested(folder, head):
+    path = folder/"test.json"
+    if not path.exists():
+        return "🟠 Testejä ei ole ajettu."
+    result = json.loads(path.read_text(encoding="utf-8"))
+    if result["commit"] != head:
+        return "🟠 Testit on ajettu vanhemmalle versiolle."
+    return "🟢 Testit läpäistiin." if result["ok"] else "🔴 Testeissä on virheitä."
+
+
+def description(folder):
+    """Text of the pull request. The summary is older than the tests, so their result comes first."""
+    head = git("rev-parse","HEAD",cwd=load(folder)["polku"]).strip()
+    return (f"**Tila julkaistaessa:** {tested(folder, head)} Versio {head[:7]}.\n\nAlla oleva yhteenveto on "
+            "kirjoitettu heti toteutuksen jälkeen, ennen testejä ja julkaisua.\n\n"+summary(folder)+
+            "\n\nTekoälytiimin toteutus ja tarkastus. Haaraa ei yhdistetä main-haaraan automaattisesti.\n\n"
+            "🤖 Generated with [Claude Code](https://claude.com/claude-code)")
+
+
+def published(folder, state):
+    """The branch is on GitHub, also when the job stopped between the push and the pull request."""
+    remote = git("branch","-r","--list","origin/"+state["haara"],cwd=state["repo"])
+    return (folder/"publish.json").exists() or bool(remote.strip())
+
+
+def discard(folder):
+    """Remove an unpublished implementation from this computer. Returns the folder with its patch."""
+    state = load(folder)
+    if not state:
+        raise RuntimeError("Toteutusta ei ole vielä tehty.")
+    if published(folder, state):
+        raise RuntimeError("Haara on jo GitHubissa, joten sitä ei poisteta.")
+    repo, work = state["repo"], Path(state["polku"])
+    kept = folder/("peruttu-"+datetime.now().strftime("%Y%m%d-%H%M%S"))
+    kept.mkdir()
+    out = "--output="+str(kept/"muutokset.diff")
+    branch = git("branch","--list",state["haara"],cwd=repo).strip()
+    if work.exists():
+        # The patch also has the edits that an interrupted round left uncommitted.
+        git("add","-A",cwd=work)
+        git("diff","--cached","--binary",out,state["pohja_sha"],cwd=work)
+    elif branch:
+        git("diff","--binary",out,state["pohja_sha"],state["haara"],cwd=repo)
+    known = [Path(l[9:]).resolve() for l in git("worktree","list","--porcelain",cwd=repo).splitlines()
+             if l.startswith("worktree ")]
+    for tree in (work, Path(str(work)+"-pohja")):
+        if tree.resolve() in known:
+            git("worktree","remove","--force",str(tree),cwd=repo)
+    shutil.rmtree(str(work)+"-http", ignore_errors=True)
+    if branch:
+        git("branch","-D",state["haara"],cwd=repo)
+    for name in ("dev.json","dev.md","test.json","test.md"):
+        if (folder/name).exists():
+            (folder/name).replace(kept/name)
+    return kept
+
+
 def publish(folder, log=print):
     """Push the branch and open a pull request into main. Never merges."""
     state = load(folder)
@@ -471,15 +534,11 @@ def publish(folder, log=print):
         raise RuntimeError("Toteutusta ei ole vielä tehty.")
     repo, work, branch = state["repo"], state["polku"], state["haara"]
     head = git("rev-parse","HEAD",cwd=work).strip()
+    title, body = "AI-toteutus "+folder.name, description(folder)
     log("Gitleaks tarkistaa haaran commitit")
     scan("git","--log-opts="+state["pohja_sha"]+"..HEAD",cwd=work)
     log(f"Puskee haaran {branch} GitHubiin")
     git("push","-u","origin",f"{branch}:refs/heads/{branch}",cwd=repo,timeout=600)
-    summary = (folder/"dev.md").read_text(encoding="utf-8").partition("\n## Muutokset\n")[0]
-    title = "AI-toteutus "+folder.name
-    body = (summary.replace("# Toteutus","").strip()+"\n\nTekoälytiimin toteutus ja tarkastus. "
-            "Haaraa ei yhdistetä main-haaraan automaattisesti.\n\n"
-            "🤖 Generated with [Claude Code](https://claude.com/claude-code)")
     url, created = None, False
     if gh():
         r = subprocess.run([gh(),"pr","create","--base","main","--head",branch,"--title",title,

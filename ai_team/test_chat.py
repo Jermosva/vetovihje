@@ -203,6 +203,17 @@ class ChatTests(unittest.TestCase):
         talk.turn("Claude, uudestaan")
         self.assertEqual(talk.messages[-1]["teksti"],"[2Jok")
 
+    def test_answer_that_gitleaks_refuses_does_not_block_the_chat(self):
+        def guard(text):
+            if "GITLEAKS" in text:
+                raise ValueError("Gitleaks löysi mahdollisen salaisuuden")
+        models = Models(claude=["esimerkki GITLEAKS"])
+        talk = chat.Chat(self.root/"a",self.project,call=models,guard=guard,say=self.said.append)
+        talk.turn("Hei")
+        self.assertEqual([m["kuka"] for m in talk.messages],["käyttäjä","codex"])
+        talk.turn("Codex, jatka")
+        self.assertEqual(models.names(),["claude","codex","codex"])
+
     def test_commands_keep_restrictions(self):
         seen = []
         def run(args, cwd, prompt=None, timeout=300, explain=None):

@@ -33,7 +33,18 @@ Kirjoita viesti suomeksi ja paina Enter. Claude ja Codex vastaavat vuorotellen, 
 
 Kiintiön käyttö: istunnon alussa mallit saavat projektikartan (tiedostot, funktiot, datatiedostot ja ajojärjestys), muistion, laskennallisen koosteen ja uusimman raportin yhteenvedon. Koodia lähetetään vain, kun malli pyytää sitä riveillä LUE tai HAE, enintään neljä hakukertaa vastausta kohti. Seuraavat viestit jatkavat samaa istuntoa, joten niissä lähtevät vain uudet viestit ja muuttuneiden tiedostojen kuvaukset. Kun istunto kasvaa yli 200 000 merkin, uusi istunto alkaa kartasta ja lyhennetystä keskustelusta. Jokaisen vastauksen alla näkyy sen tokenimäärä.
 
-Turvallisuus: mallit eivät voi lukea tiedostoja eivätkä ajaa komentoja itse. Samat rajoitukset koskevat katselmointia, ja ne on kuvattu kohdassa Ajo. Koordinaattori lähettää vain Gitin seuraamia lähdetiedostoja, ei JSON-dataa eikä .env-tiedostoa. Gitleaks ja salaisuussuodatin tarkistavat jokaisen viestin. Suodattimen epäilemät rivit piilotetaan, joten esimerkiksi hae_kertoimet.py on muilta osin luettavissa. Keskustelu ei muuta koodia. Se tallentuu kansioon .ai-runs/chat, ja lisäksi Claude Code ja Codex säilyttävät istunnot omissa kansioissaan tällä koneella, jotta niitä voi jatkaa.
+Turvallisuus: mallit eivät voi lukea tiedostoja eivätkä ajaa komentoja itse. Samat rajoitukset koskevat katselmointia, ja ne on kuvattu kohdassa Ajo. Koordinaattori lähettää vain Gitin seuraamia lähdetiedostoja, ei JSON-dataa eikä .env-tiedostoa. Gitleaks ja salaisuussuodatin tarkistavat jokaisen viestin. Suodattimen epäilemät rivit piilotetaan, joten esimerkiksi hae_kertoimet.py on muilta osin luettavissa. Keskustelu itsessään ei muuta koodia. Se tallentuu kansioon .ai-runs/chat, ja lisäksi Claude Code ja Codex säilyttävät istunnot omissa kansioissaan tällä koneella, jotta niitä voi jatkaa.
+
+### Toteutus keskustelusta
+
+Kun muutoksesta on sovittu, sen voi viedä GitHubiin asti samassa terminaalissa. Komennot käyttävät samoja taustatöitä, suojauksia ja ajokansioita kuin hallintapaneeli, joten toteutus näkyy myös paneelissa.
+
+1. /toteuta: Codex kokoaa keskustelusta ehdotuksen. Vastaa k, e tai kirjoita korjaus. Hyväksytyn ehdotuksen Claude toteuttaa haaraan ai/<ajon tunnus> origin/mainin pohjalta, ja Codex tarkastaa sen. Kierroksia on enintään kolme. Tehtävän voi antaa myös suoraan: /toteuta lisää aikaleima.
+2. /testaa: ajaa testit Docker-kontissa ja vertaa malleja, jos mallitiedosto muuttui. /testaa nopea ohittaa vertailun. Ilman Dockeria testejä ei ajeta.
+3. /hyvaksy: näyttää muutokset, tarkastuksen ja testien tilan ja kysyy hyväksynnän. Hyväksyntä koskee vain juuri sitä versiota.
+4. /julkaise: näyttää lähtevän haaran ja pull requestin kuvauksen, jonka alussa on testien tila. Vahvistuksen jälkeen haara puskataan ja pull request avataan. Jos GitHub CLI ei ole kirjautunut, saat linkin sen avaamiseen. Main-haaraan ei yhdistetä mitään.
+
+/toteuta ja ohje jatkaa avointa toteutusta samassa haarassa, ja uusi versio pitää hyväksyä uudelleen. /peru keskeyttää käynnissä olevan työn. Muuten se poistaa julkaisemattoman haaran vahvistuksen jälkeen ja säästää muutokset ajokansion peruttu-alikansioon. /tila näyttää vaiheen. Ctrl+C palaa keskusteluun, ja työ jatkuu taustalla. Mallit saavat tiedon toteutuksen ja testien tuloksista seuraavan viestin mukana.
 
 ## Hallintapaneeli ja toteutus
 

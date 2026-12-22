@@ -192,13 +192,41 @@ class Develop(unittest.TestCase):
 
     def test_publish_pushes_branch_only(self):
         self.implement(["HYVÄKSYTTY"])
+        branch, notes = "ai/"+self.folder.name, self.folder/"dev.md"
+        text = notes.read_bytes()
+        notes.unlink()
         with patch.object(d, "gh", lambda: None):
+            with self.assertRaises(OSError):  # no description, so nothing may be pushed
+                d.publish(self.folder)
+            self.assertEqual(git("branch","--list",branch,cwd=self.origin), "")
+            notes.write_bytes(text)
             info = d.publish(self.folder)
-        branch = "ai/"+self.folder.name
         self.assertEqual(git("rev-parse",branch,cwd=self.origin).strip(), info["commit"])
         self.assertEqual(git("rev-parse","main",cwd=self.origin).strip(), self.main)
         self.assertIsNone(info["url"])
         self.assertTrue((self.folder/"publish.json").exists())
+
+    def test_discard_keeps_unfinished_edits_and_spares_published_branch(self):
+        state, _ = self.implement(["HYVÄKSYTTY"])
+        work, branch = Path(state["polku"]), state["haara"]
+        old = d.base_tree(state)
+        (work/"uusi.py").write_text("kesken = True\n", encoding="utf-8")
+        kept = d.discard(self.folder)
+        saved = (kept/"muutokset.diff").read_text(encoding="utf-8")
+        self.assertIn("+    return 2", saved)
+        self.assertIn("+kesken = True", saved)
+        self.assertFalse(work.exists() or old.exists())
+        self.assertEqual(git("branch","--list",branch,cwd=self.repo), "")
+        self.assertEqual(git("rev-parse","main",cwd=self.repo).strip(), self.main)
+        self.assertIsNone(d.load(self.folder))
+        # The same proposal can be implemented again. Once it is on GitHub, nothing is removed.
+        state, _ = self.implement(["HYVÄKSYTTY"])
+        with patch.object(d, "gh", lambda: None):
+            d.publish(self.folder)
+        (self.folder/"publish.json").unlink()
+        with self.assertRaises(RuntimeError):
+            d.discard(self.folder)
+        self.assertTrue(Path(state["polku"]).exists())
 
     def test_pull_request_link(self):
         url = d.compare_url("https://github.com/Jermosva/vetovihje.git", "ai/x", "Otsikko", "Teksti")
