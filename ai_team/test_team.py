@@ -88,6 +88,31 @@ class TeamTests(unittest.TestCase):
         self.assertFalse((self.root/"report.md").exists())
         self.assertIn("codex",(self.root/"discussion.json").read_text())
 
+    def test_codex_has_no_command_tool(self):
+        seen, features = [], ["shell_tool stable true\nunified_exec stable true"]
+        def run(args, cwd, prompt=None, timeout=300, explain=None):
+            seen.append(args)
+            if "features" in args:
+                return features[0]
+            Path(args[args.index("-o")+1]).write_text("arvio",encoding="utf-8")
+        c.codex_switches.cache_clear()
+        self.addCleanup(c.codex_switches.cache_clear)
+        with patch.object(c,"run",run), patch.object(c,"cli",lambda n: [n]):
+            self.assertEqual(c.ask("codex","katselmoi"),"arvio")
+            args = seen[-1]
+            self.assertEqual({args[i+1] for i,a in enumerate(args) if a == "--disable"},
+                             {"shell_tool","unified_exec"})
+            self.assertEqual(args[args.index("--sandbox")+1],"read-only")
+            self.assertTrue({'approval_policy="never"',"--no-subagents","--ephemeral",
+                             "--ignore-user-config"} <= set(args))
+            # If a new version has renamed the switch, nothing may be sent to the model.
+            c.codex_switches.cache_clear()
+            seen.clear()
+            features[0] = "muu stable true"
+            with self.assertRaises(RuntimeError):
+                c.ask("codex","katselmoi")
+            self.assertEqual(seen,[["codex","features","list"]])
+
     def test_ledger(self):
         b = dict(id="1",panos=10,kerroin=2,tn=.6)
         r = {"1":dict(tila="osui",voitto=10),"3":dict(tila="mitätöity")}

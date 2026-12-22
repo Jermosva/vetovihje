@@ -9,12 +9,17 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from ai_team.audit import ROOT, report
 
 NAMES = ("claude", "codex")
 TASK = "Auditoi pelaajamalli ja sen tulokset. Etsi tietovuodot ja ehdota toistettavia testejä."
 FILES = ["pelaajamalli.py", "pelaajatulokset.py", "ai_team/audit.py"]
+SOURCES = (".py",".js",".md",".css",".html")
+# Codex features that would give the model tools. Reviews and the chat need none of them.
+CODEX_OFF = ("shell_tool","unified_exec","apps","plugins","browser_use","browser_use_external",
+             "computer_use","multi_agent","image_generation","view_image")
 SECRET = re.compile(r"(?i)(?:sk-[\w-]{15,}|gh[pousr]_\w{15,}|github_pat_\w{12,}|(?:api[_-]?key|token|password|secret)\s*[:=]\s*['\"][^'\"]{8,})")
 SUMMARY_WORDS = 150
 SUMMARY = ("Kirjoita käyttäjälle suomeksi selkokielinen yhteenveto, enintään 150 sanaa. "
@@ -71,13 +76,32 @@ def clean_env(*keep):
             re.search(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|^CLAUDECODE$",k,re.I)}
 
 
-def run(args, cwd, prompt=None, timeout=300):
+def run(args, cwd, prompt=None, timeout=300, explain=None):
+    """explain picks the error message out of a failed command's stdout."""
     env = clean_env()
     r = subprocess.run(args, cwd=cwd, input=prompt, capture_output=True, timeout=timeout,
                        encoding="utf-8", errors="replace", env=env)
     if r.returncode:
-        raise RuntimeError(SECRET.sub("[salattu]", (r.stderr or r.stdout or "CLI-virhe")[-600:]))
+        message = (explain and explain(r.stdout)) or r.stderr or r.stdout or "CLI-virhe"
+        raise RuntimeError(SECRET.sub("[salattu]", message[-600:]))
     return r.stdout.strip()
+
+
+@lru_cache
+def codex_switches(*exe):
+    """Options that turn CODEX_OFF off. A name this Codex version does not know would be an error."""
+    known = {l.split()[0] for l in run([*exe,"features","list"],ROOT,timeout=25).splitlines() if l.split()}
+    if "shell_tool" not in known:
+        raise RuntimeError("Codexin komentotyökalua ei voitu poistaa käytöstä, joten mitään ei lähetetty. "
+                           "Tarkista CODEX_OFF tiedostossa coordinator.py.")
+    return [x for name in CODEX_OFF if name in known for x in ("--disable",name)]
+
+
+def codex_exec():
+    """codex exec without a command tool, read-only and with no way to ask for more rights."""
+    exe = cli("codex")
+    return [*exe,"exec","--ignore-user-config","--skip-git-repo-check","--sandbox","read-only",
+            "-c",'approval_policy="never"',"--web-search","disabled",*codex_switches(*exe)]
 
 
 def ask(name, prompt):
@@ -105,25 +129,31 @@ def ask(name, prompt):
             answer = run(cli(name)+args,tmp,prompt,timeout)
         else:
             out = Path(tmp)/"answer.txt"
-            args = ["exec","--ephemeral","--ignore-user-config","--skip-git-repo-check",
-                    "--sandbox","read-only","-o",str(out),"-"]
-            run(cli(name)+args,tmp,prompt,timeout)
+            run(codex_exec()+["--no-subagents","--ephemeral","-o",str(out),"-"],tmp,prompt,timeout)
             answer = out.read_text(encoding="utf-8").strip()
         if not answer or len(answer)>30000 or SECRET.search(answer):
             raise ValueError(f"{name}: puuttuva, liian pitkä tai arkaluonteinen vastaus")
         return answer
 
 
+def tracked_files():
+    return [p for p in run(["git","-c","core.quotePath=false","ls-files","-z"], ROOT).split("\0") if p]
+
+
+def source(path, tracked):
+    """Text of a Git-tracked source file. Any other file is refused."""
+    p = ROOT/path
+    if (path not in tracked or not p.resolve().is_relative_to(ROOT) or p.is_symlink()
+            or p.suffix.lower() not in SOURCES or p.name.startswith(".")):
+        raise ValueError("Valitse Gitin seuraama lähdetiedosto: "+path)
+    return p.read_text(encoding="utf-8-sig")
+
+
 def context(files, task):
-    tracked = run(["git","-c","core.quotePath=false","ls-files","-z"], ROOT).split("\0")
+    tracked = tracked_files()
     parts = [task,report()]
     for path in ["ai_team/MEMORY.md", *files]:
-        p = ROOT/path
-        if (path not in tracked or not p.resolve().is_relative_to(ROOT) or p.is_symlink()
-                or p.suffix.lower() not in (".py",".js",".md",".css",".html")
-                or p.name.startswith(".")):
-            raise ValueError("Valitse Gitin seuraama lähdetiedosto: "+path)
-        parts.append(f"\n--- {path} ---\n"+p.read_text(encoding="utf-8-sig"))
+        parts.append(f"\n--- {path} ---\n"+source(path,tracked))
     data = "\n".join(parts)
     if len(data)>180000 or SECRET.search(data):
         raise ValueError("Aineisto ylittää 180000 merkkiä tai sisältää mahdollisen salaisuuden.")
@@ -211,12 +241,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task",nargs="?",default=TASK)
     parser.add_argument("--rounds",type=int,choices=range(2,11),default=2)
-    parser.add_argument("--files",nargs="+",default=FILES)
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--files",nargs="+",default=FILES)
+    scope.add_argument("--all",action="store_true",
+                       help="chat: koko projekti, koodi luetaan tarpeen mukaan")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--chat",action="store_true",
+                       help="keskustele Clauden ja Codexin kanssa samassa terminaalissa")
     modes.add_argument("--remember",metavar="PÄÄTÖS")
     for flag in ("doctor","smoke","offline","preview"):
         modes.add_argument("--"+flag,action="store_true")
     a = parser.parse_args()
+    if a.all and not a.chat:
+        parser.error("--all toimii vain --chat-valinnan kanssa. Katselmointi lähettää tiedostot "
+                     "kokonaan, ja koko projekti ylittää 180000 merkin rajan.")
+    if a.chat:
+        from ai_team.chat import main as chat
+        return chat(None if a.all else a.files, a.rounds)
     if a.remember is not None:
         remember(a.remember)
         print("Päätös tallennettu paikallisesti. Jaa muutos Gitin kautta.")
@@ -232,6 +273,9 @@ def main():
                         raise ValueError("Kirjaudu Claude Codeen")
                 else:
                     run(cli(n)+["login","status"],ROOT,timeout=25)
+                    # --help makes Codex check the options without calling the model.
+                    run(codex_exec()+["--no-subagents","--help"],ROOT,timeout=25)
+                    print("Komentotyökalu pois käytöstä")
                 print("Kirjautuminen OK")
                 if a.smoke:
                     if ask(n,"Reply only OK").strip()!="OK":

@@ -4,7 +4,7 @@ Käytä Python 3.10+ ja Git. Aja projektin juuressa. Molempien VS Code -lisäosi
 
 ## Käyttöönotto
 
-1. python coordinator.py --doctor tarkistaa ohjelmat ja kirjautumiset.
+1. python coordinator.py --doctor tarkistaa ohjelmat, kirjautumiset ja sen, että Codexin komentotyökalu on poissa käytöstä.
 2. python -m unittest discover -s ai_team tarkistaa paikallisen toiminnan testivastauksilla.
 3. python coordinator.py --offline laskee tunnusluvut ilman malleja.
 4. python coordinator.py --smoke lähettää kummallekin lyhyen yhteystestin.
@@ -22,6 +22,18 @@ Lisää --preview tarkistaaksesi syötteen ennen ajoa. Uusi ajo kokoaa sen uudel
 Valittu aineisto lähtee molempiin palveluihin ja vastaukset välitetään ristiin. Oletus on kaksi kierrosta, erillinen Codex-koonti ja yhteenveto eli kuusi mallikutsua. Enimmäismäärä on kymmenen kierrosta, koonti ja yhteenveto eli 22 kutsua, ja lisäksi yksi lyhennyskutsu, jos yhteenveto ylittää 150 sanaa. Käyttö kuluttaa tilien kiintiöitä. Aikakatkaisu on 300 sekuntia kutsua kohti, yhteystestissä 45 sekuntia. Ensimmäisellä kierroksella vastaukset ovat riippumattomat. Sen jälkeen molemmat lukevat edellisen kierroksen arviot. Molempien VALMIS lopettaa keskustelun aikaisintaan toisella kierroksella.
 
 Ajo tulostaa kansion .ai-runs/ alla. audit.md sisältää luvut, input.txt syötteen, discussion.json kierrokset ja report.md loppukoosteen. Raportin alussa on enintään 150 sanan selkokielinen yhteenveto värikoodein 🟢🟠🔴, sen jälkeen koko tekninen raportti ja molempien tekoälyjen keskustelu kaikilta kierroksilta. Jos kutsu epäonnistuu, ajo palauttaa virhekoodin ja säilyttää valmistuneet osat. Tarkista virhe ja aloita uusi ajo. Katselmointi ei kirjoita tuotantokoodiin, tee vetoja tai puske GitHubiin.
+
+Mallit eivät voi ajaa komentoja katselmoinnissa, toteutuksen tarkastuksessa eivätkä keskustelussa. Claudella ei ole niissä työkaluja. Codexin komentotyökalu, verkkohaku, kuvatyökalut ja alitekoälyt poistetaan käytöstä, ja se toimii vain luku -tilassa ilman hyväksyntäpyyntöjä. Codexille jää apply_patch-työkalu, jolle ei ole kytkintä. Se ei voi kirjoittaa eikä palauta tiedoston sisältöä, mutta se voi tarkistaa, onko annettu rivi tiedostossa. Jos Codexin uusi versio ei tunne komentotyökalun kytkintä, kutsu keskeytyy eikä aineistoa lähetetä Codexille.
+
+## Keskustelu terminaalissa
+
+    python coordinator.py --all --chat
+
+Kirjoita viesti suomeksi ja paina Enter. Claude ja Codex vastaavat vuorotellen, ja jälkimmäinen näkee ensimmäisen vastauksen. Aloita viesti "Claude, ..." tai "Codex, ...", jos haluat vain toisen vastaavan. Mallit voivat myös antaa vuoron toisilleen. Yhteen viestiin tulee enintään neljä vastausta, ja --rounds 3 nostaa rajan kuuteen. Uusin keskustelu jatkuu automaattisesti. Komennot ovat /apua, /uusi, /keskustelut, /jatka, /kulutus ja /lopeta. Ilman --all-valintaa mallit voivat lukea vain --files-tiedostot.
+
+Kiintiön käyttö: istunnon alussa mallit saavat projektikartan (tiedostot, funktiot, datatiedostot ja ajojärjestys), muistion, laskennallisen koosteen ja uusimman raportin yhteenvedon. Koodia lähetetään vain, kun malli pyytää sitä riveillä LUE tai HAE, enintään neljä hakukertaa vastausta kohti. Seuraavat viestit jatkavat samaa istuntoa, joten niissä lähtevät vain uudet viestit ja muuttuneiden tiedostojen kuvaukset. Kun istunto kasvaa yli 200 000 merkin, uusi istunto alkaa kartasta ja lyhennetystä keskustelusta. Jokaisen vastauksen alla näkyy sen tokenimäärä.
+
+Turvallisuus: mallit eivät voi lukea tiedostoja eivätkä ajaa komentoja itse. Samat rajoitukset koskevat katselmointia, ja ne on kuvattu kohdassa Ajo. Koordinaattori lähettää vain Gitin seuraamia lähdetiedostoja, ei JSON-dataa eikä .env-tiedostoa. Gitleaks ja salaisuussuodatin tarkistavat jokaisen viestin. Suodattimen epäilemät rivit piilotetaan, joten esimerkiksi hae_kertoimet.py on muilta osin luettavissa. Keskustelu ei muuta koodia. Se tallentuu kansioon .ai-runs/chat, ja lisäksi Claude Code ja Codex säilyttävät istunnot omissa kansioissaan tällä koneella, jotta niitä voi jatkaa.
 
 ## Hallintapaneeli ja toteutus
 

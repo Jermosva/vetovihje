@@ -4,6 +4,7 @@ Aja PowerShellissä projektin juuressa. Kopioi lähdekoodimuutokset toiselle kon
 
 ## Päivittäinen käyttö
 
+- python coordinator.py --all --chat avaa yhteisen keskustelun Clauden ja Codexin kanssa. /apua näyttää komennot. Tarkemmat ohjeet ovat tiedostossa ai_team/README.md.
 - python kaynnista.py asentaa Streamlitin, Optunan ja Google Gen AI SDK:n virtuaaliympäristöön .ai-runs/ui ja avaa paneelin osoitteessa 127.0.0.1. Sulje Ctrl+C:llä. Paketit ladataan PyPI:stä. Ensimmäinen käynnistys tarvitsee verkkoyhteyden.
 - python kaynnista.py test ajaa yksikkötestit, oikean Optuna-kokeilun ja Streamlitin aloitusnäkymän testin.
 - python kaynnista.py leaks asentaa Gitleaksin WinGetillä ja tarkistaa indeksiin lisätyt muutokset. Gitleaks löytyy myös WinGetin Packages-kansiosta, vaikka se ei olisi PATH:ssa. Käynnistin yrittää tätä myös automaattisesti. Se kirjoittaa pre-commit-hookin Gitleaksin koko polulla, jos hookia ei vielä ole tai se on tämän käynnistimen tekemä, eikä hooksPath ole mukautettu. Avaa tarvittaessa uusi terminaali. Komento gitleaks git --redact tarkistaa historian erikseen. Paneeli tarkistaa lähtevän aloitusaineiston. Gitleaks ei löydä kaikkia salaisuuksia, joten tarkista aineisto myös itse.
