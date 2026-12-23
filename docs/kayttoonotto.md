@@ -16,7 +16,7 @@ kerrointa. Vihjettä klikkaamalla avaat pelaajan rivin. Ennusteiden ja
 toteumien paikallinen seuranta kertyy .nhl-esikatselu-kansioon. Tiedostot
 eivät siirry GitHubiin. Älä kirjaa testivetoja oikeaan vetokirjanpitoon.
 
-Alla olevat vaiheet koskevat erillistä tuotantokäyttöönottoa.
+NHL:n automaattipäivitys kuvataan kohdassa 3.
 
 ## 1. Testit ja rajapintojen tarkistus omalla koneella
 
@@ -52,29 +52,33 @@ python nhl_pelaajamalli.py --testaa
 Ensimmäinen ajo tekee yli tuhat hakua. `--testaa` hakee lisäksi joukkueiden 60 minuutin tulokset NHL:n rajapinnasta,
 myös silloin, kun `NHL_KAYTOSSA` on `False`.
 
-## 3. Työnkulut
+## 3. NHL:n automaattipäivitys
 
-`.github/workflows/pelaajaennusteet.yml` ja `vetovihje.yml`: lisää vaiheet vaiheen "Pelaajaennusteet" jälkeen.
+Erillinen `.github/workflows/nhl.yml` ajaa komennon `python nhl_paivitys.py`.
+Se käyttää Python 3.12:ta ja Node 22:ta. Windowsissa asenna myös `tzdata`.
+Kohdan 2 pitkän historiatestin kytkimiä ei tarvitse muuttaa.
+Ominaisuushaarassa työnkulun käynnistävät tiedostossa luetellut koodimuutokset.
+GitHubin tuntiajastus tulee käyttöön vasta työnkulun ollessa oletushaarassa.
+Ajo päivittää vain oman haaransa neljä NHL-tiedostoa. Epäonnistuneesta ajosta ei tehdä datacommitia.
 
-```yaml
-      - name: NHL-pelaajaennusteet
-        run: python nhl_pelaajamalli.py
-        continue-on-error: true
+NHL-pelipäivä vaihtuu klo 10 UTC. Päivitys aloittaa 28 päivän historiasta,
+täydentää sitä ja tarkistaa uudestaan viime päivien tulokset. Ennuste kattaa 96 tuntia.
+Sivu näyttää ajan Suomen ajassa. Pelaajien toteumat kirjataan varjoon tilastoista.
+Kokoonpano on oletettu, kunnes lähde ilmoittaa vahvistetun kokoonpanon.
+Nykyinen NHL-malli tuottaa vain oletettuja kokoonpanoja.
 
-      # Ei tee mitään, ennen kuin uutislähteet tai tekoälyt on asetettu
-      - name: Uutiset ja tekoälyarviot
-        run: python kohdeanalyysi.py
-        continue-on-error: true
-```
+Kambi ja Veikkaus käyttävät täsmäävää ottelua ja jatkoajan sisältäviä pelaajamarkkinoita.
+Palvelin säilyttää saadut hinnat 60 päivää tiedostossa `nhl_hintahistoria.json`.
+EpicBetin ja Coolbetin automaattinen NHL-haku on kesken. Lisää tarkistettu hinta
+Kertoimet-osiossa. Nämä hinnat ja niiden historia säilyvät vain selaimessa.
+Vanhentuneet hinnat poistuvat vertailusta kolmessa tunnissa tai pelin alkaessa.
+Käyttöliittymä käyttää neljän alkuperäisen vihjetyypin rajoja ja muille 35 prosentin
+osumarajaa. Raja on käyttöliittymän luokittelu, eikä sitä ole kalibroitu NHL:lle.
 
-Lisää molempien tallennusvaiheiden `for f in ...` -listaan:
-
-```
-nhl_pelaajat.json nhl_pelaajaennusteet.json nhl_pelaajavarjo.json nhl_pelaajakertoimet.json pelaaja_analyysit.json pelaaja_uutiset.json
-```
-
-Ajoajat: pelin alettua mitään ei kirjata varjoon. Liigan viimeinen ajo on klo 17.30, joten myöhästynyt ajo jättää
-aikaisin alkavat pelit pois. NHL:n pelit alkavat yleensä Suomen yössä, ja klo 22.45:n ajo on viimeinen ennen niitä.
+Selaintesti käyttää paikallista Chromea ja ohittaa ulkoiset pyynnöt.
+Asenna `npm install --no-save playwright-core` ja käynnistä esikatselu.
+Aja toisessa terminaalissa `node test_nhl_selain.cjs "OSOITE"`, jossa OSOITE
+on esikatselun tulostama koko URL. Testi tarvitsee tulevia pelejä.
 
 ## 4. Uutislähteet (`kohdeanalyysi.py`, `UUTISLAHTEET`)
 
@@ -87,7 +91,7 @@ UUTISLAHTEET = [{"nimi": "Lähteen nimi", "osoite": "https://...", "luotettavuus
 Luotettavin lähde ensin. Haku lukee vain otsikot ja etsii koko nimen, joten taivutetut suomenkieliset nimet jäävät
 löytymättä.
 
-Itse syötetyt kertoimet (esim. NHL:n laukaukset) tulevat tarkistukseen kerroinkuvasta: syötä kerroin sivulla ja paina
+Liigan itse syötetyt kertoimet tulevat tarkistukseen kerroinkuvasta: syötä kerroin sivulla ja paina
 "Tallenna kerroinkuva". Kuva tallentuu GitHubiin vain, jos token on asetettu, ja kerroin kelpaa 3 tuntia syötöstä.
 
 ## 5. Tekoälyt (`kohdeanalyysi.py`, `TEKOALYT`)

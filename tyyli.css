@@ -1037,3 +1037,6 @@ details.ennakko-ottelu > summary::after {
   font-size: 15px;
   margin: 14px 0 4px;
 }
+
+.ennakko-valinnat label { min-width: 0; max-width: 100%; }
+.ennakko-valinnat input { max-width: 100%; box-sizing: border-box; }

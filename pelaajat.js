@@ -2062,12 +2062,15 @@ function naytaPelaajaOtsikko() {
     ? " · kokoonpanot liiga.fi:stä klo " + kelloSuomeksi(pelaajaData.kokoonpanotHaettu)
     : "";
   document.getElementById("pelaaja-otsikko").textContent =
-    "Pelipäivä " + pvmSuomeksi(e.pvm) + paivitetty + kokoonpanot;
+    onNhl() && e.paivitetty
+      ? "NHL · viimeisin onnistunut päivitys " + new Date(e.paivitetty).toLocaleString("fi-FI",
+          {dateStyle:"short", timeStyle:"short", timeZone:"Europe/Helsinki"}) + " (Suomi)"
+      : "Pelipäivä " + pvmSuomeksi(e.pvm) + paivitetty + kokoonpanot;
 }
 
 function ottelunNimi(ottelu) {
   const e = pelaajaData.ennusteet;
-  const paiva = e && ottelu.alkaa && ottelunPvm(ottelu, e) !== e.pvm
+  const paiva = e && ottelu.alkaa && (onNhl() || ottelunPvm(ottelu, e) !== e.pvm)
     ? " " + new Date(ottelu.alkaa).toLocaleDateString("fi-FI",
       { weekday: "short", day: "numeric", month: "numeric", timeZone: "Europe/Helsinki" }) : "";
   return ottelu.koti + " - " + ottelu.vieras + paiva + " klo " + kelloSuomeksi(ottelu.alkaa);
@@ -2088,6 +2091,10 @@ function naytaSuodattimet() {
   }
 
   const suodattimet = document.getElementById("pelaaja-suodattimet");
+  if (onNhl() && !ottelut.some(o => o.kokoonpano)) {
+    suodattimet.innerHTML = "<p>Vahvistettuja kokoonpanoja ei ole saatavilla.</p>";
+    return;
+  }
   suodattimet.innerHTML = `
     ${onNhl() ? `<strong>Vahvistetut kokoonpanot</strong>
       <label>Pelaaja <input id="nhl-nimi" value="${suojaa(pelaajaValinnat.nimi || "")}"></label>
@@ -2253,6 +2260,7 @@ function naytaOttelut() {
 
   let html = "";
   for (const ottelu of e.ottelut || []) {
+    if (onNhl() && !ottelu.kokoonpano) continue;
     if (pelaajaValinnat.ottelu !== "kaikki" && pelaajaValinnat.ottelu !== ottelu.avain) continue;
 
     let sisalto;
@@ -2331,7 +2339,7 @@ function naytaOttelut() {
   }
 
   if (html === "") {
-    html = `<div class="viestikortti">Tälle päivälle ei ole otteluita.</div>`;
+    html = onNhl() ? "" : `<div class="viestikortti">Tälle päivälle ei ole otteluita.</div>`;
   }
 
   const kohde = document.getElementById("pelaaja-ottelut");
@@ -2455,7 +2463,7 @@ function ennakkoRivi(ottelu, pelaaja, vetotyyppi) {
 function naytaEnnakko() {
   const kohde = document.getElementById("pelaaja-ennakko");
   if (!kohde || !pelaajaData.ennusteet) return;
-  const ottelut = (pelaajaData.ennusteet.ottelut || []).filter(onEnnakko);
+  const ottelut = (pelaajaData.ennusteet.ottelut || []).filter(o => onEnnakko(o) && (!onNhl() || vihjeOttelu(o)));
   if (ottelut.length === 0) {
     kohde.innerHTML = "";             // kaikilla otteluilla on kokoonpano (tai ei tulevia otteluita)
     return;
