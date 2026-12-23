@@ -113,7 +113,8 @@ TARVITSEE KÄYTTÄJÄÄ: aja `python -m unittest discover -p "test_*.py"` (Node 
 - NHL:n walk-forward sovittaa joukkuemallin samoista 60 minuutin tuloksista kuin tuotanto (`poisson_malli.hae_pelit`).
   `--testaa` hakee ne verkosta eikä aja testiä, jos tuloksia puuttuu yli 1 %.
 - Itse syötetty kerroin saa syöttöajan ja menee kerroinkuvaan (yhtiö "oma"), jonka kohdeanalyysi lukee 3 tunnin ajan.
-  Vaatii GitHub-tokenin ja painikkeen "Tallenna kerroinkuva" (tai vedon tallennuksen): ilman tokenia kuva jää selaimeen.
+  Vaatii GitHub-tokenin ja painikkeen "Tallenna kerroinkuva": ilman tokenia kuva jää selaimeen. Vedon tallennus
+  lähettää vain kirjatun vedon kertoimen.
 - Uutisten välimuisti kelpaa epäonnistuneen haun jälkeen enintään 6 tuntia (`UUTISIKA_MAX_H`), ja "Miksi?"-osio kertoo,
   minkä lähteen tarkistus epäonnistui.
 
@@ -133,6 +134,7 @@ epäonnistuu vanhalla koodilla.
 - Uutistarkistus: käsin syötetyistä kertoimista valitaan uusin pelaajan ja vetotyypin mukaan. Aiemmin koko kerroinkuva
   sai vanhimman syöttönsä ajan, joten uusi hinta saattoi jäädä vanhemman kuvan alle.
 - Suljettu markkina erotetaan epäonnistuneesta hausta (Kambi ja Veikkaus). Onnistunut haku ilman vetoja poistaa vanhan hinnan varjosta, vihjeistä ja kohdeanalyysista heti. Hakuvirheessä vanha hinta kelpaa yhä enintään kolme tuntia. Testit 133/133 OK.
+- Vedon tallennus lähettää käsin syötetyistä kertoimista vain kirjatun vedon. Muut lähtevät vain painikkeella "Tallenna kerroinkuva". Testit 134/134 OK.
 
 ## Käyttöönotto
 

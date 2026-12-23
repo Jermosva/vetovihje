@@ -1680,13 +1680,14 @@ async function naytaKirjanmerkki() {
 
 // Ottelun itse syötetyt kertoimet: {kertoimet: {pelaajan id: {vetotyyppi: [kerroin, null]}}, ajat: {...: syöttöaika}}.
 // Kerroin ilman syöttöaikaa (vanha muisti) jää pois: sen ikää ei tiedetä.
-function omatKertoimet(ottelu) {
+// vainVeto (kerroinAvain) = mukaan vain tämän vedon kerroin.
+function omatKertoimet(ottelu, vainVeto) {
   const tulos = { kertoimet: {}, ajat: {} };
   for (const p of ottelu.pelaajat || []) {
     for (const tyyppi of Object.keys(VETOTYYPIT)) {
       const avain = kerroinAvain(p.id, tyyppi, ottelu);
       const kerroin = lueKerroin(kertoimet[avain] || "");
-      if (kerroin === null || !kerroinajat[avain]) continue;
+      if (kerroin === null || !kerroinajat[avain] || (vainVeto && avain !== vainVeto)) continue;
       (tulos.kertoimet[p.id] = tulos.kertoimet[p.id] || {})[tyyppi] = [kerroin, null];
       (tulos.ajat[p.id] = tulos.ajat[p.id] || {})[tyyppi] = kerroinajat[avain];
     }
@@ -1695,7 +1696,7 @@ function omatKertoimet(ottelu) {
 }
 
 // --- Kerroinkuvat: EpicBet / Coolbet / itse syötetyt + samalla hetkellä haettu Kambi ---
-function teeKerroinkuvat(avaimet) {
+function teeKerroinkuvat(avaimet, vainVeto) {
   const aika = new Date().toISOString();
   const kuvat = [];
   for (const avain of avaimet) {
@@ -1726,7 +1727,7 @@ function teeKerroinkuvat(avaimet) {
       }
     }
     // Itse syötetyissä jokaisella kertoimella on oma syöttöaikansa (ajat), ei yhteistä hakuaikaa
-    const omat = omatKertoimet(ottelu);
+    const omat = omatKertoimet(ottelu, vainVeto);
     if (Object.keys(omat.kertoimet).length) {
       kuvat.push({ avain, kuva: { aika, yhtio: OMA_KERROIN, ja: true, kertoimet: omat.kertoimet, ajat: omat.ajat, kambi,
                                   alkaa: ottelu.alkaa, kambi_haettu: kambiHaettu } });
@@ -1765,8 +1766,10 @@ function kuvatTekstiksi(kuvat) {
   return "{\n" + Object.keys(kuvat).sort().map(a => JSON.stringify(a) + ": " + JSON.stringify(kuvat[a])).join(",\n") + "\n}\n";
 }
 
-async function tallennaKerroinkuvat(avaimet) {
-  const uudet = teeKerroinkuvat(avaimet);
+// vainVeto: vedon kirjaus lähettää itse syötetyistä vain kirjatun vedon kertoimen. Kaikki lähtevät vain, kun
+// käyttäjä painaa "Tallenna kerroinkuva".
+async function tallennaKerroinkuvat(avaimet, vainVeto) {
+  const uudet = teeKerroinkuvat(avaimet, vainVeto);
   if (!uudet.length) return "Ei EpicBetin, Coolbetin tai itse syötettyjä kertoimia tallennettavaksi.";
   if (!lueToken()) {
     let kuvat = {};
@@ -2753,10 +2756,11 @@ async function tallennaLomake(lomake) {
   kirjoitaMuisti(YHTIO_AVAIN, yhtio);
   const veto = rakennaVeto(pelaajaData.ennusteet, ottelu, pelaaja,
     rivinTyyppi(rivi), kerroin, yhtio, panos);
+  const vainVeto = kerroinAvain(pelaaja.id, rivinTyyppi(rivi), ottelu);
 
   // Ilman tokenia näytetään veto kopioitavaksi (kerroinkuva jää selaimen muistiin)
   if (!lueToken()) {
-    tallennaKerroinkuvat([ottelu.avain]).catch(() => {});
+    tallennaKerroinkuvat([ottelu.avain], vainVeto).catch(() => {});
     naytaKopioitava(lomakerivi.querySelector("td"), veto);
     return;
   }
@@ -2772,7 +2776,7 @@ async function tallennaLomake(lomake) {
     pelaajaData.vedot = await muokkaaVetoja(lista => lista.concat([veto]), viestiGithubiin);
     pelaajaData.vedotLadattu = true;
     // Kerroinkuva samalla (EpicBet / Coolbet + Kambi samalta hetkeltä). Virhe ei haittaa vetoa.
-    tallennaKerroinkuvat([ottelu.avain]).catch(virhe => console.warn("Kerroinkuva", virhe.message));
+    tallennaKerroinkuvat([ottelu.avain], vainVeto).catch(virhe => console.warn("Kerroinkuva", virhe.message));
     // Piirretään heti uudelleen: raw-osoite voi näyttää vanhaa listaa vielä minuutteja
     naytaOttelut();
     naytaPelaajasaldo(false);

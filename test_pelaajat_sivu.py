@@ -370,6 +370,39 @@ class SivuTesti(unittest.TestCase):
             lista = kohdeanalyysi.etsi_kohteet("Liiga", ennusteet, {}, {"a": [kuva]}, syotetty + timedelta(hours=tunnit))
             self.assertEqual([(k["kerroin"], k["yhtio"]) for k in lista], [(2.6, "oma")] * maara)
 
+    def test_vedon_tallennus_lahettaa_vain_kirjatun_kertoimen(self):
+        # Muut käsin syötetyt kertoimet lähtevät vain painikkeella "Tallenna kerroinkuva"
+        veto, painike, toinen = self.aja("""
+            pelaaja.tn = { pisteet_1: 0.5, maalit_1: 0.3 };
+            const kaveri = { ...pelaaja, id: 2, nimi: "Teppo Testaaja" };
+            ottelu.pelaajat.push(kaveri);
+            asetaOmaKerroin(kerroinAvain(1, "pisteet_1", ottelu), "2,6");
+            asetaOmaKerroin(kerroinAvain(1, "maalit_1", ottelu), "3,6");
+            asetaOmaKerroin(kerroinAvain(2, "pisteet_1", ottelu), "2,2");
+            const tallenna = async tyyppi => {
+              const rivi = { dataset: { avain: "a", id: "1", tyyppi }, querySelector: () => ({ value: "2,6" }) };
+              const solu = { innerHTML: "", querySelector: () => ({ addEventListener() {} }) };
+              const lomake = { panos: { value: "1" }, yhtio: { value: "Muu" }, querySelector: () => ({}), querySelectorAll: () => [],
+                               closest: () => ({ previousElementSibling: rivi, querySelector: () => solu }) };
+              kuvat.length = 0;
+              await tallennaLomake(lomake);
+              return kuvat.map(k => k.kuva.kertoimet);
+            };
+            const kuvat = [];
+            naytaKopioitava = () => {};
+            lisaaKuviin = (kaikki, uudet) => { kuvat.push(...uudet); return uudet.length; };
+            console.log = (alkuperainen => async () => {
+              const veto = await tallenna("pisteet_1");
+              const toinen = await tallenna("syotot_1");          // kertoimella ei ole syöttöaikaa: ei kuvaa
+              kuvat.length = 0;
+              await tallennaKerroinkuvat(["a"]);
+              alkuperainen(JSON.stringify([veto, kuvat.map(k => k.kuva.kertoimet), toinen]));
+            })(console.log);
+            const tulos = null;""")
+        self.assertEqual(veto, [{"1": {"pisteet_1": [2.6, None]}}])
+        self.assertEqual(painike, [{"1": {"pisteet_1": [2.6, None], "maalit_1": [3.6, None]}, "2": {"pisteet_1": [2.2, None]}}])
+        self.assertEqual(toinen, [])
+
     def test_epaonnistunut_uutistarkistus_nakyy(self):
         ilman, vanha, puuttuu = self.aja("""
             const html = (uutiset, uutisvirheet) => {
