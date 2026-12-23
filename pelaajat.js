@@ -919,6 +919,62 @@ function kambiRaja(vaihtoehto, markkina) {
 // Yhden ottelun vetotarjoukset -> {pelaajan vertailunimi: {vetotyyppi: {kerroin, markkina}}}
 // markkina = yhtiön oma todennäköisyys ilman marginaalia (vain jos "Ei"-vaihtoehto on tarjolla)
 // Vain tunnetut vaihtoehtotyypit (sama sääntö kuin pelaajamalli.py:ssä)
+function nhlKambiRaportti(tarjoukset, pelaajat) {
+  const luvut = {muut:0, tuntematon:0, suljettu:0, nimi:0, raja:0, mukana:0};
+  const hinnat = {};
+  const nimet = pelaajat.map(p => vertailunimi(p.nimi));
+  const ohitetut = new Set();
+  for (const t of tarjoukset) {
+    const nimi = t.criterion?.englishLabel || "";
+    const osat = t.outcomes || [];
+    const ryhma = vertailunimi(nimi);
+    const tunnettu = Object.values(KAMBI_MARKKINAT).some(re => re.test(ryhma));
+    if (!tunnettu) {
+      if (/\b(player|scorer|score at least|to score|assists?|points?|shots on goal|power play)\b/i.test(nimi) ||
+          osat.some(o => o.participant && nimet.includes(vertailunimi(o.participant)))) {
+        luvut.tuntematon++;
+        ohitetut.add(nimi || "Nimetön markkina");
+      } else luvut.muut++;
+      continue;
+    }
+    if (t.suspended || t.live || (t.status && t.status !== "OPEN") ||
+        !osat.some(o => o.status === "OPEN" && KAMBI_KYLLA.includes(o.type))) {
+      luvut.suljettu++;
+      continue;
+    }
+    const rivit = Object.entries(luePelaajakertoimet([t]));
+    if (!rivit.length) { luvut.raja++; continue; }
+    let mukana = false;
+    for (const [n, k] of rivit) {
+      const ehdot = nimet.filter(x => x && (x === n || x.split(" ").sort().join(" ") === n.split(" ").sort().join(" ")));
+      if (ehdot.length !== 1) { luvut.nimi++; continue; }
+      Object.assign(hinnat[ehdot[0]] ||= {}, k);
+      mukana = true;
+    }
+    if (mukana) luvut.mukana++;
+  }
+  const tila = luvut.mukana ? "Hintoja saatavilla" : luvut.nimi ? "Pelaajien nimet eivät täsmää" :
+    luvut.suljettu ? "Markkina suljettu" : luvut.raja || luvut.tuntematon ? "Markkinoita ei tunnisteta" :
+    "Pelaajakertoimia ei ole julkaistu";
+  return {hinnat, raportti:{tila, markkinoita:tarjoukset.length, ...luvut, ohitetut:[...ohitetut]}};
+}
+
+function naytaKambiRaportti(e) {
+  const h = e.hinnat?.Unibet;
+  if (!h) return e.hinnat ? "<p>Unibet · rajapinta ei vastaa.</p>" : "";
+  const d = h.raportti || {};
+  const rivit = (e.ottelut || []).filter(vihjeOttelu).map(o => {
+    const r = d[o.avain];
+    if (!r) return "";
+    const luvut = r.markkinoita == null ? "" : ` · markkinoita ${r.markkinoita}, mukana ${r.mukana},
+      muut ${r.muut}, tunnistamatta ${r.tuntematon}, suljettu ${r.suljettu}, raja tai vaihtoehto ${r.raja},
+      nimivirheitä ${r.nimi}${r.ohitetut.length ? " · " + suojaa(r.ohitetut.join(", ")) : ""}`;
+    return `<p><b>${suojaa(ottelunNimi(o))}</b> · ${suojaa(r.tila)}${r.id ? " · #" + suojaa(r.id) : ""}${luvut}</p>`;
+  }).join("");
+  return rivit ? `<details class="peli-kortti"><summary>Unibet · markkinaraportti</summary>
+    <p>Viimeisin haku ${suojaa(new Date(h.haettu).toLocaleString("fi-FI",{timeZone:"Europe/Helsinki"}))}. Ajastettu haku kerran tunnissa tuotannossa.</p>${rivit}</details>` : "";
+}
+
 function luePelaajakertoimet(vetotarjoukset) {
   const tulos = {};
   const tuntemattomat = new Set();
@@ -1841,6 +1897,7 @@ function naytaYhtiot() {
   if (onNhl()) {
     kohde.innerHTML = '<div class="peli-kortti"><h2>Kertoimet · jatkoaika mukana</h2>' +
       tilat.map(t => '<div>' + t + '</div>').join("") + '</div>';
+    kohde.insertAdjacentHTML("beforeend", naytaKambiRaportti(pelaajaData.ennusteet));
     nhlHintaLomake(kohde);
     return;
   }
@@ -3606,6 +3663,22 @@ if (typeof document !== "undefined") {
     viimeTarkistus = nyt;
   }, 10000);
   let viimeTarkistus = Date.now();
+  // Pyydä vain julkaistu staattinen aineisto. Yhtiöiden kutsut tehdään palvelinajossa.
+  setInterval(async () => {
+    const e = pelaajaData.ennusteet;
+    if (!onNhl() || !e?.hinnat || document.hidden || location.hash !== "#pelaajat") return;
+    const uusi = await haeTiedosto(SARJAT.NHL.ennusteet);
+    if (document.querySelector("#epic-tuonti textarea")?.value || e !== pelaajaData.ennusteet || !onNhl() || !uusi.data?.hinnat ||
+        !(Date.parse(uusi.data.paivitetty) > Date.parse(e.paivitetty)) ||
+        document.querySelector("#nakyma-pelaajat form:focus-within, #nakyma-pelaajat input:focus")) return;
+    pelaajaData.ennusteet = uusi.data;
+    pelaajaData.muut = tyhjatMuut("NHL");
+    lueNhlHinnat(uusi.data);
+    naytaPelaajaOtsikko();
+    naytaSuodattimet();
+    naytaYhtiot();
+    naytaOttelut();
+  }, 600000);
   kytkeOttelutapahtumat();
   kytkeVihjeet();
   kytkeYhtiot();
@@ -3624,14 +3697,18 @@ if (typeof document !== "undefined") {
 
 // Sama markkinatulkinta palvelinajossa ja paikallisessa esikatselussa.
 if (typeof module !== "undefined" && require.main === module) {
-  const aineisto = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+  const {aineisto, pelaajat, raportti} = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
   pelaajaValinnat.sarja = "NHL";
   const tulos = {};
   for (const [yhtio, pelit] of Object.entries(aineisto)) {
     tulos[yhtio] = {};
     for (const [avain, tarjoukset] of Object.entries(pelit)) {
-      tulos[yhtio][avain] = yhtio === "Unibet" ? luePelaajakertoimet(tarjoukset) : veikkausVedot(tarjoukset);
+      if (yhtio === "Unibet") {
+        const d = nhlKambiRaportti(tarjoukset, pelaajat[avain]);
+        tulos[yhtio][avain] = d.hinnat;
+        Object.assign(raportti[avain], d.raportti);
+      } else tulos[yhtio][avain] = veikkausVedot(tarjoukset);
     }
   }
-  process.stdout.write(JSON.stringify(tulos));
+  process.stdout.write(JSON.stringify({tulos, raportti}));
 }

@@ -51,6 +51,8 @@ def markkinat(yhtio, tunnus, hae):
 
 def hae_hinnat(ottelut, nyt, hae):
     aineisto = {}
+    raportti = {}
+    pelaajat = {o["avain"]: [{"nimi": p["nimi"]} for p in o["pelaajat"]] for o in ottelut}
     for y in ("Unibet", "Veikkaus"):
         try:
             lista = list(tapahtumat(y, hae))
@@ -59,6 +61,10 @@ def hae_hinnat(ottelut, nyt, hae):
                 if aika(o["alkaa"]) <= nyt:
                     continue
                 parit = [t for *nimet, t in lista if vastaa(o, *nimet)]
+                if y == "Unibet":
+                    raportti[o["avain"]] = {"tila": "Tapahtuma puuttuu" if not parit else "Tapahtuma epäselvä"}
+                    if len(parit) == 1:
+                        raportti[o["avain"]] = {"id": parit[0], "tila": "Rajapinta ei vastaa"}
                 if len(parit) == 1:
                     try:
                         pelit[o["avain"]] = markkinat(y, parit[0], hae)
@@ -68,8 +74,12 @@ def hae_hinnat(ottelut, nyt, hae):
         except (requests.RequestException, ValueError, KeyError, TypeError, IndexError) as virhe:
             print("Ottelulista ei saatavilla", y, type(virhe).__name__)
     ajo = subprocess.run(["node", str(Path(__file__).with_name("pelaajat.js"))],
-                         input=json.dumps(aineisto), capture_output=True, encoding="utf8", check=True, timeout=60)
-    return {y: {"haettu": nyt.isoformat(), "kertoimet": pelit} for y, pelit in json.loads(ajo.stdout).items()}
+                         input=json.dumps(dict(aineisto=aineisto, pelaajat=pelaajat, raportti=raportti)), capture_output=True, encoding="utf8", check=True, timeout=60)
+    data = json.loads(ajo.stdout)
+    tulos = {y: {"haettu": nyt.isoformat(), "kertoimet": pelit} for y, pelit in data["tulos"].items()}
+    if "Unibet" in tulos:
+        tulos["Unibet"]["raportti"] = data["raportti"]
+    return tulos
 
 
 def paivita(ottelut):

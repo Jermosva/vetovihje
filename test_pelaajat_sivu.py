@@ -42,6 +42,19 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual(ajo.returncode, 0, ajo.stderr)
         return json.loads(ajo.stdout)
 
+    def test_kambi_raportti(self):
+        tulos = self.aja("""
+            pelaajaValinnat.sarja = "NHL";
+            const nimi = "Total Shots on Goal - Including Overtime";
+            const tee = (label=nimi,participant="Meikalainen Matti",status="OPEN",line=1500) =>
+              ({criterion:{englishLabel:label},outcomes:[{participant,status,line,type:"OT_OVER",odds:1950}]});
+            const tulos = [[], [tee()], [tee(nimi,"M Meikäläinen")], [tee(nimi,undefined,"CLOSED")],
+              [tee(nimi+" and Penalty Shootout")], [tee("Total Power Play Points - Including Overtime")],
+              [tee(nimi,undefined,"OPEN",2000)]].map(a=>nhlKambiRaportti(a,[pelaaja]).raportti.tila);
+        """)
+        self.assertEqual(tulos, ["Pelaajakertoimia ei ole julkaistu", "Hintoja saatavilla",
+            "Pelaajien nimet eivät täsmää", "Markkina suljettu"] + ["Markkinoita ei tunnisteta"]*3)
+
     def test_epic_tuonti(self):
         tulos = self.aja("""
             pelaajaValinnat.sarja = "NHL";
