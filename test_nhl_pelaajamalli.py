@@ -156,6 +156,15 @@ class WalkForwardTesti(unittest.TestCase):
         self.assertEqual(ennustamatta, 1)
         self.assertEqual(nhl.pisteyta(jalkeen)["maalit_1"]["n"], 3)      # pelaamattoman veto mitätöityy
 
+    def test_vain_logloss_rajataan(self):
+        ennusteet, _ = self.odotukset(1)
+        rivi = dict(next(e for e in ennusteet if e["pelasi"]), m=0)
+        with mock.patch.object(nhl, "todennakoisyydet", return_value=dict.fromkeys(nhl.TESTIVEDOT, 1.0)):
+            tulos = nhl.pisteyta([rivi])["maalit_1"]
+        self.assertEqual(tulos["brier"], 1.0)
+        self.assertEqual(tulos["lokerot"][9][1], 1.0)
+        self.assertTrue(math.isfinite(tulos["logloss"]))
+
     def test_pisteytys(self):
         ennusteet, _ = self.odotukset(1)
         tulos = nhl.pisteyta(ennusteet)

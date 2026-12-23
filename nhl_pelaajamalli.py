@@ -171,6 +171,7 @@ def paivita_data(nyt):
     onnistui = True
     while alku <= viimeinen:
         loppu = min(alku + timedelta(days=JAKSO_PAIVAT - 1), viimeinen)
+        print(f"NHL-tilastot {alku} – {loppu} (tavoite {viimeinen})", flush=True)
         rivit = hae_rivit(alku, loppu)
         if rivit is None:
             onnistui = False
@@ -581,11 +582,12 @@ def pisteyta(ennusteet, a=ASETUKSET, perustaso=False, hajonta=None):
         for v in TESTIVEDOT:
             tyyppi, raja = v.split("_")
             osui = 1 if maarat[tyyppi] >= int(raja) else 0
-            x = min(max(tn[v], 0.001), 0.999)
+            x = tn[v]
+            rajattu = min(max(x, 0.001), 0.999)
             t = tulos[v]
             t["n"] += 1
             t["brier"] += (x - osui) ** 2
-            t["logloss"] -= math.log(x if osui else 1 - x)
+            t["logloss"] -= math.log(rajattu if osui else 1 - rajattu)
             lokero = t["lokerot"].setdefault(min(int(x * 10), 9), [0, 0.0, 0])
             lokero[0] += 1
             lokero[1] += x
