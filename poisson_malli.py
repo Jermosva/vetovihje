@@ -2,6 +2,7 @@ import json
 import math
 import requests
 import os
+import time
 from datetime import datetime, timezone, timedelta
 
 # ===== ASETUKSET =====
@@ -16,6 +17,12 @@ SHL_KAUDET = {
 
 # NHL:n kaudet muodossa 20252026 = kausi 2025–26
 NHL_KAUDET = [20232024, 20242025, 20252026, 20262027]
+NHL_SIVU = 100           # riviä per haku (rajapinnan enimmäismäärä)
+NHL_TAUKO = 0.3          # sekuntia hakujen välissä: rajapinta rajoittaa hakutahtia
+NHL_ODOTUS_MAX = 90      # sekuntia: näin kauan enintään odotetaan, jos rajapinta pyytää hidastamaan (429)
+# Joukkuemallia ei käytetä, jos sen laskennasta on tätä kauemmin (tunteja). Malli lasketaan joka ajossa, joten
+# vanha malli tarkoittaa, että pelien haku epäonnistuu
+MALLI_IKA_MAX_H = 48
 
 # Vanha nimi -> nykyinen nimi (sama joukkue, uusi nimi)
 NHL_NIMET = {
@@ -138,37 +145,66 @@ def muunna_shl(peli):
     }
 
 def hae_nhl_joukkueet():
-    # NHL:n joukkueet: id-numero -> koko nimi, esim. 10 -> "Toronto Maple Leafs"
-    vastaus = requests.get("https://api.nhle.com/stats/rest/en/team")
+    # NHL:n joukkueet: lyhenne -> koko nimi, esim. "TOR" -> "Toronto Maple Leafs"
+    vastaus = hae_nhl("https://api.nhle.com/stats/rest/en/team")
     if vastaus.status_code != 200:
         print("VIRHE: NHL:n joukkueet", vastaus.status_code)
         return {}
     nimet = {}
     for joukkue in vastaus.json()["data"]:
-        nimet[joukkue["id"]] = joukkue["fullName"]
+        nimet[joukkue["triCode"]] = joukkue["fullName"]
     return nimet
 
 
-def hae_nhl_kausi(kausi):
-    osoite = ("https://api.nhle.com/stats/rest/en/game?cayenneExp=season="
-              + str(kausi) + "%20and%20gameType=2")
-    vastaus = requests.get(osoite)
-    if vastaus.status_code != 200:
-        print("VIRHE: NHL-kausi", kausi, vastaus.status_code)
-        return []
-    # gameStateId 6 tai 7 = peli päättynyt
-    return [peli for peli in vastaus.json()["data"] if peli["gameStateId"] in [6, 7]]
+def hae_nhl(osoite, ehdot=None, yrityksia=3):
+    # Rajapinta vastaa liian tiheään hakuun 429 ja kertoo odotusajan (Retry-After)
+    for _ in range(yrityksia):
+        vastaus = requests.get(osoite, params=ehdot, timeout=30)
+        if vastaus.status_code != 429:
+            break
+        odotus = vastaus.headers.get("Retry-After", "")
+        time.sleep(min(int(odotus) if odotus.isdigit() else 60, NHL_ODOTUS_MAX) + 1)
+    return vastaus
+
+
+def hae_nhl_kausi(kausi, nyt=None):
+    # Kauden päättyneet runkosarjapelit: kotijoukkueen rivi jokaisesta pelistä. None = haku jäi vajaaksi.
+    # Otteluraportti (rest/en/game) ei enää hyväksy kausiehtoa (400 "Invalid filter", huomattu 23.12.2026), joten
+    # tulokset luetaan joukkueraportista. Ehtojen ja lajittelun on oltava täsmälleen tässä muodossa.
+    ehto = f'gameTypeId=2 and homeRoad="H" and seasonId<={kausi} and seasonId>={kausi}'
+    jarjestys = '[{"property":"gameId","direction":"ASC"},{"property":"teamId","direction":"ASC"}]'
+    rivit = []
+    while True:
+        vastaus = hae_nhl("https://api.nhle.com/stats/rest/en/team/summary", {
+            "isAggregate": "false", "isGame": "true", "sort": jarjestys, "start": len(rivit), "limit": NHL_SIVU,
+            "factCayenneExp": "gamesPlayed>=1", "cayenneExp": ehto})
+        if vastaus.status_code != 200:
+            print("VIRHE: NHL-kausi", kausi, vastaus.status_code, vastaus.text[:100])
+            return None
+        data = vastaus.json()
+        rivit += data["data"]
+        if len(rivit) >= data["total"]:
+            break
+        if not data["data"]:
+            print("VIRHE: NHL-kauden", kausi, "pelejä puuttuu")
+            return None
+        time.sleep(NHL_TAUKO)
+    # Vain varmasti päättyneet pelipäivät: raportissa voi olla kesken oleva peli
+    paattyneet = ((nyt or datetime.now(timezone.utc)) - timedelta(hours=10)).date().isoformat()
+    return [r for r in rivit if r["gameDate"][:10] < paattyneet]
 
 
 def muunna_nhl(peli, joukkueet):
-    koti = joukkueet[peli["homeTeamId"]]
-    vieras = joukkueet[peli["visitingTeamId"]]
+    koti = peli["teamFullName"]
+    vieras = joukkueet[peli["opponentTeamAbbrev"]]
     koti = NHL_NIMET.get(koti, koti)
     vieras = NHL_NIMET.get(vieras, vieras)
 
-    k = peli["homeScore"]
-    v = peli["visitingScore"]
-    jatkoaika = peli["period"] > 3      # 4 = jatkoaika, 5 = voittolaukaukset
+    k = peli["goalsFor"]
+    v = peli["goalsAgainst"]
+    koti_voitti = peli["wins"] == 1
+    # Jatkoaika tai voittolaukaukset: voitto ei tullut varsinaisella peliajalla tai tappiosta sai pisteen
+    jatkoaika = peli["winsInRegulation"] == 0 if koti_voitti else peli["otLosses"] == 1
 
     if jatkoaika:
         pienempi = min(k, v)
@@ -180,14 +216,14 @@ def muunna_nhl(peli, joukkueet):
 
     # NHL:n oma pelipäivä (itärannikon aika). Kellonajaksi keskipäivä, jotta
     # .date() antaa aina oikean päivän eikä UTC:n "huomista".
-    paiva = datetime.fromisoformat(peli["gameDate"] + "T12:00:00+00:00")
+    paiva = datetime.fromisoformat(peli["gameDate"][:10] + "T12:00:00+00:00")
 
     return {
         "koti": koti,
         "vieras": vieras,
         "k60": k60,
         "v60": v60,
-        "koti_voitti": k > v,
+        "koti_voitti": koti_voitti,      # ei k > v: voittolaukauksia ei lasketa maaleihin
         "jatkoaika": jatkoaika,
         "paiva": paiva,
         "kausi": kausi_vuosi(paiva),
@@ -221,9 +257,12 @@ def hae_pelit(sarja):
                 pelit.append(muunna_shl(peli))
     elif sarja == "NHL":
         joukkueet = hae_nhl_joukkueet()
-        for kausi in NHL_KAUDET:
-            for peli in hae_nhl_kausi(kausi):
-                pelit.append(muunna_nhl(peli, joukkueet))
+        for kausi in NHL_KAUDET if joukkueet else []:
+            kauden = hae_nhl_kausi(kausi)
+            if kauden is None:
+                pelit = []               # vajaasta datasta ei lasketa mallia
+                break
+            pelit += [muunna_nhl(peli, joukkueet) for peli in kauden]
 
     # Merkitään jokaiseen peliin, pelasiko joukkue edellisenä päivänä
     pelipaivat = {}
@@ -310,6 +349,15 @@ def sovita(pelit, hetki, puoliintuminen=PUOLIINTUMINEN, kutistus=KUTISTUS,
 def poisson(maalit, odotus):
     # Todennäköisyys tehdä tasan "maalit" maalia, kun odotus on "odotus"
     return math.exp(-odotus) * odotus ** maalit / math.factorial(maalit)
+
+
+def malli_vanhentunut(malli, nyt=None):
+    # True = tallennettua joukkuemallia ei saa käyttää: pelien haku on epäonnistunut liian kauan tai
+    # laskenta-aikaa ei tiedetä (ennen 23.12.2026 tallennettu)
+    if not malli.get("laskettu"):
+        return True
+    ika = (nyt or datetime.now(timezone.utc)) - datetime.fromisoformat(malli["laskettu"])
+    return ika > timedelta(hours=MALLI_IKA_MAX_H)
 
 
 def maaliodotukset(malli, koti, vieras):
@@ -597,6 +645,7 @@ if __name__ == "__main__":
                 if joukkue not in viimeisimmat or paiva > viimeisimmat[joukkue]:
                     viimeisimmat[joukkue] = paiva
         tallennettavat[sarja] = {
+            "laskettu": nyt.isoformat(timespec="seconds"),
             "koti_ka": malli["koti_ka"],
             "vieras_ka": malli["vieras_ka"],
             "hyok": malli["hyok"],
