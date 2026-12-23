@@ -378,6 +378,20 @@ class SivuTesti(unittest.TestCase):
             VARMA_RAJA.pisteet_1 = 0.95;
             const tulos = [ennen, laske()];""")
         self.assertEqual(ennen, jalkeen)
+        # Otsikko ei saa näyttää tyhjää, kun vain vanhoja vihjeitä on ratkaistu
+        uusi, vanhat, ei = self.aja("""
+            const peli = { tulokset: [[1, 1, 0], [2, 0, 0]], ennusteet: [[1, 0.1, 0.1, 0.5, 0.1], [2, 0.1, 0.1, 0.5, 0.1]],
+                           kertoimet: { 1: { pisteet_1: [2.2, 0.5] }, 2: { pisteet_1: [2.2, 0.5] } },
+                           markkina_tn: { 1: { pisteet_1: 0.5 }, 2: { pisteet_1: 0.5 } } };
+            const kirjattu = Object.assign({}, peli, { vihjeet: { 1: { pisteet_1: ["varma", true] } } });
+            // Nämä ovat sovellus.js:ssä
+            Object.assign(globalThis, { avattavaKortti: (otsikko, info) => info, ohje: () => "", prosenttina: x => String(x) });
+            const tulos = [{ a: kirjattu, b: peli }, { b: peli }, {}].map(seurantaKortti);""")
+        self.assertIn("(1/1)", uusi)
+        self.assertNotIn("Vanhat vihjeet", uusi)
+        self.assertIn("Vanhat vihjeet", vanhat)
+        self.assertIn("(1/2)", vanhat)
+        self.assertIn("ei vielä ratkaistuja", ei)
         kirjattu, tyhja, vanha = ennen
         self.assertEqual({nimi: r["n"] for nimi, r in kirjattu.items()},
                          {"Varmat value": 1, "Piste 1+": 1, "Kaikki vihjeet": 1, "Vain ⚠-vihjeet": 1})

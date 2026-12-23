@@ -3697,10 +3697,13 @@ function seurantaKortti(varjo) {
   if (rivit === "") {
     rivit = `<tr><td colspan="3">Ei vielä ratkaistuja vihjeitä</td></tr>`;
   }
+  const tiivis = (nimi, r) => `${nimi} <span class="${r.voitto >= 0 ? "plus" : "miinus"}">${prosenttina(r.voitto / r.n * 100)}</span> (${r.osui}/${r.n})`;
   const kaikki = ryhmat["Kaikki vihjeet"];
-  const info = kaikki
-    ? `Kaikki vihjeet <span class="${kaikki.voitto >= 0 ? "plus" : "miinus"}">${prosenttina(kaikki.voitto / kaikki.n * 100)}</span> (${kaikki.osui}/${kaikki.n})`
-    : "ei vielä ratkaistuja";
+  // Vanhat ryhmät eivät mene päällekkäin. Ne näkyvät otsikossa, kunnes uusia vihjeitä on ratkaistu
+  const vanhat = [JALKIKATEEN_VIHJEET, VANHAT_VIHJEET].filter(nimi => ryhmat[nimi]).map(nimi => ryhmat[nimi])
+    .reduce((a, r) => ({ n: a.n + r.n, osui: a.osui + r.osui, voitto: a.voitto + r.voitto }), { n: 0, osui: 0, voitto: 0 });
+  const info = kaikki ? tiivis("Kaikki vihjeet", kaikki)
+    : vanhat.n ? tiivis("Vanhat vihjeet", vanhat) + " · uusia ei vielä ratkaistu" : "ei vielä ratkaistuja";
   return avattavaKortti(`Vihjeiden seuranta, ${pelaajaValinnat.sarja} (${KAMBI_YHTIOT})`, info, `
       ${ohje(`Mitä Pelaajavedot-sivun vihjelista olisi tuottanut, jos jokaiseen vihjeeseen olisi laittanut
         saman panoksen Unibetin kertoimella (kerroin tallennetaan automaattisesti ennen peliä). Mukana myös vihjeet,
