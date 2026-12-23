@@ -79,6 +79,22 @@ class SivuTesti(unittest.TestCase):
         """)
         self.assertEqual(tulos, [10,0,0,"Unibet"]*2)
 
+    def test_hintahistoria_ja_clv(self):
+        tulos = self.aja("""
+            const alku = Date.now()-60000;
+            ottelu.alkaa = new Date(alku).toISOString();
+            const hinnat = {};
+            const lisaa = (min,h,y="EpicBet") => lisaaHintapiste(hinnat,ottelu,pelaaja,"maalit_1",y,
+              new Date(alku-min*60000).toISOString(),h);
+            lisaa(10,2); lisaa(60,2.2); lisaa(0,5); lisaa(180,1.9,"Unibet");
+            lisaa(300,2.1,"Coolbet"); lisaa(250,1.6,"Coolbet");
+            const rivit = Object.values(hinnat);
+            const tulos = [rivit.length,rivit[0].pisteet.length,...rivit.map(r=>hintayhteenveto(r).clv)];
+        """)
+        self.assertEqual(tulos[:2], [3,2])
+        self.assertAlmostEqual(tulos[2], 10)
+        self.assertEqual(tulos[3:], [None,None])
+
     def test_epic_tuonti(self):
         tulos = self.aja("""
             pelaajaValinnat.sarja = "NHL";

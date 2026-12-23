@@ -654,6 +654,7 @@ async function lataaPelaajadata() {
     if (ennusteet.tila === "ok") {
       pelaajaData.ennusteet = ennusteet.data;
       siivoaKertoimet(ennusteet.data);
+      lataaSeuranta();
       naytaPelaajaOtsikko();
       naytaSuodattimet();
       naytaOttelut();
@@ -696,6 +697,7 @@ async function lataaPelaajadata() {
 // Sarjan vaihto: tyhjennetään edellisen sarjan näkymä ja kertoimet ja ladataan uusi sarja
 function vaihdaSarja(sarja) {
   pelaajaValinnat.sarja = sarja;
+  document.getElementById("hintarivit").textContent = "";
   document.getElementById("ev-rivit").textContent = "";
   document.getElementById("ev-ohje").textContent = "";
   const ennakko = document.getElementById("pelaaja-ennakko");
@@ -1019,13 +1021,13 @@ function luePelaajakertoimet(vetotarjoukset) {
 // järjestyksessä: sama nimi, samat nimen osat eri järjestyksessä ("Makinen Ilari"),
 // sama sukunimi ja etunimen alkukirjain ("Matt Caito" ~ "Matthew Caito").
 const NHL_HINNAT = "nhl_hinnat_v1";
-function tuoreNhl(aika) {
+function tuoreHinta(aika) {
   const ika = Date.now() - Date.parse(aika);
   return ika >= 0 && ika < KERROIN_IKA_H * 3600000;
 }
 
 function omaHinta(avain, ottelu) {
-  if (onNhl() && (!tuoreNhl(kerroinajat[avain]) || !vihjeOttelu(ottelu))) return "";
+  if (!tuoreHinta(kerroinajat[avain]) || (onNhl() && !vihjeOttelu(ottelu))) return "";
   return kertoimet[avain] || "";
 }
 
@@ -1039,7 +1041,7 @@ function nhlHistoria() {
 function lisaaNhlHinta(r) {
   const o = pelaajaData.ennusteet.ottelut.find(o => o.avain === r.ottelu && o.alkaa === r.alkaa);
   const p = o && o.pelaajat.find(p => String(p.id) === r.id);
-  if (!p || !vihjeOttelu(o) || !tuoreNhl(r.aika) || !["EpicBet", "Coolbet"].includes(r.yhtio) ||
+  if (!p || !vihjeOttelu(o) || !tuoreHinta(r.aika) || !["EpicBet", "Coolbet"].includes(r.yhtio) ||
       !Object.hasOwn(VETOTYYPIT, r.tyyppi) || r.jatkoaika !== true || r.voittolaukaukset !== false ||
       !Number.isFinite(r.kerroin) || r.kerroin <= 1) return false;
   const y = pelaajaData.muut[r.yhtio];
@@ -1165,7 +1167,7 @@ function lueNhlHinnat(e) {
   if (!e.hinnat) return false;
   for (const nimi of ["Unibet", "Veikkaus"]) {
     const h = e.hinnat[nimi];
-    const tila = !h ? "virhe" : tuoreNhl(h.haettu) ? "ok" : "vanha";
+    const tila = !h ? "virhe" : tuoreHinta(h.haettu) ? "ok" : "vanha";
     const kertoimet = tila === "ok" ? h.kertoimet : {};
     if (nimi === "Unibet") {
       pelaajaData.kambi = kertoimet;
@@ -1177,7 +1179,7 @@ function lueNhlHinnat(e) {
 }
 
 function pelaajanKertoimet(ottelu, pelaaja) {
-  if (onNhl() && (!vihjeOttelu(ottelu) || !tuoreNhl(pelaajaData.kambiHaettu))) return {};
+  if (!tuoreHinta(pelaajaData.kambiHaettu) || (onNhl() && !vihjeOttelu(ottelu))) return {};
   return etsiPelaajanKertoimet(pelaajaData.kambi[ottelu.avain], ottelu, pelaaja);
 }
 
@@ -1836,7 +1838,7 @@ function kaikkiKertoimet(ottelu, pelaaja, avain) {
     const y = pelaajaData.muut[yhtio];
     if (y.ja === false) continue;            // vain varsinaiselta peliajalta: ei verrata suoraan
     const k = etsiPelaajanKertoimet(y.kertoimet[ottelu.avain], ottelu, pelaaja)[avain];
-    if (onNhl() && (!vihjeOttelu(ottelu) || !tuoreNhl(k?.aika || y.haettu))) continue;
+    if (!k || !tuoreHinta(k.aika || y.haettu) || (onNhl() && !vihjeOttelu(ottelu))) continue;
     if (k) lista.push({ yhtio: yhtio, kerroin: k.kerroin, markkina: k.markkina, aika: k.aika || y.haettu });
   }
   return lista;
@@ -1885,7 +1887,7 @@ function yhtionTila(nimi, y, maara) {
   if (y.tila === "virhe") return `${nimi}: <span class="miinus">ei saatu (${suojaa(y.virhe || "virhe")})</span>`;
   if (y.tila === "ei tuettu") return `${nimi}: ei hakua tälle sarjalle, syötä kerroin itse`;
   if (y.tila === "ei liitetty") return `${nimi}: ei liitetty`;
-  if (y.tila === "vanha" || (onNhl() && y.haettu && !tuoreNhl(y.haettu))) return `${nimi}: kertoimet vanhentuneet`;
+  if (y.tila === "vanha" || (y.haettu && !tuoreHinta(y.haettu))) return `${nimi}: kertoimet vanhentuneet`;
   const ja = y.ja === false ? " · vain varsinainen peliaika, ei vertailla" : "";
   return `${nimi}: ${maara} kerrointa${y.haettu ? ", haettu " + kelloSuomeksi(y.haettu) : ""}${ja}`;
 }
@@ -2375,6 +2377,98 @@ function jarjestysArvo(ottelu, pelaaja, vetotyyppi, jarjestys) {
   return t.tn || 0;
 }
 
+// Erota myös siirretyt ottelut. Historiallisia havaintoja ei lueta nykyhinnoiksi.
+function lisaaHintapiste(kartta, o, p, a, y, aika, hinta) {
+  const ms = Date.parse(aika), alku = Date.parse(o.alkaa);
+  if (!(ms < alku && ms <= Date.now() && ms >= Date.now() - KUVA_SAILYTYS_PV * 86400000) ||
+      !Number.isFinite(hinta) || hinta <= 1 || !Object.hasOwn(VETOTYYPIT,a)) return;
+  const avain = JSON.stringify([o.avain,alku,String(p.id),a,y,"JA"]);
+  const r = kartta[avain] ||= {alku,nimi:p.nimi,peli:o.koti + " – " + o.vieras,a,y,pisteet:[]};
+  const viime = r.pisteet.at(-1);
+  if (!viime || viime[0] < ms) r.pisteet.push([ms,hinta]);
+  else if (ms < viime[0] && !r.pisteet.some(x=>x[0] === ms)) {
+    r.pisteet.push([ms,hinta]);
+    r.pisteet.sort((x,z)=>x[0]-z[0]);
+  }
+}
+
+function hintayhteenveto(r) {
+  const alku = r.pisteet[0], loppu = r.pisteet.at(-1);
+  const paattyi = Date.now() >= r.alku;
+  const clv = paattyi && loppu[0] > alku[0] && r.alku - loppu[0] <= KERROIN_IKA_H * 3600000
+    ? (alku[1] / loppu[1] - 1) * 100 : null;
+  return {alku,loppu,paattyi,clv};
+}
+
+function seurantaAvain() { return "hinnat_ja_v1_" + pelaajaValinnat.sarja; }
+
+function selaimenHinnat() {
+  try {
+    const data = JSON.parse(lueMuisti(seurantaAvain()) || "{}");
+    const raja = Date.now() - KUVA_SAILYTYS_PV * 86400000;
+    return Object.fromEntries(Object.entries(data).filter(([,r]) => r.pisteet.at(-1)[0] >= raja));
+  } catch { return {}; }
+}
+
+let seurantaVirhe = false;
+function kirjaaHinnat() {
+  const kartta = selaimenHinnat();
+  for (const o of pelaajaData.ennusteet.ottelut || []) {
+    if (o.paattynyt || !(Date.parse(o.alkaa) > Date.now())) continue;
+    for (const p of o.pelaajat || []) {
+      for (const a of sarjanVetotyypit()) {
+        for (const k of kaikkiKertoimet(o,p,a)) lisaaHintapiste(kartta,o,p,a,k.yhtio,k.aika,k.kerroin);
+      }
+    }
+  }
+  try {
+    localStorage.setItem(seurantaAvain(),JSON.stringify(kartta));
+    seurantaVirhe = false;
+  } catch { seurantaVirhe = true; }
+  naytaSeuranta();
+}
+
+let palvelinHinnat = [];
+async function lataaSeuranta() {
+  palvelinHinnat = [];
+  if (!onNhl()) return;
+  const e = pelaajaData.ennusteet;
+  const vastaus = await haeTiedosto("nhl_hintahistoria.json");
+  if (e !== pelaajaData.ennusteet || !Array.isArray(vastaus.data)) return;
+  palvelinHinnat = vastaus.data;
+  naytaSeuranta();
+}
+
+function naytaSeuranta() {
+  const osio = document.getElementById("hintaseuranta");
+  if (!osio?.open) return;
+  const kartta = selaimenHinnat();
+  if (onNhl()) for (const h of palvelinHinnat) {
+    for (const [avain, peli] of Object.entries(h.pelit || {})) {
+      for (const p of peli.pelaajat) {
+        const hinnat = h.kertoimet[avain]?.[p.nimiavain] || {};
+        for (const [a,k] of Object.entries(hinnat)) lisaaHintapiste(kartta,peli,p,a,h.yhtio,h.haettu,k.kerroin);
+      }
+    }
+  }
+  const haku = vertailunimi(document.getElementById("hintahaku").value);
+  const rivit = Object.values(kartta).filter(r => vertailunimi([r.nimi,r.peli,r.y,VETOTYYPIT[r.a]].join(" ")).includes(haku))
+    .sort((a,b) => b.pisteet.at(-1)[0] - a.pisteet.at(-1)[0]);
+  const aika = t => new Date(t).toLocaleString("fi-FI",{timeZone:"Europe/Helsinki",dateStyle:"short",timeStyle:"short"});
+  const piste = ([ms,h]) => desimaali(h,2) + " · " + aika(ms);
+  document.getElementById("hintarivit").innerHTML = (seurantaVirhe ? "<p>Selaintallennus epäonnistui.</p>" : "") +
+    (rivit.length ? `<p>${rivit.length} markkinaa</p>` : "<p>Ei havaintoja.</p>") +
+    rivit.map(r => {
+      const {alku,loppu,paattyi,clv} = hintayhteenveto(r);
+      const liike = loppu[1] > alku[1] ? "↑" : loppu[1] < alku[1] ? "↓" : "→";
+      return `<details class="ohje"><summary>${suojaa(r.nimi)} · ${VETOTYYPIT[r.a]} · ${suojaa(r.y)}
+        · ${desimaali(alku[1],2)} ${liike} ${desimaali(loppu[1],2)} · CLV ${clv === null ? "–" : prosenttina(clv)}</summary>
+        <p>${suojaa(r.peli)} · ${aika(r.alku)}</p><p>Ensimmäinen ${piste(alku)}</p>
+        ${r.pisteet.slice(1).map((x,i) => x[1] === r.pisteet[i][1] ? "" : `<div>${x[1] > r.pisteet[i][1] ? "↑" : "↓"} ${piste(x)}</div>`).join("")}
+        <p>${paattyi ? "Viimeinen ennen alkua" : "Viimeisin havainto"} ${piste(loppu)}</p></details>`;
+    }).join("");
+}
+
 function vertailurivit(ottelut, f) {
   const rivit = [];
   const haku = vertailunimi(f.haku);
@@ -2433,6 +2527,7 @@ function naytaVertailu() {
 }
 
 function naytaOttelut() {
+  kirjaaHinnat();
   naytaVertailu();
   const e = pelaajaData.ennusteet;
   const vetotyyppi = pelaajaValinnat.vetotyyppi;
@@ -3708,15 +3803,17 @@ function naytaValilehti() {
 // Node-testeissä document puuttuu: silloin vain apufunktiot ladataan
 if (typeof document !== "undefined") {
   setInterval(() => {
-    if (!onNhl() || !pelaajaData.ennusteet) return;
-    const ajat = [pelaajaData.kambiHaettu, pelaajaData.muut.Veikkaus.haettu,
+    if (!pelaajaData.ennusteet) return;
+    const ajat = [pelaajaData.kambiHaettu, ...MUUT_YHTIOT.map(n=>pelaajaData.muut[n].haettu),
       ...Object.values(kerroinajat), ...nhlHistoria().map(r => r.aika)];
     const nyt = Date.now();
     const rajat = ajat.map(a => Date.parse(a) + KERROIN_IKA_H * 3600000)
       .concat(pelaajaData.ennusteet.ottelut.map(o => Date.parse(o.alkaa)));
     if (rajat.some(t => t <= nyt && t > viimeTarkistus)) {
-      for (const n of ["EpicBet", "Coolbet"]) pelaajaData.muut[n] = tyhjatMuut("NHL")[n];
-      for (const r of nhlHistoria()) lisaaNhlHinta(r);
+      if (onNhl()) {
+        for (const n of ["EpicBet", "Coolbet"]) pelaajaData.muut[n] = tyhjatMuut("NHL")[n];
+        for (const r of nhlHistoria()) lisaaNhlHinta(r);
+      }
       naytaYhtiot();
       naytaOttelut();
     }
@@ -3734,11 +3831,14 @@ if (typeof document !== "undefined") {
     pelaajaData.ennusteet = uusi.data;
     pelaajaData.muut = tyhjatMuut("NHL");
     lueNhlHinnat(uusi.data);
+    lataaSeuranta();
     naytaPelaajaOtsikko();
     naytaSuodattimet();
     naytaYhtiot();
     naytaOttelut();
   }, 600000);
+  document.getElementById("hintaseuranta").addEventListener("toggle",naytaSeuranta);
+  document.getElementById("hintahaku").addEventListener("input",naytaSeuranta);
   const vertailu = document.getElementById("epic-vertailu");
   vertailu.addEventListener("toggle", naytaVertailu);
   vertailu.addEventListener("input", naytaVertailu);

@@ -51,6 +51,12 @@
       <p class="selite" id="ev-ohje"></p>
       <div id="ev-rivit"></div>
     </details>
+    <details class="peli-kortti" id="hintaseuranta">
+      <summary>Kerroinhistoria ja CLV</summary>
+      <p class="selite">Vertailussa ovat saman pelaajan, yhtiön ja rajan ennakkohinnat. CLV = ensimmäinen havaittu kerroin jaettuna viimeisellä − 1. Näytetään pelin alettua vain, jos viimeinen havainto on enintään kolme tuntia ennen alkua ja havaintoja on vähintään kaksi. Viimeinen havainto voi poiketa yhtiön sulkemishinnasta.</p>
+      <label>Hae pelaajaa, joukkuetta tai yhtiötä <input type="search" id="hintahaku"></label>
+      <div id="hintarivit"></div>
+    </details>
     <!-- Ennakko value pelaajat: tulevat ottelut ennen kokoonpanon julkaisua (oletettu kokoonpano) -->
     <section id="pelaaja-ennakko"></section>
     <!-- Vihjelista: ylikertoimet Unibetin/Pafin/LeoVegasin kertoimilla -->
@@ -84,6 +90,6 @@
   </div>
 
   <script src="sovellus.js?v=12"></script>
-  <script src="pelaajat.js?v=25"></script>
+  <script src="pelaajat.js?v=26"></script>
 </body>
 </html>

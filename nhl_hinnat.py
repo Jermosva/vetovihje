@@ -95,10 +95,19 @@ def paivita(ottelut):
         return hae_hinnat(ottelut, datetime.now(timezone.utc), hae)
 
 
-def historia(vanhat, hinnat, nyt):
+def historia(vanhat, hinnat, nyt, ottelut=()):
     rivit = [r for r in vanhat if nyt - timedelta(days=60) <= aika(r["haettu"]) <= nyt]
     for y, h in hinnat.items():
         pelit = {k: v for k, v in h["kertoimet"].items() if v}
         if pelit:
-            rivit.append({"yhtio": y, "haettu": h["haettu"], "kertoimet": pelit})
+            tiedot = {}
+            for o in ottelut:
+                if o["avain"] not in pelit or aika(o["alkaa"]) <= nyt:
+                    continue
+                nimet = [vertailunimi(p["nimi"]) for p in o["pelaajat"]]
+                pelaajat = [dict(id=p["id"], nimi=p["nimi"], nimiavain=n)
+                            for n,p in zip(nimet,o["pelaajat"]) if nimet.count(n) == 1 and n in pelit[o["avain"]]]
+                tiedot[o["avain"]] = {k:o[k] for k in ("avain","alkaa","koti","vieras")}
+                tiedot[o["avain"]]["pelaajat"] = pelaajat
+            rivit.append({"yhtio": y, "haettu": h["haettu"], "kertoimet": pelit, "pelit": tiedot})
     return rivit

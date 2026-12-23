@@ -68,7 +68,7 @@ def muodosta():
         raise ValueError("Tulevat ottelut katosivat")
     h = hinnat.paivita(e["ottelut"])
     loppu = datetime.now(timezone.utc)
-    historia = hinnat.historia(lue(HISTORIA, []), h, loppu)
+    historia = hinnat.historia(lue(HISTORIA, []), h, loppu, e["ottelut"])
     kirjoita(HISTORIA, historia)
     varjo = lue(nhl.VARJO, {})
     muutokset = nhl.ratkaise_varjo(varjo, data, loppu)

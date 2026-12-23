@@ -30,6 +30,8 @@ const assert = require("node:assert/strict");
       await form.locator("[name=hinta]").fill("1,01");
       await form.locator("[name=ja]").check();
       await form.locator("button").click();
+      await page.click("#hintaseuranta > summary");
+      assert.match(await page.locator("#hintarivit").innerText(),/EpicBet/);
       await page.click("#epic-vertailu > summary");
       await page.selectOption("#ev-value","");
       assert.equal(await page.locator("#ev-rivit tbody tr").count(), 1);
