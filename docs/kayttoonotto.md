@@ -11,7 +11,8 @@ python nhl_pelaajamalli.py --tarkista
 
 `--tarkista` tekee muutaman haun NHL:n ja Kambin rajapintoihin (ESPN:ään vain, jos poissaololista on otettu käyttöön),
 tulostaa puuttuvat kentät eikä tallenna mitään. Se toimii, vaikka alla olevat valinnat ovat pois päältä. Se ei tarkista Kambin pelaajamarkkinoiden nimiä eikä Veikkauksen joukkuenimiä: katso ne ensimmäisen
-ajon tulosteesta (kertoimia 0 pelaajalle = nimet eivät täsmää).
+ajon tulosteesta (kertoimia 0 pelaajalle = nimet eivät täsmää). Katso myös Liigan ajosta rivi "Kambin ohitetut
+pelaajamarkkinat": siinä pitää olla vain erikoismarkkinoita.
 
 ## 2. NHL-data ja mallin testi
 

@@ -479,14 +479,24 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt, haettu=None):
         }
 
 
-def ratkaise_varjo(varjo, data):
-    ratkaistuja = 0
+def ratkaise_varjo(varjo, data, nyt):
+    # -> montako peliä ratkaistiin tai korjattiin. NHL korjaa tilastoja pelin jälkeen (UUSINTA_PAIVAT):
+    # uusi toteuma korvaa vanhan, ja vanha jää kenttään "tuloshistoria". Ennusteisiin ei kosketa.
+    muuttuneita = 0
     for avain, peli in varjo.items():
         pelattu = data["pelit"].get(avain[len(NHL_ETULIITE):])
-        if peli["tulokset"] is None and pelattu:
-            peli["tulokset"] = [[r[0], r[3], r[4], r[5]] for r in pelattu["pelaajat"]]
-            ratkaistuja += 1
-    return ratkaistuja
+        if not pelattu:
+            continue
+        tulokset = [[r[0], r[3], r[4], r[5]] for r in pelattu["pelaajat"]]
+        vanhat = peli["tulokset"]
+        if vanhat is not None:
+            if sorted(vanhat) == sorted(tulokset):
+                continue
+            peli.setdefault("tuloshistoria", []).append(
+                {"korvattu": nyt.isoformat(timespec="seconds"), "tulokset": vanhat})
+        peli["tulokset"] = tulokset
+        muuttuneita += 1
+    return muuttuneita
 
 
 # ===== WALK-FORWARD-TESTI =====
@@ -678,9 +688,9 @@ def aja():
     print("NHL-pelaajadataa:", len(data["pelit"]), "peliä")
 
     varjo = lue(VARJO, {})
-    ratkaistuja = ratkaise_varjo(varjo, data)
-    print("NHL-varjosta ratkaistu:", ratkaistuja, "peliä")
-    if ratkaistuja:
+    muuttuneita = ratkaise_varjo(varjo, data, nyt)
+    print("NHL-varjosta ratkaistu tai korjattu:", muuttuneita, "peliä")
+    if muuttuneita:
         tallenna_peleittain(VARJO, varjo)
     tulosta_vertailu(varjo)
 

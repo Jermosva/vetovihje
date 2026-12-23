@@ -320,9 +320,28 @@ class EnnusteTesti(unittest.TestCase):
 
     def test_varjo_ratkaistaan_datasta(self):
         varjo = {"NHL_1": {"tulokset": None}, "NHL_99": {"tulokset": None}}
-        self.assertEqual(nhl.ratkaise_varjo(varjo, testidata(["2026-12-20"])), 1)
+        self.assertEqual(nhl.ratkaise_varjo(varjo, testidata(["2026-12-20"]), self.NYT), 1)
         self.assertEqual(varjo["NHL_1"]["tulokset"][0], [1, 1, 1, 2])
         self.assertIsNone(varjo["NHL_99"]["tulokset"])
+
+    def test_korjattu_tilasto_paivittyy_varjoon(self):
+        varjo = {"NHL_1": {"ennusteet": [[1, 0.3]], "vihjeet": {}, "tulokset": None}}
+        nhl.ratkaise_varjo(varjo, testidata(["2026-12-20"]), self.NYT)
+        alkuperainen = copy.deepcopy(varjo["NHL_1"]["tulokset"])
+        # Sama tilasto eri järjestyksessä ei ole korjaus
+        data = testidata(["2026-12-20"])
+        data["pelit"]["1"]["pelaajat"].reverse()
+        self.assertEqual(nhl.ratkaise_varjo(varjo, data, self.NYT), 0)
+        self.assertNotIn("tuloshistoria", varjo["NHL_1"])
+        # NHL siirtää maalin: pelaajalla 1 onkin kaksi maalia
+        korjattu = testidata(["2026-12-20"], viimeisen_maalit=2)
+        self.assertEqual(nhl.ratkaise_varjo(varjo, korjattu, self.NYT), 1)
+        peli = varjo["NHL_1"]
+        self.assertEqual(peli["tulokset"][0], [1, 2, 1, 2])
+        self.assertEqual(peli["tuloshistoria"], [{"korvattu": "2026-12-23T12:00:00+00:00", "tulokset": alkuperainen}])
+        self.assertEqual((peli["ennusteet"], peli["vihjeet"]), ([[1, 0.3]], {}))
+        self.assertEqual(nhl.ratkaise_varjo(varjo, korjattu, self.NYT), 0)
+        self.assertEqual(len(peli["tuloshistoria"]), 1)
 
 
 class TulosTesti(unittest.TestCase):
@@ -405,6 +424,49 @@ class LiigaKorjauksetTesti(unittest.TestCase):
             tarjous = {"criterion": {"englishLabel": "To Score - Including Overtime"}, "outcomes": [
                 {"participant": "Matti Meikäläinen", "status": "OPEN", "type": tyyppi, "odds": 3000}]}
             self.assertEqual(bool(pelaajamalli.lue_pelaajakertoimet([tarjous])), loytyy, tyyppi)
+
+    def test_vain_vahvistetut_markkinat_hyvaksytaan(self):
+        for nimi, tyyppi in [
+                ("Player to score at least 2 points - Including Overtime", "pisteet"),
+                ("Total Points by the Player - Including Overtime", "pisteet"),
+                ("Total Assists by the Player - Including Overtime", "syotot"),
+                ("To Score - Including Overtime", "maalit"),
+                ("Total Power Play Points by the Player - Including Overtime", None),
+                ("Total Power-play Assists - Including Overtime", None),
+                ("Player to score at least 1 powerplay point - Including Overtime", None),
+                ("To Score a Power Play Goal - Including Overtime", None),
+                ("To Score or Assist - Including Overtime", None),
+                ("To Score First Goal - Including Overtime", None),
+                ("To Score 2 or more goals - Including Overtime", None),         # raja voisi jäädä lukematta
+                ("Total Points and Assists - Including Overtime", None),
+                ("Total Points - Period 1 - Including Overtime", None),
+                ("Total Points - Including Overtime and Penalty Shootout", None),
+                ("Total Points by the Player", None), ("", None)]:
+            self.assertEqual(pelaajamalli.kambi_markkina(nimi), tyyppi, nimi)
+
+    def test_sivulla_on_samat_markkinalausekkeet(self):
+        # Ei vaadi Nodea
+        polku = os.path.join(os.path.dirname(os.path.abspath(pelaajamalli.__file__)), "pelaajat.js")
+        with open(polku, encoding="utf-8") as tiedosto:
+            sivu = tiedosto.read()
+        for tyyppi, muoto in pelaajamalli.KAMBI_MARKKINAT.items():
+            self.assertIn(f"  {tyyppi}: /{muoto.pattern}/,", sivu)
+
+    def test_kertoimen_ika_on_nollasta_kolmeen_tuntiin(self):
+        nyt = datetime(2026, 12, 23, 15, tzinfo=timezone.utc)
+        kertoimet = {"1": {"pisteet_1": [2.4, 0.5]}}
+        for tunnit, kelpaa in [(0, True), (3, True), (3.1, False), (-0.1, False), (-48, False)]:
+            haettu = nyt - timedelta(hours=tunnit)
+            uusi = pelaajamalli.kertoimet_varjoon(kertoimet, {}, haettu, nyt)
+            self.assertEqual(uusi["kertoimet"], kertoimet if kelpaa else {}, tunnit)
+            vanha = {"kertoimet": kertoimet, "kertoimet_haettu": haettu.isoformat()}
+            tulos = pelaajamalli.kertoimet_varjoon(None, vanha, nyt, nyt)
+            self.assertEqual(tulos["kertoimet"], kertoimet if kelpaa else {}, tunnit)
+            self.assertEqual("vanhentunut" in tulos, not kelpaa, tunnit)
+        # Kelvoton uusi haku ei syrjäytä kelvollista vanhaa
+        vanha = {"kertoimet": kertoimet, "kertoimet_haettu": nyt.isoformat()}
+        tulos = pelaajamalli.kertoimet_varjoon({"1": {"pisteet_1": [9.0, 0.5]}}, vanha, nyt + timedelta(hours=1), nyt)
+        self.assertEqual(tulos, vanha)
 
     def test_liigan_vihjepaatos_tallentuu(self):
         # Malli 45 %, markkina 50 %: kerroin 2,4 on vihje, 1,9 ei. Ristiriita, kun malli on yli 10 %-yks. yli markkinan

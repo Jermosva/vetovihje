@@ -272,6 +272,10 @@ class SivuTesti(unittest.TestCase):
             tarjous("Total Points and Assists", ("I", "OT_YES", 1000, 2000, auki)),
             tarjous("Player to score at least 2 points", ("J", "OT_YES", 1000, 2000, auki)),    # ristiriita
             tarjous("Total Assists", ("K", "OT_NO", 1000, 1500, auki)),
+            tarjous("Total Power Play Points by the Player", ("M", "OT_OVER", 500, 4000, auki)),
+            tarjous("Player to score at least 1 power-play point", ("N", "OT_YES", 1000, 4000, auki)),
+            tarjous("To Score a Power Play Goal", ("O", "OT_YES", None, 9000, auki)),
+            tarjous("To Score or Assist", ("P", "OT_YES", None, 2000, auki)),
             {"outcomes": [{"participant": "L", "type": "OT_YES", "odds": 2000, "status": auki}]},
         ]
         python = pelaajamalli.lue_pelaajakertoimet(tarjoukset)
@@ -371,14 +375,18 @@ class SivuTesti(unittest.TestCase):
             const uutinen = { otsikko: "<b>Matti sivussa", osoite: "https://esimerkki.test/1", lahde: "Testilehti",
               luotettavuus: "testi", koskee: "pelaaja", julkaistu: null, tarkistettu: "2026-12-23T12:00:00+00:00",
               ristiriita: true, vanhentunut: false };
-            pelaajaData.analyysit = { a: { kirjattu: "2026-12-23T12:00:00+00:00", kohteet: { "1|pisteet_1": {
-              kerroin: 2.1, yhtio: "Veikkaus", uutiset: [uutinen, Object.assign({}, uutinen, { osoite: "javascript:alert(1)" })],
+            // Kaksi versiota: uusin näytetään, ensimmäinen on seurannassa
+            pelaajaData.analyysit = { a: { seurattava: 0, kohteet: { "1|pisteet_1": [
+              { kirjattu: "2026-12-23T10:00:00+00:00", kerroin: 7.77, yhtio: "Veikkaus", uutiset: null, tekoaly: {} }, {
+              kirjattu: "2026-12-23T12:00:00+00:00", kerroin: 2.1, yhtio: "Veikkaus", uutiset: [uutinen, Object.assign({}, uutinen, { osoite: "javascript:alert(1)" })],
               tekoaly: { eka: { arvio: "tukee", perustelu: "Hinta." }, toka: { arvio: "varoittaa", perustelu: "<i>Uutinen." } }
-            } } } };
+            }] } } };
             const tulos = [ilman, perusteluHtml(ottelu, pelaaja, "pisteet_1", 2.1, ""), pelaaja.tn.pisteet_1];""")
         self.assertIn("ei ole tarkistettu", ilman)
         self.assertIn("Tekoälyt ovat eri mieltä", html)
         self.assertIn("ristiriitaisia tietoja, julkaisuaika puuttuu", html)
+        self.assertIn("Tulosseurannassa on ensimmäinen analyysi", html)
+        self.assertNotIn("7,77", html)
         self.assertEqual(tn, 0.5)
         for virhe in ("<b>Matti sivussa", "<i>Uutinen", "javascript:", "undefined", "NaN", "null"):
             self.assertNotIn(virhe, html)

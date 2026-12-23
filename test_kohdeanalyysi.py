@@ -156,6 +156,21 @@ class UutisTesti(unittest.TestCase):
         self.assertEqual(ka.kohteen_uutiset(kohteet()[0], [kopio] + uutiset, NYT),
                          ka.kohteen_uutiset(kohteet()[0], uutiset, NYT))
 
+    def test_kielteinen_tai_epaselva_otsikko_on_avoin(self):
+        def suunta(otsikko):
+            return ka.uutishavainto({"otsikko": otsikko, "julkaistu": NYT.isoformat(), "lahde": "Testilehti",
+                                     "koskee": "pelaaja", "vanhentunut": False, "ristiriita": False})["suunta"]
+        for otsikko, odotettu in [
+                ("Matti Meikäläinen palaa kokoonpanoon", "puolesta"), ("Matti Meikäläinen returns to lineup", "puolesta"),
+                ("Matti Meikäläinen on sivussa", "riski"), ("Matti Meikäläinen ruled out", "riski"),
+                ("Pelaaja ei palaa kokoonpanoon", "avoin"), ("Meikäläinen ja Virtanen eivät ole pelikunnossa", "avoin"),
+                ("Meikäläisen paluu viivästyy", "avoin"), ("Meikäläisen paluu epävarma", "avoin"),
+                ("Palaako Meikäläinen? Paluu lähellä", "avoin"), ("Meikäläinen ei ole loukkaantunut", "avoin"),
+                ("Matti Meikäläinen not cleared to play", "avoin"), ("Matti Meikäläinen won't be activated", "avoin"),
+                ("Matti Meikäläinen isn’t recovered", "avoin"), ("Matti Meikäläinen has yet to be cleared", "avoin"),
+                ("Matti Meikäläinen could be activated", "avoin"), ("Matti Meikäläinen is not injured", "avoin")]:
+            self.assertEqual(suunta(otsikko), odotettu, otsikko)
+
     def hae(self, palat, tila=200):
         # -> (tulos, montako palaa ehdittiin lukea, haun parametrit)
         luettu = []
@@ -302,16 +317,59 @@ class SeurantaTesti(unittest.TestCase):
         ka.lisaa_analyysit(analyysit, uudet, NYT)
         ennen = copy.deepcopy(analyysit)
         uudet["NHL_1"]["ottelu"] = "muutettu"
+        uudet["NHL_1"]["kohteet"]["1|pisteet_1"]["kerroin"] = 9.0
         ka.lisaa_analyysit(analyysit, uudet, ALKANUT)
         self.assertEqual(analyysit, ennen)
 
+    def test_analyysiversiot_sailyvat(self):
+        def aja(analyysit, kerroin, tunti):
+            # Kerroinkuva on tunnin vanha, joten kertoimen hakuaika muuttuu joka ajolla
+            nyt = NYT + timedelta(hours=tunti)
+            kuvat = {"NHL_1": [dict(kerroinkuva(1 - tunti, kerroin)["NHL_1"][0], kambi={"1": {"pisteet_1": [1.8, 0.5]}},
+                                    kambi_haettu=(nyt - timedelta(hours=1)).isoformat())]}
+            lista = ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, nyt)
+            ka.lisaa_analyysit(analyysit, ka.analysoi(lista, {}, analyysit, nyt), nyt)
+            return len(lista)
+        analyysit = {}
+        self.assertEqual(aja(analyysit, 2.1, 0), 1)
+        eka = copy.deepcopy(analyysit["NHL_1"]["kohteet"]["1|pisteet_1"][0])
+        self.assertEqual(eka["kirjattu"], NYT.isoformat())
+        aja(analyysit, 2.1, 1)                           # vain aikaleimat muuttuivat: ei uutta versiota
+        self.assertEqual(analyysit["NHL_1"]["kohteet"]["1|pisteet_1"], [eka])
+        aja(analyysit, 2.2, 2)
+        versiot = analyysit["NHL_1"]["kohteet"]["1|pisteet_1"]
+        self.assertEqual([v["kerroin"] for v in versiot], [2.1, 2.2])
+        self.assertEqual(versiot[0], eka)
+        # Value laskee alle −5 %:n: kohde ei katoa historiasta
+        ennen = copy.deepcopy(analyysit)
+        self.assertEqual(aja(analyysit, 1.85, 3), 0)
+        self.assertEqual(analyysit, ennen)
+
+    def test_uusi_kohde_ei_poista_ottelun_vanhoja(self):
+        analyysit = {}
+        ka.lisaa_analyysit(analyysit, ka.analysoi(kohteet(), {}, {}, NYT), NYT)
+        toinen = [dict(kohteet()[0], pelaaja_id=2)]
+        ka.lisaa_analyysit(analyysit, ka.analysoi(toinen, {}, analyysit, NYT), NYT)
+        self.assertEqual(set(analyysit["NHL_1"]["kohteet"]), {"1|pisteet_1", "2|pisteet_1"})
+
+    def test_seurattava_versio_on_ensimmainen(self):
+        analyysit = {}
+        for kerroin in (2.1, 3.0):
+            lista = [dict(kohteet()[0], kerroin=kerroin)]
+            ka.lisaa_analyysit(analyysit, ka.analysoi(lista, {}, analyysit, NYT), NYT)
+        varjot = {"NHL": {"NHL_1": {"tulokset": [[1, 1, 0, 3]]}}}
+        with mock.patch.object(ka, "SEURATTAVA", -1):    # myöhempi säännön muutos ei koske vanhaa ottelua
+            ryhma = ka.vertaa_tekoalya(analyysit, varjot)[("NHL", "kaikki", "")]
+        self.assertEqual(ryhma["n"], 1)
+        self.assertAlmostEqual(ryhma["voitto"], 1.1)
+
     def test_tekoalyn_vaikutus_mitataan(self):
         def kohde(pelaaja_id, arvio):
-            return {"pelaaja_id": pelaaja_id, "tyyppi": "pisteet_1", "tn": 0.5, "kerroin": 2.1,
-                    "tekoaly": {"a": {"arvio": arvio}} if arvio else {}}
-        analyysit = {"NHL_1": {"sarja": "NHL", "kohteet": {
+            return [{"pelaaja_id": pelaaja_id, "tyyppi": "pisteet_1", "tn": 0.5, "kerroin": 2.1,
+                     "tekoaly": {"a": {"arvio": arvio}} if arvio else {}}]
+        analyysit = {"NHL_1": {"sarja": "NHL", "seurattava": 0, "kohteet": {
             "1": kohde(1, "tukee"), "2": kohde(2, "varoittaa"), "3": kohde(3, None), "9": kohde(9, "tukee")}},
-            "NHL_2": {"sarja": "NHL", "kohteet": {"1": kohde(1, "tukee")}}}
+            "NHL_2": {"sarja": "NHL", "seurattava": 0, "kohteet": {"1": kohde(1, "tukee")}}}
         varjot = {"NHL": {"NHL_1": {"tulokset": [[1, 1, 0, 3], [2, 0, 0, 1], [3, 0, 1, 2]]},
                           "NHL_2": {"tulokset": None}}}
         ryhmat = ka.vertaa_tekoalya(analyysit, varjot)

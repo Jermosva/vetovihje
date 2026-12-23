@@ -79,6 +79,25 @@ testit ohitetaan) ja kirjaa tulos tähän.
 - Tekoälyn kanta vaatii samansuuntaisen havainnon. Avoin, vanha tai päiväämätön uutinen ei riitä.
 - Perustelu ei enää väitä pienen valuen mahtuvan virhemarginaaliin.
 
+## Kierros 6
+
+Testejä ei ajettu kierroksella 6: käytössä oli vain tiedostotyökalut. Kierroksen 5 TARVITSEE KÄYTTÄJÄÄ -rivi on yhä
+voimassa.
+
+- Varjo hyväksyy vain 0–3 h vanhat kertoimet, myös uudesta hausta. Tulevaisuuteen päivätty hylätään.
+- Kambin markkinan koko nimen on täsmättävä (`KAMBI_MARKKINAT`, samat lausekkeet sivulla). HUOM: muodot perustuvat koodin
+  ja testien esimerkkeihin, eivät tuoreeseen vastaukseen. Syöttömarkkinan nimeä ei ole dokumentoitu missään. Ajo tulostaa
+  rivin "Kambin ohitetut pelaajamarkkinat": jos tavallinen piste-, syöttö- tai maaliveto on siinä, lisää sen muoto
+  molempiin tiedostoihin.
+- Analyysit tallentuvat versioina (`kohteet: {tunnus: [versio, ...]}`), eikä vanhoja muuteta tai poisteta. Seurannassa on
+  aina ensimmäinen versio (`seurattava` tallentuu otteluun). Rajoitus: myöhemmin tulleen uutisen tai tekoälyarvion
+  vaikutus ei näy vertailussa.
+- Kielteinen, epävarma tai kysyvä uutisotsikko on "avoin". Myös "ei pelaa loukkaantumisen takia" on siksi avoin.
+- NHL:n korjaama tilasto päivittyy varjoon, ja vanha jää kenttään `tuloshistoria`. Haku kattaa vain `UUSINTA_PAIVAT`
+  päivää, joten myöhempi korjaus jää huomaamatta. Liigan varjossa ja ratkaistuissa vedoissa korjausta ei ole.
+- Tekemättä: markkinavertailu walk-forward-testissä (historiallisia NHL-kertoimia ei ole) ja EpicBetin ryhmien nimien
+  tarkka täsmäys (tulkinta perustuu yhä nimen alkuun, eikä oikeita nimiä ole tarkistettu).
+
 ## Käyttöönotto
 
 Käsin tehtävät vaiheet ja työnkulkujen lisäykset: `docs/kayttoonotto.md`. `.github`-kansiota ei muutettu, joten

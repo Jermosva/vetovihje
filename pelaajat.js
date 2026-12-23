@@ -843,21 +843,21 @@ function samaJoukkue(liigaNimi, kambiNimi) {
 }
 
 // Kambin markkina -> vetotyypin avain, esim. "Player to score at least 2 points -
-// Including Overtime" + raja 2 -> "pisteet_2". Muut markkinat (1. maalintekijä,
-// ilman jatkoaikaa olevat ym.) ohitetaan.
+// Including Overtime" + raja 2 -> "pisteet_2". Koko nimen on täsmättävä: muut markkinat
+// (1. maalintekijä, ylivoimapisteet, ilman jatkoaikaa olevat ym.) ohitetaan.
 const KAMBI_KYLLA = ["OT_YES", "OT_OVER"];
 const KAMBI_EI = ["OT_NO", "OT_UNDER"];
-const KAMBI_OHITA = /\b(1st|first|last|next|period|hat.?trick|both)\b/;   // sama lista pelaajamalli.py:ssä
+// Samat lausekkeet pelaajamalli.py:ssä. Nimi vertailunimi-muodossa
+const KAMBI_MARKKINAT = {
+  maalit: /^to score( at least \d+)?( goals?)? including overtime$/,
+  syotot: /^((player )?to (score|get|record|make|have) at least \d+|total) assists?( by the player)? including overtime$/,
+  pisteet: /^((player )?to (score|get|record|make|have) at least \d+|total) points?( by the player)? including overtime$/,
+};
 
 function kambiVetotyyppi(markkina, raja) {
-  const nimi = markkina.toLowerCase();
-  if (raja === null || !nimi.includes("including overtime") || KAMBI_OHITA.test(nimi)) return null;
-  if (nimi.includes("assist") && nimi.includes("point")) return null;     // ei yksiselitteinen
-  let tyyppi = null;
-  if (nimi.includes("assist")) tyyppi = "syotot";
-  else if (nimi.includes("point")) tyyppi = "pisteet";
-  else if (nimi.startsWith("to score")) tyyppi = "maalit";
-  if (tyyppi === null) return null;
+  const nimi = vertailunimi(markkina);
+  const tyyppi = Object.keys(KAMBI_MARKKINAT).find(t => KAMBI_MARKKINAT[t].test(nimi));
+  if (raja === null || !tyyppi) return null;
   const avain = tyyppi + "_" + raja;
   return avain in VETOTYYPIT ? avain : null;
 }
@@ -2165,7 +2165,7 @@ function ennakkoRivi(ottelu, pelaaja, vetotyyppi) {
     ? ` <span class="ketju-vaihtunut" title="Pelaaja on poissaololistalla: varmista, että hän pelaa">⚠ ${suojaa(pelaaja.poissaolo.tila)}</span>` : "";
   // Mallin 80 %:n väli (vain NHL): pelaajan tahdin epävarmuus
   const vali = (pelaaja.vali || {})[vetotyyppi];
-  const valiTeksti = vali ? `<div class="kambi-tieto">väli ${tnTekstina(vali[0])} – ${tnTekstina(vali[1])}</div>` : "";
+  const valiTeksti = vali ? `<div class="kambi-tieto">mallin väli ${tnTekstina(vali[0])} – ${tnTekstina(vali[1])}</div>` : "";
   const laukaukset = typeof tausta.l5 === "number"
     ? `<div class="kambi-tieto">${desimaali(tausta.l5, 1)} laukausta</div>` : "";
   const pelattu = onPelattu(ottelu, pelaaja.id, vetotyyppi)
@@ -2273,7 +2273,7 @@ function naytaEnnakko() {
         pelin peliaika × vastustajan puolustus, koti/vieras ja väsymys (pelasiko joukkue eilen). Kokoonpanoksi on
         oletettu joukkueen edellisen pelin pelaajat, jotka ovat yhä joukkueessa. Todennäköisyydestä
         ${Math.round(markkinaPaino() * 100)} % tulee Kambin reilusta todennäköisyydestä, kun se on saatavilla.
-        <b>Väli</b> = mallin 80 %:n väli, kun vain pelaajan tahti on epävarma: todellinen epävarmuus on suurempi.
+        <b>Mallin väli</b> = pelkän matemaattisen mallin 80 %:n väli, kun vain pelaajan tahti on epävarma: todellinen epävarmuus on suurempi.
         Vedot sisältävät jatkoajan, eivät voittolaukauksia. Laukausvetojen kertoimia ei haeta: syötä ne itse.
         Poissaololistalla olevaa pelaajaa ei lasketa value-määrään, mutta hänen lukujaan ei muuteta.
         <b>Ilman varoituksia</b> = markkinan arvio on saatavilla, pohjana vähintään ${PERUSTELU_MIN_PELIT} peliä, eikä
@@ -2491,7 +2491,9 @@ const TEKOALY_ARVIOT = { "tukee": ["plus", "tukee kohdetta"], "varoittaa": ["mii
 
 function uutisanalyysiHtml(ottelu, pelaaja, avain) {
   const peli = (pelaajaData.analyysit || {})[ottelu.avain];
-  const kohde = ((peli || {}).kohteet || {})[pelaaja.id + "|" + avain];
+  // Kohteen analyysiversiot vanhimmasta uusimpaan: näytetään uusin
+  const versiot = ((peli || {}).kohteet || {})[pelaaja.id + "|" + avain] || [];
+  const kohde = versiot[versiot.length - 1];
   const ennuste = "<p><b>Päivitetty ennuste:</b> ei ole.";
   if (!kohde) return ennuste + " Uutisia ei ole tarkistettu eikä tekoälyarviota tehty tälle kohteelle.</p>";
 
@@ -2520,7 +2522,8 @@ function uutisanalyysiHtml(ottelu, pelaaja, avain) {
     <p><b>Uutiset</b></p>${uutiset}
     <p><b>Tekoälyarvio</b></p>${tekoalyt}
     ${kannat.has("tukee") && kannat.has("varoittaa") ? "<div>⚠ Tekoälyt ovat eri mieltä.</div>" : ""}
-    <div>Analyysi tehty ${aika(peli.kirjattu)} kertoimella ${desimaali(kohde.kerroin, 2)} (${suojaa(kohde.yhtio)}).</div>
+    <div>Analyysi tehty ${aika(kohde.kirjattu)} kertoimella ${desimaali(kohde.kerroin, 2)} (${suojaa(kohde.yhtio)}).${
+      versiot.length > 1 ? ` Tulosseurannassa on ensimmäinen analyysi ${aika(versiot[0].kirjattu)}.` : ""}</div>
     ${ennuste} Uutisten vaikutuksen suuruutta ei ole mitattu, joten lukuja ei muuteta.</p>`;
 }
 

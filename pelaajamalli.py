@@ -86,8 +86,13 @@ KAMBI_TYYPIT = ["maalit_1", "maalit_2", "maalit_3", "syotot_1", "syotot_2",
                 "pisteet_1", "pisteet_2", "pisteet_3"]
 KAMBI_KYLLA = ("OT_YES", "OT_OVER")
 KAMBI_EI = ("OT_NO", "OT_UNDER")
-# Muut kuin "vähintään k koko ottelussa" -markkinat (sama lista sivulla)
-KAMBI_OHITA = re.compile(r"\b(1st|first|last|next|period|hat.?trick|both)\b")
+# Hyväksyttävät markkinat vertailunimi-muodossa (samat lausekkeet sivulla, testi vertaa). Koko nimen on
+# täsmättävä: ylimääräinen sana ("power play", "first", "period") tarkoittaa eri vetoa, ja se ohitetaan.
+KAMBI_MARKKINAT = {
+    "maalit": re.compile(r"^to score( at least \d+)?( goals?)? including overtime$"),
+    "syotot": re.compile(r"^((player )?to (score|get|record|make|have) at least \d+|total) assists?( by the player)? including overtime$"),
+    "pisteet": re.compile(r"^((player )?to (score|get|record|make|have) at least \d+|total) points?( by the player)? including overtime$"),
+}
 # Varjokirjanpidon ennusterivin sarakkeet id:n jälkeen. Neljä ensimmäistä ovat samat kuin vanhoilla
 # riveillä (sivu lukee ne paikan mukaan), uudet lisätään loppuun.
 VARJO_SARAKKEET = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2", "maalit_2", "syotot_2", "pisteet_3"]
@@ -677,20 +682,16 @@ def sama_joukkue(liiga_nimi, kambi_nimi):
     return a != "" and b != "" and (a in b or b in a)
 
 
+def kambi_markkina(markkina):
+    # Markkinan nimi -> "maalit", "syotot", "pisteet" tai None (muu veto)
+    nimi = vertailunimi(markkina)
+    return next((tyyppi for tyyppi, muoto in KAMBI_MARKKINAT.items() if muoto.search(nimi)), None)
+
+
 def kambi_vetotyyppi(markkina, raja):
     # "Player to score at least 2 points - Including Overtime" + 2 -> "pisteet_2"
-    nimi = markkina.lower()
-    if raja is None or "including overtime" not in nimi or KAMBI_OHITA.search(nimi):
-        return None
-    if "assist" in nimi and "point" in nimi:
-        return None                          # ei yksiselitteinen
-    if "assist" in nimi:
-        tyyppi = "syotot"
-    elif "point" in nimi:
-        tyyppi = "pisteet"
-    elif nimi.startswith("to score"):
-        tyyppi = "maalit"
-    else:
+    tyyppi = kambi_markkina(markkina)
+    if raja is None or tyyppi is None:
         return None
     avain = tyyppi + "_" + str(raja)
     return avain if avain in KAMBI_TYYPIT else None
@@ -722,10 +723,15 @@ def lue_pelaajakertoimet(tarjoukset):
     # Vain tunnetut vaihtoehtotyypit: muiden vastaavuutta mallin vetoon ei ole vahvistettu
     tulos = {}
     tuntemattomat = set()
+    ohitetut = set()
     for tarjous in tarjoukset or []:
         kylla = {}
         ei = {}
         markkinan_nimi = (tarjous.get("criterion") or {}).get("englishLabel") or ""
+        if kambi_markkina(markkinan_nimi) is None:
+            if any(v.get("participant") for v in tarjous.get("outcomes") or []):
+                ohitetut.add(markkinan_nimi)
+            continue
         for vaihtoehto in tarjous.get("outcomes") or []:
             if not vaihtoehto.get("participant"):
                 continue
@@ -748,6 +754,8 @@ def lue_pelaajakertoimet(tarjoukset):
             tulos.setdefault(nimi, {})[avain] = [kerroin, markkina]
     if tuntemattomat:
         print("VAROITUS: Kambin tuntemattomat vaihtoehtotyypit ohitettiin:", ", ".join(sorted(tuntemattomat)))
+    if ohitetut:                             # näkyviin, jotta oikean markkinan nimenmuutos huomataan
+        print("Kambin ohitetut pelaajamarkkinat:", "; ".join(sorted(ohitetut)))
     return tulos
 
 
@@ -828,13 +836,17 @@ def kertoimet_varjoon(uudet, vanha, haettu, nyt):
     # niiden alkuperäinen hakuaika jäävät voimaan, kunnes ne ovat yli KERROIN_IKA_H vanhoja (tai hakuaikaa
     # ei tiedetä). Sen jälkeen hintaa ei ehkä enää tarjota: uusi ennuste jää ilman kertoimia, ja vanha
     # ennuste kertoimineen säilyy sellaisenaan kentässä "vanhentunut". Seuranta ei lue sitä.
-    if uudet:
+    # Tulevaisuuteen päivätyn kertoimen ikää ei tiedetä: se hylätään kuten vanhentunut, myös uusi.
+    def tuore(hakuaika):
+        return timedelta(0) <= nyt - hakuaika <= timedelta(hours=KERROIN_IKA_H)
+
+    if uudet and tuore(haettu):
         return {"kertoimet": uudet, "kertoimet_haettu": haettu.isoformat(timespec="seconds")}
     tyhja = {"kertoimet": {}, "kertoimet_haettu": None}
     if not vanha.get("kertoimet"):
         return dict(tyhja, vanhentunut=vanha["vanhentunut"]) if vanha.get("vanhentunut") else tyhja
     aika = vanha.get("kertoimet_haettu")
-    if aika and nyt - datetime.fromisoformat(aika) <= timedelta(hours=KERROIN_IKA_H):
+    if aika and tuore(datetime.fromisoformat(aika)):
         return {"kertoimet": vanha["kertoimet"], "kertoimet_haettu": aika}
     return dict(tyhja, vanhentunut={k: vanha.get(k) for k in VARJO_PARI})
 
