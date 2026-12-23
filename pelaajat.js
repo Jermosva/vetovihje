@@ -1702,6 +1702,8 @@ function teeKerroinkuvat(avaimet) {
     const ottelu = etsiOttelu(avain);
     if (!ottelu || onAlkanut(ottelu)) continue;      // live-kertoimia ei verrata ennakkokertoimiin
     const kambi = {};
+    // Ilman hakuaikaa tyhjä kambi tarkoittaa, että ottelun haku epäonnistui, ei että vedot on suljettu
+    const kambiHaettu = pelaajaData.kambi[avain] ? pelaajaData.kambiHaettu : undefined;
     for (const p of ottelu.pelaajat || []) {
       const k = pelaajanKertoimet(ottelu, p);
       if (Object.keys(k).length) {
@@ -1720,14 +1722,14 @@ function teeKerroinkuvat(avaimet) {
       if (Object.keys(kertoimetPelaajat).length) {
         // aika = kuvan tallennus. Kertoimet on voitu hakea aiemmin: kohdeanalyysi.py tarkistaa iän hakuajoista
         kuvat.push({ avain, kuva: { aika, yhtio, ja: JATKOAIKA_MUKAAN[yhtio], kertoimet: kertoimetPelaajat, kambi,
-                                    alkaa: ottelu.alkaa, haettu: y.haettu, kambi_haettu: pelaajaData.kambiHaettu } });
+                                    alkaa: ottelu.alkaa, haettu: y.haettu, kambi_haettu: kambiHaettu } });
       }
     }
     // Itse syötetyissä jokaisella kertoimella on oma syöttöaikansa (ajat), ei yhteistä hakuaikaa
     const omat = omatKertoimet(ottelu);
     if (Object.keys(omat.kertoimet).length) {
       kuvat.push({ avain, kuva: { aika, yhtio: OMA_KERROIN, ja: true, kertoimet: omat.kertoimet, ajat: omat.ajat, kambi,
-                                  alkaa: ottelu.alkaa, kambi_haettu: pelaajaData.kambiHaettu } });
+                                  alkaa: ottelu.alkaa, kambi_haettu: kambiHaettu } });
     }
   }
   return kuvat;

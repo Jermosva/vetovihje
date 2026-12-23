@@ -84,12 +84,13 @@ def veikkaus_sama_joukkue(liiga_nimi, veikkaus_nimi):
 
 def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA, samat=veikkaus_sama_joukkue):
     # -> {ottelun avain: {"pelaaja_id": {vetotyyppi: [kerroin, None]}}}
+    # Avain puuttuu = haku epäonnistui. Avaimella tyhjä = haku onnistui, mutta vetoja ei tarjota.
     lista = hae_json(VEIKKAUS_OSOITE + "event-list?drilldownTagIds=" + str(tagi)
                      + "&eventSortsIncluded=MTCH&orderEventsBy=startTime&excludeExpiredMarkets=true"
                        "&excludeResultedEvents=true&channel=I&lang=fi-FI")
-    if lista is None:
+    tapahtumat = ((lista or {}).get("data") or {}).get("events")
+    if not isinstance(tapahtumat, list):     # haku epäonnistui tai vastaus on vajaa
         return {}
-    tapahtumat = (lista.get("data") or {}).get("events") or []
     tulos = {}
     for ottelu in ottelut:
         if not ottelu.get("pelaajat"):       # ei kokoonpanoa eikä ennakkoennusteita
@@ -104,7 +105,8 @@ def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA, samat=veikkaus_sama_jou
             if samat(ottelu["koti"], osat[0]) and samat(ottelu["vieras"], osat[1]) \
                     and abs((t_alkaa - alkaa).total_seconds()) < 3 * 3600:
                 pari = t["id"]
-        if pari is None:
+        if pari is None:                     # Veikkaus ei tarjoa ottelua (enää)
+            tulos[ottelu["avain"]] = {}
             continue
         data = hae_json(VEIKKAUS_OSOITE + "events-by-ids?eventIds=" + str(pari)
                         + "&includeChildMarkets=true&channel=I&lang=fi-FI")
@@ -114,7 +116,8 @@ def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA, samat=veikkaus_sama_jou
             continue
         vedot = veikkaus_vedot(tapahtuma[0].get("markets"))
         if not vedot:
-            print(f"Veikkaus {ottelu['koti']} - {ottelu['vieras']}: ei vielä pelaajavetoja")
+            print(f"Veikkaus {ottelu['koti']} - {ottelu['vieras']}: ei pelaajavetoja")
+            tulos[ottelu["avain"]] = {}
             continue
         tulos[ottelu["avain"]] = yhdista_pelaajiin("Veikkaus", ottelu, vedot)
     return tulos
@@ -185,25 +188,27 @@ def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None, alut=None, 
     # Korkeintaan yksi kuva / ottelu / yhtiö / KUVA_VALI_MIN, yli KUVA_SAILYTYS_PV vanhat poistetaan.
     # alut = ottelun avain -> alkamisaika: kuvasta nähdään, kuinka kauan ennen ottelua se otettiin.
     # haettu, kambi_haettu = milloin kertoimet haettiin (aika = kuvan tallennus). kohdeanalyysi.py ei käytä
-    # kertoimia ilman hakuaikaa.
+    # kertoimia ilman hakuaikaa. Jos ottelu puuttuu Kambin kertoimista, haku epäonnistui: aikaa ei merkitä.
+    # Kun yhtiö sulkee vetonsa, siitä tallennetaan yksi tyhjä kuva: edellisen kuvan hintoja ei enää tarjota.
     aika = aika or datetime.now(timezone.utc)
     alut = alut or {}
     kuvat = lue_kuvat(tiedosto)
     lisatty = 0
     for avain, pelaajat in kertoimet.items():
-        if not pelaajat:
-            continue
         if alut.get(avain) and aika >= aikaleima(alut[avain]):
             continue              # live-kertoimia ei verrata ennakkokertoimiin
         lista = kuvat.setdefault(avain, [])
-        viimeisin = max((datetime.fromisoformat(k["aika"]) for k in lista if k["yhtio"] == yhtio), default=None)
-        if viimeisin and aika - viimeisin < timedelta(minutes=KUVA_VALI_MIN):
+        edellinen = max((k for k in lista if k["yhtio"] == yhtio), key=lambda k: aikaleima(k["aika"]), default=None)
+        if pelaajat:
+            if edellinen and aika - aikaleima(edellinen["aika"]) < timedelta(minutes=KUVA_VALI_MIN):
+                continue
+        elif not edellinen or not edellinen["kertoimet"]:
             continue
         kuva = {"aika": aika.isoformat(timespec="seconds"), "yhtio": yhtio, "ja": True,
                 "kertoimet": pelaajat, "kambi": kambi.get(avain, {})}
         if alut.get(avain):
             kuva["alkaa"] = alut[avain]
-        for kentta, hakuaika in [("haettu", haettu), ("kambi_haettu", kambi_haettu)]:
+        for kentta, hakuaika in [("haettu", haettu), ("kambi_haettu", kambi_haettu if avain in kambi else None)]:
             if hakuaika:
                 kuva[kentta] = hakuaika.isoformat(timespec="seconds")
         lista.append(kuva)

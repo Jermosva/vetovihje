@@ -141,6 +141,24 @@ class KohdeTesti(unittest.TestCase):
                 del kuvat["NHL_1"][0][kentta]
             self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)], yhtiot)
 
+    def test_suljettu_markkina_ei_ole_kohde(self):
+        def aika(tuntia_sitten):
+            return (NYT - timedelta(hours=tuntia_sitten)).isoformat()
+        def yhtiot(varjo, kuvat):
+            return [k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {"NHL_1": varjo}, {"NHL_1": kuvat}, NYT)]
+        auki = {"kertoimet": {"1": {"pisteet_1": [2.1, 0.5]}}, "kirjattu": aika(2), "kertoimet_haettu": aika(2)}
+        suljettu = {"kertoimet": {}, "kirjattu": aika(1), "kertoimet_haettu": aika(1)}
+        hakuvirhe = {"kertoimet": {}, "kirjattu": aika(1), "kertoimet_haettu": None}
+        self.assertEqual(yhtiot(dict(auki, versiot=[hakuvirhe]), []), ["Unibet"])
+        self.assertEqual(yhtiot(dict(auki, versiot=[suljettu]), []), [])
+        # Sama kerroinkuvissa: Kambin ja kuvan oman yhtiön sulkeutuminen
+        kuva = kerroinkuva(2)["NHL_1"][0]
+        def myohempi(**muutos):
+            return dict({"aika": aika(1), "yhtio": "Veikkaus", "ja": True, "kertoimet": {}, "kambi": {}}, **muutos)
+        self.assertEqual(yhtiot({}, [kuva, myohempi()]), ["Veikkaus"])
+        self.assertEqual(yhtiot({}, [kuva, myohempi(haettu=aika(1))]), ["Unibet"])
+        self.assertEqual(yhtiot({}, [kuva, myohempi(haettu=aika(1), kambi_haettu=aika(1))]), [])
+
     def test_vahvistamaton_jatkoaika_ei_ole_kohde(self):
         # Vanhoissa sivun kuvissa ja = True oli pelkkä oletus: yhtiön vahvistamaton sääntö kumoaa sen
         for yhtio, ja, yhtiot in [("Veikkaus", True, ["Veikkaus"]), ("Veikkaus", None, ["Unibet"]),

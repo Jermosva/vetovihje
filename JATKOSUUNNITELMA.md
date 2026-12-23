@@ -132,6 +132,7 @@ epäonnistuu vanhalla koodilla.
   vaihda arvoksi `true` / `True`. Kerroin on sitä ennen syötettävä itse, jos haluat sen mukaan.
 - Uutistarkistus: käsin syötetyistä kertoimista valitaan uusin pelaajan ja vetotyypin mukaan. Aiemmin koko kerroinkuva
   sai vanhimman syöttönsä ajan, joten uusi hinta saattoi jäädä vanhemman kuvan alle.
+- Suljettu markkina erotetaan epäonnistuneesta hausta (Kambi ja Veikkaus). Onnistunut haku ilman vetoja poistaa vanhan hinnan varjosta, vihjeistä ja kohdeanalyysista heti. Hakuvirheessä vanha hinta kelpaa yhä enintään kolme tuntia. Testit 133/133 OK.
 
 ## Käyttöönotto
 

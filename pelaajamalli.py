@@ -778,10 +778,12 @@ def pelaajan_kertoimet(kertoimet, nimi, omat_nimet):
 
 def hae_kambi_kertoimet(ottelut, polku="ice_hockey/finland/liiga/all", samat=sama_joukkue):
     # -> {ottelun avain: {"pelaaja_id": {vetotyyppi: [kerroin, markkina]}}}
+    # Avain puuttuu = haku epäonnistui. Avaimella tyhjä = haku onnistui, mutta Kambi ei tarjoa vetoja.
     # polku ja samat (joukkuenimien vertailu) vaihtuvat sarjan mukaan (ks. nhl_pelaajamalli.py)
     lista = hae_json(KAMBI_OSOITE + "listView/" + polku + "/matches.json"
                      "?lang=en_GB&market=FI")
-    if lista is None:
+    tapahtumat = (lista or {}).get("events")
+    if not isinstance(tapahtumat, list):     # haku epäonnistui tai vastaus on vajaa
         return {}
     tulos = {}
     for ottelu in ottelut:
@@ -789,28 +791,29 @@ def hae_kambi_kertoimet(ottelut, polku="ice_hockey/finland/liiga/all", samat=sam
             continue
         alkaa = datetime.fromisoformat(ottelu["alkaa"].replace("Z", "+00:00"))
         pari = None
-        for k in lista.get("events", []):
+        for k in tapahtumat:
             tapahtuma = k["event"]
             kambi_alkaa = datetime.fromisoformat(tapahtuma["start"].replace("Z", "+00:00"))
             if samat(ottelu["koti"], tapahtuma.get("homeName")) \
                     and samat(ottelu["vieras"], tapahtuma.get("awayName")) \
                     and abs((kambi_alkaa - alkaa).total_seconds()) < 3 * 3600:
                 pari = tapahtuma["id"]
-        if pari is None:
+        if pari is None:                     # Kambi ei tarjoa ottelua (enää)
+            tulos[ottelu["avain"]] = {}
             continue
         data = hae_json(KAMBI_OSOITE + "betoffer/event/" + str(pari) + ".json?lang=en_GB&market=FI")
         time.sleep(TAUKO)
-        if data is None:
+        tarjoukset = (data or {}).get("betOffers")
+        if not isinstance(tarjoukset, list):
             continue
-        kertoimet = lue_pelaajakertoimet(data.get("betOffers"))
+        kertoimet = lue_pelaajakertoimet(tarjoukset)
         omat_nimet = {vertailunimi(p["nimi"]) for p in ottelu["pelaajat"]}
         pelaajat = {}
         for p in ottelu["pelaajat"]:
             k = pelaajan_kertoimet(kertoimet, p["nimi"], omat_nimet)
             if k:
                 pelaajat[str(p["id"])] = k
-        if pelaajat:
-            tulos[ottelu["avain"]] = pelaajat
+        tulos[ottelu["avain"]] = pelaajat
     return tulos
 
 
@@ -830,18 +833,20 @@ def tallenna_varjo(varjo):
 
 
 def kertoimet_varjoon(uudet, vanha, haettu, nyt):
-    # -> {"kertoimet", "kertoimet_haettu"} varjon uuteen versioon. Jos haku epäonnistui, edellisen version
+    # -> {"kertoimet", "kertoimet_haettu"} varjon uuteen versioon.
+    # uudet = {}: haku onnistui, mutta vetoja ei tarjota. Vanha hinta ei kelpaa, ja hakuaika kertoo, milloin
+    # markkinan todettiin olevan kiinni. uudet = None: haku epäonnistui. Silloin edellisen version
     # kertoimet ja niiden alkuperäinen hakuaika kelpaavat, kunnes ne ovat yli KERROIN_IKA_H vanhoja (tai
     # hakuaikaa ei tiedetä). Sen jälkeen hintaa ei ehkä enää tarjota: uusi versio jää ilman kertoimia.
     # Tulevaisuuteen päivätyn kertoimen ikää ei tiedetä: se hylätään kuten vanhentunut, myös uusi.
     def tuore(hakuaika):
         return timedelta(0) <= nyt - hakuaika <= timedelta(hours=KERROIN_IKA_H)
 
-    if uudet and tuore(haettu):
+    if uudet is not None and tuore(haettu):
         return {"kertoimet": uudet, "kertoimet_haettu": haettu.isoformat(timespec="seconds")}
     aika = vanha.get("kertoimet_haettu")
-    if vanha.get("kertoimet") and aika and tuore(datetime.fromisoformat(aika)):
-        return {"kertoimet": vanha["kertoimet"], "kertoimet_haettu": aika}
+    if aika and tuore(datetime.fromisoformat(aika)):
+        return {"kertoimet": vanha.get("kertoimet") or {}, "kertoimet_haettu": aika}
     return {"kertoimet": {}, "kertoimet_haettu": None}
 
 

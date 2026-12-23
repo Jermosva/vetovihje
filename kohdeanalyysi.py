@@ -85,6 +85,7 @@ def tuoreet_kertoimet(avain, varjo, kuvat, nyt):
     # Mukana vain ennen hetkeä nyt haetut, enintään KERROIN_IKA_H vanhat kertoimet. Ilman hakuaikaa (vanhat
     # varjorivit ja kuvat) ikää ei tiedetä, joten niitä ei käytetä: tallennusaika ei kerro sitä.
     # Yhtiön haku kattaa koko ottelun, joten siitä käytetään viimeisintä kokonaisena: puuttuva veto on suljettu.
+    # Tyhjät kertoimet, joilla on hakuaika, tarkoittavat, että kaikki vedot on suljettu (ilman aikaa haku epäonnistui).
     # Käsin syötetyillä kertoimilla (yhtiö "oma") on jokaisella oma syöttöaika ("ajat"), ja kuvassa voi olla vain
     # osa niistä. Siksi niistä valitaan uusin pelaajan ja vetotyypin mukaan.
     viimeisimmat = {}                            # yhtiö -> (hakuaika, kertoimet)
@@ -94,7 +95,7 @@ def tuoreet_kertoimet(avain, varjo, kuvat, nyt):
         return nyt - timedelta(hours=KERROIN_IKA_H) <= pelaajakertoimet.aikaleima(haettu) <= nyt
 
     def lisaa(yhtio, kertoimet, haettu):
-        if not kertoimet or not haettu or not tuore(haettu):
+        if kertoimet is None or not haettu or not tuore(haettu):
             return
         aika = pelaajakertoimet.aikaleima(haettu)
         if yhtio not in viimeisimmat or aika >= viimeisimmat[yhtio][0]:

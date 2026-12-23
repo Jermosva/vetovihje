@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 import kohdeanalyysi
 import pelaajakertoimet
@@ -386,12 +387,17 @@ class SivuTesti(unittest.TestCase):
         self.assertIn("Uutisia ei ole tarkistettu", puuttuu)
 
     def test_kerroinkuvaan_tallentuu_hakuaika(self):
-        kuva = self.aja("""
+        kuva, hakuvirhe = self.aja("""
             pelaajaData.kambiHaettu = "2026-12-23T08:00:00.000Z";
             Object.assign(pelaajaData.muut.EpicBet, { haettu: "2026-12-23T09:00:00.000Z",
               kertoimet: { a: { "matti meikalainen": { pisteet_1: { kerroin: 2, markkina: null } } } } });
-            const tulos = teeKerroinkuvat(["a"])[0].kuva;""")
+            pelaajaData.kambi = {};
+            const hakuvirhe = teeKerroinkuvat(["a"])[0].kuva;
+            pelaajaData.kambi = { a: {} };
+            const tulos = [teeKerroinkuvat(["a"])[0].kuva, hakuvirhe];""")
         self.assertEqual((kuva["haettu"], kuva["kambi_haettu"]), ("2026-12-23T09:00:00.000Z", "2026-12-23T08:00:00.000Z"))
+        # Jos ottelun Kambi-haku epäonnistui, kuva ei väitä, ettei Kambilla ole vetoja
+        self.assertNotIn("kambi_haettu", hakuvirhe)
 
     def test_tulevaisuuteen_paivatty_coolbet_hylataan(self):
         viestit = self.aja("""
@@ -546,11 +552,45 @@ class KerroinkuvaTesti(unittest.TestCase):
             return datetime(2026, 12, 23, 15, minuutti, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as kansio:
             polku = os.path.join(kansio, "kuvat.json")
-            pelaajakertoimet.lisaa_kerroinkuvat(polku, "Veikkaus", {"a": {"1": {"pisteet_1": [2.0, None]}}}, {}, aika(9),
+            pelaajakertoimet.lisaa_kerroinkuvat(polku, "Veikkaus", {"a": {"1": {"pisteet_1": [2.0, None]}},
+                                                                   "b": {"1": {"pisteet_1": [2.0, None]}}}, {"a": {}}, aika(9),
                                                 haettu=aika(5), kambi_haettu=aika(1))
-            kuva = pelaajakertoimet.lue_kuvat(polku)["a"][0]
-        self.assertEqual((kuva["aika"], kuva["haettu"], kuva["kambi_haettu"]),
-                         tuple(aika(m).isoformat() for m in (9, 5, 1)))
+            kuvat = pelaajakertoimet.lue_kuvat(polku)
+        self.assertEqual([kuvat["a"][0][k] for k in ("aika", "haettu", "kambi_haettu")],
+                         [aika(m).isoformat() for m in (9, 5, 1)])
+        self.assertNotIn("kambi_haettu", kuvat["b"][0])      # ottelun Kambi-haku epäonnistui
+
+    def test_suljetusta_markkinasta_jaa_yksi_kuva(self):
+        def aika(tunti):
+            return datetime(2026, 12, 23, tunti, tzinfo=timezone.utc)
+        auki = {"a": {"1": {"pisteet_1": [2.0, None]}}}
+        with tempfile.TemporaryDirectory() as kansio:
+            polku = os.path.join(kansio, "kuvat.json")
+            for tunti, kertoimet, lisatty in [(9, {"a": {}}, 0), (10, auki, 1), (11, {}, 0), (12, {"a": {}}, 1),
+                                              (13, {"a": {}}, 0), (14, auki, 1)]:
+                self.assertEqual(pelaajakertoimet.lisaa_kerroinkuvat(polku, "Veikkaus", kertoimet, {}, aika(tunti),
+                                                                     haettu=aika(tunti)), lisatty, tunti)
+            kuvat = pelaajakertoimet.lue_kuvat(polku)["a"]
+        self.assertEqual([k["kertoimet"] for k in kuvat], [auki["a"], {}, auki["a"]])
+        # Sulkeutuva kerroin on viimeinen tarjottu hinta, ei tyhjä kuva
+        veto = {"avain": "a", "pelaaja_id": 1, "tyyppi": "pisteet", "raja": 1, "kerroin": 2.2, "yhtio": "Veikkaus",
+                "alkaa": "2026-12-23T13:30:00Z"}
+        self.assertEqual(pelaajakertoimet.sulkeutuva_kerroin(veto, {"a": kuvat})["kerroin"], 2.0)
+
+    def test_veikkauksen_suljettu_markkina_erotetaan_hakuvirheesta(self):
+        ottelut = [{"avain": "a", "alkaa": "2026-12-23T16:30:00Z", "koti": "Ilves", "vieras": "TPS",
+                    "pelaajat": [{"id": 1, "nimi": "Matti Meikäläinen"}]}]
+        def vastaus(*tapahtumat):
+            return {"data": {"events": list(tapahtumat)}}
+        peli = {"id": 7, "name": "Ilves - TPS", "startTime": "2026-12-23T16:30:00Z", "markets": []}
+        for nimi, vastaukset, odotettu in [
+                ("markkina poistettu", [vastaus(peli), vastaus(peli)], {"a": {}}),
+                ("ottelu poistettu", [vastaus()], {"a": {}}), ("listan haku epäonnistui", [None], {}),
+                ("ottelun haku epäonnistui", [vastaus(peli), None], {}), ("vajaa lista", [{}], {}),
+                ("vajaa vastaus", [vastaus(peli), {}], {})]:
+            with mock.patch.object(pelaajakertoimet, "hae_json", side_effect=vastaukset), mock.patch("time.sleep"):
+                self.assertEqual(pelaajakertoimet.hae_veikkaus_kertoimet(
+                    ottelut, samat=lambda a, b: a == b), odotettu, nimi)
 
     def test_live_kertoimista_ei_tule_kuvaa(self):
         kertoimet = {"a": {"1": {"pisteet_1": [2.0, None]}}}
