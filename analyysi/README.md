@@ -42,3 +42,26 @@ Aloittajan päästämät maalit, 1 374 peliä (Poisson log loss, pienempi = pare
 - Päätös: pelaajavedot sidotaan Kambiin (pelaajamalli VERSIO 5). Peliaika ja xG testataan myöhemmin tuotantomallin omassa `testaa()`-ajossa.
 
 **Valmentajat:** ei testattu. Liiga.fi:n rajapinnassa ei ole valmentajatietoa (Elite Prospects olisi lähde). Pelaajavedoissa valmentajan linja näkyy peliajassa, joka on jo `liiga_pelitilastot.json`:ssa.
+
+## Miksi Liigan pelaajavedot olivat tappiolla (`liiga_vedot.py`, 23.12.2026)
+
+82 kirjattua vetoa tasapanoksin: ROI −11,3 %, 95 %:n väli −46…+35 %. Otos on niin pieni, ettei tappiota voi erottaa
+sattumasta. Neljä syytä selittää kuitenkin, miksi odotettu +15 % ei ollut todellinen:
+
+1. **Value tuli pelkästä mallista.** Kun malli näki valueta Kambin hinnalla (428 varjovetoa), se odotti +10,7 %, mutta
+   toteuma oli −7,3 % eli lähes sama kuin Kambin marginaali (−8,2 %). Kun malli odotti yli 10 %, toteuma oli −20,3 %
+   (n 177, väli −45…+4 %). Mallin ja markkinan erimielisyys ei siis ole tähän mennessä ollut etu.
+2. **Kambin "reilu" todennäköisyys on liian korkea.** Marginaali poistetaan suhteessa hintaan, jolloin
+   epätodennäköinen vaihtoehto jää liian todennäköiseksi: keskimäärin 31,2 %, toteuma 27,8 % (ero 1,1–6,0 %-yks.).
+   Vedossa 2+ pistettä 15,7 % ja toteuma 11,5 %. Kun marginaali jaetaan tasan (Shinin menetelmä), log loss paranee
+   painolla 0,9 arvosta 0,5468 arvoon 0,5446 (ero −0,0023, väli −0,0046…+0,0001).
+3. **Osa vedoista kirjattiin pelin alettua.** Aikaleimatuista 27 vedosta 14. Niiden ROI (+64,7 %) ei kerro mallista mitään.
+4. **Yhtiön sääntö on avoin.** 76 vetoa 82:sta on EpicBetissä, jonka jatkoaikasääntöä ei ole vahvistettu.
+
+Markkinan paino 0,9 valittiin 29 ottelusta. Nyt otteluita on 74, ja painot 0,25–0,75 ovat olleet parempia. Vanhimmista
+peleistä valittu "paino 0,75, tasan" oli nykyistä parempi myös 30 uusimmassa pelissä (−0,0046, väli −0,0088…−0,0001).
+Tuotantoa ei vaihdettu: `mallien_seuranta.py` ehdottaa vaihtoa vasta, kun varmistavia pelejä on 60.
+
+Ei syy: mallin kalibraatio (ennuste ja toteuma eroavat enintään 1,1 %-yks., nolla mahtuu väliin), jatkoaikamaalit (mukana
+oikein) ja kokoonpanossa olleet, jotka eivät pelanneet (1,1 % riveistä, lähes kaikki 13. hyökkääjiä tai 7. puolustajia,
+joista ei tule vihjeitä).

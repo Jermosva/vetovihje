@@ -1,3 +1,4 @@
+import hashlib
 import json
 import math
 import os
@@ -857,14 +858,22 @@ def varjon_versiot(peli):
     return sorted([peli] + peli.get("versiot", []), key=aika)
 
 
+def sinetti(versio):
+    # Tiiviste kaikesta, mitä ennen peliä kirjattiin. Jos kirjattua versiota muutetaan myöhemmin, tiiviste ei
+    # enää täsmää, ja mallien_seuranta.py jättää pelin pois tuloksista. Pelin jälkeen tulevat kentät eivät kuulu siihen.
+    sisalto = {k: v for k, v in versio.items() if k not in ("tulokset", "tuloshistoria", "versiot", "sinetti")}
+    return hashlib.sha256(json.dumps(sisalto, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
 def lisaa_versio(varjo, avain, uusi):
     # Jokainen ajo ennen peliä on oma versionsa, eikä kirjattua versiota muuteta tai poisteta. Pelin rivillä on
     # seurattava versio: ensimmäinen, jossa on kertoimet (sitä ennen ensimmäinen). Sivu ja vertailut lukevat
     # vain sen, joten myöhempi ajo ei muuta seurattavaa ennustetta, kerrointa eikä vihjepäätöstä. Muut
     # versiot ovat kentässä "versiot". Sama sisältö tallennetaan vain kerran.
     def sisalto(versio):
-        return {k: v for k, v in versio.items() if k not in ("kirjattu", "tulokset", "versiot")}
+        return {k: v for k, v in versio.items() if k not in ("kirjattu", "tulokset", "versiot", "sinetti")}
 
+    uusi = dict(uusi, sinetti=sinetti(uusi))
     vanha = varjo.get(avain)
     if not vanha:
         varjo[avain] = dict(uusi, tulokset=None)

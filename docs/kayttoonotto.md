@@ -106,3 +106,14 @@ siinä on ylimääräinen kenttä tai yksikään havainto ei ole kannan suuntain
 riitä. Otsikon suunta (paluu / poissa) päätellään
 sanalistasta, joten se voi olla väärä. Uutislähteet voivat sisältää terveystietoja: sama päätös kuin
 poissaololistasta. Arvio ei muuta ennustetta.
+
+## 6. Mallien seuranta (`mallien_seuranta.py`)
+
+Käynnistyy itsestään tulosten tarkistuksen lopuksi (`tarkista_tulokset.py`) ja tulostaa ajon lokiin malliversioittain:
+osuvuuden (Brier, log loss), yli- tai aliarvion, vihjeiden ROI:n ja CLV:n sekä ehdotuksen markkinan painosta.
+Käsin: `python mallien_seuranta.py`. Samat luvut tallentuvat tiedostoon `mallien_seuranta.json`, jota työnkulku ei vielä
+vie GitHubiin.
+
+Ehdotus ei muuta mitään. Se annetaan vasta, kun vanhimmista peleistä valittu vaihtoehto on nykyistä parempi myös
+vähintään 60 uudemmassa pelissä ja eron 95 %:n väli on kokonaan paremman puolella. Jokaisessa kirjatussa ennusteessa on
+sinetti: jos ennustetta, kerrointa tai vihjettä muutetaan jälkikäteen, peli jätetään pois ja siitä varoitetaan.

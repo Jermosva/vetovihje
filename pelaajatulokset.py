@@ -370,6 +370,11 @@ def paivita():
         ratkaise_varjo()
     except Exception as virhe:
         print("VIRHE: pelaajavarjon ratkaisu:", repr(virhe))
+    try:
+        import mallien_seuranta        # vasta täällä: se käyttää tämän tiedoston funktioita
+        mallien_seuranta.aja()
+    except Exception as virhe:
+        print("VIRHE: mallien seuranta:", repr(virhe))
 
 
 if __name__ == "__main__":
