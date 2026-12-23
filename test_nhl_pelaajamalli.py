@@ -188,6 +188,10 @@ class DataTesti(unittest.TestCase):
         with mock.patch.object(nhl, "hae", side_effect=sivut) as hae:
             self.assertEqual(len(nhl.hae_rivit("2026-12-21", "2026-12-21")), 3)
         self.assertIn("start=2", hae.call_args[0][0])
+        from urllib.parse import parse_qs, urlsplit
+        haku = parse_qs(urlsplit(hae.call_args[0][0]).query)
+        self.assertEqual(haku["cayenneExp"], [
+            'gameDate<="2026-12-21 23:59:59" and gameDate>="2026-12-21" and gameTypeId=2'])
 
     def test_vajaa_tai_tuplattu_haku_hylataan(self):
         for sivut in ([{"total": 3, "data": [rivi(1, 1, "H")]}, None],

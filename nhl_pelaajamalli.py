@@ -4,7 +4,7 @@ import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 from itertools import groupby
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 
 import pelaajauutiset
 from hae_maalivahdit import TAUKO, lue
@@ -101,15 +101,19 @@ def hae(osoite):
         return None
 
 
+def tilastosivu(alku, loppu, alkuindeksi):
+    ehto = f'gameDate<="{loppu} 23:59:59" and gameDate>="{alku}" and gameTypeId=2'
+    jarjestys = '[{"property":"gameId","direction":"ASC"},{"property":"playerId","direction":"ASC"}]'
+    return hae(TILASTOT + "skater/summary?" + urlencode(
+        {"isAggregate": "false", "isGame": "true", "sort": jarjestys, "start": alkuindeksi,
+         "limit": SIVU, "factCayenneExp": "gamesPlayed>=1", "cayenneExp": ehto}))
+
+
 def hae_rivit(alku, loppu):
     # Pelaajien pelikohtaiset tilastot aikaväliltä. None = haku jäi vajaaksi: mitään ei tallenneta
-    ehto = f'gameTypeId=2 and gameDate>="{alku}" and gameDate<="{loppu} 23:59:59"'
-    jarjestys = '[{"property":"gameId","direction":"ASC"},{"property":"playerId","direction":"ASC"}]'
     rivit = []
     while True:
-        data = hae(TILASTOT + "skater/summary?" + urlencode(
-            {"isAggregate": "false", "isGame": "true", "sort": jarjestys, "start": len(rivit),
-             "limit": SIVU, "cayenneExp": ehto}, quote_via=quote))
+        data = tilastosivu(alku, loppu, len(rivit))
         if data is None or "total" not in data:
             return None
         sivu = data.get("data") or []
@@ -434,6 +438,7 @@ def tee_ennusteet(data, pmalli, nyt):
         pvm = datetime.fromisoformat(ensimmainen.replace("Z", "+00:00")).astimezone().date().isoformat()
     return {"paivitetty": nyt.astimezone().isoformat(timespec="minutes"), "sarja": "NHL", "pvm": pvm,
             "versio": VERSIO, "viime_pelit": 15, "malli": {"markkina_paino": MARKKINA_PAINO},
+            "historia_alkaa": min((p["paiva"].isoformat() for p in pelit), default=None),
             "kertoimet_kaytossa": KERTOIMET_KAYTOSSA,       # sivu ei hae kertoimia ilman tätä
             "ottelut": ottelut}
 
@@ -687,9 +692,7 @@ def tarkista_rajapinnat(nyt):
                  "id", "gameType", "gameState", "startTimeUTC", "homeTeam.abbrev", "awayTeam.abbrev")])
 
     alku = date.fromisoformat(DATA_ALKAA)
-    rivit = hae(TILASTOT + "skater/summary?" + urlencode(
-        {"isAggregate": "false", "isGame": "true", "start": 0, "limit": 1, "cayenneExp":
-         f'gameTypeId=2 and gameDate>="{alku}" and gameDate<="{alku + timedelta(days=14)}"'}, quote_via=quote))
+    rivit = tilastosivu(alku, alku + timedelta(days=14), 0)
     tarkista("NHL pelaajarivit", rivit, ["total"] + ["data.0." + k for k in (
         "gameId", "playerId", "homeRoad", "teamAbbrev", "opponentTeamAbbrev", "gameDate", "positionCode",
         "goals", "assists", "shots", "timeOnIcePerGame", "ppPoints", "skaterFullName")])
