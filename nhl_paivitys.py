@@ -3,6 +3,10 @@ import json
 import os
 import shutil
 import tempfile
+import time
+import requests
+from contextlib import contextmanager
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -52,6 +56,47 @@ def kambi_idt(pelit, tarjoukset):
     return tulos
 
 
+def odotus(arvo, yritys):
+    if arvo:
+        if arvo.isdigit():
+            return max(1, int(arvo))
+        try:
+            return max(1, (parsedate_to_datetime(arvo) - datetime.now(timezone.utc)).total_seconds())
+        except (ValueError, TypeError, OverflowError):
+            pass
+    return 60 * (yritys + 1)
+
+
+@contextmanager
+def rauhallinen_haku():
+    # Mallin laskenta pysyy ennallaan. Rajoita vain tämän päivitysajon NHL-kutsuja.
+    alkuperainen = nhl.hae_json
+    valimuisti = {}
+    with requests.Session() as istunto:
+        def hae(url):
+            if url in valimuisti:
+                return valimuisti[url]
+            for yritys in range(3):
+                time.sleep(2.5)
+                try:
+                    r = istunto.get(url, timeout=30)
+                except requests.RequestException:
+                    print("VIRHE:", url.split("?")[0], "yhteysvirhe")
+                    return None
+                if r.status_code == 200:
+                    valimuisti[url] = r.json()
+                    return valimuisti[url]
+                print("VIRHE:", url.split("?")[0], r.status_code)
+                if r.status_code not in (429, 500, 502, 503, 504) or yritys == 2:
+                    return None
+                time.sleep(odotus(r.headers.get("Retry-After"), yritys))
+        try:
+            nhl.hae_json = hae
+            yield
+        finally:
+            nhl.hae_json = alkuperainen
+
+
 def muodosta():
     nyt = datetime.now(timezone.utc)
     suomi = ZoneInfo("Europe/Helsinki")
@@ -92,7 +137,8 @@ def aja(kansio=JUURI):
                 shutil.copyfile(kansio / nimi, Path(tmp) / nimi)
         try:
             os.chdir(tmp)
-            muodosta()
+            with rauhallinen_haku():
+                muodosta()
             for nimi in TIEDOSTOT:
                 json.loads(Path(nimi).read_text("utf8"))
         finally:

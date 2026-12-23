@@ -36,6 +36,19 @@ class Paivitys(unittest.TestCase):
                 hae.assert_called_once_with("NHL_1")
             self.assertEqual(json.loads(tulokset.read_text()), {"l":{"tila":"osui"}})
 
+    def test_rajoitettu_haku(self):
+        ennen = ajo.nhl.hae_json
+        with patch("nhl_paivitys.requests.Session") as session, patch("nhl_paivitys.time.sleep") as tauko:
+            from unittest.mock import Mock
+            haku = session.return_value.__enter__.return_value.get
+            haku.side_effect = [Mock(status_code=429, headers={"Retry-After":"73"}),Mock(status_code=200)]
+            with ajo.rauhallinen_haku():
+                eka = ajo.nhl.hae_json("testi")
+                self.assertIs(eka, ajo.nhl.hae_json("testi"))
+            self.assertEqual(haku.call_count,2)
+            tauko.assert_any_call(73)
+        self.assertIs(ennen,ajo.nhl.hae_json)
+
     def test_puuttuva_peli(self):
         nyt = datetime(2026, 12, 26, 22, tzinfo=timezone.utc)
         ohjelma = [dict(gameState="FUT", startTimeUTC="2026-12-26T23:00:00Z", id=1)]
