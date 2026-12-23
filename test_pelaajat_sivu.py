@@ -76,6 +76,19 @@ class SivuTesti(unittest.TestCase):
         for virhe in ("undefined", "NaN", "null"):
             self.assertNotIn(virhe, html)
 
+    def test_nhl_ilman_kertoimia_nayttaa_vain_malliarvion(self):
+        vastaus = self.aja("""
+            pelaajaValinnat.sarja = pelaajaData.ennusteet.sarja = "NHL";
+            pelaajaData.kambi = {};
+            ottelu.kokoonpano = false;
+            ottelu.ennakko = true;
+            const html = nhlArviot();
+            const tulos = [html.includes(pelaaja.nimi), html.includes("2,00"),
+                           html.includes("50 %"), laskeVihjeet().length];
+            ottelu.paattynyt = true;
+            tulos.push(nhlArviot());""")
+        self.assertEqual(vastaus, [True, True, True, 0, ""])
+
     def test_nhl_ennakko_vihjekortteihin_mutta_ei_liigassa(self):
         vastaus = self.aja("""
             ottelu.kokoonpano = false;

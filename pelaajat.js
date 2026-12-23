@@ -1160,6 +1160,25 @@ function vihjelistaKortti(luokka, otsikko, selite, vihjeet) {
     </div>`;
 }
 
+function nhlArviot() {
+  const ottelut = (pelaajaData.ennusteet.ottelut || []).filter(vihjeOttelu);
+  const rivit = ["pisteet_1", "maalit_1", "syotot_1", "laukaukset_3"].map(avain => {
+    const ehdokkaat = ottelut.flatMap(o => (o.pelaajat || [])
+      .filter(p => !onPoissaolo(p) && p.tn[avain] > 0 && p.tn[avain] <= 1)
+      .map(p => ({ o, p, tn: p.tn[avain] })));
+    const paras = ehdokkaat.sort((a, b) => b.tn - a.tn)[0];
+    if (!paras) return "";
+    const { o, p, tn } = paras;
+    return `<li class="vihjerivi" data-avain="${suojaa(o.avain)}" data-id="${suojaa(p.id)}" data-tyyppi="${avain}">
+      <div class="vihje-ylarivi"><span class="vihje-nimi">${suojaa(p.nimi)} · ${VETOTYYPIT[avain]}</span>
+      <span class="vihje-value">${tnTekstina(tn)}</span></div>
+      <div class="tiedot">${suojaa(ottelunNimi(o))} · mallin rajakerroin ${rajakerroinTekstina(tn)}</div></li>`;
+  }).join("");
+  return rivit ? `<div class="peli-kortti"><h2>Mallin korkeimmat osuma-arviot</h2>
+    <p class="selite">Yksi pelaaja per vetotyyppi. Arviot perustuvat pelkkään malliin. Ylikerroin edellyttää vertailua tarjottuun hintaan.</p>
+    <ul class="vihjelista">${rivit}</ul></div>` : "";
+}
+
 function naytaVihjeet() {
   const kohde = document.getElementById("pelaaja-vihjeet");
   if (!kohde || !pelaajaData.ennusteet) return;
@@ -1195,8 +1214,9 @@ function naytaVihjeet() {
   const tila = { haetaan: "Haetaan kertoimia…", virhe: "Unibetin haku epäonnistui.", pois: "Automaattihaku on pois käytöstä." };
   const ohjeNhl = onNhl() ? `<div class="peli-kortti">${otsikko}
     <p class="ennakko-varoitus">${NHL_VAROITUS}</p>
+    <p class="selite">Esikatselu · tilastot ${pelaajaData.ennusteet.historia_alkaa ? suojaa(pvmSuomeksi(pelaajaData.ennusteet.historia_alkaa)) + " alkaen" : "rajatusta historiasta"}.</p>
     <p class="selite">${tila[pelaajaData.kambiTila] || ""} Voit syöttää oman kertoimen alla olevaan ennakkotaulukkoon. Vain rajan ylittävät kohteet näkyvät listoilla.</p></div>` : "";
-  kohde.innerHTML = ohjeNhl +
+  kohde.innerHTML = ohjeNhl + (onNhl() && !vihjeet.length ? nhlArviot() : "") +
     vihjelistaKortti("varma", onNhl() ? "NHL · Korkeampi osuma-arvio" : "✅ Varmat value", ohje(`Todennäköiset osumat: mallin todennäköisyys vähintään
       vetotyypin raja (${rajat}) ja value vähintään +${Math.round(VARMA_MIN_VALUE * 100)} %. ${yhteinen}`),
       vihjeet.filter(v => v.luokka === "varma")) +

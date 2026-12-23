@@ -3,9 +3,10 @@
 ## Paikallinen NHL-esikatselu
 
 Asenna projektin requirements.txt-riippuvuudet. Aja projektikansiossa
-`python nhl_esikatselu.py`. Komento hakee NHL-historian, seuraavan 36 tunnin
-ottelut sekä Kambin ja Veikkauksen kertoimet. Ensimmäinen historiapäivitys voi
-tehdä yli tuhat hakua. Seuraa päivämääriä terminaalissa. Avaa tulostettu
+`python nhl_esikatselu.py`. Komento hakee aluksi 28 päivän NHL-historian, seuraavan 96 tunnin
+ottelut sekä Kambin ja Veikkauksen kertoimet. Käytä komentoa
+`python nhl_esikatselu.py --nayta` avataksesi viimeksi lasketut ennusteet heti.
+Seuraa päivämääriä terminaalissa. Avaa tulostettu
 paikallinen osoite. Pysäytä Ctrl+C:llä ja päivitä tiedot ajamalla komento uudelleen.
 
 Pelaajavedot-välilehden NHL-listat käyttävät Liigan vihjerajoja. NHL:n
