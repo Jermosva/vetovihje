@@ -42,7 +42,7 @@ def kohteet():
     return ka.etsi_kohteet("NHL", testiennusteet(), {}, kerroinkuva(), NYT)
 
 
-def vastaus(arvio="varoittaa", perustelu="Uutisen mukaan pelaaja on sivussa.", lahteet=(), **muut):
+def vastaus(arvio="varoittaa", perustelu="Hinta on lähellä markkinan arviota.", lahteet=(), **muut):
     return json.dumps(dict({"arvio": arvio, "perustelu": perustelu, "lahteet": list(lahteet)}, **muut))
 
 
@@ -63,6 +63,33 @@ class KohdeTesti(unittest.TestCase):
     def test_vanhaa_kuvaa_tai_alkanutta_ottelua_ei_kayteta(self):
         self.assertEqual(ka.etsi_kohteet("NHL", testiennusteet(), {}, kerroinkuva(tuntia_sitten=5), NYT), [])
         self.assertEqual(ka.etsi_kohteet("NHL", testiennusteet(), {}, kerroinkuva(), ALKANUT), [])
+
+    def test_tulevaisuuteen_paivattya_kuvaa_ei_kayteta(self):
+        self.assertEqual(ka.etsi_kohteet("NHL", testiennusteet(), {}, kerroinkuva(tuntia_sitten=-1), NYT), [])
+        # Tuleva kuva ei myöskään peitä kelvollista
+        kuvat = {"NHL_1": kerroinkuva()["NHL_1"] + kerroinkuva(tuntia_sitten=-1, kerroin=9.0)["NHL_1"]}
+        self.assertEqual(ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)[0]["kerroin"], 2.1)
+
+    def test_varjon_kertoimen_ika_tarkistetaan(self):
+        def maara(haettu):
+            peli = {"kertoimet": {"1": {"pisteet_1": [2.1, 0.5]}}, "kirjattu": NYT.isoformat()}
+            if haettu:
+                peli["kertoimet_haettu"] = haettu.isoformat()
+            return len(ka.etsi_kohteet("NHL", testiennusteet(), {"NHL_1": peli}, {}, NYT))
+        for tuntia_sitten, odotettu in [(1, 1), (3, 1), (3.1, 0), (-0.1, 0)]:
+            self.assertEqual(maara(NYT - timedelta(hours=tuntia_sitten)), odotettu, tuntia_sitten)
+        self.assertEqual(maara(None), 0)                 # hakuaikaa ei tiedetä
+
+    def test_sivun_kuvasta_luetaan_hakuaika(self):
+        # Kuva tallennettiin äsken, mutta kertoimet haettiin yli kolme tuntia sitten
+        kuvat = kerroinkuva()
+        kuvat["NHL_1"][0]["haettu"] = (NYT - timedelta(hours=4)).isoformat()
+        self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)], ["Unibet"])
+        kuvat["NHL_1"][0]["kambi_haettu"] = kuvat["NHL_1"][0]["haettu"]
+        self.assertEqual(ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT), [])
+
+    def test_kertoimen_hakuaika_tallentuu(self):
+        self.assertEqual(kohteet()[0]["kerroin_haettu"], "2026-12-23T11:00:00+00:00")
 
 
 class UutisTesti(unittest.TestCase):
@@ -119,10 +146,38 @@ class TekoalyTesti(unittest.TestCase):
                        vastaus(lahteet=["https://keksitty.test"])):
             self.assertIsNone(ka.lue_vastaus(teksti, aineisto), teksti)
 
+    def test_uutisvaite_vaatii_lahteen(self):
+        uutiset = ka.kohteen_uutiset(kohteet()[0], ka.lue_syote(RSS, LAHDE, NYT), NYT)
+        aineisto = ka.tee_aineisto(kohteet()[0], uutiset)
+        poissa, paluu, vastustaja = ["https://esimerkki.test/" + n for n in "123"]
+        for perustelu, lahteet, kelpaa in [
+                ("Pelaaja on loukkaantunut.", [], False),
+                ("Pelaaja ei ole loukkaantunut.", [], False),
+                ("Pelaaja kärsii alavartalovammasta.", [], False),
+                ("Pelaaja kärsii alavartalovammasta.", [poissa], True),
+                ("Pelaaja on sivussa.", [poissa], True),
+                ("Pelaaja on sivussa.", [paluu], False),               # lähde kertoo eri asiasta
+                ("Pelaaja on sivussa mutta palaa pian.", [poissa], False),
+                ("Pelaaja on sivussa mutta palaa pian.", [poissa, paluu], True),
+                ("Pelaaja nousee ykkösketjuun.", [poissa, paluu], False),
+                ("Ykkösmaalivahti lepää.", [], False),
+                ("Uutisen mukaan tilanne on epäselvä.", [], False),
+                ("Pelaaja vaihtui kaupassa.", [vastustaja], False),    # uutinen koskee vastustajaa
+                ("Vastustaja teki kaupan.", [vastustaja], True),
+                ("Malli ja markkina ovat lähellä toisiaan.", [], True)]:
+            tulos = ka.lue_vastaus(vastaus(perustelu=perustelu, lahteet=lahteet), aineisto)
+            self.assertEqual(tulos is not None, kelpaa, (perustelu, lahteet))
+
+    def test_poissaololista_kelpaa_loukkaantumisen_lahteeksi(self):
+        kohde = dict(kohteet()[0], poissaolo={"tila": "Out"})
+        teksti = vastaus(perustelu="Pelaaja on poissaololistalla.")
+        self.assertIsNotNone(ka.lue_vastaus(teksti, ka.tee_aineisto(kohde, None)))
+        self.assertIsNone(ka.lue_vastaus(teksti, ka.tee_aineisto(kohteet()[0], None)))
+
     def test_usea_tekoaly_ja_virheen_eristys(self):
         kaatuva = mock.Mock(side_effect=RuntimeError("salainen avain"))
         arviot, tehty = self.arvioi({
-            "a": lambda kehote: vastaus(lahteet=["https://esimerkki.test/1"]),
+            "a": lambda kehote: vastaus(perustelu="Pelaaja on sivussa.", lahteet=["https://esimerkki.test/1"]),
             "b": lambda kehote: vastaus("tukee", "Hinta on hyvä."), "c": kaatuva})
         self.assertEqual({n: a["arvio"] for n, a in arviot.items()}, {"a": "varoittaa", "b": "tukee"})
         self.assertEqual(tehty, 3)

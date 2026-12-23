@@ -11,6 +11,9 @@ from pelaajamalli import pelaajan_kertoimet, vertailunimi
 # "ei poissaoloja". Vain tosiasiat (tila, syy, aika) tallennetaan, ei uutistekstejä.
 
 # ===== ASETUKSET =====
+# POIS PÄÄLTÄ: lista sisältää nimettyjen pelaajien terveystietoja, ja rajapinnan käyttöehdot ovat
+# tarkistamatta. Käyttöönotto on erillinen päätös (ks. docs/kayttoonotto.md).
+POISSAOLOT_KAYTOSSA = False
 POISSAOLOT_OSOITE = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries"
 LAHDE = {"nimi": "ESPN", "osoite": "https://www.espn.com/nhl/injuries",
          "luotettavuus": "toimituksen ylläpitämä lista, ei joukkueen oma tiedote"}
@@ -44,7 +47,7 @@ def lisaa_poissaolot(ennusteet, data, samat, nyt):
     # Lisää ennusteisiin lähteen, otteluihin joukkueiden poissaolot [koti, vieras] ja pelaajalle
     # oman merkinnän. samat = joukkuenimien vertailu. Palauttaa False, jos tietoja ei saatu.
     # Joukkueen poissaolot: [] = tarkistettu, ei merkintöjä. None = joukkuetta ei tarkistettu.
-    joukkueet = lue_poissaolot(data)
+    joukkueet = lue_poissaolot(data) if POISSAOLOT_KAYTOSSA else None
     if joukkueet is None:
         return False
     ennusteet["poissaololahde"] = dict(LAHDE, tarkistettu=nyt.isoformat(timespec="seconds"))

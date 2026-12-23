@@ -6,12 +6,12 @@ from datetime import date, datetime, timedelta, timezone
 from itertools import groupby
 from urllib.parse import quote, urlencode
 
+import pelaajauutiset
 from hae_maalivahdit import TAUKO, lue
-from pelaajamalli import (KAMBI_OSOITE, hae_json, hae_kambi_kertoimet, kausi_vuosi, ottelukerroin, paino,
-                          sido_markkinaan, vahintaan, vertailunimi)
+from pelaajamalli import (KAMBI_OSOITE, hae_json, hae_kambi_kertoimet, kausi_vuosi, kertoimet_varjoon,
+                          ottelukerroin, paino, sido_markkinaan, vahintaan, vertailunimi)
 from pelaajatulokset import (NHL_ETULIITE, PERUS_SARAKKEET, nhl_verkosta, tallenna_peleittain,
                              tulosta_vertailu)
-from pelaajauutiset import POISSAOLOT_OSOITE, lisaa_poissaolot, lue_poissaolot
 from poisson_malli import NHL_NIMET, SARJA_ASETUKSET
 
 # NHL-pelaajamalli: todennäköisyys, että pelaaja tekee vähintään k maalia, syöttöä, pistettä tai
@@ -32,6 +32,11 @@ from poisson_malli import NHL_NIMET, SARJA_ASETUKSET
 # (pelaajauutiset.py) lisätään ennusteisiin varoituksena, mutta se ei muuta lukuja.
 
 # ===== ASETUKSET =====
+# Tavallinen ajo on POIS PÄÄLTÄ, kunnes rajapinnat on tarkistettu (--tarkista) ja käytöstä on päätetty,
+# ks. docs/kayttoonotto.md. Poissaololistalla on oma valintansa (pelaajauutiset.py).
+NHL_KAYTOSSA = False         # NHL:n tilastot, otteluohjelma ja ennusteet
+KERTOIMET_KAYTOSSA = False   # NHL-kertoimet Kambista ja Veikkaukselta
+
 TILASTOT = "https://api.nhle.com/stats/rest/en/"
 OTTELUT = "https://api-web.nhle.com/v1/"
 PELAAJADATA = "nhl_pelaajat.json"
@@ -431,8 +436,9 @@ def tee_ennusteet(data, pmalli, nyt):
 
 
 # ===== VARJOKIRJANPITO =====
-def paivita_varjo(varjo, ennusteet, kambi, nyt):
+def paivita_varjo(varjo, ennusteet, kambi, nyt, haettu=None):
     # Ennusteet, kertoimet ja mallin versio talteen ennen peliä. Pelin alettua rivi on lukittu.
+    # haettu = milloin kambi-kertoimet haettiin (oletus nyt)
     # Ennusteen ja tuloksen alku on samassa muodossa kuin pelaajavarjo.json:ssa (sivu lukee molempia).
     for ottelu in ennusteet["ottelut"]:
         if nyt >= datetime.fromisoformat(ottelu["alkaa"].replace("Z", "+00:00")):
@@ -440,7 +446,7 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt):
         vanha = varjo.get(ottelu["avain"]) or {}
         if vanha.get("tulokset") is not None:
             continue
-        kertoimet = kambi.get(ottelu["avain"]) or vanha.get("kertoimet") or {}
+        kertoimet, kertoimet_haettu = kertoimet_varjoon(kambi.get(ottelu["avain"]), vanha, haettu or nyt)
         # [koti, vieras]: None = joukkuetta ei ole tarkistettu kertaakaan ennen peliä (eri asia kuin
         # "ei poissaoloja"). Jos joukkue puuttuu uudesta listasta, aiemmin tarkistettu tieto jää voimaan.
         poissaolot = list(vanha.get("poissaolot") or [None, None])
@@ -458,7 +464,7 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt):
             "sarakkeet": VARJO_SARAKKEET,
             "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
-            "kertoimet": kertoimet,
+            "kertoimet": kertoimet, "kertoimet_haettu": kertoimet_haettu,
             "markkina_tn": {
                 str(p["id"]): {t: round(sido_markkinaan(p["tn"][t], k[1], MARKKINA_PAINO), 4)
                                for t, k in kertoimet[str(p["id"])].items()
@@ -652,12 +658,17 @@ def tarkista_rajapinnat(nyt):
 
     kambi = hae(KAMBI_OSOITE + "listView/" + KAMBI_POLKU + "/matches.json?lang=en_GB&market=FI")
     tarkista("Kambi", kambi, ["events.0.event." + k for k in ("id", "homeName", "awayName", "start")])
-    tarkista("ESPN poissaolot", {"joukkueet": lue_poissaolot(hae(POISSAOLOT_OSOITE))}, ["joukkueet"])
+    if pelaajauutiset.POISSAOLOT_KAYTOSSA:
+        poissaolot = pelaajauutiset.lue_poissaolot(hae(pelaajauutiset.POISSAOLOT_OSOITE))
+        tarkista("ESPN poissaolot", {"joukkueet": poissaolot}, ["joukkueet"])
     return puutteet
 
 
 # ===== PÄÄOHJELMA =====
 def aja():
+    if not NHL_KAYTOSSA:
+        print("NHL-pelaajamalli ei ole käytössä (NHL_KAYTOSSA, ks. docs/kayttoonotto.md)")
+        return 0
     nyt = datetime.now(timezone.utc)
     data, onnistui = paivita_data(nyt)
     print("NHL-pelaajadataa:", len(data["pelit"]), "peliä")
@@ -677,25 +688,31 @@ def aja():
         print("Haku epäonnistui: edelliset ennusteet jäävät voimaan")
         return 1
     # Poissaololistan virhe ei saa kaataa ennusteita: silloin sivu kertoo, ettei listaa ole tarkistettu
-    try:
-        saatiin = lisaa_poissaolot(ennusteet, hae(POISSAOLOT_OSOITE), nhl_sama_joukkue, nyt)
-        print("NHL-poissaolot:", "lisätty" if saatiin else "ei saatu")
-    except Exception as virhe:
-        print("VIRHE: NHL-poissaolot:", repr(virhe))
+    if pelaajauutiset.POISSAOLOT_KAYTOSSA:
+        try:
+            saatiin = pelaajauutiset.lisaa_poissaolot(ennusteet, hae(pelaajauutiset.POISSAOLOT_OSOITE),
+                                                      nhl_sama_joukkue, nyt)
+            print("NHL-poissaolot:", "lisätty" if saatiin else "ei saatu")
+        except Exception as virhe:
+            print("VIRHE: NHL-poissaolot:", repr(virhe))
     with open(ENNUSTEET, "w", encoding="utf-8") as tiedosto:
         json.dump(ennusteet, tiedosto, ensure_ascii=False, separators=(",", ":"))
 
     # Kertoimien virhe ei saa kaataa ennusteita eikä varjokirjanpitoa
     kambi = {}
-    try:
-        kambi = hae_kambi_kertoimet(ennusteet["ottelut"], KAMBI_POLKU, nhl_sama_joukkue)
-    except Exception as virhe:
-        print("VIRHE: Kambin NHL-kertoimet:", repr(virhe))
-    print("Unibetin kertoimet", sum(len(k) for k in kambi.values()), "NHL-pelaajalle")
+    haettu = datetime.now(timezone.utc)      # ennen hakua: kertoimet ovat vähintään näin tuoreita
+    if KERTOIMET_KAYTOSSA:
+        try:
+            kambi = hae_kambi_kertoimet(ennusteet["ottelut"], KAMBI_POLKU, nhl_sama_joukkue)
+        except Exception as virhe:
+            print("VIRHE: Kambin NHL-kertoimet:", repr(virhe))
+        print("Unibetin kertoimet", sum(len(k) for k in kambi.values()), "NHL-pelaajalle")
     # Haut kestävät: kellonaika luetaan uudelleen, ettei juuri alkanut peli muutu
-    paivita_varjo(varjo, ennusteet, kambi, datetime.now(timezone.utc))
+    paivita_varjo(varjo, ennusteet, kambi, datetime.now(timezone.utc), haettu)
     if varjo:
         tallenna_peleittain(VARJO, varjo)
+    if not KERTOIMET_KAYTOSSA:
+        return 0
     try:
         import pelaajakertoimet
         veikkaus = pelaajakertoimet.hae_veikkaus_kertoimet(ennusteet["ottelut"], VEIKKAUS_NHL, nhl_sama_joukkue)

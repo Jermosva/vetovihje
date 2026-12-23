@@ -1,6 +1,7 @@
 import copy
 import unittest
 from datetime import datetime, timezone
+from unittest import mock
 
 import nhl_pelaajamalli as nhl
 import pelaajauutiset
@@ -30,6 +31,17 @@ def testiennusteet():
 
 
 class PoissaoloTesti(unittest.TestCase):
+    def setUp(self):
+        kaytossa = mock.patch.object(pelaajauutiset, "POISSAOLOT_KAYTOSSA", True)
+        kaytossa.start()
+        self.addCleanup(kaytossa.stop)
+
+    def test_terveystietoja_ei_kasitella_ilman_kayttoonottoa(self):
+        with mock.patch.object(pelaajauutiset, "POISSAOLOT_KAYTOSSA", False):
+            ennusteet, saatiin = self.lisaa(vastaus(merkinta("Matti Meikäläinen")))
+        self.assertFalse(saatiin)
+        self.assertEqual(ennusteet, testiennusteet())
+
     def lisaa(self, data):
         ennusteet = testiennusteet()
         return ennusteet, pelaajauutiset.lisaa_poissaolot(ennusteet, data, nhl.nhl_sama_joukkue, NYT)

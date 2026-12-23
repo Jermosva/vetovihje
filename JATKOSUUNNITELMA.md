@@ -34,6 +34,21 @@ Testejä ei ajettu kierroksella 2: käytössä oli vain tiedostotyökalut.
   vaikutuksen seuranta. Oletuksena pois päältä. Uutislähteitä ja valmista tekoäly-yhteyttä ei ole.
 - `python nhl_pelaajamalli.py --tarkista`: rajapintojen kenttien tarkistus ennen käyttöönottoa.
 
+## Kierros 3
+
+Testejä ei ajettu kierroksella 3: käytössä oli vain tiedostotyökalut.
+
+- Varjoon tallennetaan kertoimien alkuperäinen hakuaika (`kertoimet_haettu`), sivun kuviin `haettu` ja `kambi_haettu`.
+  `kohdeanalyysi.py` hyväksyy vain ennen tarkistusta haetut, enintään 3 h vanhat kertoimet.
+- Vihjeiden seuranta ei laske mitään nykyisellä markkinapainolla. Pelit ilman tallennettua yhdistettyä arviota (varjon
+  versio 2) ovat omana rivinään "Vanhat (vain malli)". Vihjerajojen muutos muuttaa yhä, mitkä vedot lasketaan vihjeiksi.
+- Kambin tulkinta: vain tunnetut kyllä/ei- ja yli/alle-tyypit, ei palautusrajoja (myös EpicBet ja Coolbet). Poikkeus:
+  yksipuolinen maalintekijälista, jonka oikeaa vaihtoehtotyyppiä ei ole nähty. Tarkista se ja poista poikkeus, jos
+  tyyppi on `OT_YES`. Coolbetin korjaus tulee voimaan, kun kirjanmerkki asennetaan uudelleen.
+- NHL, NHL-kertoimet ja poissaololista ovat oletuksena pois päältä (`docs/kayttoonotto.md`).
+- Tekoälyn uutisväite vaatii lähteen, jonka otsikossa on sama aihe.
+- ROI:n virhemarginaali huomioi saman ottelun vetojen riippuvuuden (vähintään 10 ottelua).
+
 ## Käyttöönotto
 
 Käsin tehtävät vaiheet ja työnkulkujen lisäykset: `docs/kayttoonotto.md`. `.github`-kansiota ei muutettu, joten

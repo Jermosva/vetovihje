@@ -234,11 +234,51 @@ class EnnusteTesti(unittest.TestCase):
             if "/roster/" in osoite:
                 return {"forwards": [{"id": 1}], "defensemen": [{"id": 2}]}
             return self.vastaus(osoite)
-        with mock.patch.object(nhl, "hae", side_effect=hae), \
-                mock.patch.object(nhl, "nhl_verkosta", return_value={1: (0, 0, 1)}) as poytakirja:
-            puutteet = nhl.tarkista_rajapinnat(self.NYT)
-        self.assertEqual(puutteet, ["NHL pelaajarivit", "ESPN poissaolot"])
-        poytakirja.assert_called_once_with("NHL_1")
+        for kaytossa, odotettu in [(False, ["NHL pelaajarivit"]), (True, ["NHL pelaajarivit", "ESPN poissaolot"])]:
+            with mock.patch.object(nhl, "hae", side_effect=hae) as haku, \
+                    mock.patch.object(nhl.pelaajauutiset, "POISSAOLOT_KAYTOSSA", kaytossa), \
+                    mock.patch.object(nhl, "nhl_verkosta", return_value={1: (0, 0, 1)}) as poytakirja:
+                self.assertEqual(nhl.tarkista_rajapinnat(self.NYT), odotettu)
+            self.assertEqual(any("espn" in kutsu[0][0] for kutsu in haku.call_args_list), kaytossa)
+            poytakirja.assert_called_once_with("NHL_1")
+
+    def test_integraatiot_ovat_oletuksena_pois_paalta(self):
+        self.assertEqual((nhl.NHL_KAYTOSSA, nhl.KERTOIMET_KAYTOSSA, nhl.pelaajauutiset.POISSAOLOT_KAYTOSSA),
+                         (False, False, False))
+        with mock.patch.object(pelaajamalli.requests, "get") as haku, mock.patch.object(nhl, "lue") as luku:
+            self.assertEqual(nhl.aja(), 0)
+        haku.assert_not_called()
+        luku.assert_not_called()
+
+    def test_ennusteet_ilman_kertoimia_ja_poissaoloja(self):
+        # Vain NHL:n tilastot päällä: kertoimia tai terveystietoja ei haeta eikä tallenneta
+        ennusteet = self.ennusteet()
+        with tempfile.TemporaryDirectory() as kansio:
+            polku = os.path.join(kansio, "ennusteet.json")
+            with mock.patch.object(nhl, "NHL_KAYTOSSA", True), mock.patch.object(nhl, "ENNUSTEET", polku), \
+                    mock.patch.object(nhl, "VARJO", os.path.join(kansio, "varjo.json")), \
+                    mock.patch.object(nhl, "lue", side_effect=lambda nimi, oletus: {"NHL": {}} if nimi == nhl.POISSON
+                                      else oletus), \
+                    mock.patch.object(nhl, "paivita_data", return_value=({"nimet": {}, "pelit": {}}, True)), \
+                    mock.patch.object(nhl, "tee_ennusteet", return_value=ennusteet), \
+                    mock.patch.object(pelaajamalli.requests, "get") as haku:
+                self.assertEqual(nhl.aja(), 0)
+            haku.assert_not_called()
+            with open(polku, encoding="utf-8") as tiedosto:
+                tallennettu = json.load(tiedosto)
+        self.assertEqual(len(tallennettu["ottelut"]), 1)
+        self.assertNotIn("poissaololahde", tallennettu)
+
+    def test_varjo_sailyttaa_kertoimen_alkuperaisen_hakuajan(self):
+        varjo = {}
+        kambi = {"NHL_2026020500": {"1": {"pisteet_1": [1.9, 0.5]}}}
+        nhl.paivita_varjo(varjo, self.ennusteet(), kambi, self.NYT, self.NYT - timedelta(minutes=2))
+        # Seuraavan ajon haku epäonnistuu: kertoimet säilyvät, mutta ne eivät muutu tuoreiksi
+        nhl.paivita_varjo(varjo, self.ennusteet(), {}, self.NYT + timedelta(hours=5))
+        peli = varjo["NHL_2026020500"]
+        self.assertTrue(peli["kertoimet"])
+        self.assertEqual(peli["kertoimet_haettu"], "2026-12-23T11:58:00+00:00")
+        self.assertEqual(peli["kirjattu"], "2026-12-23T17:00:00+00:00")
 
     def test_varjo_ratkaistaan_datasta(self):
         varjo = {"NHL_1": {"tulokset": None}, "NHL_99": {"tulokset": None}}
@@ -325,11 +365,26 @@ class LiigaKorjauksetTesti(unittest.TestCase):
         for linja, raja in [(None, 1), (500, 1), (1000, 1), (1500, 2), (2000, 2), (2500, 3)]:
             self.assertEqual(pelaajamalli.kambi_raja({"line": linja}), raja)
 
-    def paivita(self, varjo, nyt):
+    def test_palautusraja_ohitetaan(self):
+        for linja, nimi, raja in [(1000, "Total Points", None), (None, "Total Points", None), (1250, "Total Points", None),
+                                  (1500, "Total Points", 2), (2000, "Player to score at least 2 points", 2),
+                                  (1000, "Player to score at least 2 points", None)]:
+            self.assertEqual(pelaajamalli.kambi_raja({"line": linja, "type": "OT_OVER"}, nimi), raja, (linja, nimi))
+
+    def test_liigan_varjo_sailyttaa_kertoimen_hakuajan(self):
+        nyt = datetime(2026, 12, 23, 15, tzinfo=timezone.utc)
+        varjo = self.paivita({}, nyt)
+        self.assertEqual(varjo["a"]["kertoimet_haettu"], "2026-12-23T15:00:00+00:00")
+        self.paivita(varjo, nyt + timedelta(hours=1), {})
+        self.assertTrue(varjo["a"]["kertoimet"])
+        self.assertEqual(varjo["a"]["kertoimet_haettu"], "2026-12-23T15:00:00+00:00")
+
+    def paivita(self, varjo, nyt, kambi=None):
         tn = pelaajamalli.todennakoisyydet(0.2, 0.4)
         ennusteet = {"ottelut": [{"avain": "a", "alkaa": "2026-12-23T16:30:00Z", "koti": "Ilves", "vieras": "TPS",
                                   "kokoonpano": True, "pelaajat": [{"id": 1, "tn": tn}]}]}
-        kambi = {"a": {"1": {"pisteet_1": [1.9, 0.5]}}}
+        if kambi is None:
+            kambi = {"a": {"1": {"pisteet_1": [1.9, 0.5]}}}
         with mock.patch.object(pelaajamalli, "lue_varjo", return_value=varjo), \
                 mock.patch.object(pelaajamalli, "tallenna_varjo"):
             pelaajamalli.paivita_varjo(ennusteet, kambi, nyt)

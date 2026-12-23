@@ -84,6 +84,10 @@ KAMBI_JOUKKUEET = {"K-Espoo": "Espoo"}     # liiga.fi:n nimi -> Kambin nimen osa
 # Tallennettavat vetotyypit (vertailuun muiden yhtiöiden kanssa myös 2+ maalia ja 2+ syöttöä)
 KAMBI_TYYPIT = ["maalit_1", "maalit_2", "maalit_3", "syotot_1", "syotot_2",
                 "pisteet_1", "pisteet_2", "pisteet_3"]
+KAMBI_KYLLA = ("OT_YES", "OT_OVER")
+KAMBI_EI = ("OT_NO", "OT_UNDER")
+# Muut kuin "vähintään k koko ottelussa" -markkinat (sama lista sivulla)
+KAMBI_OHITA = re.compile(r"\b(1st|first|last|next|period|hat.?trick|both)\b")
 # Varjokirjanpidon ennusterivin sarakkeet id:n jälkeen. Neljä ensimmäistä ovat samat kuin vanhoilla
 # riveillä (sivu lukee ne paikan mukaan), uudet lisätään loppuun.
 VARJO_SARAKKEET = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2", "maalit_2", "syotot_2", "pisteet_3"]
@@ -666,8 +670,10 @@ def sama_joukkue(liiga_nimi, kambi_nimi):
 def kambi_vetotyyppi(markkina, raja):
     # "Player to score at least 2 points - Including Overtime" + 2 -> "pisteet_2"
     nimi = markkina.lower()
-    if "including overtime" not in nimi or "1st" in nimi or "last" in nimi:
+    if raja is None or "including overtime" not in nimi or KAMBI_OHITA.search(nimi):
         return None
+    if "assist" in nimi and "point" in nimi:
+        return None                          # ei yksiselitteinen
     if "assist" in nimi:
         tyyppi = "syotot"
     elif "point" in nimi:
@@ -680,37 +686,60 @@ def kambi_vetotyyppi(markkina, raja):
     return avain if avain in KAMBI_TYYPIT else None
 
 
-def kambi_raja(vaihtoehto):
+def kambi_raja(vaihtoehto, markkina=""):
     # Kambin raja on tuhannesosina: 2000 = "vähintään 2". Yli/alle-vedon puolikas raja
-    # pyöristetään ylös: yli 0,5 = 1+, yli 2,5 = 3+ (round(2.5) olisi 2)
-    linja = vaihtoehto.get("line") or 1000
+    # pyöristetään ylös: yli 0,5 = 1+, yli 2,5 = 3+ (round(2.5) olisi 2).
+    # None = raja ei vastaa mallin vetoa. Yli/alle kokonaisluvulla palauttaa panoksen tasan rajalla,
+    # eikä palautusta lasketa EV:ssä. Poikkeus: "at least 2" kertoo, että 2 riittää osumaan.
+    linja = vaihtoehto.get("line")
+    yli_alle = vaihtoehto.get("type") in ("OT_OVER", "OT_UNDER")
+    vahintaan_n = re.search(r"at least (\d+)", markkina.lower())
+    n = int(vahintaan_n.group(1)) if vahintaan_n else None
+    if not linja:
+        return None if yli_alle and n is None else n or 1
     if linja % 1000 == 500:
-        return linja // 1000 + 1
-    return round(linja / 1000)
+        raja = linja // 1000 + 1
+    elif linja % 1000 == 0 and (not yli_alle or n is not None):
+        raja = linja // 1000
+    else:
+        return None
+    return raja if n in (None, raja) else None
 
 
 def lue_pelaajakertoimet(tarjoukset):
     # -> {pelaajan vertailunimi: {vetotyyppi: [kerroin, markkina]}}
     # markkina = yhtiön oma todennäköisyys ilman marginaalia (None, jos "Ei" puuttuu)
-    kylla = {}
-    ei = {}
+    tulos = {}
     for tarjous in tarjoukset or []:
-        for vaihtoehto in tarjous.get("outcomes", []):
-            if not vaihtoehto.get("participant") or vaihtoehto.get("status") != "OPEN" \
-                    or not vaihtoehto.get("odds"):
+        kylla = {}
+        ei = {}
+        tuntemattomat = {}
+        maarat = Counter()
+        markkinan_nimi = (tarjous.get("criterion") or {}).get("englishLabel") or ""
+        for vaihtoehto in tarjous.get("outcomes") or []:
+            if not vaihtoehto.get("participant"):
                 continue
-            avain = kambi_vetotyyppi(tarjous["criterion"].get("englishLabel", ""), kambi_raja(vaihtoehto))
+            avain = kambi_vetotyyppi(markkinan_nimi, kambi_raja(vaihtoehto, markkinan_nimi))
             if avain is None:
                 continue
+            tunniste = (vertailunimi(vaihtoehto["participant"]), avain)
+            maarat[tunniste] += 1
+            if vaihtoehto.get("status") != "OPEN" or not vaihtoehto.get("odds"):
+                continue
             # "Alle" on sama kuin "Ei": sen kerrointa ei saa tulkita osumakertoimeksi
-            kohde = ei if vaihtoehto.get("type") in ("OT_NO", "OT_UNDER") else kylla
-            kohde[(vertailunimi(vaihtoehto["participant"]), avain)] = vaihtoehto["odds"] / 1000
-    tulos = {}
-    for (nimi, avain), kerroin in kylla.items():
-        markkina = None
-        if (nimi, avain) in ei:
-            markkina = round((1 / kerroin) / (1 / kerroin + 1 / ei[(nimi, avain)]), 4)
-        tulos.setdefault(nimi, {})[avain] = [kerroin, markkina]
+            tyyppi = vaihtoehto.get("type")
+            kohde = kylla if tyyppi in KAMBI_KYLLA else ei if tyyppi in KAMBI_EI else tuntemattomat
+            kohde[tunniste] = vaihtoehto["odds"] / 1000
+        # Maalintekijälista on yksipuolinen ("To score", pelaaja kerran), eikä sen vaihtoehtotyyppiä ole
+        # vahvistettu. Vain siinä muu tyyppi on yksiselitteisesti osuma, muualla se ohitetaan.
+        for tunniste, kerroin in tuntemattomat.items():
+            if tunniste[1].startswith("maalit") and maarat[tunniste] == 1:
+                kylla[tunniste] = kerroin
+        for (nimi, avain), kerroin in kylla.items():
+            markkina = None
+            if (nimi, avain) in ei:
+                markkina = round((1 / kerroin) / (1 / kerroin + 1 / ei[(nimi, avain)]), 4)
+            tulos.setdefault(nimi, {})[avain] = [kerroin, markkina]
     return tulos
 
 
@@ -786,11 +815,20 @@ def tallenna_varjo(varjo):
         tiedosto.write("{\n" + ",\n".join(rivit) + "\n}\n")
 
 
-def paivita_varjo(ennusteet, kambi, nyt=None):
+def kertoimet_varjoon(uudet, vanha, haettu):
+    # -> (kertoimet, milloin ne haettiin). Jos haku epäonnistui, aiemman ajon kertoimet ja niiden
+    # alkuperäinen hakuaika jäävät voimaan. None = hakuaikaa ei tiedetä (vanha rivi).
+    if uudet:
+        return uudet, haettu.isoformat(timespec="seconds")
+    return vanha.get("kertoimet") or {}, vanha.get("kertoimet_haettu")
+
+
+def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
     # Varjokirjanpito: kaikkien kokoonpanon pelaajien ennusteet ennen peliä ja
     # Unibetin kertoimet. tarkista_tulokset.py täyttää tulokset pelin jälkeen.
     # Pelin alettua mitään ei enää kirjata eikä muuteta: jälkikäteen tehty rivi ei ole ennuste,
     # vaikka se laskettaisiin vanhasta datasta. Myöhästynyt ajo jättää pelin pois varjosta.
+    # haettu = milloin kambi-kertoimet haettiin (oletus nyt)
     nyt = nyt or datetime.now().astimezone()
     varjo = lue_varjo()
     lisatty = 0
@@ -805,7 +843,7 @@ def paivita_varjo(ennusteet, kambi, nyt=None):
             if not vanha:
                 print("VAROITUS: peli alkoi ennen ajoa, ei varjokirjanpitoon:", ottelu["avain"])
             continue
-        kertoimet_nyt = kambi.get(ottelu["avain"]) or vanha.get("kertoimet") or {}
+        kertoimet_nyt, kertoimet_haettu = kertoimet_varjoon(kambi.get(ottelu["avain"]), vanha, haettu or nyt)
         varjo[ottelu["avain"]] = {
             "pvm": ottelu["alkaa"][:10], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
             "versio": VERSIO, "kirjattu": nyt.isoformat(timespec="seconds"),
@@ -815,7 +853,7 @@ def paivita_varjo(ennusteet, kambi, nyt=None):
             "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
             # Jos Kambin haku epäonnistuu, aiemman ajon kertoimet jäävät voimaan
-            "kertoimet": kertoimet_nyt,
+            "kertoimet": kertoimet_nyt, "kertoimet_haettu": kertoimet_haettu,
             # Markkinaan sidottu todennäköisyys niille vedoille, joille Kambilla on reilu tn
             "markkina_tn": {
                 str(p["id"]): {t: round(sido_markkinaan(p["tn"][t], k[1]), 4)
@@ -1120,13 +1158,14 @@ if __name__ == "__main__":
         # Tiivis muoto: tiedosto ladataan puhelimeen joka kerta
         json.dump(ennusteet, tiedosto, ensure_ascii=False, separators=(",", ":"))
     # Kertoimien haku ei saa kaataa ennusteita: virheessä varjoon jää ilman kertoimia
+    haettu = datetime.now().astimezone()     # ennen hakua: kertoimet ovat vähintään näin tuoreita
     try:
         kambi = hae_kambi_kertoimet(ennusteet["ottelut"])
     except (requests.RequestException, KeyError, TypeError, ValueError) as virhe:
         print("VIRHE: Kambin kertoimet:", virhe)
         kambi = {}
     print("Unibetin kertoimet", sum(len(k) for k in kambi.values()), "pelaajalle")
-    paivita_varjo(ennusteet, kambi)
+    paivita_varjo(ennusteet, kambi, haettu=haettu)
     tulosta_ennakko(ennusteet, kambi)
 
     # Veikkauksen kertoimet ja kerroinkuva (Veikkaus + samalla hetkellä haettu Kambi), myös

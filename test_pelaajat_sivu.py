@@ -7,6 +7,7 @@ import unittest
 from datetime import datetime, timezone
 
 import pelaajakertoimet
+import pelaajamalli
 
 # Sivun laskennan (pelaajat.js) testit ajetaan Nodella. Ilman Nodea ne ohitetaan. Ei verkkoa.
 
@@ -129,13 +130,75 @@ class SivuTesti(unittest.TestCase):
 
     def test_seuranta_kayttaa_ennen_pelia_tallennettua_todennakoisyytta(self):
         # Painon muutos (tässä 0 = pelkkä malli) ei saa muuttaa vanhojen vihjeiden joukkoa
-        tallennettu, vanha_rivi = self.aja("""
-            pelaajaData.ennusteet.malli.markkina_paino = 0;
+        # eikä tallentamatonta arviota saa laskea nykyisellä painolla: vanha rivi menee omaan ryhmäänsä
+        tulokset = self.aja("""
             const peli = { tulokset: [[1, 1, 0]], ennusteet: [[1, 0.1, 0.1, 0.9, 0.1]],
                            kertoimet: { 1: { pisteet_1: [2.0, 0.5] } }, markkina_tn: { 1: { pisteet_1: 0.5 } } };
-            const maara = p => (laskeSeuranta({ a: p })["Kaikki vihjeet"] || { n: 0 }).n;
-            const tulos = [maara(peli), maara(Object.assign({}, peli, { markkina_tn: undefined }))];""")
-        self.assertEqual((tallennettu, vanha_rivi), (0, 1))
+            const maarat = p => {
+              const r = laskeSeuranta({ a: p });
+              return ["Kaikki vihjeet", VANHAT_VIHJEET].map(nimi => (r[nimi] || { n: 0 }).n);
+            };
+            const vanha = Object.assign({}, peli, { markkina_tn: undefined });
+            const eiMarkkinaa = Object.assign({}, peli, { kertoimet: { 1: { pisteet_1: [2.0, null] } }, markkina_tn: {} });
+            const tulos = [0, 0.5, 1].map(paino => {
+              pelaajaData.ennusteet.malli.markkina_paino = paino;
+              return [maarat(peli), maarat(vanha), maarat(eiMarkkinaa)];
+            });""")
+        for tulos in tulokset:
+            self.assertEqual(tulos, [[0, 0], [0, 1], [1, 0]])
+
+    def test_kambin_tulkinta_on_sama_kuin_pythonissa(self):
+        def tarjous(nimi, *vaihtoehdot):
+            return {"criterion": {"englishLabel": nimi + " - Including Overtime"}, "outcomes": [
+                {"participant": pelaaja, "type": tyyppi, "line": linja, "odds": kerroin, "status": tila}
+                for pelaaja, tyyppi, linja, kerroin, tila in vaihtoehdot]}
+        auki = "OPEN"
+        tarjoukset = [
+            tarjous("Player to score at least 2 points", ("A", "OT_YES", 2000, 3500, auki), ("A", "OT_NO", 2000, 1280, auki)),
+            tarjous("Total Points", ("B", "OT_OVER", 500, 1900, auki), ("B", "OT_UNDER", 500, 1800, auki)),
+            tarjous("Total Points", ("C", "OT_OVER", 1000, 1900, auki), ("C", "OT_UNDER", 1000, 1800, auki)),  # palautus
+            tarjous("Total Points", ("D", "OT_MUU", 500, 1900, auki)),                    # tuntematon tyyppi
+            tarjous("To Score", ("E", "OT_MUU", None, 3000, auki), ("F", "OT_YES", None, 4000, auki)),
+            tarjous("To Score", ("G", "OT_MUU", None, 3000, auki), ("G", "OT_NO", None, 1300, "SUSPENDED")),
+            tarjous("To Score First Goal", ("H", "OT_YES", None, 9000, auki)),
+            tarjous("Total Points and Assists", ("I", "OT_YES", 1000, 2000, auki)),
+            tarjous("Player to score at least 2 points", ("J", "OT_YES", 1000, 2000, auki)),    # ristiriita
+            tarjous("Total Assists", ("K", "OT_NO", 1000, 1500, auki)),
+            {"outcomes": [{"participant": "L", "type": "OT_YES", "odds": 2000, "status": auki}]},
+        ]
+        python = pelaajamalli.lue_pelaajakertoimet(tarjoukset)
+        sivu = self.aja("const tulos = luePelaajakertoimet(" + json.dumps(tarjoukset) + ");")
+        self.assertEqual({nimi: list(k) for nimi, k in python.items()},
+                         {"a": ["pisteet_2"], "b": ["pisteet_1"], "e": ["maalit_1"], "f": ["maalit_1"]})
+        self.assertEqual({nimi: {t: [k["kerroin"], k["markkina"] and round(k["markkina"], 4)] for t, k in tyypit.items()}
+                          for nimi, tyypit in sivu.items()}, python)
+
+    def test_markkinaan_sidonta_on_sama_kuin_pythonissa(self):
+        parit = [[0.5, 0.4], [0.05, 0.1], [0.9, 0.7], [0.3, None]]
+        sivu = self.aja("const tulos = " + json.dumps(parit) + ".map(([m, k]) => sidoMarkkinaan(m, k, 0.9));")
+        for (malli, kambi), tn in zip(parit, sivu):
+            self.assertAlmostEqual(tn, pelaajamalli.sido_markkinaan(malli, kambi, 0.9))
+
+    def test_epicbetin_palautusraja_ohitetaan(self):
+        self.assertEqual(self.aja("""const tulos = [0.5, "1.5", 1, undefined].map(
+            raja => epicbetVetotyyppi("Pelaajan Pisteet", raja));"""), ["pisteet_1", "pisteet_2", None, None])
+
+    def test_kerroinkuvaan_tallentuu_hakuaika(self):
+        kuva = self.aja("""
+            pelaajaData.kambiHaettu = "2026-12-23T08:00:00.000Z";
+            Object.assign(pelaajaData.muut.EpicBet, { haettu: "2026-12-23T09:00:00.000Z",
+              kertoimet: { a: { "matti meikalainen": { pisteet_1: { kerroin: 2, markkina: null } } } } });
+            const tulos = teeKerroinkuvat(["a"])[0].kuva;""")
+        self.assertEqual((kuva["haettu"], kuva["kambi_haettu"]), ("2026-12-23T09:00:00.000Z", "2026-12-23T08:00:00.000Z"))
+
+    def test_tulevaisuuteen_paivatty_coolbet_hylataan(self):
+        viestit = self.aja("""
+            const tulos = [1, -1, -4].map(tuntia => {
+              const haettu = new Date(Date.now() + tuntia * 3600000).toISOString();
+              try { kaytaCoolbet(JSON.stringify({ yhtio: "Coolbet", haettu, ottelut: [] })); return "ok"; }
+              catch (virhe) { return "hylätty"; }
+            });""")
+        self.assertEqual(viestit, ["hylätty", "ok", "hylätty"])
 
     def test_vetojen_luokat(self):
         luokat = dict(self.aja("""
@@ -173,6 +236,22 @@ class SivuTesti(unittest.TestCase):
         rivi = luokat["Sarja ja vetotyyppi"][0]
         self.assertAlmostEqual(rivi["roi"], -50.0)
         self.assertAlmostEqual(rivi["virhe"], 33.72, places=1)
+
+    def test_saman_ottelun_vedot_kasvattavat_virhemarginaalia(self):
+        # 10 ottelua, joissa molemmat vedot osuvat tai eivät: ryväskeskivirhe on noin √2-kertainen
+        erilliset, parit, harvat = self.aja("""
+            const virhe = avain => {
+              const vedot = [];
+              for (let i = 0; i < 20; i++) {
+                vedot.push({ avain: avain(i), tyyppi: "pisteet", raja: 1, kerroin: 2, panos: 10, tn: 0.5,
+                             tila: i < 10 ? "osui" : "ei osunut", voitto: i < 10 ? 10 : -10 });
+              }
+              return laskeLuokat(vedot)[0][1][0].virhe;
+            };
+            const tulos = [virhe(i => "o" + i), virhe(i => "o" + Math.floor(i / 2)), virhe(i => "o" + i % 5)];""")
+        self.assertAlmostEqual(erilliset, 44.97, places=1)
+        self.assertAlmostEqual(parit, 65.33, places=1)
+        self.assertIsNone(harvat)                        # liian vähän otteluita
 
     def test_uutiset_ja_tekoalyjen_erimielisyys(self):
         ilman, html, tn = self.aja("""

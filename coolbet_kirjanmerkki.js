@@ -25,10 +25,11 @@
     return;
   }
 
-  /* Vetotyypin nimi -> Vetovihjeen vetotyyppi. Raja 0.5 = 1+, 1.5 = 2+. */
+  /* Vetotyypin nimi -> Vetovihjeen vetotyyppi. Raja 0.5 = 1+, 1.5 = 2+. Kokonaisluku voi palauttaa
+     panoksen, joten se ohitetaan. */
   const vetotyyppi = nimi => {
-    const raja = (nimi.match(/(\d+(?:\.\d+)?)\s*$/) || [])[1];
-    const plus = raja ? Math.round(Number(raja) + 0.5) : null;
+    const raja = Number((nimi.match(/(\d+(?:\.\d+)?)\s*$/) || [])[1]);
+    const plus = raja % 1 === 0.5 ? raja + 0.5 : null;
     if (/Tekee\s*\/\s*Ei tee maalia/i.test(nimi)) return "maalit_1";
     if (/Syöttöpisteet Yli\/Alle/i.test(nimi) && plus) return "syotot_" + plus;
     if (/Pisteet Yli\/Alle/i.test(nimi) && plus) return "pisteet_" + plus;

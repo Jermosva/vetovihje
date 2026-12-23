@@ -9,11 +9,21 @@ python -m unittest discover -p "test_*.py"
 python nhl_pelaajamalli.py --tarkista
 ```
 
-`--tarkista` tekee muutaman haun NHL:n, Kambin ja ESPN:n rajapintoihin, tulostaa puuttuvat kentät eikä tallenna
-mitään. Se ei tarkista Kambin pelaajamarkkinoiden nimiä eikä Veikkauksen joukkuenimiä: katso ne ensimmäisen
+`--tarkista` tekee muutaman haun NHL:n ja Kambin rajapintoihin (ESPN:ään vain, jos poissaololista on otettu käyttöön),
+tulostaa puuttuvat kentät eikä tallenna mitään. Se toimii, vaikka alla olevat valinnat ovat pois päältä. Se ei tarkista Kambin pelaajamarkkinoiden nimiä eikä Veikkauksen joukkuenimiä: katso ne ensimmäisen
 ajon tulosteesta (kertoimia 0 pelaajalle = nimet eivät täsmää).
 
 ## 2. NHL-data ja mallin testi
+
+Uudet ulkoiset haut ovat oletuksena pois päältä. Muuta arvoksi `True` vain ne, joiden käyttöehdot on tarkistettu:
+
+| Valinta | Tiedosto | Mitä se avaa |
+|---|---|---|
+| `NHL_KAYTOSSA` | `nhl_pelaajamalli.py` | NHL:n tilastot, otteluohjelma ja ennusteet |
+| `KERTOIMET_KAYTOSSA` | `nhl_pelaajamalli.py` | NHL-kertoimet Kambista ja Veikkaukselta |
+| `POISSAOLOT_KAYTOSSA` | `pelaajauutiset.py` | ESPN:n poissaololista: nimettyjen pelaajien terveystietoja, jotka tallentuvat julkaistaviin tiedostoihin. Vaatii erillisen päätöksen |
+
+Kun NHL-ennusteet on julkaistu, sivu hakee NHL-kertoimet selaimessa näistä valinnoista riippumatta.
 
 ```
 python poisson_malli.py
@@ -68,4 +78,7 @@ TEKOALYT = {"Nimi": kysy_nimi}      # def kysy_nimi(kehote): ... return vastauks
 ```
 
 Lue avain ympäristömuuttujasta, älä kirjoita sitä koodiin. Yksi ajo tekee korkeintaan `MAX_KUTSUT` kutsua. Vastaus
-hylätään, jos siinä on ylimääräinen kenttä tai lähde tai luku, jota aineistossa ei ole. Arvio ei muuta ennustetta.
+hylätään, jos siinä on ylimääräinen kenttä tai lähde tai luku, jota aineistossa ei ole, tai uutisväite, jonka aihetta ei
+ole lähteeksi merkityn uutisen otsikossa. Tarkistus perustuu sanalistaan: se ei todista koko väitettä oikeaksi, joten
+sivu näyttää lähteet arvion vieressä. Uutislähteet voivat sisältää terveystietoja: sama päätös kuin
+poissaololistasta. Arvio ei muuta ennustetta.
