@@ -117,6 +117,16 @@ TARVITSEE KÄYTTÄJÄÄ: aja `python -m unittest discover -p "test_*.py"` (Node 
 - Uutisten välimuisti kelpaa epäonnistuneen haun jälkeen enintään 6 tuntia (`UUTISIKA_MAX_H`), ja "Miksi?"-osio kertoo,
   minkä lähteen tarkistus epäonnistui.
 
+## Tarkastuksen korjaukset (haara feature/nhl-korjaukset, 23.12.2026)
+
+Pohjana kierros 7. Koko testisarja (122 testiä, Node mukana) ajettiin ensimmäisen kerran eristetyssä kontissa, ja se
+meni läpi, joten kierrosten 2–7 TARVITSEE KÄYTTÄJÄÄ -rivit on hoidettu. Jokaisesta korjauksesta on testi, joka
+epäonnistuu vanhalla koodilla.
+
+- Coolbet: markkinan koko nimen on täsmättävä. Ylivoimapisteet, erät ja yhdistelmävedot eivät enää tule tavallisiksi
+  vedoiksi. Ohitettujen nimet näkyvät ilmoituksessa ja konsolissa. HUOM: asenna kirjanmerkki uudelleen. Nimet
+  perustuvat koodin aiempiin lausekkeisiin, eivät tuoreeseen vastaukseen.
+
 ## Käyttöönotto
 
 Käsin tehtävät vaiheet ja työnkulkujen lisäykset: `docs/kayttoonotto.md`. `.github`-kansiota ei muutettu, joten

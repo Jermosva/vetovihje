@@ -1653,7 +1653,7 @@ async function naytaKirjanmerkki() {
   if (!kohde) return;
   let linkki = `<p class="selite">Kirjanmerkin lataus epäonnistui.</p>`;
   try {
-    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=1", { cache: "no-store" });
+    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=2", { cache: "no-store" });
     if (vastaus.ok) {
       const koodi = await vastaus.text();
       linkki = `<a class="kirjanmerkki" href="javascript:${encodeURIComponent(koodi)}"

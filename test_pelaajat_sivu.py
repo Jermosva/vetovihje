@@ -440,6 +440,64 @@ class SivuTesti(unittest.TestCase):
             self.assertNotIn(virhe, html)
 
 
+@unittest.skipUnless(NODE, "Node puuttuu")
+class KirjanmerkkiTesti(unittest.TestCase):
+    def aja(self, markkinat):
+        # Koko kirjanmerkki ajetaan valeselaimessa. markkinat = [(markkinan nimi, pelaaja)], jokaisella
+        # yli 2,00 ja alle 1,70. -> (leikepöydän rivit {(pelaaja, tyyppi): yli-kerroin}, näytetty viesti)
+        with open(os.path.join(KANSIO, "coolbet_kirjanmerkki.js"), encoding="utf-8") as tiedosto:
+            koodi = tiedosto.read()
+        sivuvedot = {"markets": [{"name": "", "markets": [
+            {"id": i, "market_type_name": nimi, "player_names": [pelaaja],
+             "outcomes": [{"id": i * 10 + 1, "result_key": "over"}, {"id": i * 10 + 2, "result_key": "under"}]}
+            for i, (nimi, pelaaja) in enumerate(markkinat, 1)]}]}
+        hinnat = {str(i * 10 + j): {"value": arvo, "status": "OPEN"}
+                  for i in range(1, len(markkinat) + 1) for j, arvo in ((1, 2.0), (2, 1.7))}
+        lista = {"categories": [{"matches": [{"id": 5, "home_team_name": "Ilves", "away_team_name": "TPS",
+                                              "match_start": "2999-01-01T00:00:00Z"}]}]}
+        ajo = subprocess.run([NODE, "-"], input="""
+            const viestit = [], varoitukset = [];
+            let leike = null;
+            console.warn = (...osat) => varoitukset.push(osat.join(" "));
+            const aseta = (nimi, arvo) => Object.defineProperty(globalThis, nimi, { value: arvo, configurable: true });
+            aseta("location", { hostname: "www.coolbet.com" });
+            aseta("document", { createElement: () => ({ style: {}, remove: () => {} }),
+                                body: { appendChild: laatikko => viestit.push(laatikko.textContent) } });
+            aseta("navigator", { clipboard: { writeText: async teksti => { leike = JSON.parse(teksti); } } });
+            aseta("setTimeout", () => {});
+            aseta("fetch", async osoite => ({ ok: true, json: async () => osoite.includes("fo-category") ? """ +
+            json.dumps(lista) + " : osoite.includes(\"sidebets\") ? " + json.dumps(sivuvedot) + " : " + json.dumps(hinnat) +
+            " }));\n(async () => { await " + koodi.strip() +
+            "\nconsole.log(JSON.stringify([leike, viestit, varoitukset])); })();",
+                             capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(ajo.returncode, 0, ajo.stderr)
+        leike, viestit, varoitukset = json.loads(ajo.stdout)
+        return ({(r["nimi"], r["tyyppi"]): r["yli"] for o in leike["ottelut"] for r in o["pelaajat"]},
+                viestit[-1], " ".join(varoitukset))
+
+    def test_vain_koko_nimi_kelpaa_vetotyypiksi(self):
+        oikeat = [("Pisteet Yli/Alle 0.5", "A", "pisteet_1"), ("Syöttöpisteet Yli/Alle 1.5", "B", "syotot_2"),
+                  ("Maalit Yli/Alle 0.5", "C", "maalit_1"), ("Tekee / Ei tee maalia", "D", "maalit_1"),
+                  ("Matti Meikäläinen Pisteet Yli/Alle 1.5", "Matti Meikäläinen", "pisteet_2"),
+                  ("Pelaajan pisteet yli/alle 0.5", "F", "pisteet_1")]
+        vaarat = ["Ylivoimapisteet Yli/Alle 0.5", "Pisteet ylivoimalla Yli/Alle 0.5", "1. erän Pisteet Yli/Alle 0.5",
+                  "Pisteet Yli/Alle 0.5 (varsinainen peliaika)", "Maalit ja syöttöpisteet Yli/Alle 0.5",
+                  "Joukkueen Maalit Yli/Alle 0.5", "Tekee / Ei tee maalia 1. erässä", "Tekee / Ei tee maalia ylivoimalla",
+                  "Pisteet Yli/Alle 1", "Pisteet", "Toinen Pelaaja Pisteet Yli/Alle 0.5"]
+        rivit, viesti, varoitus = self.aja([o[:2] for o in oikeat] + [(nimi, "X") for nimi in vaarat])
+        self.assertEqual(rivit, {(pelaaja, tyyppi): 2.0 for _, pelaaja, tyyppi in oikeat})
+        # Ohitetut näkyvät, jotta markkinan nimenmuutos huomataan
+        self.assertIn("Ohitettuja markkinoita " + str(len(vaarat)), viesti)
+        for nimi in vaarat:
+            self.assertIn(nimi, varoitus)
+
+    def test_nimenmuutos_ei_nayta_tyhjalta_kierrokselta(self):
+        rivit, viesti, _ = self.aja([("Pistemäärä 0.5", "A")])
+        self.assertEqual(rivit, {})
+        self.assertIn("Yhtään tuttua pelaajamarkkinaa ei löytynyt", viesti)
+        self.assertIn("ei vielä ole", self.aja([])[1])
+
+
 class KerroinkuvaTesti(unittest.TestCase):
     def test_kuvaan_tallentuu_hakuaika(self):
         def aika(minuutti):

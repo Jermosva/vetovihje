@@ -25,16 +25,22 @@
     return;
   }
 
-  /* Vetotyypin nimi -> Vetovihjeen vetotyyppi. Raja 0.5 = 1+, 1.5 = 2+. Kokonaisluku voi palauttaa
-     panoksen, joten se ohitetaan. */
-  const vetotyyppi = nimi => {
-    const raja = Number((nimi.match(/(\d+(?:\.\d+)?)\s*$/) || [])[1]);
-    const plus = raja % 1 === 0.5 ? raja + 0.5 : null;
-    if (/Tekee\s*\/\s*Ei tee maalia/i.test(nimi)) return "maalit_1";
-    if (/Syöttöpisteet Yli\/Alle/i.test(nimi) && plus) return "syotot_" + plus;
-    if (/Pisteet Yli\/Alle/i.test(nimi) && plus) return "pisteet_" + plus;
-    if (/Maalit Yli\/Alle/i.test(nimi) && plus) return "maalit_" + plus;
-    return null;
+  /* Pienet kirjaimet ilman ääkkösiä ja välimerkkejä, desimaalipiste säilyy: "Syöttöpisteet Yli/Alle 0,5"
+     -> "syottopisteet yli alle 0.5" */
+  const siisti = teksti => (teksti || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/(\d),(\d)/g, "$1.$2").replace(/\.(?!\d)/g, " ").replace(/[^a-z0-9.]+/g, " ").trim();
+
+  /* Markkinan nimi -> Vetovihjeen vetotyyppi. Koko nimen on täsmättävä, kun vedon oma pelaaja on poistettu
+     alusta: muu sana (ylivoima, erä, varsinainen peliaika) tarkoittaa eri vetoa. Raja 0.5 = 1+, 1.5 = 2+.
+     Kokonaisluku voi palauttaa panoksen, joten se ohitetaan. */
+  const TYYPPI = { maalit: "maalit", syottopisteet: "syotot", pisteet: "pisteet" };
+  const vetotyyppi = (markkina, pelaaja) => {
+    let nimi = siisti(markkina);
+    const alku = siisti(pelaaja) + " ";
+    if (nimi.startsWith(alku)) nimi = nimi.slice(alku.length);
+    if (nimi === "tekee ei tee maalia") return "maalit_1";
+    const osuma = nimi.match(/^(?:pelaajan )?(maalit|syottopisteet|pisteet) yli alle (\d+)\.5$/);
+    return osuma ? TYYPPI[osuma[1]] + "_" + (Number(osuma[2]) + 1) : null;
   };
   const TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"];
   /* Yli/kyllä-puoli vai alle/ei-puoli */
@@ -51,6 +57,7 @@
       "&country=FI&isMobile=0&language=fi&layout=EUROPEAN&limit=6&matchTypeFilter=all");
     const ottelut = (lista.categories && lista.categories[0] && lista.categories[0].matches) || [];
     const tulos = { yhtio: "Coolbet", haettu: new Date().toISOString(), ottelut: [] };
+    const ohitetut = new Set();
     let pelaajia = 0;
 
     for (const ottelu of ottelut) {
@@ -59,9 +66,12 @@
       const vaihtoehdot = [];      /* {markkina, vaihtoehto, nimi, tyyppi, puoli} */
       for (const ryhma of sivuvedot.markets || []) {
         for (const markkina of ryhma.markets || []) {
-          const tyyppi = vetotyyppi(markkina.market_type_name || ryhma.name || "");
           const nimi = markkina.player_names && markkina.player_names[0];
-          if (!tyyppi || !TYYPIT.includes(tyyppi) || !nimi) continue;
+          if (!nimi) continue;
+          const markkinanNimi = markkina.market_type_name || ryhma.name || "";
+          const tyyppi = vetotyyppi(markkinanNimi, nimi);
+          if (!tyyppi) ohitetut.add(markkinanNimi);
+          if (!TYYPIT.includes(tyyppi)) continue;
           for (const v of markkina.outcomes || []) {
             const p = puoli(v.result_key);
             if (p) vaihtoehdot.push({ markkina: markkina.id, vaihtoehto: String(v.id), nimi, tyyppi, puoli: p });
@@ -101,9 +111,14 @@
     }
 
     await navigator.clipboard.writeText(JSON.stringify(tulos));
+    /* Näkyviin, jotta tavallisen markkinan nimenmuutos huomataan */
+    if (ohitetut.size) console.warn("Coolbetin ohitetut markkinat:", [...ohitetut].join("; "));
     ilmoita(pelaajia > 0
-      ? "Kopioitu " + pelaajia + " pelaajaa. Liitä Vetovihjeen kohtaan \"Liitä Coolbet-kertoimet\"."
-      : "Liigan pelaajavetoja ei vielä ole (ne ilmestyvät ottelupäivänä).", pelaajia === 0);
+      ? "Kopioitu " + pelaajia + " pelaajaa. Liitä Vetovihjeen kohtaan \"Liitä Coolbet-kertoimet\"." +
+        (ohitetut.size ? " Ohitettuja markkinoita " + ohitetut.size + " (nimet konsolissa)." : "")
+      : ohitetut.size
+        ? "Yhtään tuttua pelaajamarkkinaa ei löytynyt. Ohitetut: " + [...ohitetut].slice(0, 3).join("; ")
+        : "Liigan pelaajavetoja ei vielä ole (ne ilmestyvät ottelupäivänä).", pelaajia === 0);
   } catch (virhe) {
     ilmoita("Coolbet-kertoimien haku epäonnistui: " + virhe.message, true);
   }
