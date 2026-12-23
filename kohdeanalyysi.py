@@ -80,45 +80,56 @@ AINEISTO:
 
 # ===== KOHTEET =====
 def tuoreet_kertoimet(avain, varjo, kuvat, nyt):
-    # -> (Kambin kertoimet, [(yhtiö, kertoimet, hakuaika)]).
-    # Kertoimet: {"pelaaja_id": {vetotyyppi: [kerroin, reilu]}}. Mukana vain ennen hetkeä nyt haetut,
-    # enintään KERROIN_IKA_H vanhat kertoimet, ja kultakin yhtiöltä viimeisin. Ilman hakuaikaa (vanhat
+    # -> (Kambin kertoimet {"pelaaja_id": {vetotyyppi: [kerroin, reilu]}},
+    #     tarjoukset {(pelaaja_id, vetotyyppi): [(kerroin, yhtiö, hakuaika)]}).
+    # Mukana vain ennen hetkeä nyt haetut, enintään KERROIN_IKA_H vanhat kertoimet. Ilman hakuaikaa (vanhat
     # varjorivit ja kuvat) ikää ei tiedetä, joten niitä ei käytetä: tallennusaika ei kerro sitä.
-    # Käsin syötetyillä kertoimilla (yhtiö "oma") on kuvassa oma syöttöaika jokaisella ("ajat").
+    # Yhtiön haku kattaa koko ottelun, joten siitä käytetään viimeisintä kokonaisena: puuttuva veto on suljettu.
+    # Tyhjät kertoimet, joilla on hakuaika, tarkoittavat, että kaikki vedot on suljettu (ilman aikaa haku epäonnistui).
+    # Käsin syötetyillä kertoimilla (yhtiö "oma") on jokaisella oma syöttöaika ("ajat"), ja kuvassa voi olla vain
+    # osa niistä. Siksi niistä valitaan uusin pelaajan ja vetotyypin mukaan.
     viimeisimmat = {}                            # yhtiö -> (hakuaika, kertoimet)
+    kasin = {}                                   # (pelaaja_id, vetotyyppi) -> (syöttöaika, kerroin, yhtiö)
 
     def tuore(haettu):
         return nyt - timedelta(hours=KERROIN_IKA_H) <= pelaajakertoimet.aikaleima(haettu) <= nyt
 
     def lisaa(yhtio, kertoimet, haettu):
-        if not kertoimet or not haettu or not tuore(haettu):
+        if kertoimet is None or not haettu or not tuore(haettu):
             return
         aika = pelaajakertoimet.aikaleima(haettu)
         if yhtio not in viimeisimmat or aika >= viimeisimmat[yhtio][0]:
             viimeisimmat[yhtio] = (aika, kertoimet)
 
     def lisaa_kasin(kuva):
-        # Vain tuoreet syötöt. Hakuajaksi merkitään niistä vanhin.
-        tuoreet = [(pid, tyyppi, aika) for pid, tyypit in kuva["ajat"].items() for tyyppi, aika in tyypit.items()
-                   if tuore(aika) and tyyppi in kuva["kertoimet"].get(pid, {})]
-        omat = {}
-        for pid, tyyppi, _ in tuoreet:
-            omat.setdefault(pid, {})[tyyppi] = kuva["kertoimet"][pid][tyyppi]
-        if omat:
-            lisaa(kuva["yhtio"], omat, min((aika for _, _, aika in tuoreet), key=pelaajakertoimet.aikaleima))
+        for pid, tyypit in kuva["ajat"].items():
+            for tyyppi, syotetty in tyypit.items():
+                veto = kuva["kertoimet"].get(pid, {}).get(tyyppi)
+                if veto is None or not tuore(syotetty):
+                    continue
+                aika = pelaajakertoimet.aikaleima(syotetty)
+                if (pid, tyyppi) not in kasin or aika >= kasin[(pid, tyyppi)][0]:
+                    kasin[(pid, tyyppi)] = (aika, veto[0], kuva["yhtio"])
 
     for versio in varjon_versiot(varjo.get(avain) or {}):
         lisaa("Unibet", versio.get("kertoimet"), versio.get("kertoimet_haettu"))
     for kuva in kuvat.get(avain, []):
-        if kuva.get("ja") is False or pelaajakertoimet.aikaleima(kuva["aika"]) > nyt:
+        if pelaajakertoimet.aikaleima(kuva["aika"]) > nyt:
             continue
         if kuva.get("ajat"):
             lisaa_kasin(kuva)
-        else:
+        elif pelaajakertoimet.jatkoaika_mukana(kuva):
             lisaa(kuva["yhtio"], kuva["kertoimet"], kuva.get("haettu"))
         lisaa("Unibet", kuva.get("kambi"), kuva.get("kambi_haettu"))
     kambi = viimeisimmat["Unibet"][1] if "Unibet" in viimeisimmat else {}
-    return kambi, [(y, k, aika.isoformat(timespec="seconds")) for y, (aika, k) in viimeisimmat.items()]
+    tarjoukset = {}
+    for yhtio, (aika, kertoimet) in viimeisimmat.items():
+        for pid, tyypit in kertoimet.items():
+            for tyyppi, veto in tyypit.items():
+                tarjoukset.setdefault((pid, tyyppi), []).append((veto[0], yhtio, aika.isoformat(timespec="seconds")))
+    for kohde, (aika, kerroin, yhtio) in kasin.items():
+        tarjoukset.setdefault(kohde, []).append((kerroin, yhtio, aika.isoformat(timespec="seconds")))
+    return kambi, tarjoukset
 
 
 def etsi_kohteet(sarja, ennusteet, varjo, kuvat, nyt):
@@ -130,12 +141,11 @@ def etsi_kohteet(sarja, ennusteet, varjo, kuvat, nyt):
     for ottelu in ennusteet.get("ottelut") or []:
         if nyt >= pelaajakertoimet.aikaleima(ottelu["alkaa"]):
             continue
-        kambi, yhtiot = tuoreet_kertoimet(ottelu["avain"], varjo, kuvat, nyt)
+        kambi, kaikki_tarjoukset = tuoreet_kertoimet(ottelu["avain"], varjo, kuvat, nyt)
         for p in ottelu["pelaajat"]:
             pid = str(p["id"])
             for tyyppi, malli_tn in p["tn"].items():
-                tarjoukset = [(k[pid][tyyppi][0], yhtio, aika) for yhtio, k, aika in yhtiot
-                              if tyyppi in k.get(pid, {})]
+                tarjoukset = kaikki_tarjoukset.get((pid, tyyppi))
                 if not tarjoukset:
                     continue
                 kerroin, yhtio, haettu = max(tarjoukset)
@@ -144,6 +154,7 @@ def etsi_kohteet(sarja, ennusteet, varjo, kuvat, nyt):
                 value = tn * kerroin - 1
                 if value < MIN_VALUE - 1e-9:
                     continue
+                pohja = (ottelu.get("oletettu_pohja") or [None, None])[0 if p["joukkue"] == ottelu["koti"] else 1]
                 kohteet.append({
                     "sarja": sarja, "avain": ottelu["avain"], "alkaa": ottelu["alkaa"],
                     "ottelu": ottelu["koti"] + " - " + ottelu["vieras"], "pelaaja_id": p["id"],
@@ -152,7 +163,8 @@ def etsi_kohteet(sarja, ennusteet, varjo, kuvat, nyt):
                     "tyyppi": tyyppi, "kerroin": kerroin, "yhtio": yhtio, "kerroin_haettu": haettu, "malli_tn": malli_tn,
                     "markkina_tn": markkina_tn, "tn": round(tn, 4), "reilu_kerroin": round(1 / tn, 2),
                     "value": round(value, 4), "versio": ennusteet.get("versio"),
-                    "poissaolo": p.get("poissaolo")})
+                    # Oletettu kokoonpano on joukkueen edellisestä pelistä: pelaaja pelasi silloin
+                    "poissaolo": p.get("poissaolo"), "pelasi": pohja and pohja[:10]})
     kohteet.sort(key=lambda k: k["value"], reverse=True)
     return kohteet
 
@@ -275,8 +287,12 @@ def kohteen_uutiset(kohde, uutiset, nyt):
         if koskee is None or otsikko in nahdyt or u["osoite"] in nahdyt:
             continue
         nahdyt.update([otsikko, u["osoite"]])
+        aihe = otsikon_aihe(u["otsikko"])
         vanha = bool(u["julkaistu"]) and nyt - pelaajakertoimet.aikaleima(u["julkaistu"]) > timedelta(days=VANHA_PV)
-        tulos.append(dict(u, koskee=koskee, aihe=otsikon_aihe(u["otsikko"]), vanhentunut=vanha, ristiriita=False))
+        # Pelaaja on pelannut poissaolouutisen jälkeen (sama sääntö kuin poissaololistalla, pelaajauutiset.py)
+        if koskee == "pelaaja" and aihe == "poissa" and u["julkaistu"] and kohde.get("pelasi"):
+            vanha = vanha or u["julkaistu"][:10] < kohde["pelasi"]
+        tulos.append(dict(u, koskee=koskee, aihe=aihe, vanhentunut=vanha, ristiriita=False))
     # Ristiriita: pelaajasta on tuore uutinen sekä poissaolosta että paluusta. Päiväämättömän uutisen
     # tuoreutta ei tiedetä, joten se ei tee muista ristiriitaisia.
     omat = [u for u in tulos if u["koskee"] == "pelaaja" and u["julkaistu"] and not u["vanhentunut"]

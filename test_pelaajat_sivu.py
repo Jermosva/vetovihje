@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 import kohdeanalyysi
 import pelaajakertoimet
@@ -344,6 +345,48 @@ class SivuTesti(unittest.TestCase):
         tulos = self.aja("const tulos = " + json.dumps(nimet) + ".map(nimi => epicbetVetotyyppi(nimi, 0.5));")
         self.assertEqual(tulos, ["maalit_1", "pisteet_1", "syotot_1", "maalit_1"] + [None] * 7)
 
+    def test_vahvistamaton_jatkoaikasaanto_ei_ole_ev_vertailussa(self):
+        vahvistamatta, kuva, tila, vahvistettu = self.aja("""
+            aseta(1.9, 0.5);
+            const tieto = kerroin => ({ a: { "matti meikalainen": { pisteet_1: { kerroin, markkina: null } } } });
+            pelaajaData.muut.Veikkaus.kertoimet = tieto(1.95);
+            Object.assign(pelaajaData.muut.EpicBet, { tila: "ok", kertoimet: tieto(3), haettu: "2026-12-23T09:00:00.000Z" });
+            const laske = () => [laskeVihjeet().length, pelaajanKerroin(ottelu, pelaaja, "pisteet_1").lahde,
+                                 kerroinSarakkeet(ottelu, pelaaja, "pisteet_1").yhtioSolut];
+            const ennen = laske();
+            const kuva = teeKerroinkuvat(["a"])[0].kuva;
+            const tila = yhtionTila("EpicBet", pelaajaData.muut.EpicBet, 1);
+            JATKOAIKA_MUKAAN.EpicBet = true;
+            const tulos = [ennen, kuva, tila, laske()];""")
+        self.assertEqual(vahvistamatta[:2], [0, "Veikkaus"])
+        self.assertIn("(3,00)", vahvistamatta[2])                 # hinta näkyy, mutta ei vertailussa
+        self.assertIn("ei mukana vertailussa", vahvistamatta[2])
+        self.assertIsNone(kuva["ja"])
+        self.assertIn("jatkoaikasääntöä ei ole vahvistettu", tila)
+        self.assertEqual(vahvistettu[:2], [1, "EpicBet"])
+        self.assertNotIn("(3,00)", vahvistettu[2])
+        self.assertEqual(self.aja("const tulos = JATKOAIKA_MUKAAN;"), pelaajakertoimet.JATKOAIKA_MUKAAN)
+
+    def test_epicbetin_saantoa_ei_yleisteta_markkinasta_toiseen(self):
+        kertoimet, ohitetut, yhtiot = self.aja("""
+            const varoitukset = [];
+            console.warn = (...osat) => varoitukset.push(osat.join(" "));
+            const mk = (id, line) => ({ id, line, playerName: "Matti Meikäläinen", outcomes: [{ id: id * 10 }] });
+            haeJson = async osoite => ({ result: { data: osoite.includes("getFoByLeague")
+              ? { matches: [{ id: 1, homeTeamName: "Ilves", awayTeamName: "TPS", startDate: ottelu.alkaa, hasPlayersMarkets: true }] }
+              : osoite.includes("getSidebets") ? { marketGroups: [
+                  { name: "Pelaajan Maalit (varsinainen peliaika)", markets: [mk(1, 0.5)] },
+                  { name: "Pelaajan Pisteet", markets: [mk(2, 0.5)] }] }
+              : [{ outcomeId: 10, status: "open", value: 4 }, { outcomeId: 20, status: "open", value: 2 }] } });
+            console.log = (alkuperainen => () => paivitaEpicBet().then(() => alkuperainen(JSON.stringify(
+              [pelaajaData.muut.EpicBet.kertoimet.a, varoitukset,
+               kaikkiKertoimet(ottelu, pelaaja, "pisteet_1").map(k => k.yhtio)]))))(console.log);
+            if (typeof JATKOAIKA_MUKAAN === "object") JATKOAIKA_MUKAAN.EpicBet = true;
+            const tulos = null;""")
+        self.assertEqual(yhtiot, ["Unibet", "EpicBet"])           # pistevedon sääntö ei muuttunut
+        self.assertEqual(kertoimet, {"matti meikalainen": {"pisteet_1": {"kerroin": 2, "markkina": None}}})
+        self.assertIn("varsinainen peliaika", ohitetut[0])
+
     def test_itse_syotetty_kerroin_paatyy_analyysiin(self):
         kuva, lisatyt, ika = self.aja("""
             const avain = kerroinAvain(pelaaja.id, "pisteet_1", ottelu);
@@ -368,6 +411,39 @@ class SivuTesti(unittest.TestCase):
             lista = kohdeanalyysi.etsi_kohteet("Liiga", ennusteet, {}, {"a": [kuva]}, syotetty + timedelta(hours=tunnit))
             self.assertEqual([(k["kerroin"], k["yhtio"]) for k in lista], [(2.6, "oma")] * maara)
 
+    def test_vedon_tallennus_lahettaa_vain_kirjatun_kertoimen(self):
+        # Muut käsin syötetyt kertoimet lähtevät vain painikkeella "Tallenna kerroinkuva"
+        veto, painike, toinen = self.aja("""
+            pelaaja.tn = { pisteet_1: 0.5, maalit_1: 0.3 };
+            const kaveri = { ...pelaaja, id: 2, nimi: "Teppo Testaaja" };
+            ottelu.pelaajat.push(kaveri);
+            asetaOmaKerroin(kerroinAvain(1, "pisteet_1", ottelu), "2,6");
+            asetaOmaKerroin(kerroinAvain(1, "maalit_1", ottelu), "3,6");
+            asetaOmaKerroin(kerroinAvain(2, "pisteet_1", ottelu), "2,2");
+            const tallenna = async tyyppi => {
+              const rivi = { dataset: { avain: "a", id: "1", tyyppi }, querySelector: () => ({ value: "2,6" }) };
+              const solu = { innerHTML: "", querySelector: () => ({ addEventListener() {} }) };
+              const lomake = { panos: { value: "1" }, yhtio: { value: "Muu" }, querySelector: () => ({}), querySelectorAll: () => [],
+                               closest: () => ({ previousElementSibling: rivi, querySelector: () => solu }) };
+              kuvat.length = 0;
+              await tallennaLomake(lomake);
+              return kuvat.map(k => k.kuva.kertoimet);
+            };
+            const kuvat = [];
+            naytaKopioitava = () => {};
+            lisaaKuviin = (kaikki, uudet) => { kuvat.push(...uudet); return uudet.length; };
+            console.log = (alkuperainen => async () => {
+              const veto = await tallenna("pisteet_1");
+              const toinen = await tallenna("syotot_1");          // kertoimella ei ole syöttöaikaa: ei kuvaa
+              kuvat.length = 0;
+              await tallennaKerroinkuvat(["a"]);
+              alkuperainen(JSON.stringify([veto, kuvat.map(k => k.kuva.kertoimet), toinen]));
+            })(console.log);
+            const tulos = null;""")
+        self.assertEqual(veto, [{"1": {"pisteet_1": [2.6, None]}}])
+        self.assertEqual(painike, [{"1": {"pisteet_1": [2.6, None], "maalit_1": [3.6, None]}, "2": {"pisteet_1": [2.2, None]}}])
+        self.assertEqual(toinen, [])
+
     def test_epaonnistunut_uutistarkistus_nakyy(self):
         ilman, vanha, puuttuu = self.aja("""
             const html = (uutiset, uutisvirheet) => {
@@ -385,12 +461,17 @@ class SivuTesti(unittest.TestCase):
         self.assertIn("Uutisia ei ole tarkistettu", puuttuu)
 
     def test_kerroinkuvaan_tallentuu_hakuaika(self):
-        kuva = self.aja("""
+        kuva, hakuvirhe = self.aja("""
             pelaajaData.kambiHaettu = "2026-12-23T08:00:00.000Z";
             Object.assign(pelaajaData.muut.EpicBet, { haettu: "2026-12-23T09:00:00.000Z",
               kertoimet: { a: { "matti meikalainen": { pisteet_1: { kerroin: 2, markkina: null } } } } });
-            const tulos = teeKerroinkuvat(["a"])[0].kuva;""")
+            pelaajaData.kambi = {};
+            const hakuvirhe = teeKerroinkuvat(["a"])[0].kuva;
+            pelaajaData.kambi = { a: {} };
+            const tulos = [teeKerroinkuvat(["a"])[0].kuva, hakuvirhe];""")
         self.assertEqual((kuva["haettu"], kuva["kambi_haettu"]), ("2026-12-23T09:00:00.000Z", "2026-12-23T08:00:00.000Z"))
+        # Jos ottelun Kambi-haku epäonnistui, kuva ei väitä, ettei Kambilla ole vetoja
+        self.assertNotIn("kambi_haettu", hakuvirhe)
 
     def test_tulevaisuuteen_paivatty_coolbet_hylataan(self):
         viestit = self.aja("""
@@ -481,17 +562,109 @@ class SivuTesti(unittest.TestCase):
             self.assertNotIn(virhe, html)
 
 
+@unittest.skipUnless(NODE, "Node puuttuu")
+class KirjanmerkkiTesti(unittest.TestCase):
+    def aja(self, markkinat):
+        # Koko kirjanmerkki ajetaan valeselaimessa. markkinat = [(markkinan nimi, pelaaja)], jokaisella
+        # yli 2,00 ja alle 1,70. -> (leikepöydän rivit {(pelaaja, tyyppi): yli-kerroin}, näytetty viesti)
+        with open(os.path.join(KANSIO, "coolbet_kirjanmerkki.js"), encoding="utf-8") as tiedosto:
+            koodi = tiedosto.read()
+        sivuvedot = {"markets": [{"name": "", "markets": [
+            {"id": i, "market_type_name": nimi, "player_names": [pelaaja],
+             "outcomes": [{"id": i * 10 + 1, "result_key": "over"}, {"id": i * 10 + 2, "result_key": "under"}]}
+            for i, (nimi, pelaaja) in enumerate(markkinat, 1)]}]}
+        hinnat = {str(i * 10 + j): {"value": arvo, "status": "OPEN"}
+                  for i in range(1, len(markkinat) + 1) for j, arvo in ((1, 2.0), (2, 1.7))}
+        lista = {"categories": [{"matches": [{"id": 5, "home_team_name": "Ilves", "away_team_name": "TPS",
+                                              "match_start": "2999-01-01T00:00:00Z"}]}]}
+        ajo = subprocess.run([NODE, "-"], input="""
+            const viestit = [], varoitukset = [];
+            let leike = null;
+            console.warn = (...osat) => varoitukset.push(osat.join(" "));
+            const aseta = (nimi, arvo) => Object.defineProperty(globalThis, nimi, { value: arvo, configurable: true });
+            aseta("location", { hostname: "www.coolbet.com" });
+            aseta("document", { createElement: () => ({ style: {}, remove: () => {} }),
+                                body: { appendChild: laatikko => viestit.push(laatikko.textContent) } });
+            aseta("navigator", { clipboard: { writeText: async teksti => { leike = JSON.parse(teksti); } } });
+            aseta("setTimeout", () => {});
+            aseta("fetch", async osoite => ({ ok: true, json: async () => osoite.includes("fo-category") ? """ +
+            json.dumps(lista) + " : osoite.includes(\"sidebets\") ? " + json.dumps(sivuvedot) + " : " + json.dumps(hinnat) +
+            " }));\n(async () => { await " + koodi.strip() +
+            "\nconsole.log(JSON.stringify([leike, viestit, varoitukset])); })();",
+                             capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(ajo.returncode, 0, ajo.stderr)
+        leike, viestit, varoitukset = json.loads(ajo.stdout)
+        return ({(r["nimi"], r["tyyppi"]): r["yli"] for o in leike["ottelut"] for r in o["pelaajat"]},
+                viestit[-1], " ".join(varoitukset))
+
+    def test_vain_koko_nimi_kelpaa_vetotyypiksi(self):
+        oikeat = [("Pisteet Yli/Alle 0.5", "A", "pisteet_1"), ("Syöttöpisteet Yli/Alle 1.5", "B", "syotot_2"),
+                  ("Maalit Yli/Alle 0.5", "C", "maalit_1"), ("Tekee / Ei tee maalia", "D", "maalit_1"),
+                  ("Matti Meikäläinen Pisteet Yli/Alle 1.5", "Matti Meikäläinen", "pisteet_2"),
+                  ("Pelaajan pisteet yli/alle 0.5", "F", "pisteet_1")]
+        vaarat = ["Ylivoimapisteet Yli/Alle 0.5", "Pisteet ylivoimalla Yli/Alle 0.5", "1. erän Pisteet Yli/Alle 0.5",
+                  "Pisteet Yli/Alle 0.5 (varsinainen peliaika)", "Maalit ja syöttöpisteet Yli/Alle 0.5",
+                  "Joukkueen Maalit Yli/Alle 0.5", "Tekee / Ei tee maalia 1. erässä", "Tekee / Ei tee maalia ylivoimalla",
+                  "Pisteet Yli/Alle 1", "Pisteet", "Toinen Pelaaja Pisteet Yli/Alle 0.5"]
+        rivit, viesti, varoitus = self.aja([o[:2] for o in oikeat] + [(nimi, "X") for nimi in vaarat])
+        self.assertEqual(rivit, {(pelaaja, tyyppi): 2.0 for _, pelaaja, tyyppi in oikeat})
+        # Ohitetut näkyvät, jotta markkinan nimenmuutos huomataan
+        self.assertIn("Ohitettuja markkinoita " + str(len(vaarat)), viesti)
+        for nimi in vaarat:
+            self.assertIn(nimi, varoitus)
+
+    def test_nimenmuutos_ei_nayta_tyhjalta_kierrokselta(self):
+        rivit, viesti, _ = self.aja([("Pistemäärä 0.5", "A")])
+        self.assertEqual(rivit, {})
+        self.assertIn("Yhtään tuttua pelaajamarkkinaa ei löytynyt", viesti)
+        self.assertIn("ei vielä ole", self.aja([])[1])
+
+
 class KerroinkuvaTesti(unittest.TestCase):
     def test_kuvaan_tallentuu_hakuaika(self):
         def aika(minuutti):
             return datetime(2026, 12, 23, 15, minuutti, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as kansio:
             polku = os.path.join(kansio, "kuvat.json")
-            pelaajakertoimet.lisaa_kerroinkuvat(polku, "Veikkaus", {"a": {"1": {"pisteet_1": [2.0, None]}}}, {}, aika(9),
+            pelaajakertoimet.lisaa_kerroinkuvat(polku, "Veikkaus", {"a": {"1": {"pisteet_1": [2.0, None]}},
+                                                                   "b": {"1": {"pisteet_1": [2.0, None]}}}, {"a": {}}, aika(9),
                                                 haettu=aika(5), kambi_haettu=aika(1))
-            kuva = pelaajakertoimet.lue_kuvat(polku)["a"][0]
-        self.assertEqual((kuva["aika"], kuva["haettu"], kuva["kambi_haettu"]),
-                         tuple(aika(m).isoformat() for m in (9, 5, 1)))
+            kuvat = pelaajakertoimet.lue_kuvat(polku)
+        self.assertEqual([kuvat["a"][0][k] for k in ("aika", "haettu", "kambi_haettu")],
+                         [aika(m).isoformat() for m in (9, 5, 1)])
+        self.assertNotIn("kambi_haettu", kuvat["b"][0])      # ottelun Kambi-haku epäonnistui
+
+    def test_suljetusta_markkinasta_jaa_yksi_kuva(self):
+        def aika(tunti):
+            return datetime(2026, 12, 23, tunti, tzinfo=timezone.utc)
+        auki = {"a": {"1": {"pisteet_1": [2.0, None]}}}
+        with tempfile.TemporaryDirectory() as kansio:
+            polku = os.path.join(kansio, "kuvat.json")
+            for tunti, kertoimet, lisatty in [(9, {"a": {}}, 0), (10, auki, 1), (11, {}, 0), (12, {"a": {}}, 1),
+                                              (13, {"a": {}}, 0), (14, auki, 1)]:
+                self.assertEqual(pelaajakertoimet.lisaa_kerroinkuvat(polku, "Veikkaus", kertoimet, {}, aika(tunti),
+                                                                     haettu=aika(tunti)), lisatty, tunti)
+            kuvat = pelaajakertoimet.lue_kuvat(polku)["a"]
+        self.assertEqual([k["kertoimet"] for k in kuvat], [auki["a"], {}, auki["a"]])
+        # Sulkeutuva kerroin on viimeinen tarjottu hinta, ei tyhjä kuva
+        veto = {"avain": "a", "pelaaja_id": 1, "tyyppi": "pisteet", "raja": 1, "kerroin": 2.2, "yhtio": "Veikkaus",
+                "alkaa": "2026-12-23T13:30:00Z"}
+        self.assertEqual(pelaajakertoimet.sulkeutuva_kerroin(veto, {"a": kuvat})["kerroin"], 2.0)
+
+    def test_veikkauksen_suljettu_markkina_erotetaan_hakuvirheesta(self):
+        ottelut = [{"avain": "a", "alkaa": "2026-12-23T16:30:00Z", "koti": "Ilves", "vieras": "TPS",
+                    "pelaajat": [{"id": 1, "nimi": "Matti Meikäläinen"}]}]
+        def vastaus(*tapahtumat):
+            return {"data": {"events": list(tapahtumat)}}
+        peli = {"id": 7, "name": "Ilves - TPS", "startTime": "2026-12-23T16:30:00Z", "markets": []}
+        for nimi, vastaukset, odotettu in [
+                ("markkina poistettu", [vastaus(peli), vastaus(peli)], {"a": {}}),
+                ("ottelu poistettu", [vastaus()], {"a": {}}), ("listan haku epäonnistui", [None], {}),
+                ("ottelun haku epäonnistui", [vastaus(peli), None], {}), ("vajaa lista", [{}], {}),
+                ("vajaa vastaus", [vastaus(peli), {}], {})]:
+            with mock.patch.object(pelaajakertoimet, "hae_json", side_effect=vastaukset), mock.patch("time.sleep"):
+                self.assertEqual(pelaajakertoimet.hae_veikkaus_kertoimet(
+                    ottelut, samat=lambda a, b: a == b), odotettu, nimi)
 
     def test_live_kertoimista_ei_tule_kuvaa(self):
         kertoimet = {"a": {"1": {"pisteet_1": [2.0, None]}}}

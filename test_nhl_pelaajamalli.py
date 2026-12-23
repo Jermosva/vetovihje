@@ -379,6 +379,20 @@ class EnnusteTesti(unittest.TestCase):
         self.assertTrue(peli["versiot"][-1]["vihjeet"])
         self.assertEqual({k: v for k, v in peli.items() if k != "versiot"}, ennen)
 
+    def test_poissaololistan_pelaaja_ei_ole_vihje(self):
+        # Sama sääntö kuin sivun vihjelistoilla. Pelannut merkinnän jälkeen (ristiriita) = merkintä ei ole voimassa
+        kambi = {"NHL_2026020500": {"1": {"pisteet_1": [9.0, 0.5]}}}
+        for poissaolo, vihje in [(None, True), ({"tila": "Out", "ristiriita": False}, False),
+                                 ({"tila": "Out", "ristiriita": True}, True)]:
+            ennusteet = self.ennusteet()
+            next(p for p in ennusteet["ottelut"][0]["pelaajat"] if p["id"] == 1)["poissaolo"] = poissaolo
+            varjo = {}
+            nhl.paivita_varjo(varjo, ennusteet, kambi, self.NYT)
+            peli = varjo["NHL_2026020500"]
+            self.assertEqual(bool(peli["vihjeet"]), vihje, poissaolo)
+            self.assertIn(1, [r[0] for r in peli["ennusteet"]])       # ennuste ja kerroin kirjataan silti
+            self.assertEqual(peli["kertoimet"], kambi["NHL_2026020500"])
+
     def test_kirjattu_ennuste_ei_muutu_uudella_ajolla(self):
         def aja(varjo, tunnit, tn, kerroin):
             ennusteet = self.ennusteet()
@@ -572,6 +586,48 @@ class LiigaKorjauksetTesti(unittest.TestCase):
                                   (1500, "Total Points", 2), (2000, "Player to score at least 2 points", 2),
                                   (1000, "Player to score at least 2 points", None)]:
             self.assertEqual(pelaajamalli.kambi_raja({"line": linja, "type": "OT_OVER"}, nimi), raja, (linja, nimi))
+
+    def test_suljettu_markkina_erotetaan_hakuvirheesta(self):
+        # Avain puuttuu = haku epäonnistui. Tyhjä = haku onnistui, mutta vetoja ei tarjota
+        ottelut = [{"avain": "a", "alkaa": "2026-12-23T16:30:00Z", "koti": "Ilves", "vieras": "TPS",
+                    "pelaajat": [{"id": 1, "nimi": "Matti Meikäläinen"}]}]
+        lista = {"events": [{"event": {"id": 7, "homeName": "Ilves", "awayName": "TPS", "start": "2026-12-23T16:30:00Z"}}]}
+        veto = {"participant": "Matti Meikäläinen", "status": "OPEN", "type": "OT_YES", "odds": 3000}
+        def tarjous(**muutos):
+            return {"betOffers": [{"criterion": {"englishLabel": "To Score - Including Overtime"},
+                                   "outcomes": [dict(veto, **muutos)]}]}
+        for nimi, vastaukset, odotettu in [
+                ("tarjolla", [lista, tarjous()], {"a": ["1"]}),
+                ("keskeytetty", [lista, tarjous(status="SUSPENDED")], {"a": []}),
+                ("markkina poistettu", [lista, {"betOffers": []}], {"a": []}),
+                ("ottelu poistettu", [{"events": []}], {"a": []}),
+                ("listan haku epäonnistui", [None], {}),
+                ("ottelun haku epäonnistui", [lista, None], {}),
+                ("vajaa lista", [{}], {}), ("vajaa vastaus", [lista, {}], {})]:
+            with mock.patch.object(pelaajamalli, "hae_json", side_effect=vastaukset), mock.patch("time.sleep"):
+                kertoimet = pelaajamalli.hae_kambi_kertoimet(ottelut)
+            self.assertEqual({avain: list(pelaajat) for avain, pelaajat in kertoimet.items()}, odotettu, nimi)
+
+    def test_suljettu_markkina_ei_ole_vihje(self):
+        nyt = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
+        def liiga(varjo, hetki, kambi):
+            return self.paivita(varjo, hetki, kambi)["a"]
+        def nhl_(varjo, hetki, kambi):
+            ennusteet = {"ottelut": [{"avain": "a", "alkaa": "2026-12-23T16:30:00Z", "koti": "A", "vieras": "B",
+                                      "pelaajat": [{"id": 1, "tn": dict.fromkeys(nhl.VARJO_SARAKKEET, 0.45)}]}]}
+            nhl.paivita_varjo(varjo, ennusteet, kambi, hetki)
+            return varjo["a"]
+        for paivita in (liiga, nhl_):
+            varjo = {}
+            ennen = copy.deepcopy(paivita(varjo, nyt, {"a": {"1": {"pisteet_1": [2.4, 0.5]}}}))
+            self.assertTrue(ennen["vihjeet"])
+            # Markkina suljettiin tunnin päästä. Sen jälkeinen hakuvirhe ei tuo vanhaa hintaa takaisin
+            for tunnit, kambi in [(1, {"a": {}}), (2, {})]:
+                peli = paivita(varjo, nyt + timedelta(hours=tunnit), kambi)
+                uusin = pelaajamalli.varjon_versiot(peli)[-1]
+                self.assertEqual((uusin["kertoimet"], uusin["markkina_tn"], uusin["vihjeet"], uusin["kertoimet_haettu"]),
+                                 ({}, {}, {}, "2026-12-23T13:00:00+00:00"), (paivita.__name__, tunnit))
+            self.assertEqual({k: v for k, v in peli.items() if k != "versiot"}, ennen)     # seurattava rivi ei muutu
 
     def test_liigan_varjo_sailyttaa_kertoimen_hakuajan(self):
         nyt = datetime(2026, 12, 23, 15, tzinfo=timezone.utc)

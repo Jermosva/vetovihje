@@ -104,8 +104,26 @@ class KohdeTesti(unittest.TestCase):
         for piste_h in (4, -1):
             self.assertEqual(kohteet_(1, piste_h), [("laukaukset_3", 2.2, "oma", "2026-12-23T11:00:00+00:00")])
         self.assertEqual([k[0] for k in kohteet_(1, 2)], ["laukaukset_3", "pisteet_1"])
-        self.assertEqual({k[3] for k in kohteet_(1, 2)}, {"2026-12-23T10:00:00+00:00"})       # vanhin syöttö
+        self.assertEqual({k[0]: k[3][11:13] for k in kohteet_(1, 2)}, {"laukaukset_3": "11", "pisteet_1": "10"})
         self.assertEqual(kohteet_(4, 5), [])
+
+    def test_uusin_oma_kerroin_valitaan_vedoittain(self):
+        # Uudemmassa kuvassa on mukana vanha syöttö: se ei saa pudottaa samassa kuvassa olevaa uutta hintaa
+        ennusteet = testiennusteet()
+        ennusteet["ottelut"][0]["pelaajat"][0]["tn"] = {"pisteet_1": 0.5, "maalit_1": 0.3}
+
+        def kuva(tuntia_sitten, **vedot):                    # veto = (kerroin, syötetty tuntia sitten)
+            return {"aika": (NYT - timedelta(hours=tuntia_sitten)).isoformat(), "yhtio": "oma", "ja": True, "kambi": {},
+                    "kertoimet": {"1": {t: [k, None] for t, (k, _) in vedot.items()}},
+                    "ajat": {"1": {t: (NYT - timedelta(hours=h)).isoformat() for t, (_, h) in vedot.items()}}}
+        vanha = kuva(1.9, pisteet_1=(2.6, 2), maalit_1=(3.6, 2.8))
+        uusi = kuva(0.5, pisteet_1=(2.1, 0.5), maalit_1=(3.6, 2.8))
+        vain_maali = kuva(0.2, maalit_1=(3.4, 0.2))          # osittainen kuva ei poista muita hintoja
+        for kuvat, odotettu in [([vanha, uusi], {"pisteet_1": 2.1, "maalit_1": 3.6}),
+                                ([uusi, vanha], {"pisteet_1": 2.1, "maalit_1": 3.6}),
+                                ([vanha, uusi, vain_maali], {"pisteet_1": 2.1, "maalit_1": 3.4})]:
+            lista = ka.etsi_kohteet("NHL", ennusteet, {}, {"NHL_1": kuvat}, NYT)
+            self.assertEqual({k["tyyppi"]: k["kerroin"] for k in lista}, odotettu)
 
     def test_sivun_kuvasta_luetaan_hakuaika(self):
         # Kuva tallennettiin äsken, mutta kertoimet haettiin yli kolme tuntia sitten
@@ -122,6 +140,33 @@ class KohdeTesti(unittest.TestCase):
             for kentta in puuttuu:
                 del kuvat["NHL_1"][0][kentta]
             self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)], yhtiot)
+
+    def test_suljettu_markkina_ei_ole_kohde(self):
+        def aika(tuntia_sitten):
+            return (NYT - timedelta(hours=tuntia_sitten)).isoformat()
+        def yhtiot(varjo, kuvat):
+            return [k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {"NHL_1": varjo}, {"NHL_1": kuvat}, NYT)]
+        auki = {"kertoimet": {"1": {"pisteet_1": [2.1, 0.5]}}, "kirjattu": aika(2), "kertoimet_haettu": aika(2)}
+        suljettu = {"kertoimet": {}, "kirjattu": aika(1), "kertoimet_haettu": aika(1)}
+        hakuvirhe = {"kertoimet": {}, "kirjattu": aika(1), "kertoimet_haettu": None}
+        self.assertEqual(yhtiot(dict(auki, versiot=[hakuvirhe]), []), ["Unibet"])
+        self.assertEqual(yhtiot(dict(auki, versiot=[suljettu]), []), [])
+        # Sama kerroinkuvissa: Kambin ja kuvan oman yhtiön sulkeutuminen
+        kuva = kerroinkuva(2)["NHL_1"][0]
+        def myohempi(**muutos):
+            return dict({"aika": aika(1), "yhtio": "Veikkaus", "ja": True, "kertoimet": {}, "kambi": {}}, **muutos)
+        self.assertEqual(yhtiot({}, [kuva, myohempi()]), ["Veikkaus"])
+        self.assertEqual(yhtiot({}, [kuva, myohempi(haettu=aika(1))]), ["Unibet"])
+        self.assertEqual(yhtiot({}, [kuva, myohempi(haettu=aika(1), kambi_haettu=aika(1))]), [])
+
+    def test_vahvistamaton_jatkoaika_ei_ole_kohde(self):
+        # Vanhoissa sivun kuvissa ja = True oli pelkkä oletus: yhtiön vahvistamaton sääntö kumoaa sen
+        for yhtio, ja, yhtiot in [("Veikkaus", True, ["Veikkaus"]), ("Veikkaus", None, ["Unibet"]),
+                                  ("Veikkaus", False, ["Unibet"]), ("EpicBet", None, ["Unibet"]), ("EpicBet", True, ["Unibet"])]:
+            kuvat = kerroinkuva()
+            kuvat["NHL_1"][0].update(yhtio=yhtio, ja=ja)
+            self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)],
+                             yhtiot, (yhtio, ja))
 
     def test_markkinapaino_luetaan_ennusteista(self):
         def tn(malli):
@@ -161,6 +206,25 @@ class UutisTesti(unittest.TestCase):
         self.assertEqual([u["ristiriita"] for u in uutiset], [True, True, False])
         self.assertEqual([u["vanhentunut"] for u in uutiset], [False, False, True])
         self.assertEqual(uutiset[2]["koskee"], "vastustaja")
+
+    def test_poissaolouutinen_vanhenee_kun_pelaaja_on_pelannut(self):
+        # Oletettu kokoonpano on joukkueen edellisestä pelistä, joten pelaaja pelasi silloin
+        def uutiset(pohja, otsikko="Matti Meikäläinen ruled out", julkaistu="2026-12-20T18:00:00+00:00"):
+            ennusteet = testiennusteet()
+            if pohja:
+                ennusteet["ottelut"][0]["oletettu_pohja"] = pohja
+            kohde = ka.etsi_kohteet("NHL", ennusteet, {}, kerroinkuva(), NYT)[0]
+            uutinen = {"otsikko": otsikko, "osoite": "https://esimerkki.test/9", "julkaistu": julkaistu}
+            paluu = {"otsikko": "Matti Meikäläinen returns", "osoite": "https://esimerkki.test/8",
+                     "julkaistu": "2026-12-22T18:00:00+00:00"}
+            return [(u["vanhentunut"], u["ristiriita"]) for u in ka.kohteen_uutiset(kohde, [uutinen, paluu], NYT)
+                    if u["osoite"].endswith("9")][0]
+        self.assertEqual(uutiset(["2026-12-21", "2026-12-10"]), (True, False))
+        self.assertEqual(uutiset(["2026-12-21T16:30:00Z", "2026-12-10T16:30:00Z"]), (True, False))   # Liigan muoto
+        self.assertEqual(uutiset(["2026-12-20", "2026-12-22"]), (False, True))       # sama päivä: järjestystä ei tiedetä
+        self.assertEqual(uutiset(None), (False, True))
+        self.assertEqual(uutiset(["2026-12-21", None], julkaistu=None), (False, False))
+        self.assertEqual(uutiset(["2026-12-21", None], otsikko="Matti Meikäläinen scores twice"), (False, False))
 
     def test_paivaamaton_uutinen_ei_tee_ristiriitaa(self):
         uutiset = ka.lue_syote(RSS, LAHDE, NYT)

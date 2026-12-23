@@ -19,6 +19,9 @@ VEIKKAUS_OSOITE = "https://vedot-icasino.veikkaus.fi/api/openbet/content/"
 VEIKKAUS_LIIGA = 550            # drilldownTagIds: 550 = Finland Liiga (944 = NHL testiä varten)
 # liiga.fi:n nimi -> Veikkauksen nimen osa (muut täsmäävät sellaisenaan, esim. "Sport", "K-Espoo")
 VEIKKAUS_JOUKKUEET = {}
+# Sisältääkö yhtiön pelaajaveto jatkoajan, kuten malli ja Kambi? None = ei vahvistettu (sama kuin sivulla, pelaajat.js).
+# Vanhoissa sivun kuvissa ja = True oli pelkkä oletus, joten tämä kumoaa sen (jatkoaika_mukana).
+JATKOAIKA_MUKAAN = {"Veikkaus": True, "EpicBet": None, "Coolbet": None}
 TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"]
 KUVAT = "pelaajakertoimet.json"            # Actions: Veikkaus + Kambi
 KUVAT_SELAIN = "pelaajakertoimet_selain.json"   # sivu: EpicBet / Coolbet + Kambi
@@ -45,7 +48,7 @@ def veikkaus_vedot(markkinat):
     for m in markkinat or []:
         koodi = m.get("groupCode") or ""
         nimi = m.get("name") or ""
-        if koodi.endswith("_1ST_PERIOD") or koodi.startswith("GOALSCORER_"):
+        if koodi.endswith("_1ST_PERIOD") or koodi.startswith("GOALSCORER_") or "varsinai" in nimi.lower():
             continue
         for v in m.get("outcomes") or []:
             hinnat = v.get("prices") or []
@@ -81,12 +84,13 @@ def veikkaus_sama_joukkue(liiga_nimi, veikkaus_nimi):
 
 def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA, samat=veikkaus_sama_joukkue):
     # -> {ottelun avain: {"pelaaja_id": {vetotyyppi: [kerroin, None]}}}
+    # Avain puuttuu = haku epäonnistui. Avaimella tyhjä = haku onnistui, mutta vetoja ei tarjota.
     lista = hae_json(VEIKKAUS_OSOITE + "event-list?drilldownTagIds=" + str(tagi)
                      + "&eventSortsIncluded=MTCH&orderEventsBy=startTime&excludeExpiredMarkets=true"
                        "&excludeResultedEvents=true&channel=I&lang=fi-FI")
-    if lista is None:
+    tapahtumat = ((lista or {}).get("data") or {}).get("events")
+    if not isinstance(tapahtumat, list):     # haku epäonnistui tai vastaus on vajaa
         return {}
-    tapahtumat = (lista.get("data") or {}).get("events") or []
     tulos = {}
     for ottelu in ottelut:
         if not ottelu.get("pelaajat"):       # ei kokoonpanoa eikä ennakkoennusteita
@@ -101,7 +105,8 @@ def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA, samat=veikkaus_sama_jou
             if samat(ottelu["koti"], osat[0]) and samat(ottelu["vieras"], osat[1]) \
                     and abs((t_alkaa - alkaa).total_seconds()) < 3 * 3600:
                 pari = t["id"]
-        if pari is None:
+        if pari is None:                     # Veikkaus ei tarjoa ottelua (enää)
+            tulos[ottelu["avain"]] = {}
             continue
         data = hae_json(VEIKKAUS_OSOITE + "events-by-ids?eventIds=" + str(pari)
                         + "&includeChildMarkets=true&channel=I&lang=fi-FI")
@@ -111,7 +116,8 @@ def hae_veikkaus_kertoimet(ottelut, tagi=VEIKKAUS_LIIGA, samat=veikkaus_sama_jou
             continue
         vedot = veikkaus_vedot(tapahtuma[0].get("markets"))
         if not vedot:
-            print(f"Veikkaus {ottelu['koti']} - {ottelu['vieras']}: ei vielä pelaajavetoja")
+            print(f"Veikkaus {ottelu['koti']} - {ottelu['vieras']}: ei pelaajavetoja")
+            tulos[ottelu["avain"]] = {}
             continue
         tulos[ottelu["avain"]] = yhdista_pelaajiin("Veikkaus", ottelu, vedot)
     return tulos
@@ -145,6 +151,12 @@ def aikaleima(teksti):
     return datetime.fromisoformat(teksti.replace("Z", "+00:00"))
 
 
+def jatkoaika_mukana(kuva):
+    # Voiko kuvan yhtiön kertoimia verrata malliin ja Kambiin? Yhtiön omien hintojen vertailu keskenään
+    # (sulkeutuva_kerroin) ei tarvitse tätä: sääntö on molemmissa sama.
+    return kuva.get("ja") is True and JATKOAIKA_MUKAAN.get(kuva["yhtio"], True) is True
+
+
 def lue_kuvat(tiedosto):
     if os.path.exists(tiedosto):
         with open(tiedosto, "r", encoding="utf-8") as f:
@@ -176,25 +188,27 @@ def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None, alut=None, 
     # Korkeintaan yksi kuva / ottelu / yhtiö / KUVA_VALI_MIN, yli KUVA_SAILYTYS_PV vanhat poistetaan.
     # alut = ottelun avain -> alkamisaika: kuvasta nähdään, kuinka kauan ennen ottelua se otettiin.
     # haettu, kambi_haettu = milloin kertoimet haettiin (aika = kuvan tallennus). kohdeanalyysi.py ei käytä
-    # kertoimia ilman hakuaikaa.
+    # kertoimia ilman hakuaikaa. Jos ottelu puuttuu Kambin kertoimista, haku epäonnistui: aikaa ei merkitä.
+    # Kun yhtiö sulkee vetonsa, siitä tallennetaan yksi tyhjä kuva: edellisen kuvan hintoja ei enää tarjota.
     aika = aika or datetime.now(timezone.utc)
     alut = alut or {}
     kuvat = lue_kuvat(tiedosto)
     lisatty = 0
     for avain, pelaajat in kertoimet.items():
-        if not pelaajat:
-            continue
         if alut.get(avain) and aika >= aikaleima(alut[avain]):
             continue              # live-kertoimia ei verrata ennakkokertoimiin
         lista = kuvat.setdefault(avain, [])
-        viimeisin = max((datetime.fromisoformat(k["aika"]) for k in lista if k["yhtio"] == yhtio), default=None)
-        if viimeisin and aika - viimeisin < timedelta(minutes=KUVA_VALI_MIN):
+        edellinen = max((k for k in lista if k["yhtio"] == yhtio), key=lambda k: aikaleima(k["aika"]), default=None)
+        if pelaajat:
+            if edellinen and aika - aikaleima(edellinen["aika"]) < timedelta(minutes=KUVA_VALI_MIN):
+                continue
+        elif not edellinen or not edellinen["kertoimet"]:
             continue
         kuva = {"aika": aika.isoformat(timespec="seconds"), "yhtio": yhtio, "ja": True,
                 "kertoimet": pelaajat, "kambi": kambi.get(avain, {})}
         if alut.get(avain):
             kuva["alkaa"] = alut[avain]
-        for kentta, hakuaika in [("haettu", haettu), ("kambi_haettu", kambi_haettu)]:
+        for kentta, hakuaika in [("haettu", haettu), ("kambi_haettu", kambi_haettu if avain in kambi else None)]:
             if hakuaika:
                 kuva[kentta] = hakuaika.isoformat(timespec="seconds")
         lista.append(kuva)
@@ -227,8 +241,8 @@ def kerroinkuvaraportti(pelit):
     viimeisimmat = {}         # (avain, yhtiö, pelaaja, tyyppi) -> (kerroin, kambi_reilu)
     for avain, lista in kuvat.items():
         for kuva in lista:
-            if kuva.get("ja") is False or kuva.get("ajat"):
-                continue          # vain varsinainen peliaika tai käsin syötetty eri aikaan: ei verrata suoraan
+            if not jatkoaika_mukana(kuva) or kuva.get("ajat"):
+                continue          # jatkoaika ei ole varmasti mukana tai käsin syötetty eri aikaan: ei verrata suoraan
             for pid, tyypit in kuva["kertoimet"].items():
                 for tyyppi, (kerroin, _) in tyypit.items():
                     kambi = kuva["kambi"].get(pid, {}).get(tyyppi)
@@ -280,7 +294,7 @@ def ennakkoraportti():
     for avain, lista in kuvat.items():
         for kuva in lista:
             alkaa = kuva.get("alkaa") or alut.get(avain)
-            if not alkaa or kuva.get("ja") is False or kuva.get("ajat"):
+            if not alkaa or not jatkoaika_mukana(kuva) or kuva.get("ajat"):
                 continue
             tunnit = (aikaleima(alkaa) - aikaleima(kuva["aika"])).total_seconds() / 3600
             jakso = "ennakko" if tunnit > ENNAKKO_TUNNIT else \
