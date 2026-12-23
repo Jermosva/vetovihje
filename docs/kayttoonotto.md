@@ -1,6 +1,21 @@
 # Käyttöönotto
 
-Mikään tässä kuvattu ei ole vielä päällä. Vaiheet tehdään käsin tässä järjestyksessä.
+## Paikallinen NHL-esikatselu
+
+Asenna projektin requirements.txt-riippuvuudet. Aja projektikansiossa
+`python nhl_esikatselu.py`. Komento hakee NHL-historian, seuraavan 36 tunnin
+ottelut sekä Kambin ja Veikkauksen kertoimet. Ensimmäinen historiapäivitys voi
+tehdä yli tuhat hakua. Seuraa päivämääriä terminaalissa. Avaa tulostettu
+paikallinen osoite. Pysäytä Ctrl+C:llä ja päivitä tiedot ajamalla komento uudelleen.
+
+Pelaajavedot-välilehden NHL-listat käyttävät Liigan vihjerajoja. NHL:n
+kokoonpanot ovat arvioita. Jos kertoimia puuttuu, avaa ennakkotaulukko,
+valitse vetotyyppi ja syötä oma kerroin. Vihjettä ei synny ilman riittävää
+kerrointa. Vihjettä klikkaamalla avaat pelaajan rivin. Ennusteiden ja
+toteumien paikallinen seuranta kertyy .nhl-esikatselu-kansioon. Tiedostot
+eivät siirry GitHubiin. Älä kirjaa testivetoja oikeaan vetokirjanpitoon.
+
+Alla olevat vaiheet koskevat erillistä tuotantokäyttöönottoa.
 
 ## 1. Testit ja rajapintojen tarkistus omalla koneella
 

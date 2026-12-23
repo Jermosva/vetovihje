@@ -602,7 +602,7 @@ function onPaikallinen() {
 }
 
 function tiedostonOsoite(nimi) {
-  const pohja = onPaikallinen() ? "" : PELAAJA_RAAKA_OSOITE;
+  const pohja = onPaikallinen() || nimi.startsWith("nhl_") ? "" : PELAAJA_RAAKA_OSOITE;
   return pohja + nimi + "?t=" + Date.now();
 }
 
@@ -663,7 +663,7 @@ async function lataaPelaajadata() {
       naytaKirjanmerkki();
     } else {
       document.getElementById("pelaaja-ottelut").innerHTML = `<div class="viestikortti">${suojaa(
-        latausviesti(ennusteet, sarja + ": pelaajaennusteita ei ole vielä julkaistu. Ne päivittyvät pelipäivinä."))}</div>`;
+        latausviesti(ennusteet, sarja === "NHL" ? "NHL-ennusteet puuttuvat. Aja projektikansiossa python nhl_esikatselu.py ja avaa sen näyttämä osoite." : sarja + ": pelaajaennusteita ei ole vielä julkaistu. Ne päivittyvät pelipäivinä."))}</div>`;
     }
   } catch (virhe) {
     document.getElementById("pelaaja-ottelut").innerHTML =
@@ -1061,6 +1061,7 @@ async function paivitaKambi() {
     await Promise.all(parit.map(async ([avain, id]) => {
       try {
         const tarjoukset = await haeKambi("betoffer/event/" + id + ".json");
+        if (pelaajaData.ennusteet !== e) return;
         pelaajaData.kambi[avain] = luePelaajakertoimet(tarjoukset.betOffers);
       } catch (virhe) {
         // Yhden ottelun virhe ei estä muita
@@ -1305,6 +1306,7 @@ function naytaTarkistettavat() {
 // vieritetään pelaajan riville taulukossa
 function siirryPelaajaan(rivi) {
   if (onNhl() && pelaajaData.ennusteet.ottelut.some(o => o.avain === rivi.dataset.avain && onEnnakko(o))) {
+    pelaajaValinnat.auki.add(rivi.dataset.avain);
     Object.assign(pelaajaValinnat.ennakko, { vetotyyppi: rivi.dataset.tyyppi,
       haku: "", minValue: "", minTn: "", kerroin: "", varoitukset: "" });
     naytaEnnakko();
@@ -3349,6 +3351,11 @@ if (typeof document !== "undefined") {
   kytkeYhtiot();
   kytkeAsetukset();
   const sarjavalinta = document.getElementById("valitse-sarja");
+  if (new URLSearchParams(location.search).get("sarja") === "NHL") {
+    pelaajaValinnat.sarja = "NHL";
+    pelaajaData.muut = tyhjatMuut("NHL");
+    document.getElementById("pelaaja-ennakko").before(document.getElementById("pelaaja-vihjeet"));
+  }
   sarjavalinta.value = pelaajaValinnat.sarja;      // selain voi muistaa vanhan valinnan
   sarjavalinta.addEventListener("change", () => vaihdaSarja(sarjavalinta.value));
   window.addEventListener("hashchange", naytaValilehti);

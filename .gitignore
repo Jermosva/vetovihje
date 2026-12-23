@@ -1,5 +1,6 @@
 # Salaisuudet: EI KOSKAAN GitHubiin
 .env
+.nhl-esikatselu/
 
 # Pythonin väliaikaistiedostot
 __pycache__/

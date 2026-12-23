@@ -84,7 +84,7 @@ class SivuTesti(unittest.TestCase):
             const tulos = [laskeVihjeet().length];
             pelaajaValinnat.sarja = pelaajaData.ennusteet.sarja = "NHL";
             const osio = {};
-            const document = { getElementById: () => osio };
+            globalThis.document = { getElementById: () => osio };
             const ohje = html => html;
             naytaVihjeet();
             tulos.push(laskeVihjeet().length, osio.innerHTML.includes(pelaaja.nimi),
