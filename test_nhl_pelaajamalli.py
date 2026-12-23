@@ -16,16 +16,18 @@ import poisson_malli
 
 NIMET = {"TOR": "Toronto Maple Leafs", "BOS": "Boston Bruins"}
 
-PERUS = {"toi": 1000, "m": 0.0003, "s": 0.0005, "l": 0.002}
+TAHDIT = {"m": 0.0003, "s": 0.0005, "l": 0.002}
+PERUS = dict(TAHDIT, toi=1000, yv_toi=100, tk=TAHDIT, yv=TAHDIT)
 HETKI = date(2026, 12, 23)
 
 
-def rivi(peli_id, pelaaja_id, puoli, pvm="2026-12-21", m=0, s=0, l=2, toi=1000.0, paikka="C"):
-    # Rivi samassa muodossa kuin NHL:n skater/summary-rajapinnassa
+def rivi(peli_id, pelaaja_id, puoli, pvm="2026-12-21", m=0, s=0, l=2, toi=1000.0, paikka="C", yv=(0, 0, 0, 0)):
+    # Rivi kuten hae_jakso: NHL:n skater/summary ja skater/powerplay yhdessä. yv = (aika, maalit, syötöt, laukaukset)
     oma, muu = ("TOR", "BOS") if puoli == "H" else ("BOS", "TOR")
     return {"gameId": peli_id, "playerId": pelaaja_id, "homeRoad": puoli, "teamAbbrev": oma,
             "opponentTeamAbbrev": muu, "gameDate": pvm, "positionCode": paikka, "goals": m,
-            "assists": s, "shots": l, "timeOnIcePerGame": toi, "ppPoints": 0,
+            "assists": s, "shots": l, "timeOnIcePerGame": toi, "ppPoints": yv[1] + yv[2],
+            "ppTimeOnIce": yv[0], "ppGoals": yv[1], "ppAssists": yv[2], "ppShots": yv[3],
             "skaterFullName": "Pelaaja " + str(pelaaja_id)}
 
 
@@ -38,11 +40,17 @@ def testidata(paivat, viimeisen_maalit=1):
     return data
 
 
-def joukkuetulokset(paivat, viimeisen_maalit=3, era=3):
-    # Samat muunnokset kuin poisson_malli.hae_pelit("NHL"). era 4 = jatkoaika
-    pelit = [poisson_malli.muunna_nhl({"homeTeamId": 10, "visitingTeamId": 6, "gameDate": pvm, "period": era,
-                                       "homeScore": viimeisen_maalit if pvm == paivat[-1] else 3, "visitingScore": 2},
-                                      {10: NIMET["TOR"], 6: NIMET["BOS"]}) for pvm in paivat]
+def historia(*pelit):
+    # Pelejä vanhimmasta uusimpaan kuten nhl.historiarivi: (maalit, syötöt, laukaukset, aika, yv-aika, yv-m, yv-s, yv-l)
+    return [(HETKI - timedelta(days=len(pelit) - i), 2027) + tuple(p) + (0,) * (8 - len(p)) for i, p in enumerate(pelit)]
+
+
+def joukkuetulokset(paivat, viimeisen_maalit=3, jatkoaika=False):
+    # Samat muunnokset kuin poisson_malli.hae_pelit("NHL")
+    pelit = [poisson_malli.muunna_nhl({"teamFullName": NIMET["TOR"], "opponentTeamAbbrev": "BOS", "gameDate": pvm,
+                                       "goalsFor": viimeisen_maalit if pvm == paivat[-1] else 3, "goalsAgainst": 2,
+                                       "wins": 1, "winsInRegulation": 0 if jatkoaika else 1, "otLosses": 0},
+                                      NIMET) for pvm in paivat]
     poisson_malli.aseta_xg(pelit, 0)
     return pelit
 
@@ -50,21 +58,64 @@ def joukkuetulokset(paivat, viimeisen_maalit=3, era=3):
 class MalliTesti(unittest.TestCase):
     def test_uusi_pelaaja_on_pelipaikan_keskitasoa(self):
         lam, _ = nhl.pelaajan_odotus([], HETKI, PERUS)
-        self.assertAlmostEqual(lam["m"], 0.3)
-        self.assertAlmostEqual(lam["s"], 0.5)
-        self.assertAlmostEqual(lam["l"], 2.0)
+        vanha, _ = nhl.pelaajan_odotus_v1([], HETKI, PERUS)
+        for avain, odotettu in [("m", 0.3), ("s", 0.5), ("l", 2.0)]:
+            self.assertAlmostEqual(vanha[avain], odotettu)
+            self.assertAlmostEqual(lam[avain], odotettu * math.exp(nhl.ASETUKSET["taso"][avain]))
 
     def test_tahti_kutistuu_kohti_keskitasoa(self):
-        historia = [(HETKI - timedelta(days=i), 2027, 1, 0, 4, 1000) for i in range(5, 0, -1)]
-        lam, _ = nhl.pelaajan_odotus(historia, HETKI, PERUS)
-        self.assertGreater(lam["m"], 0.3)
-        self.assertLess(lam["m"], 1.0)       # raaka tahti olisi 1 maali per peli
-        self.assertLess(lam["s"], 0.5)
+        pelit = historia(*[(1, 0, 4, 1000, 100)] * 5)
+        for malli in (nhl.pelaajan_odotus, nhl.pelaajan_odotus_v1):
+            lam, _ = malli(pelit, HETKI, PERUS)
+            self.assertGreater(lam["m"], 0.3)
+            self.assertLess(lam["m"], 1.0)       # raaka tahti olisi 1 maali per peli
+            self.assertLess(lam["s"], 0.5)
 
     def test_ottelukerroin_ei_koske_laukauksia(self):
-        lam, _ = nhl.pelaajan_odotus([], HETKI, PERUS, kerroin=1.2)
-        self.assertAlmostEqual(lam["m"], 0.3 * 1.2 ** nhl.ASETUKSET["ottelukerroin"])
-        self.assertAlmostEqual(lam["l"], 2.0)
+        for malli, a in [(nhl.pelaajan_odotus, nhl.ASETUKSET), (nhl.pelaajan_odotus_v1, nhl.ASETUKSET_V1)]:
+            tavallinen, _ = malli([], HETKI, PERUS)
+            lam, _ = malli([], HETKI, PERUS, kerroin=1.2)
+            for avain in "ms":
+                self.assertAlmostEqual(lam[avain], tavallinen[avain] * 1.2 ** a["ottelukerroin"])
+            self.assertAlmostEqual(lam["l"], tavallinen["l"])
+
+    def test_ylivoima_lasketaan_erikseen(self):
+        # Samat tehot ja sama kokonaisaika. Ylivoimalla syntyneet maalit eivät nosta muun pelin tahtia
+        perus = dict(PERUS, yv={"m": 0.0015, "s": 0.0025, "l": 0.006})
+        ylivoimalla = historia(*[(1, 0, 3, 1000, 200, 1, 0, 1)] * 20)
+        tasakentin = historia(*[(1, 0, 3, 1000, 200, 0, 0, 1)] * 20)
+        yv, tk = [nhl.pelaajan_odotus(h, HETKI, perus)[0]["m"] for h in (ylivoimalla, tasakentin)]
+        self.assertLess(yv, tk)        # vähemmän ylivoima-aikaa -> osa maaleista on tuuria
+        self.assertEqual(*[nhl.pelaajan_odotus_v1(h, HETKI, perus)[0]["m"] for h in (ylivoimalla, tasakentin)])
+        # Ylivoiman menetys viime peleissä laskee odotusta heti, vaikka kokonaisaika ei muutu
+        pudonnut = ylivoimalla[:-5] + [h[:6] + (0, 0, 0, 0) for h in ylivoimalla[-5:]]
+        self.assertLess(nhl.pelaajan_odotus(pudonnut, HETKI, perus)[0]["s"],
+                        nhl.pelaajan_odotus(ylivoimalla, HETKI, perus)[0]["s"])
+
+    def test_odotettu_peliaika_painottaa_viime_peleja(self):
+        a = nhl.ASETUKSET
+        self.assertEqual(nhl.odotettu_aika([], 900, a), 900)
+        self.assertAlmostEqual(nhl.odotettu_aika([1000] * 30, 1000, a), 1000)
+        nousussa = nhl.odotettu_aika([800] * 17 + [1100] * 3, 900, a)
+        self.assertGreater(nousussa, 900)
+        self.assertLess(nousussa, 1100)
+
+    def test_vastustajan_paastamat_laukaukset(self):
+        def peli(i, koti, vieras, k, v):
+            return {"paiva": HETKI - timedelta(days=i), "kausi": 2027, "koti": koti, "vieras": vieras,
+                    "laukaukset": {koti: k, vieras: v}}
+        pelit = [peli(i, "TOR", "BOS", 40, 20) for i in range(1, 21)]
+        tasot = nhl.laukaustasot(pelit, HETKI)
+        self.assertGreater(tasot["BOS"], 0)        # Boston päästää 40 laukausta
+        self.assertLess(tasot["TOR"], 0)
+        self.assertLess(tasot["BOS"], math.log(40 / 30))         # kutistuu kohti keskitasoa
+        # Ennustettava päivä ja sitä myöhemmät pelit eivät vaikuta
+        self.assertEqual(nhl.laukaustasot(pelit + [peli(0, "TOR", "BOS", 0, 90)], HETKI), tasot)
+        self.assertEqual(nhl.laukaustasot([], HETKI), {})
+        lam, _ = nhl.pelaajan_odotus([], HETKI, PERUS)
+        helppo, _ = nhl.pelaajan_odotus([], HETKI, PERUS, vastustajan_laukaukset=tasot["BOS"])
+        self.assertGreater(helppo["l"], lam["l"])
+        self.assertEqual((helppo["m"], helppo["s"]), (lam["m"], lam["s"]))
 
     def test_todennakoisyydet(self):
         tn = nhl.todennakoisyydet({"m": 0.3, "s": 0.5, "l": 2.0})
@@ -101,8 +152,8 @@ class WalkForwardTesti(unittest.TestCase):
     def odotukset(self, viimeisen_maalit):
         pelit = nhl.lue_pelit(testidata(self.PAIVAT, viimeisen_maalit))
         ennusteet, _ = nhl.keraa_testiin(pelit, date(2026, 12, 3), joukkuetulokset(self.PAIVAT, viimeisen_maalit), NIMET)
-        return ennusteet, [nhl.pelaajan_odotus(e["historia"][:e["n"]], e["paiva"], e["perus"], e["kerroin"])[0]
-                           for e in ennusteet]
+        return ennusteet, [nhl.pelaajan_odotus(e["historia"][:e["n"]], e["paiva"], e["perus"], e["kerroin"],
+                                               e["laukaustaso"])[0] for e in ennusteet]
 
     def test_tulos_ei_vuoda_ennusteeseen(self):
         ennusteet, tavallinen = self.odotukset(1)
@@ -115,7 +166,7 @@ class WalkForwardTesti(unittest.TestCase):
         # Jatkoajalla 3–2 päättynyt peli oli 60 minuutin jälkeen 2–2, vaikka pelaajien maaleja on enemmän
         with mock.patch.object(poisson_malli, "sovita", wraps=poisson_malli.sovita) as sovita:
             nhl.keraa_testiin(nhl.lue_pelit(testidata(self.PAIVAT)), date(2026, 12, 3),
-                              joukkuetulokset(self.PAIVAT, era=4), NIMET)
+                              joukkuetulokset(self.PAIVAT, jatkoaika=True), NIMET)
         self.assertEqual(sovita.call_count, 5)
         for kutsu in sovita.call_args_list:
             aiemmat, hetki = kutsu[0]
@@ -171,6 +222,10 @@ class WalkForwardTesti(unittest.TestCase):
         self.assertEqual(tulos["maalit_1"]["n"], 20)
         self.assertEqual(sum(l[0] for l in tulos["maalit_1"]["lokerot"].values()), 20)
         self.assertGreater(tulos["maalit_1"]["logloss"], 0)
+        # Vertailuversiot pisteytetään samoista ennusteista
+        maarat = {malli: nhl.pisteyta(ennusteet, malli)["pisteet_1"] for malli in (0, nhl.VERROKKI, nhl.VERSIO)}
+        self.assertEqual({t["n"] for t in maarat.values()}, {20})
+        self.assertEqual(len({t["logloss"] for t in maarat.values()}), 3)
 
 
 class DataTesti(unittest.TestCase):
@@ -199,6 +254,39 @@ class DataTesti(unittest.TestCase):
                       [{"total": 2, "data": [rivi(1, 1, "H"), rivi(1, 1, "H")]}]):
             with mock.patch.object(nhl, "hae", side_effect=sivut):
                 self.assertIsNone(nhl.hae_rivit("2026-12-21", "2026-12-21"))
+
+    def test_ylivoima_yhdistetaan_samalle_riville(self):
+        yv_kentat = ("ppTimeOnIce", "ppGoals", "ppAssists", "ppShots")
+        rivit = [rivi(1, 1, "H", m=1, yv=(200.4, 1, 0, 3)), rivi(1, 3, "R")]
+        perus = [{k: v for k, v in r.items() if k not in yv_kentat} for r in rivit]
+        # Ylivoimaraportti voi olla eri järjestyksessä
+        yv = [{k: r[k] for k in ("gameId", "playerId") + yv_kentat} for r in reversed(rivit)]
+
+        def haku(vastaukset):
+            def hae(osoite):
+                sivu = vastaukset["powerplay" if "skater/powerplay" in osoite else "summary"]
+                return None if sivu is None else {"total": len(sivu), "data": sivu}
+            with mock.patch.object(nhl, "hae", side_effect=hae):
+                return nhl.hae_jakso("2026-12-21", "2026-12-21")
+        data = {"nimet": {}, "pelit": {}}
+        nhl.lisaa_pelit(data, haku({"summary": perus, "powerplay": yv}))
+        pelaajat = data["pelit"]["1"]["pelaajat"]
+        self.assertEqual(pelaajat[0], [1, "K", "H", 1, 0, 2, 1000, 1, 200, 1, 0, 3])
+        self.assertEqual({len(r) for r in pelaajat}, {nhl.RIVIN_PITUUS})
+        # Puuttuva ylivoimatieto ei saa muuttua nollaksi
+        self.assertIsNone(haku({"summary": perus, "powerplay": yv[:1]}))
+        self.assertIsNone(haku({"summary": perus, "powerplay": None}))
+        self.assertEqual(haku({"summary": [], "powerplay": None}), [])
+
+    def test_vanhat_rivit_haetaan_uudelleen(self):
+        data = testidata(["2026-12-01", "2026-12-10", "2026-12-20"])
+        for r in data["pelit"]["2"]["pelaajat"]:
+            del r[8:]                                    # version 1 rivi ilman ylivoimaa
+        nyt = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
+        with mock.patch.object(nhl, "lue", return_value=data), mock.patch.object(nhl, "tallenna_data"), \
+                mock.patch.object(nhl, "hae_rivit", return_value=[]) as haku:
+            nhl.paivita_data(nyt)
+        self.assertEqual(haku.call_args_list[0][0], (date(2026, 12, 10), date(2026, 12, 16)))
 
     def test_peli_ilman_toista_joukkuetta_ohitetaan(self):
         data = {"nimet": {}, "pelit": {}}
@@ -296,13 +384,36 @@ class EnnusteTesti(unittest.TestCase):
         # Sivu lukee neljä ensimmäistä paikan mukaan
         self.assertEqual(peli["sarakkeet"][:4], ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"])
         self.assertEqual(pelaajamalli.VARJO_SARAKKEET[:4], pelaajatulokset.PERUS_SARAKKEET)
-        for rivi_ in peli["ennusteet"]:
+        for rivi_ in peli["ennusteet"] + peli["verrokki"]["ennusteet"]:
             self.assertEqual(len(rivi_), 1 + len(peli["sarakkeet"]))
+
+    def test_varjoon_vanha_versio_vertailuun(self):
+        varjo = {}
+        nhl.paivita_varjo(varjo, self.ennusteet(), {}, self.NYT)
+        peli = varjo["NHL_2026020500"]
+        self.assertEqual((peli["versio"], peli["verrokki"]["versio"]), (nhl.VERSIO, nhl.VERROKKI))
+        self.assertEqual([r[0] for r in peli["verrokki"]["ennusteet"]], [r[0] for r in peli["ennusteet"]])
+        self.assertNotEqual(peli["verrokki"]["ennusteet"], peli["ennusteet"])
+
+    def test_vanhentuneella_joukkuemallilla_ei_ennusteta(self):
+        for laskettu, odotettu in [(self.NYT.isoformat(), 0), ("2026-10-20T10:00:00+00:00", 1), (None, 1)]:
+            with tempfile.TemporaryDirectory() as kansio, mock.patch.object(nhl, "NHL_KAYTOSSA", True), \
+                    mock.patch.object(nhl, "ENNUSTEET", os.path.join(kansio, "e.json")), \
+                    mock.patch.object(nhl, "VARJO", os.path.join(kansio, "v.json")), \
+                    mock.patch.object(nhl, "datetime", mock.Mock(wraps=datetime, now=lambda tz: self.NYT)), \
+                    mock.patch.object(nhl, "lue", side_effect=lambda nimi, oletus: {
+                        "NHL": {"laskettu": laskettu}} if nimi == nhl.POISSON else oletus), \
+                    mock.patch.object(nhl, "paivita_data", return_value=({"nimet": {}, "pelit": {}}, True)), \
+                    mock.patch.object(nhl, "tee_ennusteet", return_value=self.ennusteet()):
+                self.assertEqual(nhl.aja(), odotettu)
+                self.assertEqual(os.path.exists(nhl.ENNUSTEET), odotettu == 0)
 
     def test_rajapintojen_tarkistus_loytaa_puuttuvan_kentan(self):
         def hae(osoite):
             if "skater/summary" in osoite:
                 return {"total": 1, "data": [{k: v for k, v in rivi(1, 1, "H").items() if k != "shots"}]}
+            if "skater/powerplay" in osoite:
+                return {"total": 1, "data": [rivi(1, 1, "H")]}
             if "listView" in osoite:
                 return {"events": [{"event": {"id": 1, "homeName": "A", "awayName": "B", "start": "x"}}]}
             if "espn" in osoite:
@@ -333,8 +444,8 @@ class EnnusteTesti(unittest.TestCase):
             polku = os.path.join(kansio, "ennusteet.json")
             with mock.patch.object(nhl, "NHL_KAYTOSSA", True), mock.patch.object(nhl, "ENNUSTEET", polku), \
                     mock.patch.object(nhl, "VARJO", os.path.join(kansio, "varjo.json")), \
-                    mock.patch.object(nhl, "lue", side_effect=lambda nimi, oletus: {"NHL": {}} if nimi == nhl.POISSON
-                                      else oletus), \
+                    mock.patch.object(nhl, "lue", side_effect=lambda nimi, oletus: {
+                        "NHL": {"laskettu": datetime.now(timezone.utc).isoformat()}} if nimi == nhl.POISSON else oletus), \
                     mock.patch.object(nhl, "paivita_data", return_value=({"nimet": {}, "pelit": {}}, True)), \
                     mock.patch.object(nhl, "tee_ennusteet", return_value=ennusteet), \
                     mock.patch.object(pelaajamalli.requests, "get") as haku:

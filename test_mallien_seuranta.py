@@ -99,6 +99,42 @@ class RivitTesti(unittest.TestCase):
             self.assertEqual((tulos["muutetut"], tulos["versiot"]), (["a"], {}), muutos)
 
 
+class VersiovertailuTesti(unittest.TestCase):
+    def varjo(self, peleja, uusi, vanha):
+        varjo = arvottu_varjo(peleja, uusi)
+        for avain, p in arvottu_varjo(peleja, vanha).items():
+            varjo[avain]["verrokki"] = {"versio": 6, "ennusteet": p["ennusteet"]}
+        return varjo
+
+    def test_parempi_versio_tunnistetaan_samoista_vedoista(self):
+        def oikea(tn, _):
+            return round(tn, 4)
+
+        def vino(tn, _):
+            return round(tn + 0.12, 4)
+        for uusi, vanha, peleja, odotettu in [(oikea, vino, 80, "versio 7 parempi"), (vino, oikea, 80, "versio 6 parempi"),
+                                              (oikea, oikea, 80, "ei todettua eroa"), (oikea, vino, 20, "ei tarpeeksi pelejä")]:
+            varjo = self.varjo(peleja, uusi, vanha)
+            tulos = ms.seuraa(varjo, {})["versiovertailu"]["7 vs 6"]["pisteet_1"]
+            self.assertEqual(tulos["kaikki"]["arvio"], odotettu)
+            self.assertEqual((tulos["kaikki"]["n"], tulos["kaikki"]["peleja"]), (peleja * 20, peleja))
+            # Sama tulos, kun uudempi versio on haastaja eikä käytössä
+            for p in varjo.values():
+                p["versio"], p["verrokki"]["versio"] = 6, 7
+                p["ennusteet"], p["verrokki"]["ennusteet"] = p["verrokki"]["ennusteet"], p["ennusteet"]
+            self.assertEqual(ms.seuraa(varjo, {})["versiovertailu"]["7 vs 6"]["pisteet_1"], tulos)
+
+    def test_hinnoitellut_vedot_erikseen(self):
+        varjo = self.varjo(40, lambda tn, _: tn, lambda tn, _: tn + 0.12)
+        for p in varjo.values():
+            p["kertoimet"] = {pid: k for pid, k in p["kertoimet"].items() if int(pid) <= 5}
+        tulos = ms.seuraa(varjo, {})["versiovertailu"]["7 vs 6"]["pisteet_1"]
+        self.assertEqual((tulos["kaikki"]["n"], tulos["hinnoitellut"]["n"]), (800, 200))
+
+    def test_ilman_verrokkia_ei_vertailua(self):
+        self.assertEqual(ms.seuraa(arvottu_varjo(40, lambda tn, _: tn), {})["versiovertailu"], {})
+
+
 class EhdotusTesti(unittest.TestCase):
     def test_vinouma_todetaan(self):
         for lisa, arvio in [(0.08, "yliarvioi"), (-0.06, "aliarvioi"), (0.0, "ei todettua vinoumaa")]:

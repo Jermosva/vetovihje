@@ -7,8 +7,8 @@ from hae_maalivahdit import hae_kauden_pelit
 
 # Hakee jokaisesta pelatusta Liigan runkosarjapelistä pelaajien pelikohtaiset tilastot
 # (peliaika, laukaukset, syötöt, xG, corsi, aloitukset...) liiga.fi:n tilastorajapinnasta.
-# Erät lasketaan yhteen pelaajakohtaisesti (jatkoaika mukaan). Tässä vaiheessa vain
-# kerätään data: mallit eivät vielä käytä sitä.
+# Erät lasketaan yhteen pelaajakohtaisesti (jatkoaika mukaan). Pelaajamalli käyttää peliaikaa,
+# laukauksia, xG:tä ja Corsia (pelaajamalli.py: tasokorjaus).
 
 # ===== ASETUKSET =====
 KAUDET = [2024, 2025, 2026, 2027]

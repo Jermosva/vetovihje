@@ -79,7 +79,7 @@ const KERROIN_IKA_H = 3;              // kohdeanalyysi.py ei käytä vanhempaa k
 const OMA_KERROIN = "oma";            // kerroinkuvan "yhtiö" itse syötetyille kertoimille
 const KUVA_SAILYTYS_PV = 60;
 // Ennakko value pelaajat: ottelut, joiden kokoonpanoa ei ole vielä julkaistu. pelaajamalli.py
-// (VERSIO 7) laskee niille ennusteet olettaen joukkueen edellisen pelin kokoonpanon.
+// (VERSIO 7 alkaen) laskee niille ennusteet olettaen joukkueen edellisen pelin kokoonpanon.
 const ENNAKKO_VAROITUS = "Kokoonpano oletettu edellisestä pelistä. Noin 1/12 pelaajista ei pelaa seuraavaa peliä. " +
   "Tarkista yhtiön sääntö: mitätöidäänkö veto, jos pelaaja ei pelaa.";
 const NHL_VAROITUS = "Kokoonpano oletettu edellisestä pelistä. Malli ei tiedä loukkaantumisia, ketjumuutoksia eikä " +

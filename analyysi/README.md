@@ -65,3 +65,58 @@ Tuotantoa ei vaihdettu: `mallien_seuranta.py` ehdottaa vaihtoa vasta, kun varmis
 Ei syy: mallin kalibraatio (ennuste ja toteuma eroavat enintään 1,1 %-yks., nolla mahtuu väliin), jatkoaikamaalit (mukana
 oikein) ja kokoonpanossa olleet, jotka eivät pelanneet (1,1 % riveistä, lähes kaikki 13. hyökkääjiä tai 7. puolustajia,
 joista ei tule vihjeitä).
+
+## NHL-pelaajamallin versio 2 (`nhl_*.py`, 23.12.2026)
+
+```
+python analyysi/nhl_lataa.py tapahtumat peliajat vaihdot   # NHL:n rajapinta, kaudet 2024–25, 2025–26 ja 2026–27 (yli tunti)
+python analyysi/nhl_aineisto.py                            # -> data/nhl/aineisto.pkl
+python analyysi/nhl_testi.py [--yksittain]                 # muuttujien valinta ja tulos
+python analyysi/nhl_ketjut.py                              # ketjukaverit vaihtodatasta
+```
+
+Oma xG sovitettiin kauteen 2024–25, muuttujat ja painot kauteen 2025–26 (1 312 peliä), ja tulos on kaudelta 2026–27
+(600 peliä, 21 599 pelaajariviä), jota valinnoissa ei käytetty. Kokoonpano on illan todellinen. Log loss × 10 000,
+negatiivinen = parempi, * = 95 %:n väli (arvottu kokonaisia pelejä) ei sisällä nollaa:
+
+| Muutos | 1+ maali | 1+ syöttö | 1+ piste | 2+ pist. | 2+ lauk. | 3+ lauk. | 4+ lauk. |
+|---|---|---|---|---|---|---|---|
+| **Versio 2 vs versio 1** | −10,4* | −5,3 | −16,8* | −5,3 | −27,5* | −16,7* | −6,5 |
+| siitä ylivoima erikseen | −4,9* | −5,2 | −9,7* | −1,9 | −9,7* | −6,4 | −1,0 |
+| Ketjukaverit (3 viime peliä) version 2 päälle | −1,1 | −5,1* | −5,1* | −3,7 | −1,5 | −1,1 | +1,0 |
+| Laukausyritykset ja oma xG version 2 päälle | 0,0 | 0,0 | 0,0 | 0,0 | −7,1* | −3,5 | +0,4 |
+
+- Mukaan otettiin: ylivoima ja muu peli erikseen, laukausten suurempi paino maaleissa, peliaika 3 ja 20 viime pelistä,
+  ylivoimarooli ja vastustajan päästämät laukaukset. Tuotantokoodi antaa saman tuloksen (tarkistettu samoilla peleillä).
+- Ei hyötyä: vire 5, 10 ja 20 pelistä, lepo, pelitiheys, joukkueen xG, vastustajan alivoima ja jäähyt × ylivoimarooli,
+  poissa olevien pisteet. Edes todellinen aloittava maalivahti ei auttanut pelaajavedoissa (−0,1…−0,4).
+- Ketjukavereita ei otettu: hyöty on pieni, haku vaatii pyynnön jokaisesta pelistä, ja vaihtodata puuttuu 10 %:sta pelejä.
+- Kärkipelaajat (1+ piste vähintään 45 %): versio 2 ennustaa 55,5 %, toteuma 57,0 %. Eroa versioon 1 ei ole pisteissä,
+  laukauksissa versio 2 on parempi myös heillä.
+- Historian pituus: 28 päivän historialla 1+ pisteen log loss joulukuun peleissä oli 0,6050, koko historialla 0,5997.
+  Ero on kolme kertaa niin suuri kuin versioiden 1 ja 2 ero, joten malli tarvitsee koko historian.
+- NHL:lle ei voi laskea ROI:ta: vanhoja pelaajakertoimia ei ole. Kertoimet kertyvät varjokirjanpitoon.
+
+## Liigan haastaja, versio 8 (`liiga_*.py`, 23.12.2026)
+
+`liiga_aineisto.py` ja `liiga_testi.py`. Mukana `liiga_pelitilastot.json`:n peliaika, laukaukset, xG ja Corsi. Muuttujat ja
+painot kausista 2024–25 ja 2025–26 (960 peliä), tulos kaudelta 2026–27 (287 peliä, 11 434 riviä). Muuttujien muoto
+vaihdettiin kerran tuotantoon sopivaksi (peliaika verrataan pelattuihin rooleihin) sen jälkeen, kun varmistuskausi oli jo
+nähty. Versio 7 on aikoinaan säädetty samoilla kolmella kaudella, mikä suosii sitä.
+
+| Versio 8 vs versio 7, log loss × 10 000 | 1+ maali | 1+ syöttö | 1+ piste | 2+ pist. |
+|---|---|---|---|---|
+| Kaikki pelaajat, kausi 2026–27 | −15,1* | −12,9* | −17,4* | −8,0 |
+| 1+ piste alle 35 % (n 7 518) | −15,6* | −21,5* | −31,9* | −15,1* |
+| 1+ piste vähintään 35 % (n 3 916) | −14,2 | +3,5 | +10,3 | +5,6 |
+
+Vedoissa, joista Kambin hinta on tallennettu (3 870 vetoa, 74 peliä), versio 8 ei ollut parempi: +11, väli −13…+38.
+Sen omat valuevedot (n 395) tuottivat Kambin hinnoilla −14,8 % (−31…+2 %), version 7 (n 330) −2,6 % (−23…+19 %).
+Kaikkien vetojen tuotto oli −21,5 %.
+
+**Päätös: versio 7 jää käyttöön.** Versio 8 lasketaan ja kirjataan varjoon ennen peliä, ja `mallien_seuranta.py` vertaa
+niitä erikseen vedoissa, joille on kerroin. Kärkipelaajien yliarvio johtuu kauden matalasta pistetasosta. Kävelevä
+tasokorjaus auttoi kaudella 2026–27 mutta heikensi säätökausia, joten sitä ei lisätty.
+
+Pelkkään markkinaan verrattuna (marginaali tasan) version 8 ja markkinan yhdistelmä oli parempi painoilla 0,5–0,9.
+Paras paino oli 0,25–0,5, mutta näyttö on samoista 74 pelistä kuin yllä, eikä painoa vaihdettu.

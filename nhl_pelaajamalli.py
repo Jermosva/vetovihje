@@ -13,19 +13,23 @@ from pelaajamalli import (KAMBI_OSOITE, hae_json, hae_kambi_kertoimet, kausi_vuo
                           vertailunimi, vihjepaatokset)
 from pelaajatulokset import (NHL_ETULIITE, PERUS_SARAKKEET, nhl_verkosta, tallenna_peleittain,
                              tulosta_vertailu)
-from poisson_malli import NHL_NIMET, SARJA_ASETUKSET
+from poisson_malli import NHL_NIMET, SARJA_ASETUKSET, malli_vanhentunut
 
 # NHL-pelaajamalli: todennäköisyys, että pelaaja tekee vähintään k maalia, syöttöä, pistettä tai
 # laukausta (jatkoaika mukaan, voittolaukaukset ei). Sama ajatus kuin pelaajamalli.py:ssä, mutta
 # NHL:n rajapinta ei kerro ketjuja. Siksi roolin tilalla on peliaika:
 #
-# 1. Pelaajan tahti = tapahtumia per sekunti jäällä, kutistettuna pelipaikan (H/P) keskitasoon.
-#    Tuoreet pelit painavat enemmän (PUOLIINTUMINEN, KAUSIKERROIN).
+# 1. Pelaajan tahti = tapahtumia per sekunti jäällä, erikseen ylivoimalla ja muussa pelissä, kutistettuna
+#    pelipaikan (H/P) keskitasoon. Tuoreet pelit painavat enemmän (PUOLIINTUMINEN, KAUSIKERROIN).
 # 2. Maalitahti = sekoitus maaleista ja laukauksista (laukaukset × pelipaikan maalit/laukaus).
 #    NHL:n rajapinta ei anna pelaajan xG:tä, ja laukaukset ovat maaleja vakaampi mittari.
-# 3. Illan odotus = tahti × viime pelien peliaika × ottelukerroin (vastustajan puolustus,
-#    koti/vieras, väsymys) poisson.json:n NHL-mallista.
-# 4. Todennäköisyys Poisson-jakaumasta ja 80 %:n väli tahdin epävarmuudesta.
+# 3. Odotettu peliaika ja ylivoima-aika 3 ja 20 viime pelistä.
+# 4. Illan odotus = tahti × peliaika × ottelukerroin (vastustajan puolustus, koti/vieras, väsymys)
+#    poisson.json:n NHL-mallista. Laukauksiin vaikuttaa vastustajan päästämä laukausmäärä.
+# 5. Todennäköisyys Poisson-jakaumasta ja 80 %:n väli tahdin epävarmuudesta.
+#
+# Muuttujat on valittu kaudella 2025–26 ja tarkistettu kaudella 2026–27 (analyysi/nhl_testi.py, tulokset
+# analyysi/README.md). Samassa testissä vire, lepo, joukkueen xG ja aloittava maalivahti eivät parantaneet mallia.
 #
 # Ei mallissa (rajapinnasta ei saa ennen peliä): loukkaantumiset, vahvistettu kokoonpano, ketjukaverit
 # ja aloittava maalivahti. Kokoonpanoksi oletetaan joukkueen edellisen pelin pelaajat, jotka ovat yhä
@@ -44,16 +48,34 @@ PELAAJADATA = "nhl_pelaajat.json"
 ENNUSTEET = "nhl_pelaajaennusteet.json"
 VARJO = "nhl_pelaajavarjo.json"
 POISSON = "poisson.json"
-VERSIO = 1
+VERSIO = 2                   # 1 = koko peliaika yhtenä. 2 = ylivoima erikseen, laukaukset vastustajan mukaan
+VERROKKI = 1                 # vanha malli lasketaan ja tallennetaan rinnalla, jotta versioita voi verrata
 
 DATA_ALKAA = "2024-10-01"    # kaudet 2024-25, 2025-26 ja 2026-27
 UUSINTA_PAIVAT = 3           # viime päivät haetaan uudelleen: NHL korjaa tilastoja pelin jälkeen
 JAKSO_PAIVAT = 7             # pelaajarivit haetaan viikko kerrallaan
 SIVU = 100                   # riviä per haku
+RIVIN_PITUUS = 12            # pelaajarivin kentät, ks. lisaa_pelit
 
-# LÄHTÖARVOJA, EI VIELÄ TESTATTU NHL-DATALLA. Puoliintuminen, kausikerroin ja ottelukertoimen
-# paino ovat Liigan mallista. Tarkista ajamalla: python nhl_pelaajamalli.py --testaa
+# Version 2 asetukset, sovitettu kauteen 2025–26. Kutistus = tunteja jäällä, joilla pelaaja vedetään
+# pelipaikkansa keskitasoon (tk = muu peli kuin ylivoima, yv = ylivoima)
 ASETUKSET = {
+    "kutistus_tk": {"m": 3.0, "s": 5.0, "l": 3.0},
+    "kutistus_yv": {"m": 1.0, "s": 1.0, "l": 0.5},
+    "laukaus_paino": 0.5,    # laukausten osuus maalitahdissa (0 = vain maalit)
+    "peliaika": [3, 20],     # odotettu peliaika = näiden kahden keskiarvon keskiarvo
+    "peliaika_kutistus": 0.5,    # pelipaikan keskiarvoa näin monta peliä
+    "ottelukerroin": 0.5,
+    # Tasokorjaukset (logaritmisia). yv_rooli: ylivoima-aika pelipaikan keskiarvoon verrattuna. Ylivoimalla
+    # pelaavat ovat parempia kuin pelipaikan keskitaso, johon kutistus heidät vetää
+    "taso": {"m": -0.0111, "s": -0.0136, "l": -0.0246},
+    "yv_rooli": 0.106,
+    "vastustajan_laukaukset": 1.077,
+}
+# Vastustajan päästämät laukaukset: puoliintuminen päivinä, kausikerroin ja kutistus peleinä
+LAUKAUSTASO = (120, 0.5, 15)
+# Version 1 asetukset. Lähtöarvot Liigan mallista
+ASETUKSET_V1 = {
     "kutistus_m": 5.0,       # tunteja jäällä, joilla pelaaja vedetään pelipaikkansa keskitasoon
     "kutistus_s": 5.0,
     "kutistus_l": 3.0,
@@ -62,7 +84,7 @@ ASETUKSET = {
 }
 PUOLIINTUMINEN = 480         # päivää
 KAUSIKERROIN = 0.7
-PELIAIKA_PELIT = 5           # odotettu peliaika = näin monen viime pelin keskiarvo
+PELIAIKA_PELIT = 5           # versio 1: odotettu peliaika = näin monen viime pelin keskiarvo
 # Liigassa mitattu paino (pelaajamalli.py). NHL:n pelaajamarkkina on vähintään yhtä tarkka, joten
 # mallin osuutta ei kasvateta ennen omaa näyttöä (ks. vertailu varjokirjanpidosta).
 MARKKINA_PAINO = 0.9
@@ -101,19 +123,19 @@ def hae(osoite):
         return None
 
 
-def tilastosivu(alku, loppu, alkuindeksi):
+def tilastosivu(alku, loppu, alkuindeksi, raportti="summary"):
     ehto = f'gameDate<="{loppu} 23:59:59" and gameDate>="{alku}" and gameTypeId=2'
     jarjestys = '[{"property":"gameId","direction":"ASC"},{"property":"playerId","direction":"ASC"}]'
-    return hae(TILASTOT + "skater/summary?" + urlencode(
+    return hae(TILASTOT + "skater/" + raportti + "?" + urlencode(
         {"isAggregate": "false", "isGame": "true", "sort": jarjestys, "start": alkuindeksi,
          "limit": SIVU, "factCayenneExp": "gamesPlayed>=1", "cayenneExp": ehto}))
 
 
-def hae_rivit(alku, loppu):
+def hae_rivit(alku, loppu, raportti="summary"):
     # Pelaajien pelikohtaiset tilastot aikaväliltä. None = haku jäi vajaaksi: mitään ei tallenneta
     rivit = []
     while True:
-        data = tilastosivu(alku, loppu, len(rivit))
+        data = tilastosivu(alku, loppu, len(rivit), raportti)
         if data is None or "total" not in data:
             return None
         sivu = data.get("data") or []
@@ -130,9 +152,27 @@ def hae_rivit(alku, loppu):
     return rivit
 
 
+def hae_jakso(alku, loppu):
+    # Perustilastot ja ylivoima samalle riville. Ylivoima on omassa raportissaan (skater/powerplay), jossa on
+    # samat pelaajat. None = kumpi tahansa jäi vajaaksi
+    rivit = hae_rivit(alku, loppu)
+    if not rivit:
+        return rivit
+    time.sleep(TAUKO)
+    ylivoima = hae_rivit(alku, loppu, "powerplay")
+    if ylivoima is None:
+        return None
+    ylivoima = {(r["gameId"], r["playerId"]): r for r in ylivoima}
+    if any((r["gameId"], r["playerId"]) not in ylivoima for r in rivit):
+        print("VIRHE: NHL:n ylivoimatietoja puuttuu", alku, "-", loppu)
+        return None
+    return [dict(ylivoima[(r["gameId"], r["playerId"])], **r) for r in rivit]
+
+
 def lisaa_pelit(data, rivit):
     # Rajapinnan rivit -> {"nimet": {id: nimi}, "pelit": {pelin id: {...}}}. Pelaajarivi:
-    # [id, puoli, pelipaikka, maalit, syötöt, laukaukset, peliaika sekunteina, yv-pisteet]
+    # [id, puoli, pelipaikka, maalit, syötöt, laukaukset, peliaika sekunteina, yv-pisteet,
+    #  yv-aika sekunteina, yv-maalit, yv-syötöt, yv-laukaukset]
     uudet = {}
     for r in rivit:
         peliaika = round(r.get("timeOnIcePerGame") or 0)
@@ -145,7 +185,8 @@ def lisaa_pelit(data, rivit):
             "vieras": vastustaja if koti else oma, "pelaajat": []})
         peli["pelaajat"].append([r["playerId"], "K" if koti else "V",
                                  "P" if r["positionCode"] == "D" else "H",
-                                 r["goals"], r["assists"], r["shots"], peliaika, r["ppPoints"]])
+                                 r["goals"], r["assists"], r["shots"], peliaika, r["ppPoints"],
+                                 round(r["ppTimeOnIce"] or 0), r["ppGoals"], r["ppAssists"], r["ppShots"]])
         data["nimet"][str(r["playerId"])] = r["skaterFullName"]
     for avain, peli in uudet.items():
         if {rivi[1] for rivi in peli["pelaajat"]} != {"K", "V"}:
@@ -171,12 +212,16 @@ def paivita_data(nyt):
     alku = date.fromisoformat(DATA_ALKAA)
     if viimeisin:
         alku = date.fromisoformat(viimeisin) - timedelta(days=UUSINTA_PAIVAT)
+        # Version 1 riveissä ei ole ylivoimaa: ne haetaan uudelleen
+        vajaat = [p["pvm"] for p in data["pelit"].values() if any(len(r) < RIVIN_PITUUS for r in p["pelaajat"])]
+        if vajaat:
+            alku = min(alku, date.fromisoformat(min(vajaat)))
     viimeinen = nhl_paiva(nyt) - timedelta(days=1)      # vain varmasti päättyneet pelipäivät
     onnistui = True
     while alku <= viimeinen:
         loppu = min(alku + timedelta(days=JAKSO_PAIVAT - 1), viimeinen)
         print(f"NHL-tilastot {alku} – {loppu} (tavoite {viimeinen})", flush=True)
-        rivit = hae_rivit(alku, loppu)
+        rivit = hae_jakso(alku, loppu)
         if rivit is None:
             onnistui = False
             break
@@ -190,21 +235,24 @@ def paivita_data(nyt):
 
 def lue_pelit(data):
     # Pelit aikajärjestyksessä. summat = pelin pelipaikkakohtaiset summat keskitasoa varten:
-    # {"H": [pelaajia, peliaika, maalit, syötöt, laukaukset], "P": [...]}
+    # {"H": [pelaajia, peliaika, maalit, syötöt, laukaukset, yv-aika, yv-maalit, yv-syötöt, yv-laukaukset],
+    #  "P": [...]}
     pelit = []
     for avain, peli in data["pelit"].items():
         paiva = date.fromisoformat(peli["pvm"])
         rivit = []
         summat = {}
-        for pelaaja_id, puoli, paikka, m, s, l, toi, _ in peli["pelaajat"]:
+        for pelaaja_id, puoli, paikka, m, s, l, toi, _, *yv in peli["pelaajat"]:
             rivit.append({"id": pelaaja_id, "koti": puoli == "K", "pp": paikka,
-                          "m": m, "s": s, "l": l, "toi": toi,
+                          "m": m, "s": s, "l": l, "toi": toi, "yv": yv,
                           "joukkue": peli["koti"] if puoli == "K" else peli["vieras"]})
-            summa = summat.setdefault(paikka, [0, 0, 0, 0, 0])
-            for i, x in enumerate([1, toi, m, s, l]):
+            summa = summat.setdefault(paikka, [0] * 9)
+            for i, x in enumerate([1, toi, m, s, l] + yv):
                 summa[i] += x
         pelit.append({"avain": avain, "paiva": paiva, "kausi": kausi_vuosi(paiva),
-                      "koti": peli["koti"], "vieras": peli["vieras"], "rivit": rivit, "summat": summat})
+                      "koti": peli["koti"], "vieras": peli["vieras"], "rivit": rivit, "summat": summat,
+                      "laukaukset": {j: sum(r["l"] for r in rivit if r["joukkue"] == j)
+                                     for j in (peli["koti"], peli["vieras"])}})
     pelit.sort(key=lambda p: (p["paiva"], p["avain"]))
     return pelit
 
@@ -218,23 +266,101 @@ def perustahdit(pelit, hetki):
             continue
         w = paino(p["paiva"], p["kausi"], hetki, kausi_vuosi(hetki), PUOLIINTUMINEN, KAUSIKERROIN)
         for paikka, summa in p["summat"].items():
-            s = summat.setdefault(paikka, [0.0] * 5)
-            for i in range(5):
+            s = summat.setdefault(paikka, [0.0] * 9)
+            for i in range(9):
                 s[i] += w * summa[i]
-    return {paikka: {"toi": toi / n, "m": m / toi, "s": s / toi, "l": l / toi}
-            for paikka, (n, toi, m, s, l) in summat.items()}
+    tulos = {}
+    for paikka, (n, toi, m, s, l, yv, yv_m, yv_s, yv_l) in summat.items():
+        muu = max(toi - yv, 1)
+        tulos[paikka] = {"toi": toi / n, "m": m / toi, "s": s / toi, "l": l / toi, "yv_toi": yv / n,
+                         "tk": {"m": (m - yv_m) / muu, "s": (s - yv_s) / muu, "l": (l - yv_l) / muu},
+                         "yv": {"m": yv_m / max(yv, 1), "s": yv_s / max(yv, 1), "l": yv_l / max(yv, 1)}}
+    return tulos
 
 
 def historiarivi(peli, r):
-    return peli["paiva"], peli["kausi"], r["m"], r["s"], r["l"], r["toi"]
+    # (päivä, kausi, maalit, syötöt, laukaukset, peliaika, yv-aika, yv-maalit, yv-syötöt, yv-laukaukset)
+    return (peli["paiva"], peli["kausi"], r["m"], r["s"], r["l"], r["toi"], *r["yv"])
 
 
-def pelaajan_odotus(historia, hetki, perus, kerroin=1.0, a=ASETUKSET):
+def laukaustasot(pelit, hetki):
+    # Joukkueiden päästämät laukaukset peliä kohti suhteessa liigaan: {joukkue: logaritminen ero}. 0 = keskitaso
+    puoliintuminen, kausikerroin, kutistus = LAUKAUSTASO
+    summat = {}
+    for p in pelit:
+        if p["paiva"] >= hetki:
+            continue
+        w = paino(p["paiva"], p["kausi"], hetki, kausi_vuosi(hetki), puoliintuminen, kausikerroin)
+        for joukkue, vastustaja in [(p["koti"], p["vieras"]), (p["vieras"], p["koti"])]:
+            s = summat.setdefault(joukkue, [0.0, 0.0])
+            s[0] += w
+            s[1] += w * p["laukaukset"][vastustaja]
+    if not summat:
+        return {}
+    keski = sum(l for _, l in summat.values()) / sum(n for n, _ in summat.values())
+    return {j: math.log((l + kutistus * keski) / (n + kutistus) / keski) for j, (n, l) in summat.items()}
+
+
+def odotettu_aika(ajat, keskitaso, a):
+    # Lyhyen ja pitkän keskiarvon keskiarvo. Vähän pelannut vedetään kohti pelipaikan keskiarvoa
+    lyhyt, pitka = a["peliaika"]
+    n = min(len(ajat), pitka)
+    if n == 0:
+        return keskitaso
+    keski = (sum(ajat[-lyhyt:]) / min(n, lyhyt) + sum(ajat[-pitka:]) / n) / 2
+    return (n * keski + a["peliaika_kutistus"] * keskitaso) / (n + a["peliaika_kutistus"])
+
+
+def pelaajan_odotus(historia, hetki, perus, kerroin=1.0, vastustajan_laukaukset=0.0, a=ASETUKSET):
+    # -> (odotukset {"m", "s", "l"}, tiedon määrä {"m", "s", "l"}). Tahti lasketaan erikseen ylivoimalle ("yv") ja
+    # muulle pelille ("tk"). Kutistus on sama kuin gamma-priori: tahdin suhteellinen hajonta on 1 / sqrt(tieto).
+    # vastustajan_laukaukset = laukaustasot(...)[vastustaja]
+    summat = {osa: {"aika": 0.0, "m": 0.0, "s": 0.0, "l": 0.0} for osa in ("tk", "yv")}
+    for paiva, kausi, m, s, l, toi, yv, yv_m, yv_s, yv_l in historia:
+        w = paino(paiva, kausi, hetki, kausi_vuosi(hetki), PUOLIINTUMINEN, KAUSIKERROIN)
+        for osa, luvut in [("tk", (toi - yv, m - yv_m, s - yv_s, l - yv_l)), ("yv", (yv, yv_m, yv_s, yv_l))]:
+            for avain, x in zip(("aika", "m", "s", "l"), luvut):
+                summat[osa][avain] += w * x
+    aika = odotettu_aika([h[5] for h in historia], perus["toi"], a)
+    yv_aika = odotettu_aika([h[6] for h in historia], perus["yv_toi"], a)
+    ajat = {"tk": max(aika - yv_aika, 0.0), "yv": yv_aika}
+
+    lam = {"m": 0.0, "s": 0.0, "l": 0.0}
+    varianssi = dict(lam)
+    for osa, summa in summat.items():
+        tahti = {}
+        tieto = {}
+        for avain in "msl":
+            kutistus = a["kutistus_" + osa][avain] * 3600
+            tieto[avain] = summa[avain] + kutistus * perus[osa][avain]
+            tahti[avain] = tieto[avain] / (summa["aika"] + kutistus)
+        if perus[osa]["l"] > 0:
+            laukauksista = tahti["l"] * perus[osa]["m"] / perus[osa]["l"]
+            tahti["m"] = (1 - a["laukaus_paino"]) * tahti["m"] + a["laukaus_paino"] * laukauksista
+        for avain in "msl":
+            osuus = tahti[avain] * ajat[osa]
+            lam[avain] += osuus
+            varianssi[avain] += osuus ** 2 / tieto[avain] if tieto[avain] > 0 else osuus ** 2
+
+    # Ottelukerroin on laskettu maaleista, joten laukauksille käytetään vastustajan päästämiä laukauksia
+    viime = [h[6] for h in historia[-5:]]
+    yv_rooli = math.log(((sum(viime) / len(viime) if viime else perus["yv_toi"]) + 30) / (perus["yv_toi"] + 30))
+    ok = kerroin ** a["ottelukerroin"]
+    korjaus = {"m": ok * math.exp(a["taso"]["m"] + a["yv_rooli"] * yv_rooli),
+               "s": ok * math.exp(a["taso"]["s"]),
+               "l": math.exp(a["taso"]["l"] + a["vastustajan_laukaukset"] * vastustajan_laukaukset)}
+    # Tahdin suhteellinen hajonta ei riipu korjauksista
+    tieto = {x: lam[x] ** 2 / varianssi[x] if varianssi[x] > 0 else 0.0 for x in "msl"}
+    return {x: lam[x] * korjaus[x] for x in "msl"}, tieto
+
+
+def pelaajan_odotus_v1(historia, hetki, perus, kerroin=1.0, a=ASETUKSET_V1):
+    # VERSIO 1, säilytetään vertailukohtana: ei erota ylivoimaa muusta pelistä.
     # -> (odotukset {"m", "s", "l"}, tiedon määrä {"m", "s", "l"}). Kutistus on sama kuin
     # gamma-priori: tahdin suhteellinen keskihajonta on 1 / sqrt(tiedon määrä).
     summat = [0.0, 0.0, 0.0]
     aika = 0.0
-    for paiva, kausi, m, s, l, toi in historia:
+    for paiva, kausi, m, s, l, toi, *_ in historia:
         w = paino(paiva, kausi, hetki, kausi_vuosi(hetki), PUOLIINTUMINEN, KAUSIKERROIN)
         aika += w * toi
         for i, x in enumerate((m, s, l)):
@@ -342,9 +468,10 @@ def summa_tilasto(rivit):
             "laukaukset": sum(h[4] for h in rivit)}
 
 
-def pelaajan_ennuste(r, nimi, joukkue, historia, hetki, perus, kerroin):
+def pelaajan_ennuste(r, nimi, joukkue, historia, hetki, perus, kerroin, vastustajan_laukaukset=0.0):
     # Sama muoto kuin pelaajamalli.py:n ennakkoennusteissa, jotta sivu osaa näyttää sen
-    lam, tieto = pelaajan_odotus(historia, hetki, perus, kerroin)
+    lam, tieto = pelaajan_odotus(historia, hetki, perus, kerroin, vastustajan_laukaukset)
+    vanha, _ = pelaajan_odotus_v1(historia, hetki, perus, kerroin)
     kauden = [h for h in historia if h[1] == kausi_vuosi(hetki)]
     pisteet = [h[2] + h[3] for h in historia]
     kauden_pisteet = [h[2] + h[3] for h in kauden]
@@ -356,6 +483,7 @@ def pelaajan_ennuste(r, nimi, joukkue, historia, hetki, perus, kerroin):
         "lambda": {"maalit": round(lam["m"], 3), "syotot": round(lam["s"], 3),
                    "laukaukset": round(lam["l"], 3)},
         "tn": {k: round(v, 4) for k, v in todennakoisyydet(lam).items()},
+        "tn_verrokki": {k: round(v, 4) for k, v in todennakoisyydet(vanha).items()},      # versio 1, vain seurantaan
         "vali": epavarmuusvalit(lam, tieto),
         "nousija": None, "ennakko": True, "kokoonpano": "oletettu",
         "luottamus": {"pelasi_edellisen": True, "peliaika_muuttunut": abs(toi3 / toi10 - 1) > PELIAIKA_MUUTOS},
@@ -366,6 +494,7 @@ def pelaajan_ennuste(r, nimi, joukkue, historia, hetki, perus, kerroin):
             "kauden_pelit": len(kauden),
             "toi5": round(sum(h[5] for h in viime) / len(viime)),
             "l5": round(sum(h[4] for h in viime) / len(viime), 1),
+            "yv5": round(sum(h[6] for h in viime) / len(viime)),          # ylivoima-aika sekunteina
             "rooli_ed": r["pp"],
         },
     }
@@ -405,6 +534,7 @@ def tee_ennusteet(data, pmalli, nyt):
         kertoimet = [ottelukerroin(pmalli, koti, vieras, True, None, koti_eilen, vieras_eilen),
                      ottelukerroin(pmalli, vieras, koti, False, None, vieras_eilen, koti_eilen)]
         perus = perustahdit(pelit, hetki)
+        paastetyt = laukaustasot(pelit, hetki)
         historiat = {}
         for p in pelit:
             if p["paiva"] < hetki:
@@ -413,11 +543,12 @@ def tee_ennusteet(data, pmalli, nyt):
 
         rivit = []
         pohjat = []
-        for lyhenne, joukkue, kerroin in zip(lyhenteet, [koti, vieras], kertoimet):
+        for lyhenne, vastustaja, joukkue, kerroin in zip(lyhenteet, lyhenteet[::-1], [koti, vieras], kertoimet):
             pohja, kokoonpano = oletettu_kokoonpano(pelit, lyhenne, pelaajistot[lyhenne])
             pohjat.append(pohja.isoformat() if pohja else None)
             rivit += [pelaajan_ennuste(r, data["nimet"][str(r["id"])], joukkue, historiat[r["id"]],
-                                       hetki, perus[r["pp"]], kerroin) for r in kokoonpano]
+                                       hetki, perus[r["pp"]], kerroin, paastetyt.get(vastustaja, 0.0))
+                      for r in kokoonpano]
         if len({p["joukkue"] for p in rivit}) < 2:
             print(f"OHITETAAN {koti} - {vieras}: oletettua kokoonpanoa ei saatu")
             continue
@@ -480,6 +611,9 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt, haettu=None):
             "sarakkeet": VARJO_SARAKKEET,
             "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
+            "verrokki": {"versio": VERROKKI, "ennusteet": [
+                [p["id"]] + [round(p["tn_verrokki"][t], 4) for t in VARJO_SARAKKEET]
+                for p in ottelu["pelaajat"] if p.get("tn_verrokki")]},
             **kerrointiedot,
             "markkina_tn": markkina_tn,
             "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet, markkina_tn),
@@ -538,6 +672,7 @@ def keraa_testiin(pelit, alkaen, joukkuepelit, nimet):
         aiemmat_tulokset = [q for q in joukkuepelit if q["paiva"].date() < paiva]
         if paiva >= alkaen and aiemmat and aiemmat_tulokset:
             perus = perustahdit(aiemmat, paiva)
+            paastetyt = laukaustasot(aiemmat, paiva)
             hetki = datetime(paiva.year, paiva.month, paiva.day, 12, tzinfo=timezone.utc)
             jmalli = pm.sovita(aiemmat_tulokset, hetki, kausikerroin=asetukset["kausikerroin"])
             jmalli["vasymys"] = asetukset["vasymys"]
@@ -553,13 +688,14 @@ def keraa_testiin(pelit, alkaen, joukkuepelit, nimet):
                     True: ottelukerroin(jmalli, k_nimi, v_nimi, True, None, e_koti, e_vieras),
                     False: ottelukerroin(jmalli, v_nimi, k_nimi, False, None, e_vieras, e_koti)}
                 ennustetut = set()
-                for joukkue, koti in [(p["koti"], True), (p["vieras"], False)]:
+                for joukkue, vastustaja, koti in [(p["koti"], p["vieras"], True), (p["vieras"], p["koti"], False)]:
                     for r in kokoonpanot.get(joukkue, []):
                         ennustetut.add((joukkue, r["id"]))
                         tulos = toteutuneet.get((joukkue, r["id"]))
                         historia = historiat[r["id"]]
                         ennusteet.append({"paiva": paiva, "id": r["id"], "historia": historia, "n": len(historia),
                                           "perus": perus[r["pp"]], "kerroin": kertoimet[koti],
+                                          "laukaustaso": paastetyt.get(vastustaja, 0.0),
                                           "pelasi": tulos is not None,
                                           **{x: tulos[x] if tulos else None for x in "msl"}})
                 ennustamatta += len(set(toteutuneet) - ennustetut)
@@ -573,15 +709,20 @@ def keraa_testiin(pelit, alkaen, joukkuepelit, nimet):
     return ennusteet, ennustamatta
 
 
-def pisteyta(ennusteet, a=ASETUKSET, perustaso=False, hajonta=None):
+def pisteyta(ennusteet, malli=VERSIO, hajonta=None):
     # -> {vetotyyppi: {"n", "brier", "logloss", "lokerot": {0-9: [n, ennusteiden summa, osumat]}}}
-    # perustaso = vertailukohta: jokainen pelaaja on pelipaikkansa keskitasoa
+    # malli = versio, tai 0 = vertailukohta, jossa jokainen pelaaja on pelipaikkansa keskitasoa
     tulos = {v: {"n": 0, "brier": 0.0, "logloss": 0.0, "lokerot": {}} for v in TESTIVEDOT}
     for e in ennusteet:
         if not e["pelasi"]:
             continue                         # veto mitätöity
-        historia = [] if perustaso else e["historia"][:e["n"]]
-        lam, _ = pelaajan_odotus(historia, e["paiva"], e["perus"], 1.0 if perustaso else e["kerroin"], a)
+        historia = e["historia"][:e["n"]]
+        if malli == 0:
+            lam = {x: e["perus"][x] * e["perus"]["toi"] for x in "msl"}
+        elif malli == 1:
+            lam, _ = pelaajan_odotus_v1(historia, e["paiva"], e["perus"], e["kerroin"])
+        else:
+            lam, _ = pelaajan_odotus(historia, e["paiva"], e["perus"], e["kerroin"], e["laukaustaso"])
         tn = todennakoisyydet(lam, hajonta)
         maarat = {"maalit": e["m"], "syotot": e["s"], "pisteet": e["m"] + e["s"], "laukaukset": e["l"]}
         for v in TESTIVEDOT:
@@ -629,35 +770,18 @@ def testaa(pelit):
         print("Ei tarpeeksi dataa.")
         return
 
-    def mittari(t):
-        return sum(t[v]["logloss"] for v in ["maalit_1", "syotot_1", "pisteet_1", "laukaukset_2"])
-
-    # Asetukset yksi kerrallaan: pieni haku, jotta sattumaan ei sovituta
-    paras = dict(ASETUKSET)
-    paras_tulos = mittari(pisteyta(saato, paras))
-    for avain, arvot in [("kutistus_m", [2, 5, 10, 20]), ("kutistus_s", [2, 5, 10, 20]),
-                         ("kutistus_l", [1, 3, 6]), ("laukaus_paino", [0, 0.3, 0.6]),
-                         ("ottelukerroin", [0, 0.5, 0.75, 1.0])]:
-        for arvo in arvot:
-            koe = dict(paras, **{avain: arvo})
-            tulos = mittari(pisteyta(saato, koe))
-            if tulos < paras_tulos:
-                paras, paras_tulos = koe, tulos
-    print("Säätökauden parhaat asetukset:", paras)
-
-    print("Varmistuskausi (Brier / log loss, pienempi = parempi):")
-    tulokset = {"pelipaikan keskitaso": pisteyta(varmistus, perustaso=True),
-                "nykyiset asetukset": pisteyta(varmistus),
-                "säätökauden parhaat": pisteyta(varmistus, paras)}
-    for hajonta in (3, 8):
-        tulokset[f"nykyiset, laukaukset NB {hajonta}"] = pisteyta(varmistus, hajonta=hajonta)
-    for nimi, t in tulokset.items():
-        print(f"  {nimi:28} " + "  ".join(f"{v} {t[v]['brier']:.4f}/{t[v]['logloss']:.4f}" for v in TESTIVEDOT))
-    print("Kalibraatio, nykyiset asetukset (väli, n, malli, toteutui):")
+    nimet = {0: "pelipaikan keskitaso", VERROKKI: f"versio {VERROKKI}", VERSIO: f"versio {VERSIO}"}
+    for otsikko, rivit in [("Säätökausi", saato), ("Varmistuskausi", varmistus)]:
+        print(otsikko + " (Brier / log loss, pienempi = parempi):")
+        tulokset = {malli: pisteyta(rivit, malli) for malli in nimet}
+        for malli, t in tulokset.items():
+            print(f"  {nimet[malli]:22} " + "  ".join(
+                f"{v} {t[v]['brier']:.4f}/{t[v]['logloss']:.4f}" for v in TESTIVEDOT))
+    print(f"Kalibraatio, varmistuskausi, versio {VERSIO} (väli, n, malli, toteutui):")
     for v in TESTIVEDOT:
-        for lokero, (n, summa, osui) in sorted(tulokset["nykyiset asetukset"][v]["lokerot"].items()):
+        for lokero, (n, summa, osui) in sorted(tulokset[VERSIO][v]["lokerot"].items()):
             print(f"  {v:13} {lokero * 10:3}–{lokero * 10 + 10:3} % {n:6} {summa / n:6.1%} {osui / n:6.1%}")
-    print("Vaihda ASETUKSET vain, jos säätökauden parhaat voittavat nykyiset myös varmistuskaudella.")
+    print("Asetusten sovitus ja muuttujien vertailu: analyysi/nhl_testi.py")
 
 
 # ===== RAJAPINTOJEN TARKISTUS =====
@@ -696,6 +820,8 @@ def tarkista_rajapinnat(nyt):
     tarkista("NHL pelaajarivit", rivit, ["total"] + ["data.0." + k for k in (
         "gameId", "playerId", "homeRoad", "teamAbbrev", "opponentTeamAbbrev", "gameDate", "positionCode",
         "goals", "assists", "shots", "timeOnIcePerGame", "ppPoints", "skaterFullName")])
+    tarkista("NHL ylivoima", tilastosivu(alku, alku + timedelta(days=14), 0, "powerplay"), ["total"] + [
+        "data.0." + k for k in ("gameId", "playerId", "ppTimeOnIce", "ppGoals", "ppAssists", "ppShots")])
     peli_id = kentta(rivit, "data.0.gameId")
     poytakirja = nhl_verkosta(NHL_ETULIITE + str(peli_id)) if peli_id else None
     tarkista("NHL pöytäkirja", {"pelaajat": poytakirja}, ["pelaajat"])
@@ -727,7 +853,11 @@ def aja():
     if not onnistui:
         print("NHL-datan haku jäi kesken: edelliset ennusteet jäävät voimaan")
         return 1
-    ennusteet = tee_ennusteet(data, lue(POISSON, {})["NHL"], nyt)
+    pmalli = lue(POISSON, {}).get("NHL")
+    if not pmalli or malli_vanhentunut(pmalli, nyt):
+        print("NHL:n joukkuemalli puuttuu tai on vanhentunut (poisson_malli.py): edelliset ennusteet jäävät voimaan")
+        return 1
+    ennusteet = tee_ennusteet(data, pmalli, nyt)
     if ennusteet is None:
         print("Haku epäonnistui: edelliset ennusteet jäävät voimaan")
         return 1

@@ -12,6 +12,7 @@ from pelaajatulokset import PERUS_SARAKKEET, osuiko, toteutuneet
 # Pelaajamallien automaattinen seuranta. Lukee varjokirjanpidot, joihin jokainen ennuste on tallennettu ennen
 # peliä, ja kertoo sarjan, malliversion ja vetotyypin mukaan:
 #   - osuvuus (Brier ja log loss) mallille, markkinalle ja niiden yhdistelmälle samoilla vedoilla
+#   - käytössä olevan ja rinnalla lasketun malliversion ero samoilla ennusteilla (varjon "verrokki")
 #   - systemaattinen yli- tai aliarvio
 #   - ennen peliä tallennettujen vihjeiden tuotto kirjatuilla kertoimilla ja kertoimen muutos ennen peliä (CLV)
 #   - ehdotus markkinan painon tai marginaalin poiston vaihtamisesta, jos näyttö riittää
@@ -86,6 +87,8 @@ def lue_rivit(varjo, kuvat):
             continue
         toteumat = toteutuneet(peli["tulokset"])
         viimeiset = viimeiset_kertoimet(peli, kuvat.get(avain, []))
+        verrokki = peli.get("verrokki") or {}
+        vanhat = {e[0]: e for e in verrokki.get("ennusteet", [])}
         for ennuste in peli["ennusteet"]:
             pid = str(ennuste[0])
             if ennuste[0] not in toteumat:
@@ -96,7 +99,8 @@ def lue_rivit(varjo, kuvat):
                     continue
                 kerroin, reilu = (peli.get("kertoimet") or {}).get(pid, {}).get(tyyppi) or (None, None)
                 rivit.append({"avain": avain, "pvm": peli["pvm"], "versio": peli.get("versio"), "tyyppi": tyyppi,
-                              "malli": ennuste[i], "kerroin": kerroin, "reilu": reilu, "osui": osui,
+                              "malli": ennuste[i], "verrokin_versio": verrokki.get("versio"),
+                              "verrokki": vanhat[ennuste[0]][i] if ennuste[0] in vanhat else None, "kerroin": kerroin, "reilu": reilu, "osui": osui,
                               "vihje": tyyppi in (peli.get("vihjeet") or {}).get(pid, {}),
                               "viimeinen": viimeiset.get((pid, tyyppi))})
     return rivit
@@ -129,6 +133,34 @@ def osuvuus(rivit):
     tulos["arvio"] = "ei tarpeeksi pelejä" if tulos["peleja"] < MIN_PELIT else \
         "yliarvioi" if ala > 0 else "aliarvioi" if yla < 0 else "ei todettua vinoumaa"
     return tulos
+
+
+def vertaa_versioita(rivit):
+    # Uudempi ja vanhempi malliversio samoilla vedoilla: log loss -ero, negatiivinen = uudempi on parempi.
+    # Molemmat on tallennettu ennen peliä samasta datasta, joten ero johtuu vain laskentatavasta. "hinnoitellut" =
+    # vain vedot, joille vetoyhtiö antoi kertoimen: version pitää olla parempi niissä, joita voi pelata
+    ryhmat = {}
+    for r in rivit:
+        if r["verrokki"] is not None:
+            uusi, vanha = sorted([(r["versio"], r["malli"]), (r["verrokin_versio"], r["verrokki"])], reverse=True)
+            r = {"avain": r["avain"], "kerroin": r["kerroin"], "tyyppi": r["tyyppi"],
+                 "ero": log_loss(uusi[1], r["osui"]) - log_loss(vanha[1], r["osui"])}
+            ryhmat.setdefault((uusi[0], vanha[0]), {}).setdefault(r["tyyppi"], []).append(r)
+    tulos = {}
+    for (uusi, vanha), tyypit in ryhmat.items():
+        for tyyppi, joukko in tyypit.items():
+            tulos.setdefault(f"{uusi} vs {vanha}", {})[tyyppi] = {
+                nimi: versioero(rivit_, uusi, vanha) for nimi, rivit_ in [
+                    ("kaikki", joukko), ("hinnoitellut", [r for r in joukko if r["kerroin"]])] if rivit_}
+    return tulos
+
+
+def versioero(rivit, uusi, vanha):
+    ero = vali(rivit, lambda r: r["ero"])
+    peleja = len({r["avain"] for r in rivit})
+    return {"n": len(rivit), "peleja": peleja, "log_loss_ero": ero,
+            "arvio": "ei tarpeeksi pelejä" if peleja < MIN_PELIT else f"versio {uusi} parempi" if ero[2] < 0
+            else f"versio {vanha} parempi" if ero[1] > 0 else "ei todettua eroa"}
 
 
 def yhdistetty(r, vaihtoehto):
@@ -191,7 +223,7 @@ def seuraa(varjo, kuvat):
         for r in joukko:
             tyypit.setdefault(r["tyyppi"], []).append(r)
         tulos[versio] = {"osuvuus": {t: osuvuus(j) for t, j in tyypit.items()}, "vihjeet": vihjeiden_tuotto(joukko)}
-    return {"versiot": tulos, "vaihtoehdot": vertaa_vaihtoehtoja(rivit), "muutetut": hylatyt}
+    return {"versiot": tulos, "versiovertailu": vertaa_versioita(rivit), "vaihtoehdot": vertaa_vaihtoehtoja(rivit), "muutetut": hylatyt}
 
 
 # ===== TULOSTUS =====
@@ -215,6 +247,13 @@ def tulosta(sarja, tulos):
         if t:
             clv = f"CLV {pros(t['clv']['keski'][0])} % (n {t['clv']['n']})" if t["clv"] else "CLV: ei myöhempiä hintoja"
             print(f"  Vihjeet: n {t['n']}, osui {t['osui']}, ROI {pros(t['roi'][0])} % [{pros(t['roi'][1])}, {pros(t['roi'][2])}] | {clv}")
+    for pari, tyypit in tulos["versiovertailu"].items():
+        print(f"Malliversio {pari}, log loss -ero × 10 000 samoilla vedoilla (negatiivinen = uudempi parempi):")
+        for tyyppi, ryhmat in tyypit.items():
+            for nimi, o in ryhmat.items():
+                keski, ala, yla = [x * 10000 for x in o["log_loss_ero"]]
+                print(f"  {tyyppi:13} {nimi:12} n {o['n']:5} ({o['peleja']} peliä) | {keski:+.1f} [{ala:+.1f}, {yla:+.1f}]"
+                      f" | {o['arvio']}")
     v = tulos["vaihtoehdot"]
     if "log_loss" in v:
         print(f"Markkinan paino ja marginaalin poisto, log loss {v['n']} vedosta ({v['peleja']} peliä), pienempi = parempi:")

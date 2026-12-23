@@ -140,6 +140,7 @@ epäonnistuu vanhalla koodilla.
 - Uutistarkistus: poissaolouutinen on vanhentunut, jos pelaaja on pelannut sen jälkeen (oletetun kokoonpanon pohjapeli). Aiemmin se varoitti seitsemän päivää. Samana päivänä julkaistu jää voimaan, koska järjestystä ei tiedetä. Testit 140/140 OK.
 - Tarkistettu oikealla datalla 23.12.2026: NHL:n `skater/summary` ja ottelupöytäkirja antavat samat maalit, syötöt ja laukaukset kuudesta jatkoajalle menneestä pelistä. Jatkoaikamaalit ovat mukana, voittolaukaukset eivät. Haku toimii vasta Codexin commitin 4bcab1e kyselyllä.
 - 23.12.2026 (testit 161/161 OK, yksi oikea Claude Haiku -kutsu): `kohdeanalyysi.py` kokoaa jokaiselle kohteelle (value ≥ −5 %) tiivistelmän: faktat, tulkinta mallin ja markkinan erosta, epävarmuudet. Saman ottelun kohteet kysytään tekoälyltä yhdellä kutsulla. Oletuksena yhä pois päältä: `--yle` ja `--claude` ottavat valmiit yhteydet käyttöön. NHL-uutisille ei ole sallittua lähdettä (NHL.comin ehdot kieltävät luvattoman keruun).
+- 23.12.2026 (testit 186/186 OK): NHL-malli versio 2 (ylivoima erikseen, vastustajan laukaukset, peliaika 3 ja 20 pelistä), versio 1 kirjataan varjoon vertailuksi. Liigan versio 7 pysyy käytössä, ja versio 8 (laukaukset, xG, peliaika, Corsi) kirjataan rinnalla haastajana. `mallien_seuranta.py` vertaa versioita kaikissa vedoissa ja erikseen vedoissa, joille on kerroin. NHL-joukkuemallin tuloshaku korjattu (haara feature/nhl-joukkuemalli): malli oli jäänyt 20.10.2026 tilaan, eikä vanhentuneella mallilla enää ennusteta. Perustelut: `analyysi/README.md`.
 
 ## Käyttöönotto
 

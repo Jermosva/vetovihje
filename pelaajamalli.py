@@ -26,7 +26,7 @@ from hae_maalivahdit import TAUKO, pelipaikka
 # ===== ASETUKSET =====
 PELAAJADATA = "liiga_pelaajat.json"
 MAALIVAHDIT = "liiga_maalivahdit.json"     # aloittavat maalivahdit (oletettu vahti ennakkoon)
-PELITILASTOT = "liiga_pelitilastot.json"   # peliajat (ennakko-osion taustatiedot)
+PELITILASTOT = "liiga_pelitilastot.json"   # peliajat, laukaukset, xG ja Corsi (tasokorjaus, ennakko-osion tausta)
 POISSON = "poisson.json"
 ENNUSTEET = "pelaajaennusteet.json"
 VARJO = "pelaajavarjo.json"
@@ -38,6 +38,11 @@ VERSIO = 7                # 2 = sivu laskee ennusteet itse liiga.fi:n kokoonpano
                           #     myös 2+ maalia ja 2+ syöttöä
                           # 7 = ennakkoennusteet ennen kokoonpanojen julkaisua: kokoonpanoksi oletetaan
                           #     joukkueen edellisen pelin kokoonpano (ks. ENNAKKO-asetukset)
+# Versio 8 = tasoon mukaan laukaukset, xG, peliaika ja Corsi (TASOKORJAUS). Se lasketaan ja kirjataan varjoon
+# rinnalla, mutta sivu ja vihjeet käyttävät versiota 7. Kaudella 2026-27 se oli kaikilla pelaajilla parempi, mutta
+# kärkipelaajilla, joille vetoyhtiöt antavat kertoimia, eroa ei näkynyt (analyysi/README.md). Vaihto on käyttäjän
+# päätös, kun mallien_seuranta.py näyttää sen ennen pelejä tallennetuista ennusteista paremmaksi.
+HAASTAJA = 8
 
 # Walk-forward-testissä valitut arvot (ks. testin tuloste)
 PUOLIINTUMINEN = 480      # päivää: näin vanha peli painaa puolet tuoreesta
@@ -73,6 +78,17 @@ KETJU_PAINO = 0.6
 LIIGATASO_PUOLIINTUMINEN = 60    # päivää
 LIIGATASO_PAINO = 0.5            # 1 = koko ero, 0 = ei kerrointa
 LIIGATASO_KUTISTUS = 1000        # pelaajapelejä, joilla tuore taso vedetään kohti pitkää
+# Tasokorjaus: pelaajan taso kerrotaan luvulla exp(paino × muuttuja + ...), ks. tasokorjaus. Laukaukset ja xG
+# kertovat maalitahdista vakaammin kuin maalit, ja peliaika roolin sisällä kertoo valmentajan luottamuksesta ja
+# ylivoimasta. Muuttujat ja painot valittu kausilla 2024-25 ja 2025-26, tulos kaudelta 2026-27, jota valinnassa
+# ei käytetty (analyysi/liiga_testi.py, tulokset analyysi/README.md). Negatiiviset painot purkavat muodon ja
+# syöttötason liian suurta painoa versiossa 7. Vain haastajassa (versio 8).
+TASOKORJAUS = {
+    "m": {"laukaukset_maalit": 0.611, "xg": 0.350},
+    "s": {"peliaika": 0.781, "maalit": 0.233, "vire": -0.232, "syotot": -0.214, "corsi": 0.86},
+}
+# Kutistus kohti pelattujen roolien keskitasoa, keskivertopeleinä
+TASO_KUTISTUS = {"m": 20, "s": 20, "l": 5, "xg": 10, "toi": 2}
 NOUSIJA_RAJA = 0.25       # nousija: odotus vähintään 25 % yli pelaajan tason ennen tätä kautta
 NOUSIJA_MIN_PELIT = 8     # ja tällä kaudella vähintään näin monta peliä
 AIKAKATKAISU = 30         # sekuntia: jumiin jäänyt haku ei saa pysäyttää GitHub Actionsia
@@ -146,6 +162,7 @@ def lue_pelit():
     with open(PELAAJADATA, "r", encoding="utf-8") as tiedosto:
         data = json.load(tiedosto)
 
+    tilastot = lue_pelitilastot()
     pelit = []
     for avain, peli in data["pelit"].items():
         paiva = date.fromisoformat(peli["alkaa"][:10])
@@ -161,12 +178,29 @@ def lue_pelit():
                 "ketju": ketju,
                 "m": m,
                 "s": s,
+                # None = pelin tilastoja ei ole. Pelaaja puuttuu pelin tilastoista = ei ollut jäällä
+                "t": tilastot[avain].get(pelaaja_id, (0,) * len(TILASTOKENTAT)) if avain in tilastot else None,
             })
         pelit.append({"avain": avain, "paiva": paiva, "kausi": kausi_vuosi(paiva),
                       "koti": peli["koti"], "vieras": peli["vieras"], "rivit": rivit})
 
     pelit.sort(key=lambda p: (p["paiva"], p["avain"]))
     return pelit, data["nimet"]
+
+
+TILASTOKENTAT = ["timeofice", "shots", "expectedGoalsPlayer", "corsiFor", "corsiAgainst"]
+
+
+def lue_pelitilastot():
+    # {pelin avain: {pelaaja_id: (peliaika, laukaukset, xG, Corsi puolesta, Corsi vastaan)}}
+    if not os.path.exists(PELITILASTOT):
+        return {}
+    with open(PELITILASTOT, "r", encoding="utf-8") as tiedosto:
+        tilastot = json.load(tiedosto)
+    i_id = tilastot["kentat"].index("playerId")
+    paikat = [tilastot["kentat"].index(k) for k in TILASTOKENTAT]
+    return {avain: {r[i_id]: tuple(r[i] or 0 for i in paikat) for r in peli["pelaajat"]}
+            for avain, peli in tilastot["pelit"].items()}
 
 
 # ===== MALLI =====
@@ -244,7 +278,7 @@ def pelaajan_summat(historia, hetki, tahdit, muoto_pelit=MUOTO_PELIT,
     koko = [0.0, 0.0, 0.0, 0.0]     # maalit, odotetut maalit, syötöt, odotetut syötöt
     muoto = [0.0, 0.0, 0.0, 0.0]
     raja = len(historia) - muoto_pelit
-    for i, (paiva, kausi, r, m, s) in enumerate(historia):
+    for i, (paiva, kausi, r, m, s, *_) in enumerate(historia):
         em, es = tahdit.get(r, (0, 0))
         w = paino(paiva, kausi, hetki, kausi_nyt, puoliintuminen, kausikerroin)
         rivi = (m, em, s, es)
@@ -266,6 +300,57 @@ def tasot(koko, muoto, kutistus_m=KUTISTUS_MAALIT, kutistus_s=KUTISTUS_SYOTOT,
         lyhyt = (muoto[j] + muoto_kutistus * pitka) / (muoto[j + 1] + muoto_kutistus)
         tulos.append((1 - muoto_paino) * pitka + muoto_paino * lyhyt)
     return tulos
+
+
+def roolien_tilastot(pelit, hetki):
+    # Roolin keskiarvo peliä kohti: {rooli: [m, s, peliaika, laukaukset, xG]}. Vain pelit, joilla on tilastot
+    kausi_nyt = kausi_vuosi(hetki)
+    summat = {}
+    for p in pelit:
+        if p["paiva"] >= hetki or not p["rivit"] or p["rivit"][0].get("t") is None:
+            continue
+        w = paino(p["paiva"], p["kausi"], hetki, kausi_nyt, PUOLIINTUMINEN, KAUSIKERROIN)
+        for r in p["rivit"]:
+            s = summat.setdefault(r["rooli"], [0.0] * 6)
+            for i, x in enumerate((r["m"], r["s"], *r["t"][:3], 1)):
+                s[i] += w * x
+    return {rooli: [x / s[5] for x in s[:5]] for rooli, s in summat.items()}
+
+
+def tasokorjaus(historia, hetki, roolit):
+    # Kertoimet pelaajan tasoon: (maalit, syötöt). Pelaajaa verrataan rooleihin, joissa hän on pelannut, joten
+    # korjaus ei riipu illan roolista ja sivu voi laskea ennusteen oikealla kokoonpanolla ilman muutoksia.
+    pelit = [h for h in historia if len(h) > 5 and h[5] is not None and h[2] in roolit]
+    if not pelit:
+        return 1.0, 1.0
+    kausi_nyt = kausi_vuosi(hetki)
+    oma = [0.0] * 5              # m, s, peliaika, laukaukset, xG aikapainoin
+    odotus = [0.0] * 5           # sama, jos pelaaja olisi pelannut kuin roolinsa keskiverto
+    n = cf = ca = 0.0
+    for paiva, kausi, r, m, s, t in pelit:
+        w = paino(paiva, kausi, hetki, kausi_nyt, PUOLIINTUMINEN, KAUSIKERROIN)
+        n += w
+        cf += w * t[3]
+        ca += w * t[4]
+        for i, x in enumerate((m, s, *t[:3])):
+            oma[i] += w * x
+            odotus[i] += w * roolit[r][i]
+
+    def taso(i, avain):
+        lisa = TASO_KUTISTUS[avain] * odotus[i] / n
+        return math.log((oma[i] + lisa + 1e-9) / (odotus[i] + lisa + 1e-9))
+    viisi, kymmenen = pelit[-5:], pelit[-10:]
+    aika = TASO_KUTISTUS["toi"] * odotus[2] / n
+    maalit = taso(0, "m")
+    muuttujat = {
+        "maalit": maalit, "syotot": taso(1, "s"), "xg": taso(4, "xg"), "laukaukset_maalit": taso(3, "l") - maalit,
+        # Peliaika 5 viime pelissä verrattuna samojen roolien keskiarvoon
+        "peliaika": math.log((sum(h[5][0] for h in viisi) + aika) / (sum(roolit[h[2]][2] for h in viisi) + aika)),
+        # Pisteet 10 viime pelissä verrattuna omaan pitkän ajan tahtiin
+        "vire": math.log((sum(h[3] + h[4] for h in kymmenen) + 3) / ((oma[0] + oma[1]) / n * len(kymmenen) + 3)),
+        "corsi": (cf + 100) / (cf + ca + 200) - 0.5,
+    }
+    return tuple(math.exp(sum(b * muuttujat[k] for k, b in TASOKORJAUS[laji].items())) for laji in "ms")
 
 
 def ottelukerroin(pmalli, joukkue, vastustaja, koti, vastustajan_mv, joukkue_eilen, vastustaja_eilen):
@@ -316,7 +401,7 @@ def historiat(pelit, ennen):
         if p["paiva"] >= ennen:
             break
         for r in p["rivit"]:
-            tulos.setdefault(r["id"], []).append((p["paiva"], p["kausi"], r["rooli"], r["m"], r["s"]))
+            tulos.setdefault(r["id"], []).append((p["paiva"], p["kausi"], r["rooli"], r["m"], r["s"], r.get("t")))
     return tulos
 
 
@@ -511,6 +596,7 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
     hetki = date.fromisoformat(paiva)
     aiemmat = [p for p in pelit if p["paiva"] < hetki]
     tahdit = roolien_tahdit(aiemmat, hetki)
+    roolit = roolien_tilastot(aiemmat, hetki)
     liiga = liigakerroin(aiemmat, hetki)
     print(f"Liigatason kerroin: maalit {liiga[0]:.3f}, syötöt {liiga[1]:.3f}")
     pelaajien_historia = historiat(pelit, hetki)
@@ -563,7 +649,7 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
             for p in data.get(avain_pelaajat, []):
                 if p.get("role") == "GOALIE":
                     continue
-                t = pelaajan_tasot(pelaajien_historia.get(p["id"], []), hetki, tahdit, kausi_nyt)
+                t = pelaajan_tasot(pelaajien_historia.get(p["id"], []), hetki, tahdit, kausi_nyt, roolit)
                 t["nimi"] = p["firstName"] + " " + p["lastName"]
                 t["puoli"] = puoli
                 pelaajatasot[str(p["id"])] = t
@@ -581,7 +667,7 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
                 kerroin = kertoimet[on_koti] ** OTTELUKERROIN_PAINO * (KOTIETU if on_koti else 1 / KOTIETU)
                 for p in kp:
                     historia = pelaajien_historia.get(p["id"], [])
-                    t = pelaajatasot.get(str(p["id"])) or pelaajan_tasot(historia, hetki, tahdit, kausi_nyt)
+                    t = pelaajatasot.get(str(p["id"])) or pelaajan_tasot(historia, hetki, tahdit, kausi_nyt, roolit)
                     rivi = pelaajan_ennuste(p, joukkue, kerroin, tahdit, t, liiga)
                     if ennakko:
                         rivi.update(ennakkotiedot(p["id"], ennakko[puoli], historia, kausi_nyt, ennakkodata))
@@ -616,12 +702,14 @@ def tee_ennusteet(pelit, nimet, pmalli, tanaan):
             "ottelut": ottelut}
 
 
-def pelaajan_tasot(historia, hetki, tahdit, kausi_nyt):
+def pelaajan_tasot(historia, hetki, tahdit, kausi_nyt, roolit):
     # Pelaajan tasot, jotka eivät riipu illan roolista: taso = suhdeluku roolin
-    # keskitasoon (maalit, syötöt), aiempi = sama ennen tätä kautta (nousijat).
+    # keskitasoon (maalit, syötöt), aiempi = sama ennen tätä kautta (nousijat), haastaja = taso
+    # tasokorjauksen kanssa (versio 8, vain varjokirjanpidon vertailuun).
     # Pyöristys 4 desimaaliin, jotta sivu ja tämä tiedosto laskevat saman tuloksen.
     koko, muoto = pelaajan_summat(historia, hetki, tahdit)
     taso_m, taso_s = tasot(koko, muoto)
+    korjaus_m, korjaus_s = tasokorjaus(historia, hetki, roolit)
     # Uusi pelaaja = roolinsa keskitaso (taso 1)
     aiempi, _ = pelaajan_summat([h for h in historia if h[1] < kausi_nyt], hetki, tahdit, 0)
     aiempi_m, aiempi_s = tasot(aiempi, [0, 0, 0, 0], muoto_paino=0)
@@ -633,6 +721,7 @@ def pelaajan_tasot(historia, hetki, tahdit, kausi_nyt):
     vs = sum(h[4] for h in viime)
     return {
         "taso": [round(taso_m, 4), round(taso_s, 4)],
+        "haastaja": [round(taso_m * korjaus_m, 4), round(taso_s * korjaus_s, 4)],
         "aiempi": [round(aiempi_m, 4), round(aiempi_s, 4)],
         "kausi": {"ottelut": len(kauden), "maalit": km, "syotot": ks, "pisteet": km + ks},
         "viime": {"ottelut": len(viime), "maalit": vm, "syotot": vs, "pisteet": vm + vs},
@@ -663,6 +752,8 @@ def pelaajan_ennuste(p, joukkue, kerroin, tahdit, t, liiga=(1.0, 1.0)):
         "viime": t["viime"],
         "lambda": {"maalit": round(lam_m, 3), "syotot": round(lam_s, 3)},
         "tn": {k: round(v, 4) for k, v in todennakoisyydet(lam_m, lam_s).items()},
+        "tn_verrokki": {k: round(v, 4) for k, v in todennakoisyydet(
+            t["haastaja"][0] * em * kerroin * liiga[0], t["haastaja"][1] * es * kerroin * liiga[1]).items()},
         "nousija": nousija,
     }
 
@@ -948,6 +1039,9 @@ def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
             "sarakkeet": VARJO_SARAKKEET,
             "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
+            "verrokki": {"versio": HAASTAJA, "ennusteet": [
+                [p["id"]] + [round(p["tn_verrokki"][t], 4) for t in VARJO_SARAKKEET]
+                for p in ottelu["pelaajat"] if p.get("tn_verrokki")]},
             **kerrointiedot,
             "markkina_tn": markkina_tn,
             "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet_nyt, markkina_tn),

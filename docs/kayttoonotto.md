@@ -137,6 +137,8 @@ poissaololistasta. Arvio ei muuta ennustetta.
 
 Käynnistyy itsestään tulosten tarkistuksen lopuksi (`tarkista_tulokset.py`) ja tulostaa ajon lokiin malliversioittain:
 osuvuuden (Brier, log loss), yli- tai aliarvion, vihjeiden ROI:n ja CLV:n sekä ehdotuksen markkinan painosta.
+Lisäksi ajo vertaa käytössä olevaa versiota rinnalla kirjattuun: Liigassa 7 ja haastaja 8, NHL:ssä 2 ja vanha 1.
+Rivi "hinnoitellut" kertoo tuloksen vedoissa, joille on kerroin. Vaihda versiota vain, jos uudempi on parempi myös niissä.
 Käsin: `python mallien_seuranta.py`. Samat luvut tallentuvat tiedostoon `mallien_seuranta.json`, jota työnkulku ei vielä
 vie GitHubiin.
 
