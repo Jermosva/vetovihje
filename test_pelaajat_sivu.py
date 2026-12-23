@@ -460,6 +460,16 @@ class SivuTesti(unittest.TestCase):
         self.assertIn("ei tarkistettu aiemmin", puuttuu)
         self.assertIn("Uutisia ei ole tarkistettu", puuttuu)
 
+    def test_analyysin_tiivistelma_nakyy(self):
+        html = self.aja("""
+            pelaajaData.analyysit = { a: { seurattava: 0, kohteet: { "1|pisteet_1": [{ kirjattu: "2026-12-23T12:00:00+00:00",
+              kerroin: 2.1, yhtio: "Veikkaus", uutiset: [], uutisvirheet: [], tekoaly: {},
+              tiivistelma: { faktat: ["Fakta <b>1"], tulkinnat: ["Tulkinta 1"], epavarmuudet: [] } }] } } };
+            const tulos = uutisanalyysiHtml(ottelu, pelaaja, "pisteet_1");""")
+        self.assertIn("<b>Faktat</b></p><div>• Fakta &lt;b&gt;1</div>", html)
+        self.assertLess(html.index("Fakta &lt;"), html.index("Tulkinta 1"))
+        self.assertNotIn("Epävarmaa", html)                  # tyhjää osiota ei näytetä
+
     def test_kerroinkuvaan_tallentuu_hakuaika(self):
         kuva, hakuvirhe = self.aja("""
             pelaajaData.kambiHaettu = "2026-12-23T08:00:00.000Z";
@@ -553,6 +563,7 @@ class SivuTesti(unittest.TestCase):
             }] } } };
             const tulos = [ilman, perusteluHtml(ottelu, pelaaja, "pisteet_1", 2.1, ""), pelaaja.tn.pisteet_1];""")
         self.assertIn("ei ole tarkistettu", ilman)
+        self.assertNotIn("Faktat", html)                 # vanhassa analyysissä ei ole tiivistelmää
         self.assertIn("Tekoälyt ovat eri mieltä", html)
         self.assertIn("ristiriitaisia tietoja, julkaisuaika puuttuu", html)
         self.assertIn("Tulosseurannassa on ensimmäinen analyysi", html)

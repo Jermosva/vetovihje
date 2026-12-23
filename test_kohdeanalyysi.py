@@ -44,7 +44,15 @@ def kohteet():
 
 
 def vastaus(arvio="ei kantaa", havainnot=(), **muut):
-    return json.dumps(dict({"arvio": arvio, "havainnot": list(havainnot)}, **muut))
+    return dict({"arvio": arvio, "havainnot": list(havainnot)}, **muut)
+
+
+def tekoaly(arvio="ei kantaa", havainnot=()):
+    # Tekoäly, joka antaa saman vastauksen jokaiselle kehotteen kohteelle
+    def kysy(kehote):
+        nippu = json.loads(kehote.split("AINEISTO:\n", 1)[1])
+        return json.dumps({"kohteet": {tunnus: vastaus(arvio, havainnot) for tunnus in nippu["kohteet"]}})
+    return kysy
 
 
 class KohdeTesti(unittest.TestCase):
@@ -333,17 +341,18 @@ class TekoalyTesti(unittest.TestCase):
     def arvioi(self, tekoalyt, vanhat=None, kutsuja=5):
         uutiset = ka.kohteen_uutiset(kohteet()[0], ka.lue_syote(RSS, LAHDE, NYT), NYT)
         with mock.patch.object(ka, "TEKOALYT", tekoalyt):
-            return ka.arvioi(kohteet()[0], uutiset, vanhat or {}, kutsuja, NYT)
+            arviot, tehty = ka.arvioi({"1|a": ka.tee_aineisto(kohteet()[0], uutiset)}, {"1|a": vanhat or {}}, kutsuja, NYT)
+        return arviot["1|a"], tehty
 
     def test_keksitty_tieto_hylataan(self):
         aineisto = ka.tee_aineisto(kohteet()[0], [])
         hinta = "hinta_yli_markkinan"
         self.assertIsNotNone(ka.lue_vastaus(vastaus("tukee", [hinta]), aineisto))
-        for teksti in (None, "ei json", "[]", vastaus("varma", [hinta]), vastaus(todennakoisyys=0.7),
+        for teksti in (None, "ei json", [], vastaus("varma", [hinta]), vastaus(todennakoisyys=0.7),
                        vastaus("tukee", [hinta], perustelu="Pelasi 23 peliä putkeen."),    # oma teksti
                        vastaus("tukee", ["https://keksitty.test"]), vastaus("tukee", [hinta, hinta]),
                        vastaus("tukee", [["lista"]]), vastaus("tukee", [2.1]), vastaus("tukee", [hinta] * 6),
-                       json.dumps({"arvio": "tukee", "havainnot": hinta}), json.dumps({"arvio": "ei kantaa"}),
+                       {"arvio": "tukee", "havainnot": hinta}, {"arvio": "ei kantaa"},
                        vastaus("varoittaa", ["markkina_puuttuu"])):                     # ei pidä paikkaansa
             self.assertIsNone(ka.lue_vastaus(teksti, aineisto), teksti)
 
@@ -397,13 +406,13 @@ class TekoalyTesti(unittest.TestCase):
     def test_usea_tekoaly_ja_virheen_eristys(self):
         kaatuva = mock.Mock(side_effect=RuntimeError("salainen avain"))
         arviot, tehty = self.arvioi({
-            "a": lambda kehote: vastaus("varoittaa", ["https://esimerkki.test/1"]),
-            "b": lambda kehote: vastaus("tukee", ["hinta_yli_markkinan"]), "c": kaatuva})
+            "a": tekoaly("varoittaa", ["https://esimerkki.test/1"]),
+            "b": tekoaly("tukee", ["hinta_yli_markkinan"]), "c": kaatuva})
         self.assertEqual({n: a["arvio"] for n, a in arviot.items()}, {"a": "varoittaa", "b": "tukee"})
         self.assertEqual(tehty, 3)
 
     def test_samaa_aineistoa_ei_kysyta_uudelleen(self):
-        kysy = mock.Mock(return_value=vastaus())
+        kysy = mock.Mock(side_effect=tekoaly())
         arviot, _ = self.arvioi({"a": kysy})
         toinen, tehty = self.arvioi({"a": kysy}, arviot)
         self.assertEqual((toinen, tehty, kysy.call_count), (arviot, 0, 1))
@@ -412,12 +421,111 @@ class TekoalyTesti(unittest.TestCase):
     def test_analyysi_ei_muuta_ennustetta(self):
         lista = kohteet()
         ennen = copy.deepcopy(lista)
-        with mock.patch.object(ka, "TEKOALYT", {"a": lambda kehote: vastaus()}):
+        with mock.patch.object(ka, "TEKOALYT", {"a": tekoaly()}):
             uudet = ka.analysoi(lista, {"NHL": None}, {}, NYT)
         kohde = uudet["NHL_1"]["kohteet"]["1|pisteet_1"]
         self.assertEqual(lista, ennen)
         self.assertEqual({k: kohde[k] for k in ennen[0]}, ennen[0])
         self.assertIsNone(kohde["uutiset"])              # ei tarkistettu, eri asia kuin []
+
+    def test_ottelun_kohteet_kysytaan_yhdella_kutsulla(self):
+        def kohde(avain, pelaaja_id, value):
+            return dict(kohteet()[0], avain=avain, pelaaja_id=pelaaja_id, pelaaja="Pelaaja " + str(pelaaja_id), value=value)
+        lista = [kohde("A", 1, -0.04), kohde("B", 2, 0.02), kohde("A", 3, 0.10), kohde("C", 4, -0.01)]
+        kehotteet = []
+
+        def kysy(kehote):
+            kehotteet.append(json.loads(kehote.split("AINEISTO:\n", 1)[1]))
+            return tekoaly("tukee", ["hinta_yli_markkinan"])(kehote)
+        with mock.patch.object(ka, "TEKOALYT", {"a": kysy}), mock.patch.object(ka, "MAX_KUTSUT", 2):
+            uudet = ka.analysoi(lista, {"NHL": []}, {}, NYT)
+            # Kiintiö riittää kahteen otteluun: ne, joissa on paras value
+            self.assertEqual([list(k["kohteet"]) for k in kehotteet], [["1|pisteet_1", "3|pisteet_1"], ["2|pisteet_1"]])
+            self.assertEqual({a: [bool(k["tekoaly"]) for k in p["kohteet"].values()] for a, p in uudet.items()},
+                             {"A": [True, True], "B": [True], "C": [False]})
+            # Yhteinen havainto kirjoitetaan kerran, mutta se kelpaa jokaisen kohteen näytöksi
+            self.assertEqual(set(kehotteet[0]["yhteiset_havainnot"]), {"hinta_yli_markkinan"})
+            self.assertEqual(kehotteet[0]["kohteet"]["1|pisteet_1"]["havainnot"], {})
+            self.assertEqual(kehotteet[0]["kohteet"]["3|pisteet_1"]["pelaaja"], "Pelaaja 3")
+            # Vain muuttunut kohde kysytään uudelleen
+            analyysit = {}
+            ka.lisaa_analyysit(analyysit, uudet, NYT)
+            lista[0] = dict(lista[0], kerroin=2.2)
+            kehotteet.clear()
+            ka.analysoi(lista[:3], {"NHL": []}, analyysit, NYT)
+            self.assertEqual([list(k["kohteet"]) for k in kehotteet], [["1|pisteet_1"]])
+        with mock.patch.object(ka, "TEKOALYT", {"a": kysy}), mock.patch.object(ka, "NIPPU_MAX", 1):
+            kehotteet.clear()
+            ka.analysoi(lista, {"NHL": []}, {}, NYT)
+            self.assertEqual([list(k["kohteet"]) for k in kehotteet],
+                             [["3|pisteet_1"], ["2|pisteet_1"], ["4|pisteet_1"], ["1|pisteet_1"]])
+
+    def test_virhe_hylkaa_vain_yhden_kohteen(self):
+        aineistot = {t: ka.tee_aineisto(kohteet()[0], []) for t in ("1", "2", "3")}
+        hyva = vastaus("tukee", ["hinta_yli_markkinan"])
+
+        def tulos(teksti):
+            with mock.patch.object(ka, "TEKOALYT", {"a": lambda kehote: teksti}):
+                return [t for t, a in ka.arvioi(aineistot, {}, 5, NYT)[0].items() if a]
+        osin = json.dumps({"kohteet": {"1": hyva, "2": vastaus("tukee", ["keksitty"]), "99": hyva}})
+        self.assertEqual(tulos(osin), ["1"])
+        self.assertEqual(tulos("```json\n" + osin + "\n```"), ["1"])
+        for teksti in (None, "", "[]", "Tässä arvio: " + osin, json.dumps({"kohteet": [hyva]}),
+                       json.dumps({"kohteet": {"1": hyva}, "tn": 0.9}), json.dumps(hyva)):
+            self.assertEqual(tulos(teksti), [], teksti)
+
+
+class TiivistelmaTesti(unittest.TestCase):
+    TAUSTA = {"kokoonpano": False, "kausi": {"ottelut": 30, "pisteet": 15}, "viime": {"ottelut": 15, "pisteet": 12},
+              "luottamus": {"peliaika_muuttunut": True, "sama_ketju_3": False}, "eilen": [False, True]}
+
+    def tiivista(self, uutiset=(), **muutokset):
+        uutiset = None if uutiset is None else list(uutiset)
+        return ka.tiivistelma(ka.tee_aineisto(dict(kohteet()[0], **muutokset), uutiset))
+
+    def test_faktat_tulkinnat_ja_epavarmuudet_erikseen(self):
+        t = self.tiivista(None, malli_tn=0.6, tausta=self.TAUSTA)
+        self.assertIn("Pisteitä peliä kohti: viimeiset 15 peliä 0,80, koko kausi 0,50 (jo mallissa).", t["faktat"])
+        self.assertIn("Vastustaja pelasi myös edellisenä päivänä (jo mallissa).", t["faktat"])
+        self.assertEqual(t["tulkinnat"], ["Malli on 10,0 %-yks. markkinaa korkeammalla. Mahdollisia syitä: peliaika on "
+                                          "muuttunut, ketju on vaihtunut, kokoonpano on vasta oletettu."])
+        self.assertCountEqual(t["epavarmuudet"], ["Uutisia ei ole tarkistettu.",
+                                                  "Kokoonpano on oletettu edellisestä pelistä."])
+
+    def test_ero_ilman_syyta_sanotaan_suoraan(self):
+        self.assertEqual(self.tiivista(malli_tn=0.6)["tulkinnat"],
+                         ["Malli on 10,0 %-yks. markkinaa korkeammalla. Aineistosta ei löydy syytä: markkina voi "
+                          "tietää jotain, mitä malli ei tiedä."])
+        self.assertIn("matalammalla", self.tiivista(malli_tn=0.4)["tulkinnat"][0])
+        self.assertEqual(self.tiivista(malli_tn=0.52)["tulkinnat"], ["Malli ja markkina ovat lähes samaa mieltä."])
+        puuttuu = self.tiivista(markkina_tn=None)
+        self.assertEqual(puuttuu["tulkinnat"], [])
+        self.assertIn("Markkinan arvio puuttuu: value perustuu vain malliin.", puuttuu["epavarmuudet"])
+
+    def test_uutisen_suunta_on_tulkinta(self):
+        def uutinen(otsikko, **muut):
+            return dict({"otsikko": otsikko, "osoite": "https://esimerkki.test/" + otsikko[-3:], "julkaistu": NYT.isoformat(),
+                         "lahde": "Testilehti", "luotettavuus": "testi", "koskee": "pelaaja", "vanhentunut": False,
+                         "ristiriita": False}, **muut)
+        poissa = self.tiivista([uutinen("Matti Meikäläinen ruled out")], malli_tn=0.6)
+        self.assertTrue(any('"Matti Meikäläinen ruled out"' in f for f in poissa["faktat"]))
+        self.assertIn("pelaaja voi olla poissa", poissa["tulkinnat"][0])
+        self.assertIn("poissa tai loukkaantunut", poissa["tulkinnat"][1])
+        # Ristiriitaisista uutisista ei tehdä tulkintaa kumpaankaan suuntaan
+        risti = self.tiivista([uutinen("Matti Meikäläinen ruled out", ristiriita=True),
+                               uutinen("Matti Meikäläinen returns", ristiriita=True)])
+        self.assertEqual(len(risti["tulkinnat"]), 1)
+        self.assertIn("Pelaajasta on ristiriitaisia uutisia.", risti["epavarmuudet"])
+        # Vanha tai muuta kuin pelaajaa koskeva uutinen ei kuulu tiivistelmään, ja tyhjä haku ei todista pelaamista
+        for muu in (uutinen("Matti Meikäläinen ruled out", vanhentunut=True), uutinen("Bruins goalie out", koskee="vastustaja")):
+            t = self.tiivista([muu])
+            self.assertEqual((len(t["tulkinnat"]), [f for f in t["faktat"] if "Uutinen" in f]), (1, []))
+        self.assertIn("ei todista", self.tiivista()["epavarmuudet"][0])
+
+    def test_tiivistelma_tehdaan_ilman_tekoalya(self):
+        kohde = ka.analysoi(kohteet(), {"NHL": []}, {}, NYT)["NHL_1"]["kohteet"]["1|pisteet_1"]
+        self.assertEqual(set(kohde["tiivistelma"]), {"faktat", "tulkinnat", "epavarmuudet"})
+        self.assertEqual(kohde["tekoaly"], {})
 
 
 class SeurantaTesti(unittest.TestCase):
@@ -496,6 +604,30 @@ class SeurantaTesti(unittest.TestCase):
             ka.aja()
         for kutsu in (haku, luku, tallennus):
             kutsu.assert_not_called()
+
+    def test_valmis_lahde_vain_valitsimella(self):
+        with mock.patch.object(ka, "UUTISLAHTEET", []), mock.patch.object(ka, "TEKOALYT", {}):
+            self.assertFalse(ka.ota_kayttoon(["--yle", "--tuntematon"]))
+            self.assertEqual((ka.UUTISLAHTEET, ka.TEKOALYT), ([], {}))         # väärä valitsin ei avaa mitään
+            self.assertTrue(ka.ota_kayttoon(["--yle", "--claude", "--yle"]))
+            self.assertEqual([u["nimi"] for u in ka.UUTISLAHTEET], ["Yle Urheilu"])
+            self.assertEqual(list(ka.TEKOALYT), ["Claude"])
+
+    def test_claude_saa_vain_kehotteen(self):
+        ajo = mock.Mock(return_value=mock.Mock(returncode=0, stdout="{}"))
+        ymparisto = {"CLAUDE_BIN": "claude", "PATH": "x", "ODDS_API_KEY": "salainen", "GITHUB_TOKEN": "salainen"}
+        with mock.patch.object(ka.subprocess, "run", ajo), mock.patch.dict(ka.os.environ, ymparisto, clear=True):
+            self.assertEqual(ka.kysy_claude("kehote"), "{}")
+        komento, asetukset = ajo.call_args.args[0], ajo.call_args.kwargs
+        self.assertEqual(komento[komento.index("--tools") + 1], "")
+        for valitsin in ("--restricted", "--safe-mode", "--strict-mcp-config", "--no-session-persistence"):
+            self.assertIn(valitsin, komento)
+        self.assertNotIn("kehote", komento)                  # kehote vain syötteenä, ei prosessilistalla
+        self.assertEqual((asetukset["input"], set(asetukset["env"])), ("kehote", {"CLAUDE_BIN", "PATH"}))
+        self.assertNotEqual(asetukset["cwd"], ka.os.getcwd())
+        ajo.return_value.returncode = 1
+        with mock.patch.object(ka.subprocess, "run", ajo), mock.patch.dict(ka.os.environ, ymparisto, clear=True):
+            self.assertRaises(RuntimeError, ka.kysy_claude, "kehote")
 
 
 if __name__ == "__main__":

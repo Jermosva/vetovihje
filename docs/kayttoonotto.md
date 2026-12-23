@@ -78,7 +78,21 @@ aikaisin alkavat pelit pois. NHL:n pelit alkavat yleensä Suomen yössä, ja klo
 
 ## 4. Uutislähteet (`kohdeanalyysi.py`, `UUTISLAHTEET`)
 
-Tarkista ensin syötteen käyttöehdot ja että osoite palauttaa RSS- tai Atom-syötteen. Muoto:
+Valmis lähde Liigalle (ehdot luettu ja syöte kokeiltu 23.12.2026):
+
+```
+python kohdeanalyysi.py --yle
+```
+
+[Ylen RSS-ehdot](https://yle.fi/aihe/a/20-10008076) sallivat otsikon näyttämisen, kun linkki vie suoraan Ylen juttuun.
+Syötettä ei saa liittää maksulliseen palveluun eikä mainoksiin, eikä juttujen sisältöä saa kopioida. Syötteessä on
+kerrallaan 20 urheilu-uutista kaikista lajeista, joten yksittäisen liigapelaajan tietoja siinä on harvoin.
+
+NHL-uutisille ei ole vielä lähdettä. NHL.comilla ei ole toimivaa RSS-syötettä, ja sen
+[ehdot](https://www.nhl.com/info/terms-of-service) kieltävät luvattoman automaattisen keruun. Kokoonpanot ja aloittava
+maalivahti eivät ole NHL:n rajapinnassa ennen peliä.
+
+Muut lähteet: tarkista ensin syötteen käyttöehdot ja että osoite palauttaa RSS- tai Atom-syötteen. Muoto:
 
 ```python
 UUTISLAHTEET = [{"nimi": "Lähteen nimi", "osoite": "https://...", "luotettavuus": "joukkueen oma tiedote", "sarja": "NHL"}]
@@ -90,16 +104,28 @@ löytymättä.
 Itse syötetyt kertoimet (esim. NHL:n laukaukset) tulevat tarkistukseen kerroinkuvasta: syötä kerroin sivulla ja paina
 "Tallenna kerroinkuva". Kuva tallentuu GitHubiin vain, jos token on asetettu, ja kerroin kelpaa 3 tuntia syötöstä.
 
+Jokaiselle kohteelle tallentuu ohjelman kokoama tiivistelmä: faktat, tulkinta (miksi malli ja markkina eroavat) ja
+epävarmuudet. Siihen ei tarvita tekoälyä.
+
 ## 5. Tekoälyt (`kohdeanalyysi.py`, `TEKOALYT`)
 
-Tekoäly on funktio, joka saa kehotteen ja palauttaa vastauksen tekstin. Yhtään valmista yhteyttä ei ole toteutettu,
-koska tunnukset ja kustannukset vaativat päätöksen:
+Valmis yhteys omalla koneella, kun Claude Code on asennettu ja kirjautunut:
+
+```
+python kohdeanalyysi.py --yle --claude
+```
+
+Kutsu käyttää omaa Claude-tilaustasi ja halvinta mallia (`CLAUDE_MALLI`). Claudella ei ole työkaluja eikä pääsyä
+projektiin: se saa vain kohteiden luvut ja otsikot. Yhteys ei toimi GitHub Actionsissa. Muu tekoäly on funktio, joka
+saa kehotteen ja palauttaa vastauksen tekstin:
 
 ```python
 TEKOALYT = {"Nimi": kysy_nimi}      # def kysy_nimi(kehote): ... return vastauksen_teksti
 ```
 
-Lue avain ympäristömuuttujasta, älä kirjoita sitä koodiin. Yksi ajo tekee korkeintaan `MAX_KUTSUT` kutsua. Vastaus
+Lue avain ympäristömuuttujasta, älä kirjoita sitä koodiin. Saman ottelun kohteet kysytään yhdellä kutsulla
+(enintään `NIPPU_MAX`), paras value ensin, ja muuttumatonta kohdetta ei kysytä uudelleen. Yksi ajo tekee korkeintaan
+`MAX_KUTSUT` kutsua. Vastaus
 on vain kanta ja lista havainnoista, jotka ohjelma on todennut aineistosta. Tekoäly ei kirjoita tekstiä eikä lukuja:
 perustelu kootaan valmiista lauseista ja uutisten omista otsikoista. Vastaus hylätään, jos havaintoa ei ole aineistossa,
 siinä on ylimääräinen kenttä tai yksikään havainto ei ole kannan suuntainen. Avoin, vanha tai päiväämätön uutinen ei

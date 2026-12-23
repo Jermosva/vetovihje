@@ -2651,7 +2651,13 @@ function uutisanalyysiHtml(ottelu, pelaaja, avain) {
     // Perustelun on koonnut ohjelma aineistosta, tekoäly valitsi vain havainnot
     return `<div>• ${suojaa(nimi)}: <span class="${luokka}">${suojaa(teksti)}</span>. ${suojaa(a.perustelu)}</div>`;
   }).join("");
+  // Ohjelman kokoama tiivistelmä (kohdeanalyysi.py, tiivistelma): puuttuu vanhoista analyyseistä
+  const tiivis = kohde.tiivistelma || {};
+  const tiivistelma = [["Faktat", tiivis.faktat], ["Tulkinta", tiivis.tulkinnat], ["Epävarmaa", tiivis.epavarmuudet]]
+    .filter(([, rivit]) => Array.isArray(rivit) && rivit.length > 0)
+    .map(([otsikko, rivit]) => `<p><b>${otsikko}</b></p>` + rivit.map(r => `<div>• ${suojaa(r)}</div>`).join("")).join("");
   return `
+    ${tiivistelma}
     <p><b>Uutiset</b></p>${uutiset}
     <p><b>Tekoälyarvio</b></p>${tekoalyt}
     ${kannat.has("tukee") && kannat.has("varoittaa") ? "<div>⚠ Tekoälyt ovat eri mieltä.</div>" : ""}
