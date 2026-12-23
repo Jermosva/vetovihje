@@ -153,8 +153,10 @@ def aikaleima(teksti):
 
 def jatkoaika_mukana(kuva):
     # Voiko kuvan yhtiön kertoimia verrata malliin ja Kambiin? Yhtiön omien hintojen vertailu keskenään
-    # (sulkeutuva_kerroin) ei tarvitse tätä: sääntö on molemmissa sama.
-    return kuva.get("ja") is True and JATKOAIKA_MUKAAN.get(kuva["yhtio"], True) is True
+    # (sulkeutuva_kerroin) ei tarvitse tätä: sääntö on molemmissa sama. ja_vahvistettu = käyttäjä on vahvistanut
+    # säännön sivulla. Vanhoissa kuvissa on ja = true ilman vahvistusta, joten pelkkä ja ei riitä.
+    return kuva.get("ja") is True and (JATKOAIKA_MUKAAN.get(kuva["yhtio"], True) is True
+                                       or kuva.get("ja_vahvistettu") is True)
 
 
 def lue_kuvat(tiedosto):

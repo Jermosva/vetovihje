@@ -5,7 +5,7 @@
   <!-- viewport: sivu skaalautuu oikein puhelimella -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vetovihje</title>
-  <link rel="stylesheet" href="tyyli.css?v=18">
+  <link rel="stylesheet" href="tyyli.css?v=19">
 </head>
 <body>
   <h1>Veto<span>vihje</span></h1>
@@ -36,6 +36,31 @@
       <button type="button" id="asetukset-nappi" class="pieni-nappi">Asetukset</button>
     </div>
     <section id="pelaaja-asetukset" class="erittely-kortti" hidden></section>
+    <details class="peli-kortti" id="epic-vertailu">
+      <summary>EpicBet value · vertaa yhtiöitä</summary>
+      <div class="ennakko-valinnat">
+        <label><input id="ev-vain" type="checkbox" checked> Vain EpicBet</label>
+        <label><input id="ev-parempi" type="checkbox"> EpicBet parempi kuin Unibet</label>
+        <label><input id="ev-kerroin" type="checkbox"> Kerroin vähintään 1,60</label>
+        <label><input id="ev-vahvistettu" type="checkbox"> Vain vahvistetut</label>
+        <label>Osuma<select id="ev-tn"><option value="0">Kaikki</option><option value=".35">≥ 35 %</option><option value=".4">≥ 40 %</option></select></label>
+        <label>Value<select id="ev-value"><option value="">Kaikki</option><option value="-5">≥ −5 %</option><option value="0" selected>≥ 0 %</option><option value="5">≥ 5 %</option><option value="10">≥ 10 %</option></select></label>
+        <label>Järjestä<select id="ev-sort"><option value="value">Value</option><option value="tn">Osuma</option></select></label>
+        <label>Pelaaja tai joukkue<input type="search" id="ev-haku"></label>
+      </div>
+      <p class="selite" id="ev-saanto">Liigan EpicBet- ja Coolbet-hinnat ovat vertailussa vasta, kun olet tarkistanut
+        yhtiön säännöistä, että pelaajan maalit, syötöt ja pisteet lasketaan myös jatkoajalta.
+        <label><input type="checkbox" data-jatkoaika="EpicBet"> EpicBet: tarkistin</label>
+        <label><input type="checkbox" data-jatkoaika="Coolbet"> Coolbet: tarkistin</label></p>
+      <p class="selite" id="ev-ohje"></p>
+      <div id="ev-rivit"></div>
+    </details>
+    <details class="peli-kortti" id="hintaseuranta">
+      <summary>Kerroinhistoria ja CLV</summary>
+      <p class="selite">Vertailussa ovat saman pelaajan, yhtiön ja rajan ennakkohinnat. CLV = ensimmäinen havaittu kerroin jaettuna viimeisellä − 1. Näytetään pelin alettua vain, jos viimeinen havainto on enintään kolme tuntia ennen alkua ja havaintoja on vähintään kaksi. Viimeinen havainto voi poiketa yhtiön sulkemishinnasta.</p>
+      <label>Hae pelaajaa, joukkuetta tai yhtiötä <input type="search" id="hintahaku"></label>
+      <div id="hintarivit"></div>
+    </details>
     <!-- Ennakko value pelaajat: tulevat ottelut ennen kokoonpanon julkaisua (oletettu kokoonpano) -->
     <section id="pelaaja-ennakko"></section>
     <!-- Vihjelista: ylikertoimet Unibetin/Pafin/LeoVegasin kertoimilla -->
@@ -69,6 +94,6 @@
   </div>
 
   <script src="sovellus.js?v=12"></script>
-  <script src="pelaajat.js?v=28"></script>
+  <script src="pelaajat.js?v=29"></script>
 </body>
 </html>

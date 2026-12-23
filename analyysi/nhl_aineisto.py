@@ -53,6 +53,9 @@ def laukaukset(peli):
         tilanne = tilanne or "1551"
         omat, muut = (int(tilanne[2]), int(tilanne[1])) if joukkue == koti else (int(tilanne[1]), int(tilanne[2]))
         tyhja = tilanne[0 if joukkue == koti else 3] == "0"       # vastustajan maali tyhjä
+        # Maalivahdin tilalle otettu kenttäpelaaja ei ole ylivoimaa: 6–5 oma maali tyhjänä lasketaan tasakentäksi
+        omat -= tilanne[3 if joukkue == koti else 0] == "0"
+        muut -= tyhja
         piirteet = None
         if x is not None and laji != "B":
             # Kotijoukkueen puolustama pääty kertoo, kumpaan maaliin laukaistiin

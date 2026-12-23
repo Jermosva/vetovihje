@@ -150,10 +150,12 @@ def ilmoita_korjauksista(vedot, tulokset):
                   str(veto["raja"]) + "+", "| kirjattu", tulos["toteuma"], "-> nyt", nyt, "| tarkista yhtiön ratkaisu")
 
 
-def ratkaise_vedot():
+def ratkaise_vedot(*, vain_nhl=False):
     if not os.path.exists(PELAAJAVEDOT):
         return
     vedot = lue(PELAAJAVEDOT, [])
+    if vain_nhl:
+        vedot = [v for v in vedot if v["avain"].startswith(NHL_ETULIITE)]
     tulokset = lue(TULOKSET, {})
 
     uusia = 0
