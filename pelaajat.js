@@ -127,7 +127,7 @@ const pelaajaData = {
   vedotLadattu: false,  // false = vetolistan lataus epäonnistui
   kokoonpanotHaettu: null,  // milloin illan kokoonpanot haettiin liiga.fi:stä
   kambi: {},            // ottelun avain -> pelaajan nimi -> vetotyyppi -> {kerroin, markkina}
-  kambiTila: "haetaan", // "haetaan" | "ok" | "virhe"
+  kambiTila: "haetaan", // "haetaan" | "ok" | "virhe" | "pois" (NHL-kertoimia ei ole otettu käyttöön)
   kambiHaettu: null,
   // Muut yhtiöt: kertoimet = ottelun avain -> pelaajan nimi -> vetotyyppi -> {kerroin, markkina}
   // ja = false, jos vedot ovat vain varsinaiselta peliajalta (silloin ei verrata suoraan)
@@ -866,29 +866,26 @@ function kambiRaja(vaihtoehto, markkina) {
 
 // Yhden ottelun vetotarjoukset -> {pelaajan vertailunimi: {vetotyyppi: {kerroin, markkina}}}
 // markkina = yhtiön oma todennäköisyys ilman marginaalia (vain jos "Ei"-vaihtoehto on tarjolla)
+// Vain tunnetut vaihtoehtotyypit (sama sääntö kuin pelaajamalli.py:ssä)
 function luePelaajakertoimet(vetotarjoukset) {
   const tulos = {};
+  const tuntemattomat = new Set();
   for (const tarjous of vetotarjoukset || []) {
     const kylla = {};
     const ei = {};
-    const tuntemattomat = {};
-    const maarat = {};
     const markkinanNimi = (tarjous.criterion || {}).englishLabel || "";
     for (const vaihtoehto of tarjous.outcomes || []) {
       if (!vaihtoehto.participant) continue;
       const avain = kambiVetotyyppi(markkinanNimi, kambiRaja(vaihtoehto, markkinanNimi));
       if (avain === null) continue;
-      const tunniste = vertailunimi(vaihtoehto.participant) + "|" + avain;
-      maarat[tunniste] = (maarat[tunniste] || 0) + 1;
       if (vaihtoehto.status !== "OPEN" || !vaihtoehto.odds) continue;
+      if (![...KAMBI_KYLLA, ...KAMBI_EI].includes(vaihtoehto.type)) {
+        tuntemattomat.add(avain + " " + vaihtoehto.type);
+        continue;
+      }
       // "Alle" on sama kuin "Ei": sen kerrointa ei saa tulkita osumakertoimeksi
-      const kohde = KAMBI_KYLLA.includes(vaihtoehto.type) ? kylla : KAMBI_EI.includes(vaihtoehto.type) ? ei : tuntemattomat;
-      kohde[tunniste] = vaihtoehto.odds / 1000;
-    }
-    // Yksipuolisen maalintekijälistan vaihtoehtotyyppiä ei ole vahvistettu: vain siinä muu tyyppi on
-    // yksiselitteisesti osuma, muualla se ohitetaan (sama sääntö kuin pelaajamalli.py:ssä)
-    for (const tunniste in tuntemattomat) {
-      if (tunniste.split("|")[1].startsWith("maalit") && maarat[tunniste] === 1) kylla[tunniste] = tuntemattomat[tunniste];
+      const kohde = KAMBI_KYLLA.includes(vaihtoehto.type) ? kylla : ei;
+      kohde[vertailunimi(vaihtoehto.participant) + "|" + avain] = vaihtoehto.odds / 1000;
     }
     for (const tunniste in kylla) {
       const [nimi, avain] = tunniste.split("|");
@@ -901,6 +898,7 @@ function luePelaajakertoimet(vetotarjoukset) {
       tulos[nimi][avain] = { kerroin: kerroin, markkina: markkina };
     }
   }
+  if (tuntemattomat.size > 0) console.warn("Kambin tuntemattomat vaihtoehtotyypit ohitettiin:", [...tuntemattomat].join(", "));
   return tulos;
 }
 
@@ -992,8 +990,20 @@ async function haeKambi(polku) {
   return vastaus.json();
 }
 
+// NHL-kertoimia haetaan vain, jos KERTOIMET_KAYTOSSA (nhl_pelaajamalli.py) oli päällä ennusteita laskettaessa.
+// Puuttuva tieto = ei käytössä.
+function kertoimetKaytossa() {
+  return !onNhl() || pelaajaData.ennusteet.kertoimet_kaytossa === true;
+}
+
 async function paivitaKambi() {
   const e = pelaajaData.ennusteet;
+  if (!kertoimetKaytossa()) {
+    pelaajaData.kambiTila = "pois";
+    naytaYhtiot();
+    naytaOttelut();
+    return;
+  }
   let tila = "ok";
   try {
     const lista = await haeKambi("listView/" + SARJAT[pelaajaValinnat.sarja].kambi + "/matches.json");
@@ -1490,6 +1500,11 @@ function kaikkiKertoimet(ottelu, pelaaja, avain) {
 // Hakee Veikkauksen ja EpicBetin, lukee muistista liitetyn Coolbetin ja piirtää uudelleen
 async function paivitaMuut() {
   const e = pelaajaData.ennusteet;
+  if (!kertoimetKaytossa()) {
+    pelaajaData.muut.Veikkaus.tila = "pois";
+    naytaYhtiot();
+    return;
+  }
   const muutYhtiot = SARJAT[pelaajaValinnat.sarja].muutYhtiot;
   const liitetty = muutYhtiot ? lueMuisti(COOLBET_AVAIN) : null;
   if (liitetty) {
@@ -1521,6 +1536,7 @@ async function paivitaMuut() {
 
 function yhtionTila(nimi, y, maara) {
   if (y.tila === "haetaan") return `${nimi}: haetaan...`;
+  if (y.tila === "pois") return `${nimi}: haku pois päältä, syötä kerroin itse`;
   if (y.tila === "virhe") return `${nimi}: <span class="miinus">ei saatu (${suojaa(y.virhe || "virhe")})</span>`;
   if (y.tila === "ei tuettu") return `${nimi}: ei hakua tälle sarjalle, syötä kerroin itse`;
   if (y.tila === "ei liitetty") return `${nimi}: ei liitetty`;
@@ -1532,8 +1548,7 @@ function yhtionTila(nimi, y, maara) {
 function naytaYhtiot() {
   const kohde = document.getElementById("pelaaja-yhtiot");
   if (!kohde || !pelaajaData.ennusteet) return;
-  const kambi = { tila: pelaajaData.kambiTila === "virhe" ? "virhe" : pelaajaData.kambiTila === "haetaan" ? "haetaan" : "ok",
-                  haettu: pelaajaData.kambiHaettu };
+  const kambi = { tila: pelaajaData.kambiTila, haettu: pelaajaData.kambiHaettu };
   const tilat = [yhtionTila(KAMBI_YHTIO, kambi, kertoimiaYhteensa(pelaajaData.kambi))]
     .concat(MUUT_YHTIOT.map(n => yhtionTila(n, pelaajaData.muut[n], kertoimiaYhteensa(pelaajaData.muut[n].kertoimet))));
   kohde.innerHTML = `
@@ -2207,6 +2222,7 @@ function naytaEnnakko() {
     const vetoja = Object.keys(pelaajaData.kambi[ottelu.avain] || {}).length +
       MUUT_YHTIOT.reduce((n, y) => n + Object.keys(pelaajaData.muut[y].kertoimet[ottelu.avain] || {}).length, 0);
     const info = pelaajaData.kambiTila === "haetaan" ? "haetaan kertoimia..."
+      : pelaajaData.kambiTila === "pois" && valueMaara === 0 ? "kertoimien haku pois päältä"
       : vetoja === 0 ? "ei vielä pelaajavetoja"
       : valueMaara > 0 ? `<span class="plus">${valueMaara} value ≥ ${Math.round(VALUE_KOROSTUS * 100)} %</span>` : "ei valueta";
     return `
@@ -2472,10 +2488,8 @@ function uutisanalyysiHtml(ottelu, pelaaja, avain) {
   const kannat = new Set(arviot.map(([, a]) => a.arvio));
   const tekoalyt = arviot.length === 0 ? "<div>Tekoälyarviota ei ole tehty.</div>" : arviot.map(([nimi, a]) => {
     const [luokka, teksti] = TEKOALY_ARVIOT[a.arvio] || ["", a.arvio];
-    // Uutiset, joihin arvio vetoaa: lukija voi tarkistaa väitteen itse
-    const lahteet = (kohde.uutiset || []).filter(u => (a.lahteet || []).includes(u.osoite)).map(u => u.otsikko);
-    return `<div>• ${suojaa(nimi)}: <span class="${luokka}">${suojaa(teksti)}</span>. ${suojaa(a.perustelu)}${
-      lahteet.length ? " Lähteenä: " + suojaa(lahteet.join("; ")) : ""}</div>`;
+    // Perustelun on koonnut ohjelma aineistosta, tekoäly valitsi vain havainnot
+    return `<div>• ${suojaa(nimi)}: <span class="${luokka}">${suojaa(teksti)}</span>. ${suojaa(a.perustelu)}</div>`;
   }).join("");
   return `
     <p><b>Uutiset</b></p>${uutiset}
@@ -2970,7 +2984,18 @@ async function poistaVeto(nappi) {
 // Vihjeiden seuranta: mitä vihjelista olisi tuottanut Unibetin kertoimilla, jos
 // jokaiseen vihjeeseen olisi laitettu sama panos. Ennusteet ja kertoimet tallentaa
 // pelaajamalli.py ennen peliä, tulokset tarkista_tulokset.py pelin jälkeen.
+// Vihjepäätös luetaan varjosta (vihjeet, pelaajamalli.py). Vanhoilta riveiltä se puuttuu: ne lasketaan
+// jälkikäteen omiin ryhmiinsä kiinteillä säännöillä, joita EI saa muuttaa, vaikka vihjerajat muuttuisivat.
 const VANHAT_VIHJEET = "Vanhat (vain malli)";
+const JALKIKATEEN_VIHJEET = "Vanhat (malli ja markkina)";
+const VANHAT_SAANNOT = { varma: { maalit_1: 0.25, syotot_1: 0.30, pisteet_1: 0.35, pisteet_2: 0.20 },
+                         varmaValue: 0.08, isoValue: 0.15, isoTn: 0.08 };
+
+function vanhaVihje(avain, tn, kerroin) {
+  const s = VANHAT_SAANNOT;
+  if (tn >= s.varma[avain]) return tn * kerroin >= 1 + s.varmaValue;
+  return tn >= s.isoTn && tn * kerroin >= 1 + s.isoValue;
+}
 
 function laskeSeuranta(varjo) {
   const sarakkeet = { "maalit_1": 1, "syotot_1": 2, "pisteet_1": 3, "pisteet_2": 4 };  // paikka ennusteissa
@@ -2999,20 +3024,22 @@ function laskeSeuranta(varjo) {
         const kerroinTieto = kertoimetPelaaja[avain];
         if (typeof malliTn !== "number" || !kerroinTieto) continue;
         const [kerroin, markkina] = kerroinTieto;
-        // Vain ennen peliä tallennetut arvot: nykyinen markkinapaino ei saa muuttaa historiaa. Ilman markkinan
-        // arviota todennäköisyys oli mallin oma. Jos yhdistettyä arviota ei tallennettu (versiot ennen 5:tä
-        // käyttivät pelkkää mallia), veto lasketaan mallin arviolla omaan ryhmäänsä.
-        const tallennettu = ((peli.markkina_tn || {})[String(id)] || {})[avain];
-        const tn = typeof tallennettu === "number" ? tallennettu : malliTn;
-        if (tn * kerroin < 1 + vaadittuValue(avain, tn)) continue;      // ei vihje
-        if (!peli.markkina_tn || (typeof tallennettu !== "number" && typeof markkina === "number")) {
-          lisaa(VANHAT_VIHJEET, toteuma[avain], kerroin);
+        if (!peli.vihjeet) {
+          // Vanha rivi. Nykyinen markkinapaino ei saa muuttaa historiaa: jos yhdistettyä arviota ei
+          // tallennettu (versiot ennen 5:tä käyttivät pelkkää mallia), käytetään mallin arviota.
+          const tallennettu = ((peli.markkina_tn || {})[String(id)] || {})[avain];
+          const tn = typeof tallennettu === "number" ? tallennettu : malliTn;
+          if (!vanhaVihje(avain, tn, kerroin)) continue;
+          const vainMalli = !peli.markkina_tn || (typeof tallennettu !== "number" && typeof markkina === "number");
+          lisaa(vainMalli ? VANHAT_VIHJEET : JALKIKATEEN_VIHJEET, toteuma[avain], kerroin);
           continue;
         }
-        lisaa(vihjeLuokka(avain, tn) === "varma" ? "Varmat value" : "Isot value", toteuma[avain], kerroin);
+        const paatos = (peli.vihjeet[String(id)] || {})[avain];
+        if (!paatos) continue;                                          // ei ollut vihje
+        const [luokka, ristiriita] = paatos;
+        lisaa(luokka === "varma" ? "Varmat value" : "Isot value", toteuma[avain], kerroin);
         lisaa(VETOTYYPIT[avain], toteuma[avain], kerroin);
         lisaa("Kaikki vihjeet", toteuma[avain], kerroin);
-        const ristiriita = markkina !== null && malliTn - markkina > VIHJE_RISTIRIITA;
         lisaa(ristiriita ? "Vain ⚠-vihjeet" : "Ilman ⚠-vihjeitä", toteuma[avain], kerroin);
       }
     }
@@ -3023,7 +3050,7 @@ function laskeSeuranta(varjo) {
 function seurantaKortti(varjo) {
   const ryhmat = laskeSeuranta(varjo);
   const jarjestys = ["Kaikki vihjeet", "Varmat value", "Isot value", "Ilman ⚠-vihjeitä", "Vain ⚠-vihjeet",
-                     "Maali 1+", "Syöttö 1+", "Piste 1+", "Piste 2+", VANHAT_VIHJEET];
+                     "Maali 1+", "Syöttö 1+", "Piste 1+", "Piste 2+", JALKIKATEEN_VIHJEET, VANHAT_VIHJEET];
   let rivit = "";
   for (const nimi of jarjestys) {
     const r = ryhmat[nimi];
@@ -3049,8 +3076,8 @@ function seurantaKortti(varjo) {
         saman panoksen Unibetin kertoimella (kerroin tallennetaan automaattisesti ennen peliä). Mukana myös vihjeet,
         joita et pelannut. Osumat = osuneet vihjeet / kaikki ratkaistut vihjeet. ROI = tuotto suhteessa panoksiin
         (+10 % = jokainen euro tuotti keskimäärin 10 senttiä voittoa). ⚠-vihjeet = malli selvästi yhtiötä optimistisempi.
-        ${VANHAT_VIHJEET} = pelit, joista ei tallennettu markkinaan yhdistettyä arviota: laskettu mallin omalla arviolla,
-        eivätkä ne ole mukana muissa riveissä.
+        Vanhat = pelit, joista ei tallennettu vihjepäätöstä ennen peliä: päätös on laskettu jälkikäteen joko markkinaan
+        yhdistetyllä tai mallin omalla arviolla, eivätkä ne ole mukana muissa riveissä.
         Luotettava arvio vaatii satoja vihjeitä: alle sadalla tulos on vielä pitkälti sattumaa.`)}
       <table>
         <thead><tr><th></th><th>Osumat</th><th>ROI</th></tr></thead>

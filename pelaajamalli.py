@@ -91,6 +91,13 @@ KAMBI_OHITA = re.compile(r"\b(1st|first|last|next|period|hat.?trick|both)\b")
 # Varjokirjanpidon ennusterivin sarakkeet id:n jälkeen. Neljä ensimmäistä ovat samat kuin vanhoilla
 # riveillä (sivu lukee ne paikan mukaan), uudet lisätään loppuun.
 VARJO_SARAKKEET = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2", "maalit_2", "syotot_2", "pisteet_3"]
+# Vihjesäännöt, samat kuin sivulla (pelaajat.js, testi vertaa). Päätös tallennetaan varjoon ennen peliä,
+# joten sääntöjen muutos ei muuta vanhojen vihjeiden joukkoa eikä ROI:ta.
+VARMA_RAJA = {"maalit_1": 0.25, "syotot_1": 0.30, "pisteet_1": 0.35, "pisteet_2": 0.20}
+VARMA_MIN_VALUE = 0.08
+ISO_MIN_VALUE = 0.15
+ISO_MIN_TN = 0.08
+VIHJE_RISTIRIITA = 0.10
 
 # Ennakkoennusteet: yhtiöt julkaisevat Liigan pelaajavedot jo 1–2 päivää ennen ottelua, mutta
 # kokoonpano julkaistaan vasta pelipäivänä klo 12. Walk-forward (Liiga 2024–2027, 25 044
@@ -709,12 +716,12 @@ def kambi_raja(vaihtoehto, markkina=""):
 def lue_pelaajakertoimet(tarjoukset):
     # -> {pelaajan vertailunimi: {vetotyyppi: [kerroin, markkina]}}
     # markkina = yhtiön oma todennäköisyys ilman marginaalia (None, jos "Ei" puuttuu)
+    # Vain tunnetut vaihtoehtotyypit: muiden vastaavuutta mallin vetoon ei ole vahvistettu
     tulos = {}
+    tuntemattomat = set()
     for tarjous in tarjoukset or []:
         kylla = {}
         ei = {}
-        tuntemattomat = {}
-        maarat = Counter()
         markkinan_nimi = (tarjous.get("criterion") or {}).get("englishLabel") or ""
         for vaihtoehto in tarjous.get("outcomes") or []:
             if not vaihtoehto.get("participant"):
@@ -722,24 +729,22 @@ def lue_pelaajakertoimet(tarjoukset):
             avain = kambi_vetotyyppi(markkinan_nimi, kambi_raja(vaihtoehto, markkinan_nimi))
             if avain is None:
                 continue
-            tunniste = (vertailunimi(vaihtoehto["participant"]), avain)
-            maarat[tunniste] += 1
             if vaihtoehto.get("status") != "OPEN" or not vaihtoehto.get("odds"):
                 continue
             # "Alle" on sama kuin "Ei": sen kerrointa ei saa tulkita osumakertoimeksi
             tyyppi = vaihtoehto.get("type")
-            kohde = kylla if tyyppi in KAMBI_KYLLA else ei if tyyppi in KAMBI_EI else tuntemattomat
-            kohde[tunniste] = vaihtoehto["odds"] / 1000
-        # Maalintekijälista on yksipuolinen ("To score", pelaaja kerran), eikä sen vaihtoehtotyyppiä ole
-        # vahvistettu. Vain siinä muu tyyppi on yksiselitteisesti osuma, muualla se ohitetaan.
-        for tunniste, kerroin in tuntemattomat.items():
-            if tunniste[1].startswith("maalit") and maarat[tunniste] == 1:
-                kylla[tunniste] = kerroin
+            if tyyppi not in KAMBI_KYLLA + KAMBI_EI:
+                tuntemattomat.add(avain + " " + str(tyyppi))
+                continue
+            kohde = kylla if tyyppi in KAMBI_KYLLA else ei
+            kohde[(vertailunimi(vaihtoehto["participant"]), avain)] = vaihtoehto["odds"] / 1000
         for (nimi, avain), kerroin in kylla.items():
             markkina = None
             if (nimi, avain) in ei:
                 markkina = round((1 / kerroin) / (1 / kerroin + 1 / ei[(nimi, avain)]), 4)
             tulos.setdefault(nimi, {})[avain] = [kerroin, markkina]
+    if tuntemattomat:
+        print("VAROITUS: Kambin tuntemattomat vaihtoehtotyypit ohitettiin:", ", ".join(sorted(tuntemattomat)))
     return tulos
 
 
@@ -823,6 +828,28 @@ def kertoimet_varjoon(uudet, vanha, haettu):
     return vanha.get("kertoimet") or {}, vanha.get("kertoimet_haettu")
 
 
+def vihjepaatokset(pelaajat, kertoimet, markkina_tn):
+    # Mitkä vedot ovat vihjeitä Kambin kertoimella nyt voimassa olevilla säännöillä:
+    # {"pelaaja_id": {vetotyyppi: ["varma" tai "iso", malli selvästi markkinaa korkeammalla]}}.
+    # Lasketaan varjoon tallennettavista (pyöristetyistä) luvuista, jotta päätös on toistettavissa.
+    tulos = {}
+    for p in pelaajat:
+        pid = str(p["id"])
+        for avain, (kerroin, reilu) in kertoimet.get(pid, {}).items():
+            if avain not in VARMA_RAJA or avain not in p["tn"]:
+                continue
+            malli = round(p["tn"][avain], 4)
+            tn = markkina_tn.get(pid, {}).get(avain, malli)
+            varma = tn >= VARMA_RAJA[avain]
+            if not varma and tn < ISO_MIN_TN:
+                continue
+            if tn * kerroin < 1 + (VARMA_MIN_VALUE if varma else ISO_MIN_VALUE):
+                continue
+            ristiriita = reilu is not None and malli - reilu > VIHJE_RISTIRIITA
+            tulos.setdefault(pid, {})[avain] = ["varma" if varma else "iso", ristiriita]
+    return tulos
+
+
 def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
     # Varjokirjanpito: kaikkien kokoonpanon pelaajien ennusteet ennen peliä ja
     # Unibetin kertoimet. tarkista_tulokset.py täyttää tulokset pelin jälkeen.
@@ -844,6 +871,12 @@ def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
                 print("VAROITUS: peli alkoi ennen ajoa, ei varjokirjanpitoon:", ottelu["avain"])
             continue
         kertoimet_nyt, kertoimet_haettu = kertoimet_varjoon(kambi.get(ottelu["avain"]), vanha, haettu or nyt)
+        # Markkinaan sidottu todennäköisyys niille vedoille, joille Kambilla on reilu tn
+        markkina_tn = {
+            str(p["id"]): {t: round(sido_markkinaan(p["tn"][t], k[1]), 4)
+                           for t, k in kertoimet_nyt.get(str(p["id"]), {}).items()
+                           if k[1] is not None and t in p["tn"]}
+            for p in ottelu["pelaajat"] if kertoimet_nyt.get(str(p["id"]))}
         varjo[ottelu["avain"]] = {
             "pvm": ottelu["alkaa"][:10], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
             "versio": VERSIO, "kirjattu": nyt.isoformat(timespec="seconds"),
@@ -854,12 +887,8 @@ def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
                           for p in ottelu["pelaajat"]],
             # Jos Kambin haku epäonnistuu, aiemman ajon kertoimet jäävät voimaan
             "kertoimet": kertoimet_nyt, "kertoimet_haettu": kertoimet_haettu,
-            # Markkinaan sidottu todennäköisyys niille vedoille, joille Kambilla on reilu tn
-            "markkina_tn": {
-                str(p["id"]): {t: round(sido_markkinaan(p["tn"][t], k[1]), 4)
-                               for t, k in kertoimet_nyt.get(str(p["id"]), {}).items()
-                               if k[1] is not None and t in p["tn"]}
-                for p in ottelu["pelaajat"] if kertoimet_nyt.get(str(p["id"]))},
+            "markkina_tn": markkina_tn,
+            "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet_nyt, markkina_tn),
             "tulokset": None,
         }
         lisatty += 1

@@ -23,7 +23,8 @@ Uudet ulkoiset haut ovat oletuksena pois päältä. Muuta arvoksi `True` vain ne
 | `KERTOIMET_KAYTOSSA` | `nhl_pelaajamalli.py` | NHL-kertoimet Kambista ja Veikkaukselta |
 | `POISSAOLOT_KAYTOSSA` | `pelaajauutiset.py` | ESPN:n poissaololista: nimettyjen pelaajien terveystietoja, jotka tallentuvat julkaistaviin tiedostoihin. Vaatii erillisen päätöksen |
 
-Kun NHL-ennusteet on julkaistu, sivu hakee NHL-kertoimet selaimessa näistä valinnoista riippumatta.
+`KERTOIMET_KAYTOSSA` tallentuu NHL-ennusteisiin, ja sivu hakee NHL-kertoimet selaimessa vain, jos se on `True`.
+Muutos tulee voimaan seuraavassa NHL-ajossa.
 
 ```
 python poisson_malli.py
@@ -78,7 +79,8 @@ TEKOALYT = {"Nimi": kysy_nimi}      # def kysy_nimi(kehote): ... return vastauks
 ```
 
 Lue avain ympäristömuuttujasta, älä kirjoita sitä koodiin. Yksi ajo tekee korkeintaan `MAX_KUTSUT` kutsua. Vastaus
-hylätään, jos siinä on ylimääräinen kenttä tai lähde tai luku, jota aineistossa ei ole, tai uutisväite, jonka aihetta ei
-ole lähteeksi merkityn uutisen otsikossa. Tarkistus perustuu sanalistaan: se ei todista koko väitettä oikeaksi, joten
-sivu näyttää lähteet arvion vieressä. Uutislähteet voivat sisältää terveystietoja: sama päätös kuin
+on vain kanta ja lista havainnoista, jotka ohjelma on todennut aineistosta. Tekoäly ei kirjoita tekstiä eikä lukuja:
+perustelu kootaan valmiista lauseista ja uutisten omista otsikoista. Vastaus hylätään, jos havaintoa ei ole aineistossa,
+siinä on ylimääräinen kenttä tai yksikään havainto ei tue kantaa. Otsikon suunta (paluu / poissa) päätellään
+sanalistasta, joten se voi olla väärä. Uutislähteet voivat sisältää terveystietoja: sama päätös kuin
 poissaololistasta. Arvio ei muuta ennustetta.

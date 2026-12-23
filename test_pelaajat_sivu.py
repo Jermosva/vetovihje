@@ -139,13 +139,64 @@ class SivuTesti(unittest.TestCase):
               return ["Kaikki vihjeet", VANHAT_VIHJEET].map(nimi => (r[nimi] || { n: 0 }).n);
             };
             const vanha = Object.assign({}, peli, { markkina_tn: undefined });
-            const eiMarkkinaa = Object.assign({}, peli, { kertoimet: { 1: { pisteet_1: [2.0, null] } }, markkina_tn: {} });
+            const eiMarkkinaa = Object.assign({}, peli, { kertoimet: { 1: { pisteet_1: [2.0, null] } }, markkina_tn: {},
+                                                          vihjeet: { 1: { pisteet_1: ["varma", false] } } });
             const tulos = [0, 0.5, 1].map(paino => {
               pelaajaData.ennusteet.malli.markkina_paino = paino;
               return [maarat(peli), maarat(vanha), maarat(eiMarkkinaa)];
             });""")
         for tulos in tulokset:
             self.assertEqual(tulos, [[0, 0], [0, 1], [1, 0]])
+
+    def test_vihjesaantojen_muutos_ei_muuta_historiaa(self):
+        ennen, jalkeen = self.aja("""
+            const peli = { tulokset: [[1, 1, 0], [2, 0, 0]], ennusteet: [[1, 0.1, 0.1, 0.5, 0.1], [2, 0.1, 0.1, 0.5, 0.1]],
+                           kertoimet: { 1: { pisteet_1: [2.2, 0.5] }, 2: { pisteet_1: [2.2, 0.5] } },
+                           markkina_tn: { 1: { pisteet_1: 0.5 }, 2: { pisteet_1: 0.5 } } };
+            // Pelaajan 2 vetoa ei kirjattu vihjeeksi, vaikka se nykyisillä säännöillä olisi sellainen
+            const kirjattu = Object.assign({}, peli, { vihjeet: { 1: { pisteet_1: ["varma", true] } } });
+            const tyhja = Object.assign({}, peli, { vihjeet: {} });
+            const laske = () => [kirjattu, tyhja, peli].map(p => laskeSeuranta({ a: p }));
+            const ennen = laske();
+            VARMA_RAJA.pisteet_1 = 0.95;
+            const tulos = [ennen, laske()];""")
+        self.assertEqual(ennen, jalkeen)
+        kirjattu, tyhja, vanha = ennen
+        self.assertEqual({nimi: r["n"] for nimi, r in kirjattu.items()},
+                         {"Varmat value": 1, "Piste 1+": 1, "Kaikki vihjeet": 1, "Vain ⚠-vihjeet": 1})
+        self.assertEqual(tyhja, {})
+        self.assertEqual({nimi: (r["n"], r["osui"]) for nimi, r in vanha.items()}, {"Vanhat (malli ja markkina)": (2, 1)})
+
+    def test_vihjepaatos_on_sama_kuin_pythonissa(self):
+        vedot = [[avain, tn, kerroin] for avain in pelaajamalli.VARMA_RAJA
+                 for tn in (0.05, 0.08, 0.15, 0.2, 0.25, 0.3, 0.35, 0.6) for kerroin in (1.7, 2.9, 3.5, 4.5, 6.0, 14.0, 25.0)]
+        sivu = self.aja("const tulos = " + json.dumps(vedot) + """.map(([avain, tn, kerroin]) =>
+            tn * kerroin < 1 + vaadittuValue(avain, tn) ? null : vihjeLuokka(avain, tn));""")
+        for (avain, tn, kerroin), luokka in zip(vedot, sivu):
+            paatos = pelaajamalli.vihjepaatokset([{"id": 1, "tn": {avain: tn}}], {"1": {avain: [kerroin, None]}}, {})
+            self.assertEqual(paatos, {"1": {avain: [luokka, False]}} if luokka else {}, (avain, tn, kerroin))
+        self.assertEqual({"varma", "iso", None}, set(sivu))
+        self.assertEqual(self.aja("const tulos = VIHJE_RISTIRIITA;"), pelaajamalli.VIHJE_RISTIRIITA)
+
+    def test_nhl_kertoimia_ei_haeta_ilman_kayttoonottoa(self):
+        # Haut jäävät kesken (lupaus ei täyty): vain osoitteet kiinnostavat
+        tulokset = self.aja("""
+            const osoitteet = [];
+            globalThis.fetch = osoite => { osoitteet.push(osoite); return new Promise(() => {}); };
+            naytaYhtiot = () => {};
+            naytaOttelut = () => {};
+            const tulos = [["NHL", undefined], ["NHL", false], ["NHL", true], ["Liiga", undefined]].map(([sarja, kaytossa]) => {
+              osoitteet.length = 0;
+              pelaajaValinnat.sarja = sarja;
+              pelaajaData.ennusteet.kertoimet_kaytossa = kaytossa;
+              pelaajaData.kambiTila = "haetaan";
+              pelaajaData.muut = tyhjatMuut(sarja);
+              paivitaKambi();
+              paivitaMuut();
+              return [osoitteet.length, pelaajaData.kambiTila, pelaajaData.muut.Veikkaus.tila];
+            });""")
+        self.assertEqual(tulokset, [[0, "pois", "pois"], [0, "pois", "pois"], [2, "haetaan", "haetaan"],
+                                    [3, "haetaan", "haetaan"]])
 
     def test_kambin_tulkinta_on_sama_kuin_pythonissa(self):
         def tarjous(nimi, *vaihtoehdot):
@@ -169,7 +220,7 @@ class SivuTesti(unittest.TestCase):
         python = pelaajamalli.lue_pelaajakertoimet(tarjoukset)
         sivu = self.aja("const tulos = luePelaajakertoimet(" + json.dumps(tarjoukset) + ");")
         self.assertEqual({nimi: list(k) for nimi, k in python.items()},
-                         {"a": ["pisteet_2"], "b": ["pisteet_1"], "e": ["maalit_1"], "f": ["maalit_1"]})
+                         {"a": ["pisteet_2"], "b": ["pisteet_1"], "f": ["maalit_1"]})
         self.assertEqual({nimi: {t: [k["kerroin"], k["markkina"] and round(k["markkina"], 4)] for t, k in tyypit.items()}
                           for nimi, tyypit in sivu.items()}, python)
 

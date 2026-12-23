@@ -41,13 +41,26 @@ Testejä ei ajettu kierroksella 3: käytössä oli vain tiedostotyökalut.
 - Varjoon tallennetaan kertoimien alkuperäinen hakuaika (`kertoimet_haettu`), sivun kuviin `haettu` ja `kambi_haettu`.
   `kohdeanalyysi.py` hyväksyy vain ennen tarkistusta haetut, enintään 3 h vanhat kertoimet.
 - Vihjeiden seuranta ei laske mitään nykyisellä markkinapainolla. Pelit ilman tallennettua yhdistettyä arviota (varjon
-  versio 2) ovat omana rivinään "Vanhat (vain malli)". Vihjerajojen muutos muuttaa yhä, mitkä vedot lasketaan vihjeiksi.
-- Kambin tulkinta: vain tunnetut kyllä/ei- ja yli/alle-tyypit, ei palautusrajoja (myös EpicBet ja Coolbet). Poikkeus:
-  yksipuolinen maalintekijälista, jonka oikeaa vaihtoehtotyyppiä ei ole nähty. Tarkista se ja poista poikkeus, jos
-  tyyppi on `OT_YES`. Coolbetin korjaus tulee voimaan, kun kirjanmerkki asennetaan uudelleen.
+  versio 2) ovat omana rivinään "Vanhat (vain malli)".
+- Kambin tulkinta: vain tunnetut kyllä/ei- ja yli/alle-tyypit, ei palautusrajoja (myös EpicBet ja Coolbet).
+  Coolbetin korjaus tulee voimaan, kun kirjanmerkki asennetaan uudelleen.
 - NHL, NHL-kertoimet ja poissaololista ovat oletuksena pois päältä (`docs/kayttoonotto.md`).
-- Tekoälyn uutisväite vaatii lähteen, jonka otsikossa on sama aihe.
 - ROI:n virhemarginaali huomioi saman ottelun vetojen riippuvuuden (vähintään 10 ottelua).
+
+## Kierros 4
+
+Testejä ei ajettu kierroksella 4: käytössä oli vain tiedostotyökalut. Regressiotestit on kirjoitettu, mutta niiden
+tulosta ei tiedetä. Aja ne ensin (`docs/kayttoonotto.md`, vaihe 1) ja kirjaa tulos tähän.
+
+- Sivu hakee NHL-kertoimet vain, jos `KERTOIMET_KAYTOSSA` oli päällä ennusteita laskettaessa.
+- Kambin maalintekijälistan poikkeus on poistettu: tuntematon vaihtoehtotyyppi ohitetaan aina. HUOM: jos Kambi käyttää
+  listassa muuta tyyppiä kuin `OT_YES`, myös Liigan Unibet-maalikertoimet puuttuvat. Ajon tuloste ja selaimen konsoli
+  kertovat ohitetun tyypin. Lisää se `KAMBI_KYLLA`-listaan (Python ja sivu) vasta, kun merkitys on varmistettu.
+- Vihjepäätös (`vihjeet`: varma/iso ja ⚠) tallennetaan varjoon ennen peliä, ja seuranta lukee sen. Vanhat pelit ilman
+  päätöstä ovat omilla "Vanhat"-riveillään kiinteillä säännöillä, joten "Kaikki vihjeet" alkaa tyhjästä.
+- Tulevaisuuteen päivätyt uutiset suljetaan pois, ja syötteen lataus keskeytyy kokorajaan.
+- Tekoäly valitsee vain ohjelman toteamia havaintoja. Se ei kirjoita tekstiä eikä lukuja.
+- NHL:n walk-forward pisteyttää kaikki lasketut rajat. Sitä ei ole ajettu.
 
 ## Käyttöönotto
 

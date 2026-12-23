@@ -212,6 +212,25 @@ class EnnusteTesti(unittest.TestCase):
         nhl.paivita_varjo(varjo, ennusteet, live, datetime(2026, 12, 24, 0, 0, tzinfo=timezone.utc))
         self.assertEqual(varjo, ennen)
 
+    def test_vihjepaatos_tallentuu_ennen_pelia(self):
+        ennusteet = self.ennusteet()
+        varjo = {}
+        kambi = {"NHL_2026020500": {"1": {"pisteet_1": [9.0, 0.5], "laukaukset_2": [9.0, None]}, "3": {"pisteet_1": [1.01, 0.5]}}}
+        nhl.paivita_varjo(varjo, ennusteet, kambi, self.NYT)
+        vihjeet = varjo["NHL_2026020500"]["vihjeet"]
+        self.assertEqual({pid: list(v) for pid, v in vihjeet.items()}, {"1": ["pisteet_1"]})     # laukauksia ei ole mitattu
+        self.assertEqual(vihjeet["1"]["pisteet_1"][0], "varma")
+        # Säännöt muuttuvat ja peli alkaa: kirjattu päätös ei muutu
+        ennen = copy.deepcopy(varjo)
+        with mock.patch.object(pelaajamalli, "VARMA_MIN_VALUE", 99):
+            nhl.paivita_varjo(varjo, ennusteet, kambi, datetime(2026, 12, 24, 0, 0, tzinfo=timezone.utc))
+        self.assertEqual(varjo, ennen)
+
+    def test_kertoimien_kayttoonotto_valittyy_sivulle(self):
+        self.assertIs(self.ennusteet()["kertoimet_kaytossa"], False)
+        with mock.patch.object(nhl, "KERTOIMET_KAYTOSSA", True):
+            self.assertIs(self.ennusteet()["kertoimet_kaytossa"], True)
+
     def test_varjoon_kaikki_rajat(self):
         varjo = {}
         nhl.paivita_varjo(varjo, self.ennusteet(), {}, self.NYT)
@@ -360,6 +379,21 @@ class LiigaKorjauksetTesti(unittest.TestCase):
         kerroin, markkina = pelaajamalli.lue_pelaajakertoimet([tarjous])["matti meikalainen"]["pisteet_1"]
         self.assertEqual(kerroin, 2.0)
         self.assertAlmostEqual(markkina, 0.4737)
+
+    def test_tuntematon_vaihtoehtotyyppi_ohitetaan(self):
+        # Ei vaadi Nodea: yksipuolinen maalimarkkina kelpaa vain vahvistetulla tyypillä
+        for tyyppi, loytyy in [("OT_YES", True), ("OT_MUU", False), (None, False)]:
+            tarjous = {"criterion": {"englishLabel": "To Score - Including Overtime"}, "outcomes": [
+                {"participant": "Matti Meikäläinen", "status": "OPEN", "type": tyyppi, "odds": 3000}]}
+            self.assertEqual(bool(pelaajamalli.lue_pelaajakertoimet([tarjous])), loytyy, tyyppi)
+
+    def test_liigan_vihjepaatos_tallentuu(self):
+        # Malli 45 %, markkina 50 %: kerroin 2,4 on vihje, 1,9 ei. Ristiriita, kun malli on yli 10 %-yks. yli markkinan
+        nyt = datetime(2026, 12, 23, 15, tzinfo=timezone.utc)
+        for kerroin, reilu, odotettu in [(2.4, 0.5, {"1": {"pisteet_1": ["varma", False]}}), (1.9, 0.5, {}),
+                                         (4.0, 0.3, {"1": {"pisteet_1": ["iso", True]}})]:
+            varjo = self.paivita({}, nyt, {"a": {"1": {"pisteet_1": [kerroin, reilu]}}})
+            self.assertEqual(varjo["a"]["vihjeet"], odotettu, kerroin)
 
     def test_kambin_raja(self):
         for linja, raja in [(None, 1), (500, 1), (1000, 1), (1500, 2), (2000, 2), (2500, 3)]:

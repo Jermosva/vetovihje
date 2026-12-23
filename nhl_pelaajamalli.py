@@ -9,7 +9,7 @@ from urllib.parse import quote, urlencode
 import pelaajauutiset
 from hae_maalivahdit import TAUKO, lue
 from pelaajamalli import (KAMBI_OSOITE, hae_json, hae_kambi_kertoimet, kausi_vuosi, kertoimet_varjoon,
-                          ottelukerroin, paino, sido_markkinaan, vahintaan, vertailunimi)
+                          ottelukerroin, paino, sido_markkinaan, vahintaan, vertailunimi, vihjepaatokset)
 from pelaajatulokset import (NHL_ETULIITE, PERUS_SARAKKEET, nhl_verkosta, tallenna_peleittain,
                              tulosta_vertailu)
 from poisson_malli import NHL_NIMET, SARJA_ASETUKSET
@@ -35,7 +35,7 @@ from poisson_malli import NHL_NIMET, SARJA_ASETUKSET
 # Tavallinen ajo on POIS PÄÄLTÄ, kunnes rajapinnat on tarkistettu (--tarkista) ja käytöstä on päätetty,
 # ks. docs/kayttoonotto.md. Poissaololistalla on oma valintansa (pelaajauutiset.py).
 NHL_KAYTOSSA = False         # NHL:n tilastot, otteluohjelma ja ennusteet
-KERTOIMET_KAYTOSSA = False   # NHL-kertoimet Kambista ja Veikkaukselta
+KERTOIMET_KAYTOSSA = False   # NHL-kertoimet Kambista ja Veikkaukselta. Tallentuu ennusteisiin: koskee myös sivua
 
 TILASTOT = "https://api.nhle.com/stats/rest/en/"
 OTTELUT = "https://api-web.nhle.com/v1/"
@@ -82,7 +82,7 @@ VARJO_SARAKKEET = PERUS_SARAKKEET + [t + "_" + str(k) for t, rajat in RAJAT.item
 # jota valinnassa ei ole käytetty
 SAATO_ALKAA = date(2025, 9, 1)
 VARMISTUS_ALKAA = date(2026, 9, 1)
-TESTIVEDOT = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2", "laukaukset_2", "laukaukset_3"]
+TESTIVEDOT = [t + "_" + str(k) for t, rajat in RAJAT.items() for k in rajat]
 
 
 # ===== DATA =====
@@ -432,6 +432,7 @@ def tee_ennusteet(data, pmalli, nyt):
         pvm = datetime.fromisoformat(ensimmainen.replace("Z", "+00:00")).astimezone().date().isoformat()
     return {"paivitetty": nyt.astimezone().isoformat(timespec="minutes"), "sarja": "NHL", "pvm": pvm,
             "versio": VERSIO, "viime_pelit": 15, "malli": {"markkina_paino": MARKKINA_PAINO},
+            "kertoimet_kaytossa": KERTOIMET_KAYTOSSA,       # sivu ei hae kertoimia ilman tätä
             "ottelut": ottelut}
 
 
@@ -457,6 +458,11 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt, haettu=None):
                                  "tarkistettu": ennusteet["poissaololahde"]["tarkistettu"],
                                  "pelaajat": {str(p["id"]): p["poissaolo"] for p in ottelu["pelaajat"]
                                               if p["joukkue"] == joukkue and p.get("poissaolo")}}
+        markkina_tn = {
+            str(p["id"]): {t: round(sido_markkinaan(p["tn"][t], k[1], MARKKINA_PAINO), 4)
+                           for t, k in kertoimet[str(p["id"])].items()
+                           if k[1] is not None and t in p["tn"]}
+            for p in ottelu["pelaajat"] if kertoimet.get(str(p["id"]))}
         varjo[ottelu["avain"]] = {
             "pvm": ottelu["alkaa"][:10], "alkaa": ottelu["alkaa"],
             "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
@@ -465,11 +471,8 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt, haettu=None):
             "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
             "kertoimet": kertoimet, "kertoimet_haettu": kertoimet_haettu,
-            "markkina_tn": {
-                str(p["id"]): {t: round(sido_markkinaan(p["tn"][t], k[1], MARKKINA_PAINO), 4)
-                               for t, k in kertoimet[str(p["id"])].items()
-                               if k[1] is not None and t in p["tn"]}
-                for p in ottelu["pelaajat"] if kertoimet.get(str(p["id"]))},
+            "markkina_tn": markkina_tn,
+            "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet, markkina_tn),
             "poissaolot": poissaolot,
             "tulokset": None,
         }

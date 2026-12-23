@@ -42,8 +42,8 @@ def kohteet():
     return ka.etsi_kohteet("NHL", testiennusteet(), {}, kerroinkuva(), NYT)
 
 
-def vastaus(arvio="varoittaa", perustelu="Hinta on lähellä markkinan arviota.", lahteet=(), **muut):
-    return json.dumps(dict({"arvio": arvio, "perustelu": perustelu, "lahteet": list(lahteet)}, **muut))
+def vastaus(arvio="ei kantaa", havainnot=(), **muut):
+    return json.dumps(dict({"arvio": arvio, "havainnot": list(havainnot)}, **muut))
 
 
 class KohdeTesti(unittest.TestCase):
@@ -118,6 +118,51 @@ class UutisTesti(unittest.TestCase):
         self.assertEqual([u["vanhentunut"] for u in uutiset], [False, False, True])
         self.assertEqual(uutiset[2]["koskee"], "vastustaja")
 
+    def test_tulevaisuuteen_paivatty_uutinen_suljetaan_pois(self):
+        def loytyy(julkaistu):
+            uutinen = {"otsikko": "Matti Meikäläinen ruled out", "osoite": "https://esimerkki.test/9",
+                       "julkaistu": julkaistu and julkaistu.isoformat()}
+            return len(ka.kohteen_uutiset(kohteet()[0], [uutinen], NYT))
+        for julkaistu, maara in [(NYT + timedelta(minutes=1), 0), (NYT + timedelta(days=30), 0), (NYT, 1), (None, 1)]:
+            self.assertEqual(loytyy(julkaistu), maara, julkaistu)
+        # Väärin päivätty uutinen ei myöskään peitä samaa oikein päivättyä
+        uutiset = ka.lue_syote(RSS, LAHDE, NYT)
+        kopio = dict(uutiset[0], julkaistu=(NYT + timedelta(days=1)).isoformat())
+        self.assertEqual(ka.kohteen_uutiset(kohteet()[0], [kopio] + uutiset, NYT),
+                         ka.kohteen_uutiset(kohteet()[0], uutiset, NYT))
+
+    def hae(self, palat, tila=200):
+        # -> (tulos, montako palaa ehdittiin lukea, haun parametrit)
+        luettu = []
+
+        def lue_palat(_):
+            for pala in palat:
+                luettu.append(pala)
+                yield pala
+        haku = mock.MagicMock(status_code=tila)
+        haku.__enter__.return_value = haku
+        haku.iter_content.side_effect = lue_palat
+        with mock.patch.object(ka.requests, "get", return_value=haku) as get, mock.patch.object(ka.time, "sleep"), \
+                mock.patch.object(ka, "SYOTE_MAX", 10):
+            tulos = ka.hae_syote("https://esimerkki.test/rss")
+        haku.__exit__.assert_called_once()               # yhteys suljetaan aina
+        return tulos, len(luettu), get.call_args[1]
+
+    def test_syotteen_lataus_keskeytyy_kokorajaan(self):
+        tulos, luettu, asetukset = self.hae([b"x" * 6] * 100)
+        self.assertEqual((tulos, luettu), (None, 2))
+        self.assertTrue(asetukset["stream"])
+        self.assertEqual(self.hae([b"x" * 6, b"y" * 4])[0], b"xxxxxxyyyy")      # täsmälleen rajalla
+        self.assertEqual(self.hae([b"x"], tila=404)[:2], (None, 0))
+
+    def test_syotteen_lukuvirhe_ei_kaada(self):
+        haku = mock.MagicMock(status_code=200)
+        haku.__enter__.return_value = haku
+        haku.__exit__.return_value = False
+        haku.iter_content.side_effect = ka.requests.exceptions.ChunkedEncodingError("katkesi")
+        with mock.patch.object(ka.requests, "get", return_value=haku), mock.patch.object(ka.time, "sleep"):
+            self.assertIsNone(ka.hae_syote("https://esimerkki.test/rss"))
+
     def test_valimuisti(self):
         valimuisti = {}
         with mock.patch.object(ka, "UUTISLAHTEET", [LAHDE]), \
@@ -140,45 +185,62 @@ class TekoalyTesti(unittest.TestCase):
 
     def test_keksitty_tieto_hylataan(self):
         aineisto = ka.tee_aineisto(kohteet()[0], [])
-        self.assertIsNotNone(ka.lue_vastaus(vastaus(perustelu="Kerroin 2,1 ja value 5.0 %."), aineisto))
-        for teksti in (None, "ei json", "[]", vastaus(arvio="varma"), vastaus(todennakoisyys=0.7),
-                       vastaus(perustelu="Todennäköisyys on 73 %."), vastaus(perustelu=""),
-                       vastaus(lahteet=["https://keksitty.test"])):
+        hinta = "hinta_yli_markkinan"
+        self.assertIsNotNone(ka.lue_vastaus(vastaus("tukee", [hinta]), aineisto))
+        for teksti in (None, "ei json", "[]", vastaus("varma", [hinta]), vastaus(todennakoisyys=0.7),
+                       vastaus("tukee", [hinta], perustelu="Pelasi 23 peliä putkeen."),    # oma teksti
+                       vastaus("tukee", ["https://keksitty.test"]), vastaus("tukee", [hinta, hinta]),
+                       vastaus("tukee", [["lista"]]), vastaus("tukee", [2.1]), vastaus("tukee", [hinta] * 6),
+                       json.dumps({"arvio": "tukee", "havainnot": hinta}), json.dumps({"arvio": "ei kantaa"}),
+                       vastaus("varoittaa", ["markkina_puuttuu"])):                     # ei pidä paikkaansa
             self.assertIsNone(ka.lue_vastaus(teksti, aineisto), teksti)
 
-    def test_uutisvaite_vaatii_lahteen(self):
-        uutiset = ka.kohteen_uutiset(kohteet()[0], ka.lue_syote(RSS, LAHDE, NYT), NYT)
-        aineisto = ka.tee_aineisto(kohteet()[0], uutiset)
-        poissa, paluu, vastustaja = ["https://esimerkki.test/" + n for n in "123"]
-        for perustelu, lahteet, kelpaa in [
-                ("Pelaaja on loukkaantunut.", [], False),
-                ("Pelaaja ei ole loukkaantunut.", [], False),
-                ("Pelaaja kärsii alavartalovammasta.", [], False),
-                ("Pelaaja kärsii alavartalovammasta.", [poissa], True),
-                ("Pelaaja on sivussa.", [poissa], True),
-                ("Pelaaja on sivussa.", [paluu], False),               # lähde kertoo eri asiasta
-                ("Pelaaja on sivussa mutta palaa pian.", [poissa], False),
-                ("Pelaaja on sivussa mutta palaa pian.", [poissa, paluu], True),
-                ("Pelaaja nousee ykkösketjuun.", [poissa, paluu], False),
-                ("Ykkösmaalivahti lepää.", [], False),
-                ("Uutisen mukaan tilanne on epäselvä.", [], False),
-                ("Pelaaja vaihtui kaupassa.", [vastustaja], False),    # uutinen koskee vastustajaa
-                ("Vastustaja teki kaupan.", [vastustaja], True),
-                ("Malli ja markkina ovat lähellä toisiaan.", [], True)]:
-            tulos = ka.lue_vastaus(vastaus(perustelu=perustelu, lahteet=lahteet), aineisto)
-            self.assertEqual(tulos is not None, kelpaa, (perustelu, lahteet))
+    def test_havainnot_todetaan_aineistosta(self):
+        def tunnukset(**muutokset):
+            return set(json.loads(ka.tee_aineisto(dict(kohteet()[0], **muutokset), []))["havainnot"])
+        self.assertEqual(tunnukset(), {"hinta_yli_markkinan"})             # malli = markkina = 50 %
+        self.assertEqual(tunnukset(kerroin=2.0), set())
+        self.assertEqual(tunnukset(kerroin=1.9, malli_tn=0.6), {"hinta_alle_markkinan", "malli_yli_markkinan"})
+        self.assertEqual(tunnukset(malli_tn=0.4), {"hinta_yli_markkinan", "malli_alle_markkinan"})
+        self.assertEqual(tunnukset(markkina_tn=None, poissaolo={"tila": "Out"}), {"markkina_puuttuu", "poissaololista"})
 
-    def test_poissaololista_kelpaa_loukkaantumisen_lahteeksi(self):
+    def test_perustelun_luvut_ja_teksti_tulevat_ohjelmasta(self):
+        uutiset = ka.kohteen_uutiset(kohteet()[0], ka.lue_syote(RSS, LAHDE, NYT), NYT)
+        osoite = "https://esimerkki.test/1"
+        tulos = ka.lue_vastaus(vastaus("varoittaa", ["hinta_yli_markkinan", osoite]), ka.tee_aineisto(kohteet()[0], uutiset))
+        self.assertIn("kannattavuusraja 47,6 %, markkinan arvio 50,0 %", tulos["perustelu"])
+        self.assertIn('"Matti Meikäläinen ruled out for Leafs" (Testilehti, 2026-12-23, ristiriitainen)', tulos["perustelu"])
+        self.assertEqual(tulos["lahteet"], [osoite])
+        self.assertTrue(ka.lue_vastaus(vastaus(), ka.tee_aineisto(kohteet()[0], uutiset))["perustelu"])
+
+    def test_arvion_suunta_vaatii_samansuuntaisen_havainnon(self):
+        def uutinen(numero, otsikko, koskee="pelaaja", vanhentunut=False):
+            return {"otsikko": otsikko, "osoite": "https://esimerkki.test/" + str(numero), "julkaistu": None,
+                    "lahde": "Testilehti", "luotettavuus": "testi", "koskee": koskee, "vanhentunut": vanhentunut,
+                    "ristiriita": False}
+        uutiset = [uutinen(1, "Matti Meikäläinen ruled out"), uutinen(2, "Matti Meikäläinen returns"),
+                   uutinen(3, "Bruins goalie injured", "vastustaja"), uutinen(4, "Matti Meikäläinen injured", vanhentunut=True),
+                   uutinen(5, "Matti Meikäläinen returns to injured list")]
+        aineisto = ka.tee_aineisto(kohteet()[0], uutiset)
+        for numero, tukee, varoittaa in [(1, False, True), (2, True, False), (3, True, True), (4, False, False),
+                                         (5, True, True)]:
+            for arvio, kelpaa in [("tukee", tukee), ("varoittaa", varoittaa), ("ei kantaa", True)]:
+                tulos = ka.lue_vastaus(vastaus(arvio, ["https://esimerkki.test/" + str(numero)]), aineisto)
+                self.assertEqual(tulos is not None, kelpaa, (numero, arvio))
+        for arvio in ("tukee", "varoittaa"):
+            self.assertIsNone(ka.lue_vastaus(vastaus(arvio), aineisto))         # kanta ilman havaintoa
+
+    def test_poissaolohavainto_vaatii_listan(self):
         kohde = dict(kohteet()[0], poissaolo={"tila": "Out"})
-        teksti = vastaus(perustelu="Pelaaja on poissaololistalla.")
+        teksti = vastaus("varoittaa", ["poissaololista"])
         self.assertIsNotNone(ka.lue_vastaus(teksti, ka.tee_aineisto(kohde, None)))
         self.assertIsNone(ka.lue_vastaus(teksti, ka.tee_aineisto(kohteet()[0], None)))
 
     def test_usea_tekoaly_ja_virheen_eristys(self):
         kaatuva = mock.Mock(side_effect=RuntimeError("salainen avain"))
         arviot, tehty = self.arvioi({
-            "a": lambda kehote: vastaus(perustelu="Pelaaja on sivussa.", lahteet=["https://esimerkki.test/1"]),
-            "b": lambda kehote: vastaus("tukee", "Hinta on hyvä."), "c": kaatuva})
+            "a": lambda kehote: vastaus("varoittaa", ["https://esimerkki.test/1"]),
+            "b": lambda kehote: vastaus("tukee", ["hinta_yli_markkinan"]), "c": kaatuva})
         self.assertEqual({n: a["arvio"] for n, a in arviot.items()}, {"a": "varoittaa", "b": "tukee"})
         self.assertEqual(tehty, 3)
 
