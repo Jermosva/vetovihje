@@ -10,6 +10,11 @@
 - Statsit, "Mistä tulos tulee?": ROI virhemarginaaleineen, odotetut osumat ja CLV sarjoittain, vetotyypeittäin sekä
   kertoimen, valuen, valuen perusteen ja kirjausajan mukaan.
 - Alkaneet ottelut eivät ole enää vihjeitä, eikä niistä tallenneta kerroinkuvia Actionsissa (live-kertoimet).
+- `pelaajauutiset.py`: NHL:n poissaololista (ESPN) varoituksena pelaajarivillä ja "Miksi?"-osiossa sekä varjossa.
+  Todennäköisyyksiä ei muuteta. Pelaamista vanhempi merkintä näytetään ristiriitaisena.
+- Ennakko-osion suodattimet myös todennäköisyydelle, kertoimelle ja luotettavuudelle.
+- Vihjeiden seuranta käyttää ennen peliä tallennettua todennäköisyyttä, jos se on varjossa: `MARKKINA_PAINO`n
+  muutos ei enää muuta historiaa.
 - Sivun laskennan testit (`test_pelaajat_sivu.py`) tarvitsevat Noden. Ilman sitä ne ohitetaan.
 - Testit: `python -m unittest discover -p "test_*.py"` (ei verkkoa). Älä aja pelkkää `python -m unittest`: se lataisi
   myös `testaa_*.py`-skriptit, jotka tekevät verkkohakuja.
@@ -39,7 +44,9 @@ Rajapintojen vastauksia ei päästy kokeilemaan, joten nämä ovat vahvistamatta
 2. Kambin NHL-polku `ice_hockey/nhl/all/all` ja pelaajamarkkinoiden nimet. Laukausmarkkinoita ei tulkita ennen
    kuin niiden oikea nimi on nähty.
 3. Veikkauksen NHL-ottelujen joukkuenimet (tagi 944).
-4. Mallin tarkkuus: `python nhl_pelaajamalli.py --testaa`. Kutistukset ja laukauspaino ovat lähtöarvoja.
+4. ESPN:n `nhl/injuries`: rajapinta on dokumentoimaton. Tarkista kenttien nimet (`pelaajauutiset.py`) ja käyttöehdot.
+   Jos muoto on eri, ajo tulostaa "NHL-poissaolot: ei saatu" ja sivu näyttää "ei tarkistettu".
+5. Mallin tarkkuus: `python nhl_pelaajamalli.py --testaa`. Kutistukset ja laukauspaino ovat lähtöarvoja.
 
 ## Seuraavat vaiheet
 
@@ -49,8 +56,9 @@ Rajapintojen vastauksia ei päästy kokeilemaan, joten nämä ovat vahvistamatta
    Lisäksi 27 vedosta, joissa on aikatieto, 14 on kirjattu ottelun alettua, ja 27 vedosta, joissa on Kambin tieto, 22:lta
    puuttui markkinan reilu todennäköisyys (value vain mallista). Katso näiden ROI kohdasta "Mistä tulos tulee?".
 3. Epicbetin NHL-sarjatunnus ja Pinnaclen pelaajakertoimet: etsi luotettava lähde.
-4. Aloittava maalivahti ja loukkaantumiset: etsi luotettava maksuton lähde.
-5. Uutis- ja tekoälyanalyysi (tehtävän kohdat 5–6): aloittamatta. Vaatii päätöksen
+4. Aloittava maalivahti: etsi luotettava maksuton lähde. Liigan poissaolot: selvitä, täyttääkö liiga.fi tulevan
+   ottelun `injured`- ja `suspended`-kentät ennen kokoonpanon julkaisua.
+5. Uutisartikkelit ja tekoälyanalyysi (tehtävän kohdat 5–6): aloittamatta. Vaatii päätöksen
    käytettävästä tekoäly-yhteydestä ja uutislähteistä. Tekoälyn arvio tallennetaan varjoon omaan kenttäänsä,
    alkuperäistä ennustetta ei korvata.
-6. Suodattimet kertoimelle, todennäköisyydelle ja luotettavuudelle.
+6. Poissaolojen vaikutus: vertaa varjosta, kuinka usein listalla ollut pelaaja pelasi ja osuiko ennuste.

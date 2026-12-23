@@ -84,6 +84,50 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual(a["luokka"], "epavarma")
         self.assertIn("alkanut", a["johtopaatos"])
 
+    def test_poissaolo_varoittaa_mutta_ei_muuta_lukuja(self):
+        ennen, poissa, vanha, value, html = self.aja("""
+            pelaajaValinnat.sarja = "NHL";
+            const ennen = analyysi(2.2, "Veikkaus");
+            pelaaja.poissaolo = { nimi: "x", tila: "<i>Out", syy: "Knee", julkaistu: "2026-12-22T18:30Z", ristiriita: false };
+            aseta(2.2, 0.5);
+            const value = onValuePelaaja(ottelu, pelaaja, "pisteet_1");
+            aseta(1.9, 0.5);
+            const poissa = analyysi(2.2, "Veikkaus");
+            ottelu.poissaolot = [[pelaaja.poissaolo], []];
+            pelaajaData.ennusteet.poissaololahde = { nimi: "ESPN", osoite: "https://www.espn.com/nhl/injuries",
+              luotettavuus: "lista", tarkistettu: "2026-12-23T12:00:00+00:00" };
+            const html = perusteluHtml(ottelu, pelaaja, "pisteet_1", 2.2, "Veikkaus");
+            pelaaja.poissaolo.ristiriita = true;
+            const tulos = [ennen, poissa, analyysi(2.2, "Veikkaus"), value, html];""")
+        self.assertEqual((ennen["luokka"], poissa["luokka"], vanha["luokka"]), ("plus", "epavarma", "plus"))
+        self.assertEqual((ennen["tn"], ennen["value"]), (poissa["tn"], poissa["value"]))
+        self.assertIn("poissaololistalla", poissa["johtopaatos"])
+        self.assertIn("vanhentunut", vanha["riskit"][0])
+        self.assertFalse(value)
+        self.assertIn("Vastustaja: ei merkintöjä", html)
+        self.assertNotIn("<i>Out", html)
+
+    def test_ennakon_suodattimet(self):
+        tulos = self.aja("""
+            const nakyy = muutos => ennakkoSuodatin(ottelu, pelaaja, Object.assign({}, pelaajaValinnat.ennakko, muutos));
+            const tulos = [{}, { minTn: "0.5" }, { minTn: "0.35" }, { kerroin: "1-2" }, { kerroin: "2-3" },
+                           { minValue: "-5" }, { minValue: "0" }, { varoitukset: "ei" }].map(nakyy);
+            aseta(3.5, null);
+            tulos.push(nakyy({ kerroin: "3-Infinity" }), nakyy({ varoitukset: "ei" }));
+            pelaajaData.kambi = {};
+            tulos.push(nakyy({}), nakyy({ kerroin: "1-2" }));""")
+        self.assertEqual(tulos, [True, True, True, True, False, True, False, True, True, False, True, False])
+
+    def test_seuranta_kayttaa_ennen_pelia_tallennettua_todennakoisyytta(self):
+        # Painon muutos (tässä 0 = pelkkä malli) ei saa muuttaa vanhojen vihjeiden joukkoa
+        tallennettu, vanha_rivi = self.aja("""
+            pelaajaData.ennusteet.malli.markkina_paino = 0;
+            const peli = { tulokset: [[1, 1, 0]], ennusteet: [[1, 0.1, 0.1, 0.9, 0.1]],
+                           kertoimet: { 1: { pisteet_1: [2.0, 0.5] } }, markkina_tn: { 1: { pisteet_1: 0.5 } } };
+            const maara = p => (laskeSeuranta({ a: p })["Kaikki vihjeet"] || { n: 0 }).n;
+            const tulos = [maara(peli), maara(Object.assign({}, peli, { markkina_tn: undefined }))];""")
+        self.assertEqual((tallennettu, vanha_rivi), (0, 1))
+
     def test_vetojen_luokat(self):
         luokat = dict(self.aja("""
             const vedot = [];

@@ -153,8 +153,10 @@ const pelaajaValinnat = {
   kaikki: { varma: false, iso: false },   // false = vihjelistoissa vain parhaat
   auki: new Set(),        // avatut ottelukortit (ottelun avain)
   // Ennakko-osion omat valinnat: oletuksena paras value ensin
-  // haku = pelaajan tai joukkueen nimen osa, minValue = pienin value prosentteina ("" = kaikki)
-  ennakko: { vetotyyppi: OLETUS_VETOTYYPPI, jarjestys: "value", haku: "", minValue: "" },
+  // haku = pelaajan tai joukkueen nimen osa, minValue = pienin value prosentteina ("" = kaikki),
+  // minTn = pienin todennäköisyys, kerroin = "alin-ylin" (ylin ei mukana), varoitukset = "ei" -> vain luotettavat
+  ennakko: { vetotyyppi: OLETUS_VETOTYYPPI, jarjestys: "value", haku: "", minValue: "",
+             minTn: "", kerroin: "", varoitukset: "" },
 };
 
 function onNhl() {
@@ -2036,20 +2038,47 @@ function peliaikaTekstina(sekunnit) {
 
 // Value ≥ VALUE_KOROSTUS parhaalla tiedossa olevalla kertoimella?
 function onValuePelaaja(ottelu, pelaaja, vetotyyppi) {
-  if (onAlkanut(ottelu)) return false;
+  if (onAlkanut(ottelu) || onPoissaolo(pelaaja)) return false;
   const paras = pelaajanKerroin(ottelu, pelaaja, vetotyyppi);
   const tn = pelaajanTn(ottelu, pelaaja, vetotyyppi).tn;
   return Boolean(paras) && typeof tn === "number" && tn * paras.kerroin >= 1 + VALUE_KOROSTUS;
 }
 
-// Ennakko-osion suodattimet: nimen osa (pelaaja tai joukkue) ja pienin value
+// Voimassa oleva poissaolomerkintä (pelaajauutiset.py). ristiriita = pelaaja on pelannut merkinnän jälkeen
+function onPoissaolo(pelaaja) {
+  return Boolean(pelaaja.poissaolo) && !pelaaja.poissaolo.ristiriita;
+}
+
+// Pelaajan pelimäärä mallin pohjana
+function pohjaPelit(pelaaja) {
+  const tausta = pelaaja.tausta || {};
+  return typeof tausta.pelit === "number" ? tausta.pelit : (pelaaja.kausi || {}).ottelut || 0;
+}
+
+// Luotettava = markkinan arvio on saatavilla, eikä pelaajalla ole poissaolomerkintää,
+// roolin muutosta tai liian vähän pelejä
+function onLuotettava(ottelu, pelaaja, vetotyyppi) {
+  const luottamus = pelaaja.luottamus || {};
+  return pelaajanTn(ottelu, pelaaja, vetotyyppi).sidottu && !onPoissaolo(pelaaja) &&
+    luottamus.sama_ketju_3 !== false && !luottamus.peliaika_muuttunut && pohjaPelit(pelaaja) >= PERUSTELU_MIN_PELIT;
+}
+
+// Ennakko-osion suodattimet (ks. pelaajaValinnat.ennakko)
 function ennakkoSuodatin(ottelu, pelaaja, valinnat) {
   const haku = vertailunimi(valinnat.haku);
   if (haku && !vertailunimi(pelaaja.nimi + " " + pelaaja.joukkue).includes(haku)) return false;
-  if (valinnat.minValue === "") return true;
-  const paras = pelaajanKerroin(ottelu, pelaaja, valinnat.vetotyyppi);
+  if (valinnat.varoitukset === "ei" && !onLuotettava(ottelu, pelaaja, valinnat.vetotyyppi)) return false;
   const tn = pelaajanTn(ottelu, pelaaja, valinnat.vetotyyppi).tn;
-  return Boolean(paras) && typeof tn === "number" && laskeValue(tn, paras.kerroin) >= Number(valinnat.minValue);
+  if (valinnat.minTn !== "" && !(tn >= Number(valinnat.minTn))) return false;
+  if (valinnat.minValue === "" && valinnat.kerroin === "") return true;
+  const paras = pelaajanKerroin(ottelu, pelaaja, valinnat.vetotyyppi);
+  if (!paras) return false;
+  if (valinnat.kerroin !== "") {
+    const [alin, ylin] = valinnat.kerroin.split("-").map(Number);
+    if (paras.kerroin < alin || paras.kerroin >= ylin) return false;
+  }
+  return valinnat.minValue === "" ||
+    (typeof tn === "number" && laskeValue(tn, paras.kerroin) >= Number(valinnat.minValue));
 }
 
 function ennakkoRivi(ottelu, pelaaja, vetotyyppi) {
@@ -2062,6 +2091,8 @@ function ennakkoRivi(ottelu, pelaaja, vetotyyppi) {
     ? ` <span class="ketju-vaihtunut" title="Pelaaja ei pelannut samassa ketjussa joukkueen kolmessa viime pelissä: rooli voi vaihtua">⚠ ketju vaihtunut</span>`
     : luottamus.peliaika_muuttunut
     ? ` <span class="ketju-vaihtunut" title="3 viime pelin peliaika poikkeaa yli 15 % 10 viime pelin tasosta: rooli on voinut vaihtua">⚠ peliaika muuttunut</span>` : "";
+  const poissaolo = onPoissaolo(pelaaja)
+    ? ` <span class="ketju-vaihtunut" title="Pelaaja on poissaololistalla: varmista, että hän pelaa">⚠ ${suojaa(pelaaja.poissaolo.tila)}</span>` : "";
   // Mallin 80 %:n väli (vain NHL): pelaajan tahdin epävarmuus
   const vali = (pelaaja.vali || {})[vetotyyppi];
   const valiTeksti = vali ? `<div class="kambi-tieto">väli ${tnTekstina(vali[0])} – ${tnTekstina(vali[1])}</div>` : "";
@@ -2077,7 +2108,7 @@ function ennakkoRivi(ottelu, pelaaja, vetotyyppi) {
 
   return `
     <tr data-avain="${suojaa(ottelu.avain)}" data-id="${suojaa(pelaaja.id)}" data-tyyppi="${vetotyyppi}"${lahde ? ` data-lahde="${suojaa(lahde)}"` : ""}>
-      <td class="nimi">${suojaa(pelaaja.nimi)}${nousija}${vaihtunut}${pelattu}</td>
+      <td class="nimi">${suojaa(pelaaja.nimi)}${nousija}${poissaolo}${vaihtunut}${pelattu}</td>
       <td>${suojaa(pelaaja.joukkue)}</td>
       <td>${suojaa(tausta.rooli_ed || (pelaaja.pp + pelaaja.ketju))}</td>
       <td>${suojaa(tausta.p5)} / ${suojaa(tausta.p10)}${pelit}</td>
@@ -2106,8 +2137,15 @@ function naytaEnnakko() {
 
   const valinnat = pelaajaValinnat.ennakko;
   const vetotyyppi = valinnat.vetotyyppi;
-  const valueVaihtoehdot = [["", "Kaikki"], ["-5", "≥ −5 %"], ["0", "≥ 0 %"], ["5", "≥ 5 %"]].map(([a, nimi]) =>
-    `<option value="${a}"${a === valinnat.minValue ? " selected" : ""}>${nimi}</option>`).join("");
+  const vaihtoehdot = (valittu, lista) => lista.map(([a, nimi]) =>
+    `<option value="${a}"${a === valittu ? " selected" : ""}>${nimi}</option>`).join("");
+  const valueVaihtoehdot = vaihtoehdot(valinnat.minValue,
+    [["", "Kaikki"], ["-5", "≥ −5 %"], ["0", "≥ 0 %"], ["5", "≥ 5 %"]]);
+  const tnVaihtoehdot = vaihtoehdot(valinnat.minTn,
+    [["", "Kaikki"], ["0.2", "≥ 20 %"], ["0.35", "≥ 35 %"], ["0.5", "≥ 50 %"]]);
+  const kerroinVaihtoehdot = vaihtoehdot(valinnat.kerroin,
+    [["", "Kaikki"], ["1-2", "Alle 2,00"], ["2-3", "2,00–2,99"], ["3-Infinity", "3,00 tai yli"]]);
+  const varoitusVaihtoehdot = vaihtoehdot(valinnat.varoitukset, [["", "Kaikki"], ["ei", "Vain ilman varoituksia"]]);
   const tyyppiVaihtoehdot = sarjanVetotyypit().map(a =>
     `<option value="${a}"${a === vetotyyppi ? " selected" : ""}>${VETOTYYPIT[a]}</option>`).join("");
   const jarjestykset = [["value", "Paras value"], ["tn", "Todennäköisin ensin"], ["kambi", "Suurin ero Kambin kertoimeen"]];
@@ -2165,7 +2203,10 @@ function naytaEnnakko() {
         oletettu joukkueen edellisen pelin pelaajat, jotka ovat yhä joukkueessa. Todennäköisyydestä
         ${Math.round(markkinaPaino() * 100)} % tulee Kambin reilusta todennäköisyydestä, kun se on saatavilla.
         <b>Väli</b> = mallin 80 %:n väli, kun vain pelaajan tahti on epävarma: todellinen epävarmuus on suurempi.
-        Vedot sisältävät jatkoajan, eivät voittolaukauksia. Laukausvetojen kertoimia ei haeta: syötä ne itse.`)
+        Vedot sisältävät jatkoajan, eivät voittolaukauksia. Laukausvetojen kertoimia ei haeta: syötä ne itse.
+        Poissaololistalla olevaa pelaajaa ei lasketa value-määrään, mutta hänen lukujaan ei muuteta.
+        <b>Ilman varoituksia</b> = markkinan arvio on saatavilla, pohjana vähintään ${PERUSTELU_MIN_PELIT} peliä, eikä
+        poissaolomerkintää tai peliajan muutosta ole.`)
       : ohje(`Otteluille, joiden kokoonpanoa ei ole vielä julkaistu (julkaistaan pelipäivänä klo 12). Yhtiöt julkaisevat
         Liigan pelaajavedot jo 1–2 päivää ennen ottelua, ja ennakkokertoimet voivat olla parempia kuin pelipäivän.
         Kokoonpanoksi on oletettu joukkueen edellisen pelin kokoonpano ja maalivahdiksi useimmin aloittanut.
@@ -2182,6 +2223,9 @@ function naytaEnnakko() {
         <label>Vetotyyppi <select id="ennakko-tyyppi">${tyyppiVaihtoehdot}</select></label>
         <label>Järjestys <select id="ennakko-jarjestys">${jarjestysVaihtoehdot}</select></label>
         <label>Value <select id="ennakko-minvalue">${valueVaihtoehdot}</select></label>
+        <label>Todennäköisyys <select id="ennakko-mintn">${tnVaihtoehdot}</select></label>
+        <label>Kerroin <select id="ennakko-kerroin">${kerroinVaihtoehdot}</select></label>
+        <label>Luotettavuus <select id="ennakko-varoitukset">${varoitusVaihtoehdot}</select></label>
         <label>Pelaaja tai joukkue <input type="text" id="ennakko-haku" value="${suojaa(valinnat.haku)}"></label>
       </div>
     </div>
@@ -2281,8 +2325,8 @@ function analysoiKohde(ottelu, pelaaja, avain, kerroin, lahde) {
   const luottamus = pelaaja.luottamus || {};
   const kausi = pelaaja.kausi || {};
   const viime = pelaaja.viime || {};
-  const tausta = pelaaja.tausta || {};
-  const pelit = typeof tausta.pelit === "number" ? tausta.pelit : kausi.ottelut || 0;
+  const pelit = pohjaPelit(pelaaja);
+  if (pelaaja.poissaolo) riskit.unshift(poissaoloTeksti(pelaaja.poissaolo));
   if (!ottelu.kokoonpano) riskit.push("Kokoonpano on oletettu edellisestä pelistä.");
   if (luottamus.sama_ketju_3 === false) riskit.push("Ketju on vaihtunut viime peleissä.");
   if (luottamus.peliaika_muuttunut) riskit.push("Peliaika on muuttunut viime peleissä.");
@@ -2315,6 +2359,8 @@ function analysoiKohde(ottelu, pelaaja, avain, kerroin, lahde) {
     if (value >= PERUSTELU_LAHELLA) {
       johtopaatos += ` Veto kääntyisi plussalle, jos kerroin olisi yli ${rajakerroinTekstina(t.tn)} tai vahvistettu tieto nostaisi todennäköisyyden yli ${tarkkaTn(1 / kerroin)}.`;
     }
+  } else if (onPoissaolo(pelaaja)) {
+    johtopaatos = "Pelaaja on poissaololistalla: varmista ennen vetoa, että hän pelaa. Value on laskettu olettaen, että hän pelaa normaalisti.";
   } else if (markkinaValue === null) {
     johtopaatos = "Value perustuu vain malliin, joten mallin virhettä ei voi erottaa oikeasta valuesta.";
   } else if (markkinaValue <= 0) {
@@ -2333,6 +2379,27 @@ function analysoiKohde(ottelu, pelaaja, avain, kerroin, lahde) {
     marginaali: markkina === null ? null : (1 / (t.kambi.kerroin * markkina) - 1) * 100,
     vali: vali, valiValue: vali ? vali.map(tn => laskeValue(tn, kerroin)) : null,
   };
+}
+
+function poissaoloTeksti(p) {
+  const aika = p.julkaistu ? ", merkitty " + paivaSuomeksi(p.julkaistu) : "";
+  return `Poissaololistalla: ${p.tila}${p.syy ? " (" + p.syy + ")" : ""}${aika}.` +
+    (p.ristiriita ? " Pelaaja on kuitenkin pelannut merkinnän jälkeen, joten se voi olla vanhentunut." : "");
+}
+
+// Joukkueiden poissaolot ja lähde. Vaikutusta lukuihin ei arvioida, joten lista on vain tiedoksi.
+function poissaolotHtml(ottelu, pelaaja) {
+  const lahde = pelaajaData.ennusteet.poissaololahde;
+  if (!lahde || !Array.isArray(ottelu.poissaolot)) return `<p><b>Poissaolot:</b> ei tarkistettu.</p>`;
+  const oma = pelaaja.joukkue === ottelu.koti ? 0 : 1;
+  const nimet = lista => lista.length === 0 ? "ei merkintöjä"
+    : lista.map(p => suojaa(p.nimi + " (" + p.tila + ")")).join(", ");
+  return `
+    <p><b>Poissaolot</b> (vaikutusta ennusteeseen ei ole laskettu)</p>
+    <div>Oma joukkue: ${nimet(ottelu.poissaolot[oma])}</div>
+    <div>Vastustaja: ${nimet(ottelu.poissaolot[1 - oma])}</div>
+    <div>Lähde: <a href="${suojaa(lahde.osoite)}" target="_blank" rel="noopener">${suojaa(lahde.nimi)}</a>
+      (${suojaa(lahde.luotettavuus)}), tarkistettu ${paivaSuomeksi(lahde.tarkistettu)} klo ${kelloSuomeksi(lahde.tarkistettu)}</div>`;
 }
 
 function perusteluHtml(ottelu, pelaaja, avain, kerroin, lahde) {
@@ -2364,7 +2431,8 @@ function perusteluHtml(ottelu, pelaaja, avain, kerroin, lahde) {
           <div>Pohjana ${a.pelit} pelaajan peliä</div>
           ${lista("Puolesta", a.plussat)}
           ${lista("Riskit", a.riskit)}
-          <p><b>Päivitetty ennuste:</b> ei ole. Uutisia ei tarkisteta automaattisesti eikä tekoälyarviota ole käytössä.</p>
+          ${onNhl() ? poissaolotHtml(ottelu, pelaaja) : ""}
+          <p><b>Päivitetty ennuste:</b> ei ole. Uutisartikkeleita ei tarkisteta automaattisesti eikä tekoälyarviota ole käytössä.</p>
           <p>Lähteet: ennuste ${onNhl() ? "NHL:n" : "liiga.fi:n"} tilastoista${malliAika}, Unibetin kertoimet${kambiAika}.</p>
         </div>
       </details>
@@ -2578,7 +2646,8 @@ function kytkeTaulukkotapahtumat(kohde) {
       return;
     }
     const kentta = { "ennakko-tyyppi": "vetotyyppi", "ennakko-jarjestys": "jarjestys",
-                     "ennakko-minvalue": "minValue", "ennakko-haku": "haku" }[valinta.id];
+                     "ennakko-minvalue": "minValue", "ennakko-haku": "haku", "ennakko-mintn": "minTn",
+                     "ennakko-kerroin": "kerroin", "ennakko-varoitukset": "varoitukset" }[valinta.id];
     if (kentta) {
       pelaajaValinnat.ennakko[kentta] = valinta.value;
       naytaEnnakko();
@@ -2845,8 +2914,11 @@ function laskeSeuranta(varjo) {
         const kerroinTieto = kertoimetPelaaja[avain];
         if (typeof malliTn !== "number" || !kerroinTieto) continue;
         const [kerroin, markkina] = kerroinTieto;
-        // Markkinaan sidottu todennäköisyys samalla tavalla kuin sivulla (vain malli, jos ei reilua tn:ää)
-        const tn = sidoMarkkinaan(malliTn, markkina, markkinaPaino());
+        // Ennen peliä tallennettu markkinaan sidottu todennäköisyys: nykyisen painon muutos ei saa muuttaa
+        // historiaa. Vanhoilta riveiltä arvo puuttuu: lasketaan kuten sivulla (vain malli, jos ei reilua tn:ää)
+        const tallennettu = ((peli.markkina_tn || {})[String(id)] || {})[avain];
+        const tn = typeof tallennettu === "number" ? tallennettu
+          : sidoMarkkinaan(malliTn, markkina, markkinaPaino());
         if (tn * kerroin < 1 + vaadittuValue(avain, tn)) continue;      // ei vihje
         lisaa(vihjeLuokka(avain, tn) === "varma" ? "Varmat value" : "Isot value", toteuma[avain], kerroin);
         lisaa(VETOTYYPIT[avain], toteuma[avain], kerroin);

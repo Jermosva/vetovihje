@@ -10,6 +10,7 @@ from hae_maalivahdit import TAUKO, lue
 from pelaajamalli import (hae_json, hae_kambi_kertoimet, kausi_vuosi, ottelukerroin, paino,
                           sido_markkinaan, vahintaan, vertailunimi)
 from pelaajatulokset import NHL_ETULIITE, tallenna_peleittain, tulosta_vertailu
+from pelaajauutiset import POISSAOLOT_OSOITE, lisaa_poissaolot
 from poisson_malli import NHL_NIMET, SARJA_ASETUKSET
 
 # NHL-pelaajamalli: todennäköisyys, että pelaaja tekee vähintään k maalia, syöttöä, pistettä tai
@@ -26,7 +27,8 @@ from poisson_malli import NHL_NIMET, SARJA_ASETUKSET
 #
 # Ei mallissa (rajapinnasta ei saa ennen peliä): loukkaantumiset, vahvistettu kokoonpano, ketjukaverit
 # ja aloittava maalivahti. Kokoonpanoksi oletetaan joukkueen edellisen pelin pelaajat, jotka ovat yhä
-# joukkueen pelaajistossa. Kaikki ennusteet ovat siis ennakkoennusteita.
+# joukkueen pelaajistossa. Kaikki ennusteet ovat siis ennakkoennusteita. Poissaololista
+# (pelaajauutiset.py) lisätään ennusteisiin varoituksena, mutta se ei muuta lukuja.
 
 # ===== ASETUKSET =====
 TILASTOT = "https://api.nhle.com/stats/rest/en/"
@@ -435,6 +437,13 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt):
             continue
         kertoimet = kambi.get(ottelu["avain"]) or vanha.get("kertoimet") or {}
         sarakkeet = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2", "laukaukset_2", "laukaukset_3"]
+        # None = listaa ei ole saatu kertaakaan ennen peliä (eri asia kuin "ei poissaoloja")
+        poissaolot = vanha.get("poissaolot")
+        if ennusteet.get("poissaololahde"):
+            poissaolot = {"lahde": ennusteet["poissaololahde"]["nimi"],
+                          "tarkistettu": ennusteet["poissaololahde"]["tarkistettu"],
+                          "pelaajat": {str(p["id"]): p["poissaolo"] for p in ottelu["pelaajat"]
+                                       if p.get("poissaolo")}}
         varjo[ottelu["avain"]] = {
             "pvm": ottelu["alkaa"][:10], "alkaa": ottelu["alkaa"],
             "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
@@ -446,6 +455,7 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt):
                                for t, k in kertoimet[str(p["id"])].items()
                                if k[1] is not None and t in p["tn"]}
                 for p in ottelu["pelaajat"] if kertoimet.get(str(p["id"]))},
+            "poissaolot": poissaolot,
             "tulokset": None,
         }
 
@@ -589,6 +599,12 @@ def aja():
     if ennusteet is None:
         print("Haku epäonnistui: edelliset ennusteet jäävät voimaan")
         return 1
+    # Poissaololistan virhe ei saa kaataa ennusteita: silloin sivu kertoo, ettei listaa ole tarkistettu
+    try:
+        saatiin = lisaa_poissaolot(ennusteet, hae(POISSAOLOT_OSOITE), nhl_sama_joukkue, nyt)
+        print("NHL-poissaolot:", "lisätty" if saatiin else "ei saatu")
+    except Exception as virhe:
+        print("VIRHE: NHL-poissaolot:", repr(virhe))
     with open(ENNUSTEET, "w", encoding="utf-8") as tiedosto:
         json.dump(ennusteet, tiedosto, ensure_ascii=False, separators=(",", ":"))
 
