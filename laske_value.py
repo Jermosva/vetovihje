@@ -4,7 +4,7 @@ import requests
 from datetime import date, datetime, timezone, timedelta
 
 # Oman Poisson-mallin funktiot (poisson_malli.py samassa kansiossa)
-from poisson_malli import maaliodotukset, todennakoisyydet, vasymyskorjaus
+from poisson_malli import maaliodotukset, malli_vanhentunut, todennakoisyydet, vasymyskorjaus
 
 # ===== ASETUKSET =====
 MAX_MARGINAALI = 10          # yhtiöt, joiden marginaali on tätä suurempi, eivät vaikuta "oikeaan" arvioon
@@ -87,6 +87,9 @@ MALLIN_NIMET = {
 if os.path.exists("poisson.json"):
     with open("poisson.json", "r", encoding="utf-8") as tiedosto:
         PMALLIT = json.load(tiedosto)
+    for sarja in PMALLIT:
+        if malli_vanhentunut(PMALLIT[sarja]):
+            print("VAROITUS:", sarja, "- joukkuemalli on vanhentunut, vetoja ei kirjata")
 else:
     PMALLIT = {}
 
@@ -198,6 +201,10 @@ def laske_odotukset(ottelu):
     if sarja not in PMALLIT:
         return None
     pmalli = PMALLIT[sarja]
+    # Vanhentunut malli antaisi uskottavan näköisiä mutta vääriä arvioita. Sarja jää listaan, joten myös
+    # kerroinvertailun vedot estetään ("malli_ei_tiedossa")
+    if malli_vanhentunut(pmalli):
+        return None
     nimet = MALLIN_NIMET.get(sarja, {})
 
     koti = ottelu["home_team"]
