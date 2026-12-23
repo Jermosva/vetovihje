@@ -23,6 +23,7 @@ const ottelu = { avain: "a", alkaa: "2999-01-01T00:00:00Z", koti: "Ilves", viera
                  pelaajat: [pelaaja] };
 pelaajaData.ennusteet = { pvm: "2999-01-01", malli: { markkina_paino: 0.9 }, ottelut: [ottelu] };
 const aseta = (kerroin, markkina) => {
+  pelaajaData.kambiHaettu = new Date().toISOString();
   pelaajaData.kambi = { a: { "matti meikalainen": { pisteet_1: { kerroin, markkina } } } };
 };
 aseta(1.9, 0.5);
@@ -41,6 +42,34 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual(ajo.returncode, 0, ajo.stderr)
         return json.loads(ajo.stdout)
 
+    def test_nhl_tuoreus_ja_paras(self):
+        tulos = self.aja("""
+            pelaajaValinnat.sarja = "NHL";
+            const r = {aika:new Date().toISOString(), yhtio:"EpicBet", ottelu:"a", alkaa:ottelu.alkaa,
+              id:"1", tyyppi:"pisteet_1", kerroin:2.4, jatkoaika:true, voittolaukaukset:false};
+            const tulos = [lisaaNhlHinta({...r,jatkoaika:false}),lisaaNhlHinta({...r,voittolaukaukset:true}),
+              lisaaNhlHinta({...r,aika:"2020-01-01"}),lisaaNhlHinta({...r,aika:"2999-01-01"}),
+              lisaaNhlHinta(r),lisaaNhlHinta({...r,yhtio:"Coolbet",kerroin:2.5})];
+            tulos.push(pelaajanKerroin(ottelu,pelaaja,r.tyyppi).lahde);
+            const nyt = Date.now();
+            Date.now = () => nyt + 10800001;
+            tulos.push(pelaajanKerroin(ottelu,pelaaja,r.tyyppi));
+        """)
+        self.assertEqual(tulos, [False,False,False,False,True,True,"Coolbet",None])
+
+    def test_nhl_markkinan_saanto(self):
+        tulos = self.aja("""
+            pelaajaValinnat.sarja = "NHL";
+            const v = {active:true,displayed:true,groupCode:"PLAYER_TOTAL_GOALS",
+                outcomes:[{active:true,displayed:true,name:"A B",prices:[{decimal:2}]}]};
+            const tulos = ["sis. JA","60 min","sis. JA ja voittolaukaukset"].map(ja =>
+              Object.keys(veikkausVedot([{...v,name:"Pelaaja 1+ maalia ("+ja+")"}])).length);
+            const k = {criterion:{englishLabel:"Total Shots on Goal - Including Overtime"}};
+            for (const line of [1500,2000]) tulos.push(Object.keys(luePelaajakertoimet([{...k,
+              outcomes:[{participant:"A B",status:"OPEN",type:"OT_OVER",line,odds:2000}]}])).length);
+        """)
+        self.assertEqual(tulos, [1,0,0,1,0])
+
     def test_nhl_rajat_ja_suodattimet(self):
         tulos = self.aja("""
             pelaajaValinnat.sarja = "NHL";
@@ -54,7 +83,7 @@ class SivuTesti(unittest.TestCase):
             tulos.push(testi());
             for (const a of sarjanVetotyypit()) {
               pelaaja.tn[a] = .5;
-              kertoimet[kerroinAvain(1,a,ottelu)] = "2.50";
+              asetaOmaKerroin(kerroinAvain(1,a,ottelu), "2.50");
             }
             tulos.push(laskeVihjeet().length, vihjeLuokka("laukaukset_4", .15));
         """)
@@ -127,7 +156,7 @@ class SivuTesti(unittest.TestCase):
             pelaajaData.kambi = {};
             pelaajaData.kambiTila = "virhe";
             tulos.push(laskeVihjeet().length);
-            kertoimet[kerroinAvain(pelaaja.id, "pisteet_1", ottelu)] = "2.20";
+            asetaOmaKerroin(kerroinAvain(pelaaja.id, "pisteet_1", ottelu), "2.20");
             naytaVihjeet();
             tulos.push(osio.innerHTML.includes(pelaaja.nimi));
             for (const aika of ["", "virhe", "2020-01-01T00:00:00Z"]) {
