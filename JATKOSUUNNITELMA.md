@@ -136,6 +136,7 @@ epäonnistuu vanhalla koodilla.
 - Suljettu markkina erotetaan epäonnistuneesta hausta (Kambi ja Veikkaus). Onnistunut haku ilman vetoja poistaa vanhan hinnan varjosta, vihjeistä ja kohdeanalyysista heti. Hakuvirheessä vanha hinta kelpaa yhä enintään kolme tuntia. Testit 133/133 OK.
 - Vedon tallennus lähettää käsin syötetyistä kertoimista vain kirjatun vedon. Muut lähtevät vain painikkeella "Tallenna kerroinkuva". Testit 134/134 OK.
 - Varjokirjanpito: pelaaja, jolla on voimassa oleva poissaolomerkintä, ei ole vihje (sama sääntö kuin sivulla). Ennuste ja kerroin kirjataan silti. NHL-ennakkovihjeiden näyttö sivulla on Codexin commitissa 68428b7. Testit 135/135 OK.
+- Liigan jälkikäteen korjatut tilastot: 7 pelissä 287:stä (kausi 2027) maalin- tai syötöntekijä oli muuttunut haun jälkeen. Tuoreet pelit haetaan nyt uudelleen 30 päivän ajan 3 päivän välein, ja varjon toteuma päivittyy (vanha jää kenttään `tuloshistoria`). Ratkaistua vetoa ei muuteta, mutta ajo ilmoittaa siitä. Yksikään 82 vedosta ei osunut näihin peleihin. Jatkoaika lasketaan oikein, eivätkä voittolaukaukset tai hylätyt maalit ole mukana. Testit 139/139 OK.
 
 ## Käyttöönotto
 

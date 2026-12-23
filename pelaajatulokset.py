@@ -136,6 +136,20 @@ def tallenna_peleittain(tiedosto, pelit):
         f.write("{\n" + ",\n".join(rivit) + "\n}\n")
 
 
+def ilmoita_korjauksista(vedot, tulokset):
+    # Liiga voi korjata tilastoa vedon ratkaisun jälkeen. Yhtiö päättää itse, muuttuuko sen maksu, joten
+    # kirjanpitoa ei muuteta: ajo vain kertoo, mitkä vedot kannattaa tarkistaa.
+    for veto in vedot:
+        tulos = tulokset.get(veto["id"])
+        if not tulos or tulos["toteuma"] is None or veto["avain"].startswith(NHL_ETULIITE):
+            continue
+        maalit, syotot = (tiedostosta(veto["avain"]) or {}).get(int(veto["pelaaja_id"]), (None, None))
+        nyt = {"maalit": maalit, "syotot": syotot, "pisteet": None if maalit is None else maalit + syotot}.get(veto["tyyppi"])
+        if nyt is not None and nyt != tulos["toteuma"]:
+            print("HUOM: tilasto muuttui vedon ratkaisun jälkeen:", veto["ottelu"], "|", veto["pelaaja"], veto["tyyppi"],
+                  str(veto["raja"]) + "+", "| kirjattu", tulos["toteuma"], "-> nyt", nyt, "| tarkista yhtiön ratkaisu")
+
+
 def ratkaise_vedot():
     if not os.path.exists(PELAAJAVEDOT):
         return
@@ -197,6 +211,7 @@ def ratkaise_vedot():
         print(veto["ottelu"], "|", veto["pelaaja"], veto["tyyppi"], str(veto["raja"]) + "+",
               "| toteuma", toteuma, "->", tila)
 
+    ilmoita_korjauksista(vedot, tulokset)
     if uusia > 0:
         with open(TULOKSET, "w", encoding="utf-8") as tiedosto:
             json.dump(tulokset, tiedosto, ensure_ascii=False, indent=1)
@@ -293,18 +308,29 @@ def ratkaise_varjo():
     varjo = lue(VARJO, {})
 
     ratkaistuja = 0
+    korjattuja = 0
     for avain, peli in varjo.items():
-        if peli.get("tulokset") is not None or tulevaisuudessa(peli["pvm"]):
+        vanhat = peli.get("tulokset")
+        if vanhat is None and tulevaisuudessa(peli["pvm"]):
             continue
-        tilasto = pelin_tilasto(avain)
+        # Jo ratkaistu peli luetaan vain tiedostosta: hae_maalivahdit.py hakee sinne Liigan korjaukset
+        tilasto = pelin_tilasto(avain) if vanhat is None else tiedostosta(avain)
         if tilasto is None:
             continue
-        peli["tulokset"] = [[pelaaja_id, m, s] for pelaaja_id, (m, s) in tilasto.items()]
-        ratkaistuja += 1
+        tulokset = [[pelaaja_id, m, s] for pelaaja_id, (m, s) in tilasto.items()]
+        if vanhat is None:
+            ratkaistuja += 1
+        elif sorted(vanhat) == sorted(tulokset):
+            continue
+        else:
+            peli.setdefault("tuloshistoria", []).append(
+                {"korvattu": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tulokset": vanhat})
+            korjattuja += 1
+        peli["tulokset"] = tulokset
 
-    if ratkaistuja > 0:
+    if ratkaistuja or korjattuja:
         tallenna_peleittain(VARJO, varjo)
-    print("Pelaajavarjosta ratkaistu:", ratkaistuja, "peliä")
+    print("Pelaajavarjosta ratkaistu:", ratkaistuja, "peliä, korjattu:", korjattuja)
 
     # Kalibraatio: osuuko mallin pisteet_1-todennäköisyys keskimäärin oikeaan?
     # Mukana vain kokoonpanossa olleet pelaajat (muut olisivat mitätöityjä).

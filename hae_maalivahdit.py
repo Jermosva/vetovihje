@@ -1,6 +1,8 @@
 import json
 import os
 import time
+from datetime import date
+
 import requests
 
 # Hakee jokaisesta pelatusta Liigan pelistä sekä aloittavat maalivahdit että
@@ -11,6 +13,11 @@ KAUDET = [2024, 2025, 2026, 2027]
 TIEDOSTO = "liiga_maalivahdit.json"
 PELAAJATIEDOSTO = "liiga_pelaajat.json"
 TAUKO = 0.2                  # sekuntia hakujen välillä, ettei kuormiteta palvelinta
+AIKAKATKAISU = 30
+# Liiga korjaa maalin- ja syötöntekijöitä pelin jälkeen (kaudella 2027 noin 7 % marras-joulukuun peleistä),
+# joten tuoreet pelit haetaan uudelleen: KORJAUS_PAIVAT pelistä, enintään KORJAUS_VALI päivän välein
+KORJAUS_PAIVAT = 30
+KORJAUS_VALI = 3
 
 # Maalityypit, joita ei lasketa: VL = voittolaukaus. Lisäksi kaikki nollaan
 # päättyvät tyypit ovat hylättyjä maaleja (VT0 = hylätty videotarkistuksessa,
@@ -135,6 +142,13 @@ def tallenna_pelaajat(pelaajadata):
         tiedosto.write("\n}}\n")
 
 
+def tarkistettava(tallennettu, tanaan):
+    # Pitääkö jo tallennettu peli hakea uudelleen korjausten varalta?
+    pelattu = date.fromisoformat(tallennettu["alkaa"][:10])
+    haettu = date.fromisoformat(tallennettu.get("haettu") or tallennettu["alkaa"][:10])
+    return (tanaan - pelattu).days <= KORJAUS_PAIVAT and (tanaan - haettu).days >= KORJAUS_VALI
+
+
 def tarkista_maalit(peli, tiedot):
     # Hyväksyttyjen maalien pitää täsmätä lopputulokseen. Voittolaukauskisan
     # voittaja saa lopputulokseen yhden maalin, jota ei lasketa pelaajille.
@@ -154,7 +168,9 @@ if __name__ == "__main__":
     pelaajadata = lue(PELAAJATIEDOSTO, {"nimet": {}, "pelit": {}})
 
     uusia = 0
+    korjattuja = []
     eivat_tasmaa = []
+    tanaan = date.today()
     for kausi in KAUDET:
         pelit = hae_kauden_pelit(kausi)
         print("Kausi", kausi, ":", len(pelit), "pelattua peliä")
@@ -162,16 +178,24 @@ if __name__ == "__main__":
         for peli in pelit:
             # Sama id voi esiintyä eri kausilla, joten avaimeksi kausi + id
             avain = str(peli["season"]) + "_" + str(peli["id"])
-            if avain in tallennetut and avain in pelaajadata["pelit"]:
+            vanha = pelaajadata["pelit"].get(avain)
+            if avain in tallennetut and vanha and not tarkistettava(vanha, tanaan):
                 continue                     # haettu jo aiemmin
 
             osoite = "https://liiga.fi/api/v2/games/" + str(peli["season"]) + "/" + str(peli["id"])
-            vastaus = requests.get(osoite)
+            try:
+                vastaus = requests.get(osoite, timeout=AIKAKATKAISU)
+            except requests.RequestException as virhe:
+                print("  VIRHE: peli", avain, virhe)
+                continue
             if vastaus.status_code != 200:
                 print("  VIRHE: peli", avain, vastaus.status_code)
                 continue
 
             data = vastaus.json()
+            if vanha and not (data.get("homeTeamPlayers") and data.get("awayTeamPlayers")):
+                print("  VAROITUS: peli", avain, "ilman kokoonpanoa, vanhat tiedot jäävät voimaan")
+                continue
             koti = data["game"]["homeTeam"]
             vieras = data["game"]["awayTeam"]
             tallennetut[avain] = {
@@ -181,8 +205,10 @@ if __name__ == "__main__":
             }
             # Poikkeava data ei saa kaataa ajoa: peli jää pois ja haetaan uudelleen seuraavalla kerralla
             try:
-                tiedot = peli_tiedot(peli, data, pelaajadata["nimet"])
+                tiedot = dict(peli_tiedot(peli, data, pelaajadata["nimet"]), haettu=tanaan.isoformat())
                 pelaajadata["pelit"][avain] = tiedot
+                if vanha and tiedot["pelaajat"] != vanha["pelaajat"]:
+                    korjattuja.append(avain)
                 if not tarkista_maalit(peli, tiedot):
                     eivat_tasmaa.append(avain)
             except (KeyError, TypeError, ValueError) as virhe:
@@ -211,7 +237,8 @@ if __name__ == "__main__":
                 aloitukset[nimi] = aloitukset.get(nimi, 0) + 1
 
     print()
-    print("Uusia haettu:", uusia, "| pelejä tiedostossa yhteensä:", len(tallennetut))
+    print("Haettu:", uusia, "| pelejä tiedostossa yhteensä:", len(tallennetut))
+    print("Näistä jo tallennettuja, joiden pelaajatilastot Liiga oli korjannut:", len(korjattuja), ", ".join(korjattuja[:10]))
     print("Peleistä aloittaja puuttuu:", puuttuu, "| maalivahtia vaihdettiin kesken pelin:", vaihdot)
     print("Eri maalivahteja:", len(aloitukset))
     print("Eniten aloituksia:")
