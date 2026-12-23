@@ -21,7 +21,7 @@ for key,g in V.items():
     s,i=key.split('_'); s=int(s); i=int(i)
     od=g.get('kertoimet') or {}
     if isinstance(od,str): od=ast.literal_eval(od)
-    for pid,pg,pa,pp,pp2 in g['ennusteet']:
+    for pid,pg,pa,pp,pp2,*_ in g['ennusteet']:
         e=evk.get((s,i,pid))
         if not e: continue
         x=e['x']; ng,na=new(e); og,oa=old(e)

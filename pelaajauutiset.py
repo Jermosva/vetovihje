@@ -43,6 +43,7 @@ def lue_poissaolot(data):
 def lisaa_poissaolot(ennusteet, data, samat, nyt):
     # Lisää ennusteisiin lähteen, otteluihin joukkueiden poissaolot [koti, vieras] ja pelaajalle
     # oman merkinnän. samat = joukkuenimien vertailu. Palauttaa False, jos tietoja ei saatu.
+    # Joukkueen poissaolot: [] = tarkistettu, ei merkintöjä. None = joukkuetta ei tarkistettu.
     joukkueet = lue_poissaolot(data)
     if joukkueet is None:
         return False
@@ -50,7 +51,12 @@ def lisaa_poissaolot(ennusteet, data, samat, nyt):
     for ottelu in ennusteet["ottelut"]:
         ottelu["poissaolot"] = []
         for i, nimi in enumerate([ottelu["koti"], ottelu["vieras"]]):
-            poissa = [p for muu, pelaajat in joukkueet if samat(nimi, muu) for p in pelaajat]
+            listat = [pelaajat for muu, pelaajat in joukkueet if samat(nimi, muu)]
+            if len(listat) != 1:
+                # Joukkue puuttuu vastauksesta (tai nimi ei ole yksiselitteinen): ei tiedetä mitään
+                ottelu["poissaolot"].append(None)
+                continue
+            poissa = listat[0]
             ottelu["poissaolot"].append(poissa)
             merkinnat = {vertailunimi(p["nimi"]): p for p in poissa}
             omat = [p for p in ottelu["pelaajat"] if p["joukkue"] == nimi]

@@ -67,13 +67,33 @@ class PoissaoloTesti(unittest.TestCase):
         varjo = {}
         nhl.paivita_varjo(varjo, ennusteet, {}, NYT)
         poissaolot = copy.deepcopy(varjo["NHL_1"]["poissaolot"])
-        self.assertEqual(list(poissaolot["pelaajat"]), ["2"])
+        self.assertEqual([list(p["pelaajat"]) for p in poissaolot], [["2"], []])
         # Seuraavalla ajolla listaa ei saada: aiemmin tarkistettu tieto jää voimaan
         nhl.paivita_varjo(varjo, testiennusteet(), {}, NYT)
         self.assertEqual(varjo["NHL_1"]["poissaolot"], poissaolot)
         uusi = {}
         nhl.paivita_varjo(uusi, testiennusteet(), {}, NYT)
-        self.assertIsNone(uusi["NHL_1"]["poissaolot"])
+        self.assertEqual(uusi["NHL_1"]["poissaolot"], [None, None])
+
+    def test_puuttuva_joukkue_ei_ole_tyhja_lista(self):
+        # Boston puuttuu vastauksesta kokonaan, Toronto on mukana ilman merkintöjä
+        data = {"injuries": [{"displayName": "Toronto Maple Leafs", "injuries": []},
+                             {"displayName": "New York Rangers", "injuries": [merkinta("Joku Muu")]}]}
+        ennusteet, saatiin = self.lisaa(data)
+        self.assertTrue(saatiin)
+        self.assertEqual(ennusteet["ottelut"][0]["poissaolot"], [[], None])
+        varjo = {}
+        nhl.paivita_varjo(varjo, ennusteet, {}, NYT)
+        self.assertEqual(varjo["NHL_1"]["poissaolot"][0]["pelaajat"], {})
+        self.assertIsNone(varjo["NHL_1"]["poissaolot"][1])
+
+    def test_osittainen_vastaus_ei_poista_aiempaa_tietoa(self):
+        varjo = {}
+        nhl.paivita_varjo(varjo, self.lisaa(vastaus(merkinta("Teppo Testi")))[0], {}, NYT)
+        aiempi = copy.deepcopy(varjo["NHL_1"]["poissaolot"][0])
+        ilman_torontoa = {"injuries": vastaus()["injuries"][1:]}
+        nhl.paivita_varjo(varjo, self.lisaa(ilman_torontoa)[0], {}, NYT)
+        self.assertEqual(varjo["NHL_1"]["poissaolot"][0], aiempi)
 
 
 if __name__ == "__main__":

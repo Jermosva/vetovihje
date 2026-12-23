@@ -107,6 +107,15 @@ class SivuTesti(unittest.TestCase):
         self.assertIn("Vastustaja: ei merkintöjä", html)
         self.assertNotIn("<i>Out", html)
 
+    def test_tarkistamaton_joukkue_erotetaan_tyhjasta_listasta(self):
+        html = self.aja("""
+            pelaajaData.ennusteet.poissaololahde = { nimi: "ESPN", osoite: "https://www.espn.com/nhl/injuries",
+              luotettavuus: "lista", tarkistettu: "2026-12-23T12:00:00+00:00" };
+            ottelu.poissaolot = [[], null];
+            const tulos = poissaolotHtml(ottelu, pelaaja);""")
+        self.assertIn("Oma joukkue: ei merkintöjä", html)
+        self.assertIn("Vastustaja: ei tarkistettu", html)
+
     def test_ennakon_suodattimet(self):
         tulos = self.aja("""
             const nakyy = muutos => ennakkoSuodatin(ottelu, pelaaja, Object.assign({}, pelaajaValinnat.ennakko, muutos));
@@ -149,6 +158,39 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual([r["nimi"] for r in luokat["Kirjausaika"]], ["Ottelun alettua", "Ei tiedossa (vanha veto)"])
         self.assertEqual([r["nimi"] for r in luokat["Valuen peruste"]], ["Vain malli", "Ei tiedossa (vanha veto)"])
         self.assertEqual([r["nimi"] for r in luokat["Value kirjattaessa"]], ["10–20 %", "20 % tai yli"])
+
+
+    def test_roin_virhemarginaali_painotetaan_panoksilla(self):
+        # 10 osumaa panoksella 10 ja 10 hutia panoksella 30, kerroin 2: ROI = (100 − 300) / 400 = −50 %.
+        # Jokainen jäännös on ±15, joten virhe = 1,96 × √(20/19 × 20 × 15²) / 400 = 33,7 %
+        luokat = dict(self.aja("""
+            const vedot = [];
+            for (let i = 0; i < 20; i++) {
+              vedot.push({ tyyppi: "pisteet", raja: 1, kerroin: 2, panos: i < 10 ? 10 : 30, tn: 0.5, value: 0,
+                           tila: i < 10 ? "osui" : "ei osunut", voitto: i < 10 ? 10 : -30 });
+            }
+            const tulos = laskeLuokat(vedot);"""))
+        rivi = luokat["Sarja ja vetotyyppi"][0]
+        self.assertAlmostEqual(rivi["roi"], -50.0)
+        self.assertAlmostEqual(rivi["virhe"], 33.72, places=1)
+
+    def test_uutiset_ja_tekoalyjen_erimielisyys(self):
+        ilman, html, tn = self.aja("""
+            const ilman = uutisanalyysiHtml(ottelu, pelaaja, "pisteet_1");
+            const uutinen = { otsikko: "<b>Matti sivussa", osoite: "https://esimerkki.test/1", lahde: "Testilehti",
+              luotettavuus: "testi", koskee: "pelaaja", julkaistu: null, tarkistettu: "2026-12-23T12:00:00+00:00",
+              ristiriita: true, vanhentunut: false };
+            pelaajaData.analyysit = { a: { kirjattu: "2026-12-23T12:00:00+00:00", kohteet: { "1|pisteet_1": {
+              kerroin: 2.1, yhtio: "Veikkaus", uutiset: [uutinen, Object.assign({}, uutinen, { osoite: "javascript:alert(1)" })],
+              tekoaly: { eka: { arvio: "tukee", perustelu: "Hinta." }, toka: { arvio: "varoittaa", perustelu: "<i>Uutinen." } }
+            } } } };
+            const tulos = [ilman, perusteluHtml(ottelu, pelaaja, "pisteet_1", 2.1, ""), pelaaja.tn.pisteet_1];""")
+        self.assertIn("ei ole tarkistettu", ilman)
+        self.assertIn("Tekoälyt ovat eri mieltä", html)
+        self.assertIn("ristiriitaisia tietoja, julkaisuaika puuttuu", html)
+        self.assertEqual(tn, 0.5)
+        for virhe in ("<b>Matti sivussa", "<i>Uutinen", "javascript:", "undefined", "NaN", "null"):
+            self.assertNotIn(virhe, html)
 
 
 class KerroinkuvaTesti(unittest.TestCase):

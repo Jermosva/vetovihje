@@ -19,22 +19,25 @@
 - Testit: `python -m unittest discover -p "test_*.py"` (ei verkkoa). Älä aja pelkkää `python -m unittest`: se lataisi
   myös `testaa_*.py`-skriptit, jotka tekevät verkkohakuja.
 
+## Kierros 2
+
+Testejä ei ajettu kierroksella 2: käytössä oli vain tiedostotyökalut.
+
+- NHL:n walk-forward ennustaa joukkueen edellisen pelin pelaajat ja pelipaikat, ei toteutunutta kokoonpanoa.
+  Pelaamattomat lasketaan erikseen eikä niitä pisteytetä. Päivän pelaajistoa ei ole historiasta, joten siirretyt
+  pelaajat näkyvät testissä pelaamattomina.
+- Liigan varjoon ei kirjata mitään pelin alettua. Rivillä on kirjausaika.
+- ROI:n virhemarginaali painotetaan panoksilla.
+- Varjoon tallennetaan kaikki lasketut rajat ja `sarakkeet`-kenttä. `vertaa_malleja` lukee sarakkeet riviltä.
+- Poissaolot: vastauksesta puuttuva joukkue on "ei tarkistettu", ei tyhjä lista.
+- `kohdeanalyysi.py`: uutiset ja tekoälyarviot kohteille, joiden value on vähintään −5 % (Liiga ja NHL), sekä arvioiden
+  vaikutuksen seuranta. Oletuksena pois päältä. Uutislähteitä ja valmista tekoäly-yhteyttä ei ole.
+- `python nhl_pelaajamalli.py --tarkista`: rajapintojen kenttien tarkistus ennen käyttöönottoa.
+
 ## Käyttöönotto
 
-`.github`-kansiota ei muutettu, joten NHL-malli ei vielä käynnisty itsestään. Molempiin työnkulkuihin
-(`pelaajaennusteet.yml`, `vetovihje.yml`) tarvitaan Poisson-mallin jälkeen vaihe:
-
-```yaml
-      - name: NHL-pelaajaennusteet
-        run: python nhl_pelaajamalli.py
-        continue-on-error: true
-```
-
-ja tallennusvaiheen tiedostolistaan:
-`nhl_pelaajat.json nhl_pelaajaennusteet.json nhl_pelaajavarjo.json nhl_pelaajakertoimet.json`
-
-Ensimmäinen ajo hakee kaudet 2024–25 alkaen sivu kerrallaan, joten se tekee yli tuhat hakua. Aja se ensin omalla koneella:
-`python poisson_malli.py` ja sitten `python nhl_pelaajamalli.py`.
+Käsin tehtävät vaiheet ja työnkulkujen lisäykset: `docs/kayttoonotto.md`. `.github`-kansiota ei muutettu, joten
+NHL-malli ei vielä käynnisty itsestään.
 
 ## Tarkistettava oikealla datalla
 
@@ -58,7 +61,7 @@ Rajapintojen vastauksia ei päästy kokeilemaan, joten nämä ovat vahvistamatta
 3. Epicbetin NHL-sarjatunnus ja Pinnaclen pelaajakertoimet: etsi luotettava lähde.
 4. Aloittava maalivahti: etsi luotettava maksuton lähde. Liigan poissaolot: selvitä, täyttääkö liiga.fi tulevan
    ottelun `injured`- ja `suspended`-kentät ennen kokoonpanon julkaisua.
-5. Uutisartikkelit ja tekoälyanalyysi (tehtävän kohdat 5–6): aloittamatta. Vaatii päätöksen
-   käytettävästä tekoäly-yhteydestä ja uutislähteistä. Tekoälyn arvio tallennetaan varjoon omaan kenttäänsä,
-   alkuperäistä ennustetta ei korvata.
+5. Uutiset ja tekoäly (tehtävän kohdat 5–6): runko ja sen testit on kirjoitettu, mutta niitä ei ole ajettu eikä
+   kokeiltu oikealla syötteellä tai tekoälyllä. Vaatii päätöksen lähteistä ja tekoäly-yhteydestä. Puuttuu: taivutettujen suomenkielisten
+   nimien tunnistus, uutisen perusteella päivitetty ennuste, artikkelien sisältö ja tulosten näyttö sivun Statsit-osiossa (nyt vain ajon tulosteessa).
 6. Poissaolojen vaikutus: vertaa varjosta, kuinka usein listalla ollut pelaaja pelasi ja osuiko ennuste.

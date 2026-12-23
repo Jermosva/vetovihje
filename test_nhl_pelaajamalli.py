@@ -88,7 +88,7 @@ class WalkForwardTesti(unittest.TestCase):
 
     def odotukset(self, viimeisen_maalit):
         pelit = nhl.lue_pelit(testidata(self.PAIVAT, viimeisen_maalit))
-        ennusteet = nhl.keraa_testiin(pelit, date(2026, 12, 3))
+        ennusteet, _ = nhl.keraa_testiin(pelit, date(2026, 12, 3))
         return ennusteet, [nhl.pelaajan_odotus(e["historia"][:e["n"]], e["paiva"], e["perus"], e["kerroin"])[0]
                            for e in ennusteet]
 
@@ -98,6 +98,19 @@ class WalkForwardTesti(unittest.TestCase):
         self.assertEqual(len(ennusteet), 5 * 4)
         self.assertEqual(tavallinen, muutettu)
         self.assertEqual([e["n"] for e in ennusteet[::4]], [2, 3, 4, 5, 6])
+
+    def test_toteutunut_kokoonpano_ei_vuoda_ennusteeseen(self):
+        # Viimeisessä pelissä pelaaja 1 puuttuu, pelaaja 5 on uusi ja pelaajan 2 pelipaikka on eri
+        data = testidata(self.PAIVAT)
+        ennen, _ = nhl.keraa_testiin(nhl.lue_pelit(data), date(2026, 12, 7))
+        pelaajat = data["pelit"]["7"]["pelaajat"]
+        pelaajat[0][0] = 5
+        pelaajat[1][2] = "H"
+        jalkeen, ennustamatta = nhl.keraa_testiin(nhl.lue_pelit(data), date(2026, 12, 7))
+        self.assertEqual([(e["id"], e["perus"], e["n"]) for e in jalkeen], [(e["id"], e["perus"], e["n"]) for e in ennen])
+        self.assertEqual([e["id"] for e in jalkeen if not e["pelasi"]], [1])
+        self.assertEqual(ennustamatta, 1)
+        self.assertEqual(nhl.pisteyta(jalkeen)["maalit_1"]["n"], 3)      # pelaamattoman veto mitätöityy
 
     def test_pisteytys(self):
         ennusteet, _ = self.odotukset(1)
@@ -199,6 +212,34 @@ class EnnusteTesti(unittest.TestCase):
         nhl.paivita_varjo(varjo, ennusteet, live, datetime(2026, 12, 24, 0, 0, tzinfo=timezone.utc))
         self.assertEqual(varjo, ennen)
 
+    def test_varjoon_kaikki_rajat(self):
+        varjo = {}
+        nhl.paivita_varjo(varjo, self.ennusteet(), {}, self.NYT)
+        peli = varjo["NHL_2026020500"]
+        self.assertEqual(set(peli["sarakkeet"]), {t + "_" + str(k) for t, r in nhl.RAJAT.items() for k in r})
+        # Sivu lukee neljä ensimmäistä paikan mukaan
+        self.assertEqual(peli["sarakkeet"][:4], ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"])
+        self.assertEqual(pelaajamalli.VARJO_SARAKKEET[:4], pelaajatulokset.PERUS_SARAKKEET)
+        for rivi_ in peli["ennusteet"]:
+            self.assertEqual(len(rivi_), 1 + len(peli["sarakkeet"]))
+
+    def test_rajapintojen_tarkistus_loytaa_puuttuvan_kentan(self):
+        def hae(osoite):
+            if "skater/summary" in osoite:
+                return {"total": 1, "data": [{k: v for k, v in rivi(1, 1, "H").items() if k != "shots"}]}
+            if "listView" in osoite:
+                return {"events": [{"event": {"id": 1, "homeName": "A", "awayName": "B", "start": "x"}}]}
+            if "espn" in osoite:
+                return None
+            if "/roster/" in osoite:
+                return {"forwards": [{"id": 1}], "defensemen": [{"id": 2}]}
+            return self.vastaus(osoite)
+        with mock.patch.object(nhl, "hae", side_effect=hae), \
+                mock.patch.object(nhl, "nhl_verkosta", return_value={1: (0, 0, 1)}) as poytakirja:
+            puutteet = nhl.tarkista_rajapinnat(self.NYT)
+        self.assertEqual(puutteet, ["NHL pelaajarivit", "ESPN poissaolot"])
+        poytakirja.assert_called_once_with("NHL_1")
+
     def test_varjo_ratkaistaan_datasta(self):
         varjo = {"NHL_1": {"tulokset": None}, "NHL_99": {"tulokset": None}}
         self.assertEqual(nhl.ratkaise_varjo(varjo, testidata(["2026-12-20"])), 1)
@@ -257,6 +298,18 @@ class TulosTesti(unittest.TestCase):
         self.assertAlmostEqual(vertailu["pisteet_1"]["malli"][0], (0.16 + 0.25) / 2)
         self.assertAlmostEqual(vertailu["pisteet_1"]["markkina"][0], (0.09 + 0.16) / 2)
 
+    def test_mallien_vertailu_lukee_tallennetut_sarakkeet(self):
+        tyypit = {"maalit_2": [9.0, 0.1], "laukaukset_3": [2.0, 0.5]}
+        peli = {"tulokset": [[1, 2, 0, 2]], "sarakkeet": ["maalit_1", "laukaukset_3", "maalit_2"],
+                "ennusteet": [[1, 0.5, 0.4, 0.2]], "kertoimet": {"1": tyypit},
+                "markkina_tn": {"1": {"maalit_2": 0.1, "laukaukset_3": 0.5}}}
+        vertailu = pelaajatulokset.vertaa_malleja({"x": peli})
+        self.assertAlmostEqual(vertailu["maalit_2"]["malli"][0], 0.8 ** 2)            # osui
+        self.assertAlmostEqual(vertailu["laukaukset_3"]["malli"][0], 0.4 ** 2)        # 2 laukausta, ei osunut
+        # Liigan tuloksissa ei ole laukauksia: vetoa ei voi verrata
+        peli["tulokset"] = [[1, 2, 0]]
+        self.assertEqual(list(pelaajatulokset.vertaa_malleja({"x": peli})), ["maalit_2"])
+
 
 class LiigaKorjauksetTesti(unittest.TestCase):
     def test_alle_kerroin_ei_ole_osumakerroin(self):
@@ -273,7 +326,7 @@ class LiigaKorjauksetTesti(unittest.TestCase):
             self.assertEqual(pelaajamalli.kambi_raja({"line": linja}), raja)
 
     def paivita(self, varjo, nyt):
-        tn = {"maalit_1": 0.2, "syotot_1": 0.3, "pisteet_1": 0.5, "pisteet_2": 0.1}
+        tn = pelaajamalli.todennakoisyydet(0.2, 0.4)
         ennusteet = {"ottelut": [{"avain": "a", "alkaa": "2026-12-23T16:30:00Z", "koti": "Ilves", "vieras": "TPS",
                                   "kokoonpano": True, "pelaajat": [{"id": 1, "tn": tn}]}]}
         kambi = {"a": {"1": {"pisteet_1": [1.9, 0.5]}}}
@@ -285,11 +338,15 @@ class LiigaKorjauksetTesti(unittest.TestCase):
     def test_liigan_varjo_ei_muutu_pelin_alettua(self):
         ennen = datetime(2026, 12, 23, 15, tzinfo=timezone.utc)
         jalkeen = datetime(2026, 12, 23, 17, tzinfo=timezone.utc)
-        self.assertTrue(self.paivita({}, ennen)["a"]["kertoimet"])
+        kirjattu = self.paivita({}, ennen)["a"]
+        self.assertTrue(kirjattu["kertoimet"])
+        self.assertEqual(kirjattu["kirjattu"], "2026-12-23T15:00:00+00:00")
+        self.assertEqual(len(kirjattu["ennusteet"][0]), 1 + len(kirjattu["sarakkeet"]))
         vanha = {"a": {"tulokset": None, "ennusteet": "ennen peliä"}}
         self.assertEqual(self.paivita(copy.deepcopy(vanha), jalkeen), vanha)
-        # Ensimmäinen ajo vasta pelin alettua: ennusteet talteen ilman live-kertoimia
-        self.assertEqual(self.paivita({}, jalkeen)["a"]["kertoimet"], {})
+        # Ensimmäinen ajo vasta pelin alettua (myös täsmälleen alkuhetkellä): mitään ei kirjata
+        self.assertEqual(self.paivita({}, jalkeen), {})
+        self.assertEqual(self.paivita({}, datetime(2026, 12, 23, 16, 30, tzinfo=timezone.utc)), {})
 
 
 if __name__ == "__main__":

@@ -19,6 +19,8 @@ VARJO = "pelaajavarjo.json"
 PELAAJADATA = "liiga_pelaajat.json"          # jo haetut pelit (hae_maalivahdit.py)
 TYYPIT = ["maalit", "syotot", "pisteet", "laukaukset"]     # laukaukset vain NHL:stä
 NHL_ETULIITE = "NHL_"                        # NHL-ottelun avain: "NHL_2026020500"
+# Varjon ennusterivin sarakkeet id:n jälkeen, kun pelillä ei ole omaa "sarakkeet"-kenttää (vanhat rivit)
+PERUS_SARAKKEET = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"]
 
 # Jokainen peli haetaan korkeintaan kerran ajon aikana: avain -> tilasto tai None
 valimuisti = {}
@@ -224,29 +226,43 @@ def ratkaise_vedot():
               f" | saldo {saldo:8.2f} € | ROI {roi:6.1f} %")
 
 
+def toteutuneet(tulokset):
+    # Varjon tulosrivit [id, maalit, syötöt(, laukaukset)] -> {id: {tyyppi: määrä}}
+    maarat = {}
+    for rivi in tulokset:
+        maarat[rivi[0]] = {"maalit": rivi[1], "syotot": rivi[2], "pisteet": rivi[1] + rivi[2]}
+        if len(rivi) > 3:
+            maarat[rivi[0]]["laukaukset"] = rivi[3]
+    return maarat
+
+
+def osuiko(maarat, avain):
+    # Pelaajan määrät ja vetotyyppi "pisteet_2" -> 1 tai 0. None = määrää ei ole tilastoitu
+    tyyppi, raja = avain.split("_")
+    if tyyppi not in maarat:
+        return None
+    return 1 if maarat[tyyppi] >= int(raja) else 0
+
+
 def vertaa_malleja(varjo):
     # Matemaattinen malli, markkina (Kambin reilu tn) ja näiden yhdistelmä SAMOILLA vedoilla:
     # {vetotyyppi: {"n": n, "malli": (Brier, log loss), "markkina": ..., "yhdistetty": ...}}.
     # Mukana vain ennen peliä tallennetut arvot, mitään ei lasketa jälkikäteen uudelleen.
-    sarakkeet = {"maalit_1": 1, "syotot_1": 2, "pisteet_1": 3, "pisteet_2": 4}   # paikka ennusteissa
     summat = {}
     for peli in varjo.values():
         if peli.get("tulokset") is None:
             continue
-        toteumat = {rivi[0]: (rivi[1], rivi[2]) for rivi in peli["tulokset"]}
+        toteumat = toteutuneet(peli["tulokset"])
         for rivi in peli["ennusteet"]:
             if rivi[0] not in toteumat:
                 continue                     # ei pelannut: veto olisi mitätöity
-            maalit, syotot = toteumat[rivi[0]]
-            maarat = {"maalit": maalit, "syotot": syotot, "pisteet": maalit + syotot}
             kertoimet = (peli.get("kertoimet") or {}).get(str(rivi[0]), {})
             yhdistetyt = (peli.get("markkina_tn") or {}).get(str(rivi[0]), {})
-            for avain, sarake in sarakkeet.items():
+            for sarake, avain in enumerate(peli.get("sarakkeet") or PERUS_SARAKKEET, 1):
                 kerroin = kertoimet.get(avain)
-                if not kerroin or kerroin[1] is None or avain not in yhdistetyt:
+                osui = osuiko(toteumat[rivi[0]], avain)
+                if not kerroin or kerroin[1] is None or avain not in yhdistetyt or osui is None:
                     continue
-                tyyppi, raja = avain.split("_")
-                osui = 1 if maarat[tyyppi] >= int(raja) else 0
                 s = summat.setdefault(avain, {"n": 0, "malli": [0.0, 0.0], "markkina": [0.0, 0.0],
                                               "yhdistetty": [0.0, 0.0]})
                 s["n"] += 1

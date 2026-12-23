@@ -82,7 +82,11 @@ AIKAKATKAISU = 30         # sekuntia: jumiin jäänyt haku ei saa pysäyttää G
 KAMBI_OSOITE = "https://eu-offering-api.kambicdn.com/offering/v2018/ub/"
 KAMBI_JOUKKUEET = {"K-Espoo": "Espoo"}     # liiga.fi:n nimi -> Kambin nimen osa
 # Tallennettavat vetotyypit (vertailuun muiden yhtiöiden kanssa myös 2+ maalia ja 2+ syöttöä)
-KAMBI_TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"]
+KAMBI_TYYPIT = ["maalit_1", "maalit_2", "maalit_3", "syotot_1", "syotot_2",
+                "pisteet_1", "pisteet_2", "pisteet_3"]
+# Varjokirjanpidon ennusterivin sarakkeet id:n jälkeen. Neljä ensimmäistä ovat samat kuin vanhoilla
+# riveillä (sivu lukee ne paikan mukaan), uudet lisätään loppuun.
+VARJO_SARAKKEET = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2", "maalit_2", "syotot_2", "pisteet_3"]
 
 # Ennakkoennusteet: yhtiöt julkaisevat Liigan pelaajavedot jo 1–2 päivää ennen ottelua, mutta
 # kokoonpano julkaistaan vasta pelipäivänä klo 12. Walk-forward (Liiga 2024–2027, 25 044
@@ -785,9 +789,8 @@ def tallenna_varjo(varjo):
 def paivita_varjo(ennusteet, kambi, nyt=None):
     # Varjokirjanpito: kaikkien kokoonpanon pelaajien ennusteet ennen peliä ja
     # Unibetin kertoimet. tarkista_tulokset.py täyttää tulokset pelin jälkeen.
-    # Alkanutkin peli kelpaa, jos sitä ei ole vielä tallennettu: kokoonpano, pelaajien tasot ja
-    # joukkuemalli ovat kaikki ennen peliä tiedossa olevaa tietoa. Pelin alettua aiempi rivi ei
-    # enää muutu, eikä pelin aikaisia kertoimia (live) tallenneta ennakkokertoimina.
+    # Pelin alettua mitään ei enää kirjata eikä muuteta: jälkikäteen tehty rivi ei ole ennuste,
+    # vaikka se laskettaisiin vanhasta datasta. Myöhästynyt ajo jättää pelin pois varjosta.
     nyt = nyt or datetime.now().astimezone()
     varjo = lue_varjo()
     lisatty = 0
@@ -795,23 +798,23 @@ def paivita_varjo(ennusteet, kambi, nyt=None):
         # Ennakkoennusteet (oletettu kokoonpano) eivät koskaan korvaa oikean kokoonpanon ennusteita
         if not ottelu["kokoonpano"] or ottelu.get("ennakko") or ottelu.get("paattynyt"):
             continue
-        vanha = varjo.get(ottelu["avain"])
-        if vanha and vanha.get("tulokset") is not None:
+        vanha = varjo.get(ottelu["avain"]) or {}
+        if vanha.get("tulokset") is not None:
             continue
-        alkanut = nyt >= datetime.fromisoformat(ottelu["alkaa"].replace("Z", "+00:00"))
-        if alkanut and vanha:
+        if nyt >= datetime.fromisoformat(ottelu["alkaa"].replace("Z", "+00:00")):
+            if not vanha:
+                print("VAROITUS: peli alkoi ennen ajoa, ei varjokirjanpitoon:", ottelu["avain"])
             continue
-        kertoimet_nyt = {} if alkanut else \
-            kambi.get(ottelu["avain"]) or (vanha or {}).get("kertoimet") or {}
+        kertoimet_nyt = kambi.get(ottelu["avain"]) or vanha.get("kertoimet") or {}
         varjo[ottelu["avain"]] = {
             "pvm": ottelu["alkaa"][:10], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
-            "versio": VERSIO,
+            "versio": VERSIO, "kirjattu": nyt.isoformat(timespec="seconds"),
             # Millä liigatason kertoimella ennusteet laskettiin (maalit, syötöt)
             "liigakerroin": ennusteet.get("malli", {}).get("liigakerroin"),
-            "ennusteet": [[p["id"], round(p["tn"]["maalit_1"], 3), round(p["tn"]["syotot_1"], 3),
-                           round(p["tn"]["pisteet_1"], 3), round(p["tn"]["pisteet_2"], 3)]
+            "sarakkeet": VARJO_SARAKKEET,
+            "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
-            # Kambi poistaa pelaajavedot pelin alettua: silloin vanhat kertoimet jäävät voimaan
+            # Jos Kambin haku epäonnistuu, aiemman ajon kertoimet jäävät voimaan
             "kertoimet": kertoimet_nyt,
             # Markkinaan sidottu todennäköisyys niille vedoille, joille Kambilla on reilu tn
             "markkina_tn": {

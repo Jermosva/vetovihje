@@ -123,6 +123,7 @@ const pelaajaData = {
   vedot: [],            // pelaajavedot.json
   tulokset: {},         // pelaajavedot_tulokset.json
   varjo: null,          // pelaajavarjo.json
+  analyysit: null,      // pelaaja_analyysit.json: uutiset ja tekoälyarviot
   vedotLadattu: false,  // false = vetolistan lataus epäonnistui
   kokoonpanotHaettu: null,  // milloin illan kokoonpanot haettiin liiga.fi:stä
   kambi: {},            // ottelun avain -> pelaajan nimi -> vetotyyppi -> {kerroin, markkina}
@@ -433,14 +434,17 @@ function laskeLuokat(yhdistetyt) {
       const vedot = ryhmat[nimi];
       const n = vedot.length;
       const summa = arvo => vedot.reduce((s, v) => s + arvo(v), 0);
-      const keskiarvo = summa(v => v.voitto / v.panos) / n;
-      const varianssi = summa(v => (v.voitto / v.panos - keskiarvo) ** 2) / (n - 1);
+      // ROI = Σvoitto / Σpanos, joten myös keskivirhe lasketaan panoksilla painotettuna (suhde-estimaattori):
+      // jäännös = vedon voitto − ROI × panos. Tasapanoksilla sama kuin tuottojen tavallinen keskivirhe.
+      const panokset = summa(v => v.panos);
+      const roi = summa(v => v.voitto) / panokset;
+      const keskivirhe = Math.sqrt(n / (n - 1) * summa(v => (v.voitto - roi * v.panos) ** 2)) / panokset;
       const clvt = vedot.filter(v => v.sulkeutuva && typeof v.sulkeutuva.clv === "number").map(v => v.sulkeutuva.clv);
       return {
         nimi: nimi, n: n, osumat: vedot.filter(v => v.tila === "osui").length,
         odotetut: summa(v => typeof v.markkina_tn === "number" ? v.markkina_tn : v.tn || 0),
-        roi: summa(v => v.voitto) / summa(v => v.panos) * 100,
-        virhe: n >= ROI_VIRHE_MIN_N ? 1.96 * Math.sqrt(varianssi / n) * 100 : null,
+        roi: roi * 100,
+        virhe: n >= ROI_VIRHE_MIN_N ? 1.96 * keskivirhe * 100 : null,
         clv: clvt.length > 0 ? clvt.reduce((s, x) => s + x, 0) / clvt.length : null, clvN: clvt.length,
       };
     })];
@@ -583,12 +587,13 @@ async function lataaPelaajadata() {
   lueKertoimetMuistista();
   const sarja = pelaajaValinnat.sarja;
 
-  // Haetaan kaikki neljä tiedostoa yhtä aikaa
-  const [ennusteet, vedot, tulokset, varjo] = await Promise.all([
+  // Haetaan kaikki tiedostot yhtä aikaa
+  const [ennusteet, vedot, tulokset, varjo, analyysit] = await Promise.all([
     haeTiedosto(SARJAT[sarja].ennusteet),
     haeVedotLuettavaksi(),
     haeTiedosto("pelaajavedot_tulokset.json"),
     haeTiedosto(SARJAT[sarja].varjo),
+    haeTiedosto("pelaaja_analyysit.json"),      // puuttuu, jos kohdeanalyysi.py:tä ei ajeta
   ]);
   if (sarja !== pelaajaValinnat.sarja) return;      // sarja vaihdettiin latauksen aikana
 
@@ -596,6 +601,7 @@ async function lataaPelaajadata() {
   pelaajaData.vedotLadattu = vedot.tila !== "virhe";
   pelaajaData.tulokset = tulokset.data || {};
   pelaajaData.varjo = varjo.data;
+  pelaajaData.analyysit = analyysit.data;
 
   // Jokainen osa piirretään erikseen: yhden osan virhe ei kaada muita
   try {
@@ -2156,9 +2162,9 @@ function naytaEnnakko() {
   const kortit = ottelut.map(ottelu => {
     const pelaajat = (ottelu.pelaajat || []).slice().sort((a, b) =>
       jarjestysArvo(ottelu, b, vetotyyppi, valinnat.jarjestys) - jarjestysArvo(ottelu, a, vetotyyppi, valinnat.jarjestys));
-    const valueMaara = pelaajat.filter(p => onValuePelaaja(ottelu, p, vetotyyppi)).length;
-    valueYhteensa += valueMaara;
     const nakyvat = pelaajat.filter(p => ennakkoSuodatin(ottelu, p, valinnat));
+    const valueMaara = nakyvat.filter(p => onValuePelaaja(ottelu, p, vetotyyppi)).length;
+    valueYhteensa += valueMaara;
     if (nakyvat.length === 0) return "";          // suodattimet piilottavat koko ottelun
     const auki = pelaajaValinnat.auki.has(ottelu.avain);
     const vahdit = Array.isArray(ottelu.oletetut_vahdit) && ottelu.oletetut_vahdit.some(Boolean)
@@ -2392,7 +2398,8 @@ function poissaolotHtml(ottelu, pelaaja) {
   const lahde = pelaajaData.ennusteet.poissaololahde;
   if (!lahde || !Array.isArray(ottelu.poissaolot)) return `<p><b>Poissaolot:</b> ei tarkistettu.</p>`;
   const oma = pelaaja.joukkue === ottelu.koti ? 0 : 1;
-  const nimet = lista => lista.length === 0 ? "ei merkintöjä"
+  // null = joukkue puuttui lähteen vastauksesta: eri asia kuin tarkistettu tyhjä lista
+  const nimet = lista => !Array.isArray(lista) ? "ei tarkistettu" : lista.length === 0 ? "ei merkintöjä"
     : lista.map(p => suojaa(p.nimi + " (" + p.tila + ")")).join(", ");
   return `
     <p><b>Poissaolot</b> (vaikutusta ennusteeseen ei ole laskettu)</p>
@@ -2400,6 +2407,45 @@ function poissaolotHtml(ottelu, pelaaja) {
     <div>Vastustaja: ${nimet(ottelu.poissaolot[1 - oma])}</div>
     <div>Lähde: <a href="${suojaa(lahde.osoite)}" target="_blank" rel="noopener">${suojaa(lahde.nimi)}</a>
       (${suojaa(lahde.luotettavuus)}), tarkistettu ${paivaSuomeksi(lahde.tarkistettu)} klo ${kelloSuomeksi(lahde.tarkistettu)}</div>`;
+}
+
+// Uutiset ja tekoälyjen arviot (kohdeanalyysi.py). Ne ovat sanallisia: ennustetta ei muuteta, koska
+// uutisen vaikutuksen suuruutta ei ole mitattu. Tekoäly ja uutislähteet ovat oletuksena pois päältä.
+const TEKOALY_ARVIOT = { "tukee": ["plus", "tukee kohdetta"], "varoittaa": ["miinus", "varoittaa"],
+                         "ei kantaa": ["", "ei ota kantaa"] };
+
+function uutisanalyysiHtml(ottelu, pelaaja, avain) {
+  const peli = (pelaajaData.analyysit || {})[ottelu.avain];
+  const kohde = ((peli || {}).kohteet || {})[pelaaja.id + "|" + avain];
+  const ennuste = "<p><b>Päivitetty ennuste:</b> ei ole.";
+  if (!kohde) return ennuste + " Uutisia ei ole tarkistettu eikä tekoälyarviota tehty tälle kohteelle.</p>";
+
+  const aika = a => paivaSuomeksi(a) + " klo " + kelloSuomeksi(a);
+  const uutisrivi = u => {
+    const merkit = [u.ristiriita && "ristiriitaisia tietoja", u.vanhentunut && "vanha",
+                    !u.julkaistu && "julkaisuaika puuttuu"].filter(Boolean);
+    const otsikko = /^https?:\/\//.test(u.osoite)
+      ? `<a href="${suojaa(u.osoite)}" target="_blank" rel="noopener">${suojaa(u.otsikko)}</a>` : suojaa(u.otsikko);
+    return `<div>• ${otsikko} (${suojaa(u.lahde)}, ${suojaa(u.luotettavuus)}, koskee: ${suojaa(u.koskee)}${
+      u.julkaistu ? ", julkaistu " + aika(u.julkaistu) : ""}, tarkistettu ${aika(u.tarkistettu)})${
+      merkit.length ? " ⚠ " + merkit.join(", ") : ""}</div>`;
+  };
+  const uutiset = !Array.isArray(kohde.uutiset) ? "<div>Uutisia ei ole tarkistettu.</div>"
+    : kohde.uutiset.length === 0 ? "<div>Tarkistetuista lähteistä ei löytynyt mainintoja.</div>"
+    : kohde.uutiset.map(uutisrivi).join("");
+
+  const arviot = Object.entries(kohde.tekoaly || {});
+  const kannat = new Set(arviot.map(([, a]) => a.arvio));
+  const tekoalyt = arviot.length === 0 ? "<div>Tekoälyarviota ei ole tehty.</div>" : arviot.map(([nimi, a]) => {
+    const [luokka, teksti] = TEKOALY_ARVIOT[a.arvio] || ["", a.arvio];
+    return `<div>• ${suojaa(nimi)}: <span class="${luokka}">${suojaa(teksti)}</span>. ${suojaa(a.perustelu)}</div>`;
+  }).join("");
+  return `
+    <p><b>Uutiset</b></p>${uutiset}
+    <p><b>Tekoälyarvio</b></p>${tekoalyt}
+    ${kannat.has("tukee") && kannat.has("varoittaa") ? "<div>⚠ Tekoälyt ovat eri mieltä.</div>" : ""}
+    <div>Analyysi tehty ${aika(peli.kirjattu)} kertoimella ${desimaali(kohde.kerroin, 2)} (${suojaa(kohde.yhtio)}).</div>
+    ${ennuste} Uutisten vaikutuksen suuruutta ei ole mitattu, joten lukuja ei muuteta.</p>`;
 }
 
 function perusteluHtml(ottelu, pelaaja, avain, kerroin, lahde) {
@@ -2432,7 +2478,7 @@ function perusteluHtml(ottelu, pelaaja, avain, kerroin, lahde) {
           ${lista("Puolesta", a.plussat)}
           ${lista("Riskit", a.riskit)}
           ${onNhl() ? poissaolotHtml(ottelu, pelaaja) : ""}
-          <p><b>Päivitetty ennuste:</b> ei ole. Uutisartikkeleita ei tarkisteta automaattisesti eikä tekoälyarviota ole käytössä.</p>
+          ${uutisanalyysiHtml(ottelu, pelaaja, avain)}
           <p>Lähteet: ennuste ${onNhl() ? "NHL:n" : "liiga.fi:n"} tilastoista${malliAika}, Unibetin kertoimet${kambiAika}.</p>
         </div>
       </details>
