@@ -33,7 +33,8 @@ python nhl_pelaajamalli.py
 python nhl_pelaajamalli.py --testaa
 ```
 
-Ensimmäinen ajo tekee yli tuhat hakua.
+Ensimmäinen ajo tekee yli tuhat hakua. `--testaa` hakee lisäksi joukkueiden 60 minuutin tulokset NHL:n rajapinnasta,
+myös silloin, kun `NHL_KAYTOSSA` on `False`.
 
 ## 3. Työnkulut
 
@@ -69,6 +70,9 @@ UUTISLAHTEET = [{"nimi": "Lähteen nimi", "osoite": "https://...", "luotettavuus
 
 Luotettavin lähde ensin. Haku lukee vain otsikot ja etsii koko nimen, joten taivutetut suomenkieliset nimet jäävät
 löytymättä.
+
+Itse syötetyt kertoimet (esim. NHL:n laukaukset) tulevat tarkistukseen kerroinkuvasta: syötä kerroin sivulla ja paina
+"Tallenna kerroinkuva". Kuva tallentuu GitHubiin vain, jos token on asetettu, ja kerroin kelpaa 3 tuntia syötöstä.
 
 ## 5. Tekoälyt (`kohdeanalyysi.py`, `TEKOALYT`)
 

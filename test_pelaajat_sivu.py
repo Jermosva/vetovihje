@@ -4,8 +4,9 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
+import kohdeanalyysi
 import pelaajakertoimet
 import pelaajamalli
 
@@ -294,6 +295,53 @@ class SivuTesti(unittest.TestCase):
     def test_epicbetin_palautusraja_ohitetaan(self):
         self.assertEqual(self.aja("""const tulos = [0.5, "1.5", 1, undefined].map(
             raja => epicbetVetotyyppi("Pelaajan Pisteet", raja));"""), ["pisteet_1", "pisteet_2", None, None])
+
+    def test_epicbetin_markkinan_koko_nimi_tasmaa(self):
+        nimet = ["Pelaajan Maalit", "Pelaajan Pisteet", "Pelaajan syötöt", "PELAAJAN MAALIT", "Pelaajan maalit 1. erä",
+                 "Pelaajan pisteet ylivoimalla", "Pelaajan Maalit (varsinainen peliaika)", "Pelaajan maalit ja syötöt",
+                 "Joukkueen maalit", "", None]
+        tulos = self.aja("const tulos = " + json.dumps(nimet) + ".map(nimi => epicbetVetotyyppi(nimi, 0.5));")
+        self.assertEqual(tulos, ["maalit_1", "pisteet_1", "syotot_1", "maalit_1"] + [None] * 7)
+
+    def test_itse_syotetty_kerroin_paatyy_analyysiin(self):
+        kuva, lisatyt, ika = self.aja("""
+            const avain = kerroinAvain(pelaaja.id, "pisteet_1", ottelu);
+            asetaOmaKerroin(avain, "2,6");
+            kertoimet[kerroinAvain(pelaaja.id, "maalit_1", ottelu)] = "5";      // vanha muisti: ei syöttöaikaa
+            const kuvat = teeKerroinkuvat(["a"]);
+            const kaikki = {};
+            const lisatyt = [lisaaKuviin(kaikki, kuvat), lisaaKuviin(kaikki, teeKerroinkuvat(["a"]))];
+            asetaOmaKerroin(avain, "2,7");                                      // muuttunut: ei odoteta 30 minuuttia
+            lisatyt.push(lisaaKuviin(kaikki, teeKerroinkuvat(["a"])));
+            asetaOmaKerroin(avain, "");
+            lisatyt.push(teeKerroinkuvat(["a"]).length);
+            const tulos = [kuvat[0].kuva, lisatyt, KERROIN_IKA_H];""")
+        self.assertEqual((kuva["yhtio"], kuva["kertoimet"]), ("oma", {"1": {"pisteet_1": [2.6, None]}}))
+        self.assertEqual(lisatyt, [1, 0, 1, 0])
+        self.assertEqual(ika, pelaajamalli.KERROIN_IKA_H)
+        # Sama kuva luettuna kohdeanalyysissa
+        ennusteet = {"ottelut": [{"avain": "a", "alkaa": "2999-01-01T00:00:00Z", "koti": "Ilves", "vieras": "TPS", "pelaajat": [
+            {"id": 1, "nimi": "Matti Meikäläinen", "joukkue": "Ilves", "tn": {"pisteet_1": 0.5}}]}]}
+        syotetty = pelaajakertoimet.aikaleima(kuva["ajat"]["1"]["pisteet_1"])
+        for tunnit, maara in [(1, 1), (4, 0)]:
+            lista = kohdeanalyysi.etsi_kohteet("Liiga", ennusteet, {}, {"a": [kuva]}, syotetty + timedelta(hours=tunnit))
+            self.assertEqual([(k["kerroin"], k["yhtio"]) for k in lista], [(2.6, "oma")] * maara)
+
+    def test_epaonnistunut_uutistarkistus_nakyy(self):
+        ilman, vanha, puuttuu = self.aja("""
+            const html = (uutiset, uutisvirheet) => {
+              pelaajaData.analyysit = { a: { seurattava: 0, kohteet: { "1|pisteet_1": [{ kirjattu: "2026-12-23T12:00:00+00:00",
+                kerroin: 2.1, yhtio: "Veikkaus", uutiset, uutisvirheet, tekoaly: {} }] } } };
+              return uutisanalyysiHtml(ottelu, pelaaja, "pisteet_1");
+            };
+            const tulos = [html([], []), html([], [{ lahde: "<b>Lehti", viimeksi: "2026-12-23T08:00:00+00:00" }]),
+                           html(null, [{ lahde: "Lehti", viimeksi: null }])];""")
+        self.assertNotIn("epäonnistui", ilman)
+        self.assertIn("Tarkistetuista lähteistä ei löytynyt", ilman)
+        self.assertIn("epäonnistui: &lt;b&gt;Lehti (viimeksi tarkistettu 23.12.2026", vanha)
+        self.assertNotIn("Tarkistetuista lähteistä", vanha)
+        self.assertIn("ei tarkistettu aiemmin", puuttuu)
+        self.assertIn("Uutisia ei ole tarkistettu", puuttuu)
 
     def test_kerroinkuvaan_tallentuu_hakuaika(self):
         kuva = self.aja("""

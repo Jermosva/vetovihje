@@ -69,8 +69,7 @@ siis ole näyttöä. TARVITSEE KÄYTTÄJÄÄ: aja `python -m unittest discover -
 testit ohitetaan) ja kirjaa tulos tähän.
 
 - `kohdeanalyysi.py` lukee markkinapainon ennustetiedostosta (`malli.markkina_paino`), kuten sivu.
-- Varjo: yli 3 h vanhaa tai hakuajatonta kerrointa ei yhdistetä uuteen ennusteeseen. Vanha ennuste kertoimineen säilyy
-  kentässä `vanhentunut`, jota seuranta ei lue. Kun uusi haku onnistuu, kenttä poistuu.
+- Varjo: yli 3 h vanhaa tai hakuajatonta kerrointa ei yhdistetä uuteen ennusteeseen.
 - Kerroinkuviin tallennetaan hakuajat myös Actionsissa. Kohdeanalyysi ei käytä kuvia ilman hakuaikaa, joten vanhat
   kuvat jäävät pois.
 - Alkaneelle ottelulle ei lasketa valueta. Veto kirjataan jälkikirjauksena (`jalkikirjaus`) ilman todennäköisyyksiä: se
@@ -95,8 +94,28 @@ voimassa.
 - Kielteinen, epävarma tai kysyvä uutisotsikko on "avoin". Myös "ei pelaa loukkaantumisen takia" on siksi avoin.
 - NHL:n korjaama tilasto päivittyy varjoon, ja vanha jää kenttään `tuloshistoria`. Haku kattaa vain `UUSINTA_PAIVAT`
   päivää, joten myöhempi korjaus jää huomaamatta. Liigan varjossa ja ratkaistuissa vedoissa korjausta ei ole.
-- Tekemättä: markkinavertailu walk-forward-testissä (historiallisia NHL-kertoimia ei ole) ja EpicBetin ryhmien nimien
-  tarkka täsmäys (tulkinta perustuu yhä nimen alkuun, eikä oikeita nimiä ole tarkistettu).
+- Tekemättä: markkinavertailu walk-forward-testissä (historiallisia NHL-kertoimia ei ole).
+
+## Kierros 7
+
+Testejä ei ajettu kierroksella 7: käytössä oli vain tiedostotyökalut. Regressiotestit on kirjoitettu, mutta niiden
+tulosta ei tiedetä.
+
+TARVITSEE KÄYTTÄJÄÄ: aja `python -m unittest discover -p "test_*.py"` (Node asennettuna) ja kirjaa tulos tähän.
+
+- Varjo tallentaa jokaisen ajon omana versionaan. Pelin rivillä on seurattava versio: ensimmäinen, jossa on kertoimet.
+  Se ei muutu enää. Muut versiot ovat kentässä `versiot`. Korvaa kierroksen 5 kentän `vanhentunut`. HUOM: seuranta mittaa
+  nyt ensimmäistä kerrointa, vanhat rivit viimeistä ennen peliä, joten ROI-luvut eivät ole täysin vertailukelpoisia.
+- Rajoitus: versiot kasvattavat varjotiedostoja, jotka sivu lataa kokonaan. Seuraa kokoa, kun NHL-kertoimet otetaan
+  käyttöön (noin 1 300 ottelua kaudessa, useita ajoja per ottelu). Tarvittaessa versiot omaan tiedostoonsa.
+- EpicBetin ryhmän koko nimen on täsmättävä (`EPICBET_MARKKINAT`). HUOM: nimet perustuvat koodin aiempiin esimerkkeihin,
+  eivät tuoreeseen vastaukseen. Selaimen konsoli listaa ohitetut nimet. Jatkoajan mukanaoloa ei ole vahvistettu.
+- NHL:n walk-forward sovittaa joukkuemallin samoista 60 minuutin tuloksista kuin tuotanto (`poisson_malli.hae_pelit`).
+  `--testaa` hakee ne verkosta eikä aja testiä, jos tuloksia puuttuu yli 1 %.
+- Itse syötetty kerroin saa syöttöajan ja menee kerroinkuvaan (yhtiö "oma"), jonka kohdeanalyysi lukee 3 tunnin ajan.
+  Vaatii GitHub-tokenin ja painikkeen "Tallenna kerroinkuva" (tai vedon tallennuksen): ilman tokenia kuva jää selaimeen.
+- Uutisten välimuisti kelpaa epäonnistuneen haun jälkeen enintään 6 tuntia (`UUTISIKA_MAX_H`), ja "Miksi?"-osio kertoo,
+  minkä lähteen tarkistus epäonnistui.
 
 ## Käyttöönotto
 

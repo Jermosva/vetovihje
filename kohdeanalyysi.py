@@ -11,7 +11,8 @@ import requests
 
 import pelaajakertoimet
 from hae_maalivahdit import TAUKO, lue
-from pelaajamalli import AIKAKATKAISU, KERROIN_IKA_H, MARKKINA_PAINO, sido_markkinaan, vertailunimi
+from pelaajamalli import (AIKAKATKAISU, KERROIN_IKA_H, MARKKINA_PAINO, sido_markkinaan, varjon_versiot,
+                          vertailunimi)
 from pelaajatulokset import osuiko, tallenna_peleittain, toteutuneet
 
 # Uutiset ja tekoälyarviot kohteille, joiden value on vähintään MIN_VALUE (Liiga ja NHL).
@@ -38,6 +39,7 @@ VALIMUISTI = "pelaaja_uutiset.json"
 
 MIN_VALUE = -0.05
 UUTISVALI_MIN = 60          # sama syöte haetaan korkeintaan kerran tunnissa
+UUTISIKA_MAX_H = 6          # jos haku epäonnistuu, välimuisti kelpaa enintään näin vanhana
 VANHA_PV = 7                # tätä vanhempi uutinen merkitään vanhentuneeksi
 SYOTE_MAX = 2_000_000       # tavua
 MAX_KUTSUT = 20             # tekoälykutsuja yhdessä ajossa, parhaan valuen kohteet ensin
@@ -82,22 +84,38 @@ def tuoreet_kertoimet(avain, varjo, kuvat, nyt):
     # Kertoimet: {"pelaaja_id": {vetotyyppi: [kerroin, reilu]}}. Mukana vain ennen hetkeä nyt haetut,
     # enintään KERROIN_IKA_H vanhat kertoimet, ja kultakin yhtiöltä viimeisin. Ilman hakuaikaa (vanhat
     # varjorivit ja kuvat) ikää ei tiedetä, joten niitä ei käytetä: tallennusaika ei kerro sitä.
+    # Käsin syötetyillä kertoimilla (yhtiö "oma") on kuvassa oma syöttöaika jokaisella ("ajat").
     viimeisimmat = {}                            # yhtiö -> (hakuaika, kertoimet)
 
+    def tuore(haettu):
+        return nyt - timedelta(hours=KERROIN_IKA_H) <= pelaajakertoimet.aikaleima(haettu) <= nyt
+
     def lisaa(yhtio, kertoimet, haettu):
-        if not kertoimet or not haettu:
+        if not kertoimet or not haettu or not tuore(haettu):
             return
         aika = pelaajakertoimet.aikaleima(haettu)
-        if nyt - timedelta(hours=KERROIN_IKA_H) <= aika <= nyt \
-                and (yhtio not in viimeisimmat or aika >= viimeisimmat[yhtio][0]):
+        if yhtio not in viimeisimmat or aika >= viimeisimmat[yhtio][0]:
             viimeisimmat[yhtio] = (aika, kertoimet)
 
-    peli = varjo.get(avain) or {}
-    lisaa("Unibet", peli.get("kertoimet"), peli.get("kertoimet_haettu"))
+    def lisaa_kasin(kuva):
+        # Vain tuoreet syötöt. Hakuajaksi merkitään niistä vanhin.
+        tuoreet = [(pid, tyyppi, aika) for pid, tyypit in kuva["ajat"].items() for tyyppi, aika in tyypit.items()
+                   if tuore(aika) and tyyppi in kuva["kertoimet"].get(pid, {})]
+        omat = {}
+        for pid, tyyppi, _ in tuoreet:
+            omat.setdefault(pid, {})[tyyppi] = kuva["kertoimet"][pid][tyyppi]
+        if omat:
+            lisaa(kuva["yhtio"], omat, min((aika for _, _, aika in tuoreet), key=pelaajakertoimet.aikaleima))
+
+    for versio in varjon_versiot(varjo.get(avain) or {}):
+        lisaa("Unibet", versio.get("kertoimet"), versio.get("kertoimet_haettu"))
     for kuva in kuvat.get(avain, []):
         if kuva.get("ja") is False or pelaajakertoimet.aikaleima(kuva["aika"]) > nyt:
             continue
-        lisaa(kuva["yhtio"], kuva["kertoimet"], kuva.get("haettu"))
+        if kuva.get("ajat"):
+            lisaa_kasin(kuva)
+        else:
+            lisaa(kuva["yhtio"], kuva["kertoimet"], kuva.get("haettu"))
         lisaa("Unibet", kuva.get("kambi"), kuva.get("kambi_haettu"))
     kambi = viimeisimmat["Unibet"][1] if "Unibet" in viimeisimmat else {}
     return kambi, [(y, k, aika.isoformat(timespec="seconds")) for y, (aika, k) in viimeisimmat.items()]
@@ -203,23 +221,29 @@ def lue_syote(sisalto, lahde, nyt):
 
 
 def hae_uutiset(sarja, valimuisti, nyt):
-    # Sarjan uutiset kaikista lähteistä. None = yhtään lähdettä ei saatu tarkistettua. Epäonnistunut haku
-    # ei tyhjennä välimuistia: vanha tarkistusaika kertoo silloin tiedon iän.
+    # Sarjan uutiset kaikista lähteistä -> (uutiset, virheet). uutiset None = yhtään lähdettä ei saatu
+    # tarkistettua. virheet = lähteet, joiden haku epäonnistui: [{"lahde", "viimeksi"}], viimeksi = edellinen
+    # onnistunut tarkistus tai None. Epäonnistunut haku ei tyhjennä välimuistia, mutta sen uutisia
+    # käytetään enintään UUTISIKA_MAX_H tuntia.
     uutiset = None
+    virheet = []
     for lahde in UUTISLAHTEET:
         if lahde["sarja"] != sarja:
             continue
         vanha = valimuisti.get(lahde["osoite"])
-        if not vanha or nyt - pelaajakertoimet.aikaleima(vanha["haettu"]) >= timedelta(minutes=UUTISVALI_MIN):
+        ika = nyt - pelaajakertoimet.aikaleima(vanha["haettu"]) if vanha else None
+        if vanha is None or not timedelta(0) <= ika < timedelta(minutes=UUTISVALI_MIN):
             uudet = lue_syote(hae_syote(lahde["osoite"]), lahde, nyt)
             if uudet is None:
                 print("VAROITUS: uutissyötettä ei saatu:", lahde["nimi"])
+                virheet.append({"lahde": lahde["nimi"], "viimeksi": vanha["haettu"] if vanha else None})
+                if vanha is None or not timedelta(0) <= ika <= timedelta(hours=UUTISIKA_MAX_H):
+                    continue
             else:
                 vanha = {"haettu": nyt.isoformat(timespec="seconds"), "uutiset": uudet}
                 valimuisti[lahde["osoite"]] = vanha
-        if vanha:
-            uutiset = (uutiset or []) + vanha["uutiset"]
-    return uutiset
+        uutiset = (uutiset or []) + vanha["uutiset"]
+    return uutiset, virheet
 
 
 def otsikon_aihe(otsikko):
@@ -275,6 +299,7 @@ def tee_aineisto(kohde, uutiset):
     aineisto["uutiset"] = None if uutiset is None else [
         {k: u[k] for k in ("otsikko", "osoite", "julkaistu", "lahde", "luotettavuus", "koskee",
                            "vanhentunut", "ristiriita")} for u in uutiset]
+    aineisto["uutisvirheet"] = [v["lahde"] for v in kohde.get("uutisvirheet") or []]
     aineisto["havainnot"] = havainnot(aineisto)
     return json.dumps(aineisto, ensure_ascii=False, sort_keys=True)
 
@@ -332,6 +357,9 @@ def havainnot(tiedot):
             lisaa("poissaololista", "riski", "Pelaaja on poissaololistalla.")
     if tiedot["uutiset"] is None:
         lisaa("uutiset_tarkistamatta", "riski", "Uutisia ei ole tarkistettu.")
+    elif tiedot["uutisvirheet"]:
+        lisaa("uutiset_osin_tarkistamatta", "avoin",
+              "Uutisten tarkistus epäonnistui osasta lähteitä: " + ", ".join(tiedot["uutisvirheet"]) + ".")
     for u in tiedot["uutiset"] or []:
         tulos[u["osoite"]] = uutishavainto(u)
     return tulos
@@ -389,11 +417,13 @@ def arvioi(kohde, uutiset, vanhat, kutsuja, nyt):
 
 
 # ===== TALLENNUS JA SEURANTA =====
-def analysoi(kohteet, uutiset, analyysit, nyt):
-    # uutiset = {sarja: lista tai None}. -> {ottelun avain: analyysi}, vanhoja analyysejä ei muuteta
+def analysoi(kohteet, uutiset, analyysit, nyt, virheet=None):
+    # uutiset = {sarja: lista tai None}, virheet = {sarja: epäonnistuneet lähteet} (ks. hae_uutiset).
+    # -> {ottelun avain: analyysi}, vanhoja analyysejä ei muuteta
     uudet = {}
     kutsuja = MAX_KUTSUT
     for kohde in kohteet:
+        kohde = dict(kohde, uutisvirheet=(virheet or {}).get(kohde["sarja"], []))
         tunnus = str(kohde["pelaaja_id"]) + "|" + kohde["tyyppi"]
         versiot = ((analyysit.get(kohde["avain"]) or {}).get("kohteet") or {}).get(tunnus)
         vanha = versiot[-1] if versiot else {}
@@ -476,15 +506,16 @@ def aja():
         [pelaajakertoimet.KUVAT, pelaajakertoimet.KUVAT_NHL, pelaajakertoimet.KUVAT_SELAIN])
     kohteet = []
     uutiset = {}
+    virheet = {}
     varjot = {}
     for sarja, (ennusteet, varjo) in SARJAT.items():
         varjot[sarja] = lue(varjo, {})
         omat = etsi_kohteet(sarja, lue(ennusteet, {}), varjot[sarja], kuvat, nyt)
         if omat:                             # ilman kohteita uutisia ei tarvita
-            uutiset[sarja] = hae_uutiset(sarja, valimuisti, nyt)
+            uutiset[sarja], virheet[sarja] = hae_uutiset(sarja, valimuisti, nyt)
         kohteet += omat
     kohteet.sort(key=lambda k: k["value"], reverse=True)
-    uudet = analysoi(kohteet, uutiset, analyysit, nyt)
+    uudet = analysoi(kohteet, uutiset, analyysit, nyt, virheet)
     lisaa_analyysit(analyysit, uudet, datetime.now(timezone.utc))
     if valimuisti:
         tallenna_peleittain(VALIMUISTI, valimuisti)

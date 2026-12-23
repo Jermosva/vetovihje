@@ -81,6 +81,32 @@ class KohdeTesti(unittest.TestCase):
             self.assertEqual(maara(NYT - timedelta(hours=tuntia_sitten)), odotettu, tuntia_sitten)
         self.assertEqual(maara(None), 0)                 # hakuaikaa ei tiedetä
 
+    def test_varjosta_luetaan_uusin_versio(self):
+        # Seurattava rivi on lukittu aiemmin, mutta analyysi tarvitsee tuoreen hinnan
+        def versio(tuntia_sitten, kerroin):
+            aika = (NYT - timedelta(hours=tuntia_sitten)).isoformat()
+            return {"kertoimet": {"1": {"pisteet_1": [kerroin, 0.5]}}, "kirjattu": aika, "kertoimet_haettu": aika}
+        for lukittu in (5, 2):
+            peli = dict(versio(lukittu, 9.0), versiot=[versio(1, 2.1)])
+            self.assertEqual([k["kerroin"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {"NHL_1": peli}, {}, NYT)], [2.1])
+
+    def test_kasin_syotetty_laukauskerroin_on_kohde(self):
+        ennusteet = testiennusteet()
+        ennusteet["ottelut"][0]["pelaajat"][0]["tn"] = {"laukaukset_3": 0.5, "pisteet_1": 0.5}
+
+        def kohteet_(laukaus_h, piste_h):
+            ajat = {t: (NYT - timedelta(hours=h)).isoformat() for t, h in [("laukaukset_3", laukaus_h), ("pisteet_1", piste_h)]}
+            kuva = {"aika": NYT.isoformat(), "yhtio": "oma", "ja": True, "kambi": {}, "ajat": {"1": ajat},
+                    "kertoimet": {"1": {"laukaukset_3": [2.2, None], "pisteet_1": [2.1, None]}}}
+            return [(k["tyyppi"], k["kerroin"], k["yhtio"], k["kerroin_haettu"])
+                    for k in ka.etsi_kohteet("NHL", ennusteet, {}, {"NHL_1": [kuva]}, NYT)]
+        # Vanhentunut tai tulevaisuuteen päivätty syöttö ei kelpaa eikä vie muita mukanaan
+        for piste_h in (4, -1):
+            self.assertEqual(kohteet_(1, piste_h), [("laukaukset_3", 2.2, "oma", "2026-12-23T11:00:00+00:00")])
+        self.assertEqual([k[0] for k in kohteet_(1, 2)], ["laukaukset_3", "pisteet_1"])
+        self.assertEqual({k[3] for k in kohteet_(1, 2)}, {"2026-12-23T10:00:00+00:00"})       # vanhin syöttö
+        self.assertEqual(kohteet_(4, 5), [])
+
     def test_sivun_kuvasta_luetaan_hakuaika(self):
         # Kuva tallennettiin äsken, mutta kertoimet haettiin yli kolme tuntia sitten
         kuvat = kerroinkuva()
@@ -207,14 +233,36 @@ class UutisTesti(unittest.TestCase):
         valimuisti = {}
         with mock.patch.object(ka, "UUTISLAHTEET", [LAHDE]), \
                 mock.patch.object(ka, "hae_syote", side_effect=[RSS, None]) as haku:
-            self.assertEqual(len(ka.hae_uutiset("NHL", valimuisti, NYT)), 5)
-            ka.hae_uutiset("NHL", valimuisti, NYT + timedelta(minutes=59))
+            uutiset, virheet = ka.hae_uutiset("NHL", valimuisti, NYT)
+            self.assertEqual((len(uutiset), virheet), (5, []))
+            self.assertEqual(ka.hae_uutiset("NHL", valimuisti, NYT + timedelta(minutes=59)), (uutiset, []))
             self.assertEqual(haku.call_count, 1)
-            # Haku epäonnistuu: vanhat uutiset ja niiden tarkistusaika säilyvät
-            uutiset = ka.hae_uutiset("NHL", valimuisti, NYT + timedelta(minutes=60))
+            # Haku epäonnistuu: vanhat uutiset ja niiden tarkistusaika säilyvät, ja virhe kerrotaan
+            uutiset, virheet = ka.hae_uutiset("NHL", valimuisti, NYT + timedelta(minutes=60))
             self.assertEqual(haku.call_count, 2)
             self.assertEqual(uutiset[0]["tarkistettu"], NYT.isoformat())
-            self.assertIsNone(ka.hae_uutiset("Liiga", valimuisti, NYT))          # ei lähteitä
+            self.assertEqual(virheet, [{"lahde": "Testilehti", "viimeksi": NYT.isoformat()}])
+            self.assertEqual(ka.hae_uutiset("Liiga", valimuisti, NYT), (None, []))          # ei lähteitä
+
+    def test_vanha_valimuisti_ei_kelpaa_rajattomasti(self):
+        # Myös tyhjä vanha lista: "ei uutisia" ei saa näyttää tuoreelta tarkistukselta
+        raja = timedelta(hours=ka.UUTISIKA_MAX_H)
+        for ika, odotettu in [(raja, []), (raja + timedelta(minutes=1), None), (-timedelta(hours=1), None)]:
+            haettu = (NYT - ika).isoformat()
+            valimuisti = {LAHDE["osoite"]: {"haettu": haettu, "uutiset": []}}
+            with mock.patch.object(ka, "UUTISLAHTEET", [LAHDE]), mock.patch.object(ka, "hae_syote", return_value=None):
+                self.assertEqual(ka.hae_uutiset("NHL", valimuisti, NYT),
+                                 (odotettu, [{"lahde": "Testilehti", "viimeksi": haettu}]), ika)
+        with mock.patch.object(ka, "UUTISLAHTEET", [LAHDE]), mock.patch.object(ka, "hae_syote", return_value=None):
+            self.assertEqual(ka.hae_uutiset("NHL", {}, NYT), (None, [{"lahde": "Testilehti", "viimeksi": None}]))
+
+    def test_tarkistuksen_virhe_tallentuu_analyysiin(self):
+        virheet = {"NHL": [{"lahde": "Testilehti", "viimeksi": None}]}
+        kohde = ka.analysoi(kohteet(), {"NHL": []}, {}, NYT, virheet)["NHL_1"]["kohteet"]["1|pisteet_1"]
+        self.assertEqual(kohde["uutisvirheet"], virheet["NHL"])
+        havainto = json.loads(ka.tee_aineisto(kohde, []))["havainnot"]["uutiset_osin_tarkistamatta"]
+        self.assertEqual(havainto["suunta"], "avoin")
+        self.assertIn("Testilehti", havainto["teksti"])
 
 
 class TekoalyTesti(unittest.TestCase):

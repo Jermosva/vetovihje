@@ -104,8 +104,6 @@ ISO_MIN_VALUE = 0.15
 ISO_MIN_TN = 0.08
 VIHJE_RISTIRIITA = 0.10
 KERROIN_IKA_H = 3         # vanhempaa kerrointa ei yhdistetä uuteen ennusteeseen (myös kohdeanalyysi.py)
-# Varjorivin kentät, jotka säilytetään yhdessä, kun rivin kertoimet ovat vanhentuneet
-VARJO_PARI = ["versio", "kirjattu", "sarakkeet", "ennusteet", "kertoimet", "kertoimet_haettu", "markkina_tn", "vihjeet"]
 
 # Ennakkoennusteet: yhtiöt julkaisevat Liigan pelaajavedot jo 1–2 päivää ennen ottelua, mutta
 # kokoonpano julkaistaan vasta pelipäivänä klo 12. Walk-forward (Liiga 2024–2027, 25 044
@@ -832,23 +830,46 @@ def tallenna_varjo(varjo):
 
 
 def kertoimet_varjoon(uudet, vanha, haettu, nyt):
-    # -> {"kertoimet", "kertoimet_haettu"} varjoriville. Jos haku epäonnistui, aiemman ajon kertoimet ja
-    # niiden alkuperäinen hakuaika jäävät voimaan, kunnes ne ovat yli KERROIN_IKA_H vanhoja (tai hakuaikaa
-    # ei tiedetä). Sen jälkeen hintaa ei ehkä enää tarjota: uusi ennuste jää ilman kertoimia, ja vanha
-    # ennuste kertoimineen säilyy sellaisenaan kentässä "vanhentunut". Seuranta ei lue sitä.
+    # -> {"kertoimet", "kertoimet_haettu"} varjon uuteen versioon. Jos haku epäonnistui, edellisen version
+    # kertoimet ja niiden alkuperäinen hakuaika kelpaavat, kunnes ne ovat yli KERROIN_IKA_H vanhoja (tai
+    # hakuaikaa ei tiedetä). Sen jälkeen hintaa ei ehkä enää tarjota: uusi versio jää ilman kertoimia.
     # Tulevaisuuteen päivätyn kertoimen ikää ei tiedetä: se hylätään kuten vanhentunut, myös uusi.
     def tuore(hakuaika):
         return timedelta(0) <= nyt - hakuaika <= timedelta(hours=KERROIN_IKA_H)
 
     if uudet and tuore(haettu):
         return {"kertoimet": uudet, "kertoimet_haettu": haettu.isoformat(timespec="seconds")}
-    tyhja = {"kertoimet": {}, "kertoimet_haettu": None}
-    if not vanha.get("kertoimet"):
-        return dict(tyhja, vanhentunut=vanha["vanhentunut"]) if vanha.get("vanhentunut") else tyhja
     aika = vanha.get("kertoimet_haettu")
-    if aika and tuore(datetime.fromisoformat(aika)):
+    if vanha.get("kertoimet") and aika and tuore(datetime.fromisoformat(aika)):
         return {"kertoimet": vanha["kertoimet"], "kertoimet_haettu": aika}
-    return dict(tyhja, vanhentunut={k: vanha.get(k) for k in VARJO_PARI})
+    return {"kertoimet": {}, "kertoimet_haettu": None}
+
+
+def varjon_versiot(peli):
+    # Pelin kaikki kirjatut versiot vanhimmasta uusimpaan (rivi itse ja sen "versiot"-lista)
+    def aika(versio):
+        return datetime.fromisoformat(versio["kirjattu"]).timestamp() if versio.get("kirjattu") else 0
+    return sorted([peli] + peli.get("versiot", []), key=aika)
+
+
+def lisaa_versio(varjo, avain, uusi):
+    # Jokainen ajo ennen peliä on oma versionsa, eikä kirjattua versiota muuteta tai poisteta. Pelin rivillä on
+    # seurattava versio: ensimmäinen, jossa on kertoimet (sitä ennen ensimmäinen). Sivu ja vertailut lukevat
+    # vain sen, joten myöhempi ajo ei muuta seurattavaa ennustetta, kerrointa eikä vihjepäätöstä. Muut
+    # versiot ovat kentässä "versiot". Sama sisältö tallennetaan vain kerran.
+    def sisalto(versio):
+        return {k: v for k, v in versio.items() if k not in ("kirjattu", "tulokset", "versiot")}
+
+    vanha = varjo.get(avain)
+    if not vanha:
+        varjo[avain] = dict(uusi, tulokset=None)
+    elif sisalto(varjon_versiot(vanha)[-1]) == sisalto(uusi):
+        return
+    elif uusi["kertoimet"] and not vanha.get("kertoimet"):
+        aiempi = {k: v for k, v in vanha.items() if k not in ("tulokset", "versiot")}
+        varjo[avain] = dict(uusi, tulokset=None, versiot=vanha.get("versiot", []) + [aiempi])
+    else:
+        vanha.setdefault("versiot", []).append(uusi)
 
 
 def vihjepaatokset(pelaajat, kertoimet, markkina_tn):
@@ -875,7 +896,8 @@ def vihjepaatokset(pelaajat, kertoimet, markkina_tn):
 
 def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
     # Varjokirjanpito: kaikkien kokoonpanon pelaajien ennusteet ennen peliä ja
-    # Unibetin kertoimet. tarkista_tulokset.py täyttää tulokset pelin jälkeen.
+    # Unibetin kertoimet, jokainen ajo omana versionaan (lisaa_versio). tarkista_tulokset.py täyttää
+    # tulokset pelin jälkeen.
     # Pelin alettua mitään ei enää kirjata eikä muuteta: jälkikäteen tehty rivi ei ole ennuste,
     # vaikka se laskettaisiin vanhasta datasta. Myöhästynyt ajo jättää pelin pois varjosta.
     # haettu = milloin kambi-kertoimet haettiin (oletus nyt)
@@ -893,7 +915,7 @@ def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
             if not vanha:
                 print("VAROITUS: peli alkoi ennen ajoa, ei varjokirjanpitoon:", ottelu["avain"])
             continue
-        kerrointiedot = kertoimet_varjoon(kambi.get(ottelu["avain"]), vanha, haettu or nyt, nyt)
+        kerrointiedot = kertoimet_varjoon(kambi.get(ottelu["avain"]), varjon_versiot(vanha)[-1], haettu or nyt, nyt)
         kertoimet_nyt = kerrointiedot["kertoimet"]
         # Markkinaan sidottu todennäköisyys niille vedoille, joille Kambilla on reilu tn
         markkina_tn = {
@@ -901,7 +923,7 @@ def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
                            for t, k in kertoimet_nyt.get(str(p["id"]), {}).items()
                            if k[1] is not None and t in p["tn"]}
             for p in ottelu["pelaajat"] if kertoimet_nyt.get(str(p["id"]))}
-        varjo[ottelu["avain"]] = {
+        lisaa_versio(varjo, ottelu["avain"], {
             "pvm": ottelu["alkaa"][:10], "ottelu": ottelu["koti"] + " - " + ottelu["vieras"],
             "versio": VERSIO, "kirjattu": nyt.isoformat(timespec="seconds"),
             # Millä liigatason kertoimella ennusteet laskettiin (maalit, syötöt)
@@ -912,8 +934,7 @@ def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
             **kerrointiedot,
             "markkina_tn": markkina_tn,
             "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet_nyt, markkina_tn),
-            "tulokset": None,
-        }
+        })
         lisatty += 1
     tallenna_varjo(varjo)
     print("Varjokirjanpitoon tallennettu", lisatty, "pelin ennusteet")

@@ -227,8 +227,8 @@ def kerroinkuvaraportti(pelit):
     viimeisimmat = {}         # (avain, yhtiö, pelaaja, tyyppi) -> (kerroin, kambi_reilu)
     for avain, lista in kuvat.items():
         for kuva in lista:
-            if kuva.get("ja") is False:
-                continue          # vain varsinainen peliaika: ei verrata suoraan
+            if kuva.get("ja") is False or kuva.get("ajat"):
+                continue          # vain varsinainen peliaika tai käsin syötetty eri aikaan: ei verrata suoraan
             for pid, tyypit in kuva["kertoimet"].items():
                 for tyyppi, (kerroin, _) in tyypit.items():
                     kambi = kuva["kambi"].get(pid, {}).get(tyyppi)
@@ -280,7 +280,7 @@ def ennakkoraportti():
     for avain, lista in kuvat.items():
         for kuva in lista:
             alkaa = kuva.get("alkaa") or alut.get(avain)
-            if not alkaa or kuva.get("ja") is False:
+            if not alkaa or kuva.get("ja") is False or kuva.get("ajat"):
                 continue
             tunnit = (aikaleima(alkaa) - aikaleima(kuva["aika"])).total_seconds() / 3600
             jakso = "ennakko" if tunnit > ENNAKKO_TUNNIT else \
