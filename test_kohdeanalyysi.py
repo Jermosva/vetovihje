@@ -207,6 +207,25 @@ class UutisTesti(unittest.TestCase):
         self.assertEqual([u["vanhentunut"] for u in uutiset], [False, False, True])
         self.assertEqual(uutiset[2]["koskee"], "vastustaja")
 
+    def test_poissaolouutinen_vanhenee_kun_pelaaja_on_pelannut(self):
+        # Oletettu kokoonpano on joukkueen edellisestä pelistä, joten pelaaja pelasi silloin
+        def uutiset(pohja, otsikko="Matti Meikäläinen ruled out", julkaistu="2026-12-20T18:00:00+00:00"):
+            ennusteet = testiennusteet()
+            if pohja:
+                ennusteet["ottelut"][0]["oletettu_pohja"] = pohja
+            kohde = ka.etsi_kohteet("NHL", ennusteet, {}, kerroinkuva(), NYT)[0]
+            uutinen = {"otsikko": otsikko, "osoite": "https://esimerkki.test/9", "julkaistu": julkaistu}
+            paluu = {"otsikko": "Matti Meikäläinen returns", "osoite": "https://esimerkki.test/8",
+                     "julkaistu": "2026-12-22T18:00:00+00:00"}
+            return [(u["vanhentunut"], u["ristiriita"]) for u in ka.kohteen_uutiset(kohde, [uutinen, paluu], NYT)
+                    if u["osoite"].endswith("9")][0]
+        self.assertEqual(uutiset(["2026-12-21", "2026-12-10"]), (True, False))
+        self.assertEqual(uutiset(["2026-12-21T16:30:00Z", "2026-12-10T16:30:00Z"]), (True, False))   # Liigan muoto
+        self.assertEqual(uutiset(["2026-12-20", "2026-12-22"]), (False, True))       # sama päivä: järjestystä ei tiedetä
+        self.assertEqual(uutiset(None), (False, True))
+        self.assertEqual(uutiset(["2026-12-21", None], julkaistu=None), (False, False))
+        self.assertEqual(uutiset(["2026-12-21", None], otsikko="Matti Meikäläinen scores twice"), (False, False))
+
     def test_paivaamaton_uutinen_ei_tee_ristiriitaa(self):
         uutiset = ka.lue_syote(RSS, LAHDE, NYT)
         uutiset[0]["julkaistu"] = None

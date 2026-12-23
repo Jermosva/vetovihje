@@ -137,6 +137,8 @@ epäonnistuu vanhalla koodilla.
 - Vedon tallennus lähettää käsin syötetyistä kertoimista vain kirjatun vedon. Muut lähtevät vain painikkeella "Tallenna kerroinkuva". Testit 134/134 OK.
 - Varjokirjanpito: pelaaja, jolla on voimassa oleva poissaolomerkintä, ei ole vihje (sama sääntö kuin sivulla). Ennuste ja kerroin kirjataan silti. NHL-ennakkovihjeiden näyttö sivulla on Codexin commitissa 68428b7. Testit 135/135 OK.
 - Liigan jälkikäteen korjatut tilastot: 7 pelissä 287:stä (kausi 2027) maalin- tai syötöntekijä oli muuttunut haun jälkeen. Tuoreet pelit haetaan nyt uudelleen 30 päivän ajan 3 päivän välein, ja varjon toteuma päivittyy (vanha jää kenttään `tuloshistoria`). Ratkaistua vetoa ei muuteta, mutta ajo ilmoittaa siitä. Yksikään 82 vedosta ei osunut näihin peleihin. Jatkoaika lasketaan oikein, eivätkä voittolaukaukset tai hylätyt maalit ole mukana. Testit 139/139 OK.
+- Uutistarkistus: poissaolouutinen on vanhentunut, jos pelaaja on pelannut sen jälkeen (oletetun kokoonpanon pohjapeli). Aiemmin se varoitti seitsemän päivää. Samana päivänä julkaistu jää voimaan, koska järjestystä ei tiedetä. Testit 140/140 OK.
+- Tarkistettu oikealla datalla 23.12.2026: NHL:n `skater/summary` ja ottelupöytäkirja antavat samat maalit, syötöt ja laukaukset kuudesta jatkoajalle menneestä pelistä. Jatkoaikamaalit ovat mukana, voittolaukaukset eivät. Haku toimii vasta Codexin commitin 4bcab1e kyselyllä.
 
 ## Käyttöönotto
 

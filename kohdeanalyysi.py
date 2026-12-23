@@ -154,6 +154,7 @@ def etsi_kohteet(sarja, ennusteet, varjo, kuvat, nyt):
                 value = tn * kerroin - 1
                 if value < MIN_VALUE - 1e-9:
                     continue
+                pohja = (ottelu.get("oletettu_pohja") or [None, None])[0 if p["joukkue"] == ottelu["koti"] else 1]
                 kohteet.append({
                     "sarja": sarja, "avain": ottelu["avain"], "alkaa": ottelu["alkaa"],
                     "ottelu": ottelu["koti"] + " - " + ottelu["vieras"], "pelaaja_id": p["id"],
@@ -162,7 +163,8 @@ def etsi_kohteet(sarja, ennusteet, varjo, kuvat, nyt):
                     "tyyppi": tyyppi, "kerroin": kerroin, "yhtio": yhtio, "kerroin_haettu": haettu, "malli_tn": malli_tn,
                     "markkina_tn": markkina_tn, "tn": round(tn, 4), "reilu_kerroin": round(1 / tn, 2),
                     "value": round(value, 4), "versio": ennusteet.get("versio"),
-                    "poissaolo": p.get("poissaolo")})
+                    # Oletettu kokoonpano on joukkueen edellisestä pelistä: pelaaja pelasi silloin
+                    "poissaolo": p.get("poissaolo"), "pelasi": pohja and pohja[:10]})
     kohteet.sort(key=lambda k: k["value"], reverse=True)
     return kohteet
 
@@ -285,8 +287,12 @@ def kohteen_uutiset(kohde, uutiset, nyt):
         if koskee is None or otsikko in nahdyt or u["osoite"] in nahdyt:
             continue
         nahdyt.update([otsikko, u["osoite"]])
+        aihe = otsikon_aihe(u["otsikko"])
         vanha = bool(u["julkaistu"]) and nyt - pelaajakertoimet.aikaleima(u["julkaistu"]) > timedelta(days=VANHA_PV)
-        tulos.append(dict(u, koskee=koskee, aihe=otsikon_aihe(u["otsikko"]), vanhentunut=vanha, ristiriita=False))
+        # Pelaaja on pelannut poissaolouutisen jälkeen (sama sääntö kuin poissaololistalla, pelaajauutiset.py)
+        if koskee == "pelaaja" and aihe == "poissa" and u["julkaistu"] and kohde.get("pelasi"):
+            vanha = vanha or u["julkaistu"][:10] < kohde["pelasi"]
+        tulos.append(dict(u, koskee=koskee, aihe=aihe, vanhentunut=vanha, ristiriita=False))
     # Ristiriita: pelaajasta on tuore uutinen sekä poissaolosta että paluusta. Päiväämättömän uutisen
     # tuoreutta ei tiedetä, joten se ei tee muista ristiriitaisia.
     omat = [u for u in tulos if u["koskee"] == "pelaaja" and u["julkaistu"] and not u["vanhentunut"]
