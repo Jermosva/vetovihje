@@ -110,11 +110,11 @@ def tuoreet_kertoimet(avain, varjo, kuvat, nyt):
     for versio in varjon_versiot(varjo.get(avain) or {}):
         lisaa("Unibet", versio.get("kertoimet"), versio.get("kertoimet_haettu"))
     for kuva in kuvat.get(avain, []):
-        if kuva.get("ja") is False or pelaajakertoimet.aikaleima(kuva["aika"]) > nyt:
+        if pelaajakertoimet.aikaleima(kuva["aika"]) > nyt:
             continue
         if kuva.get("ajat"):
             lisaa_kasin(kuva)
-        else:
+        elif pelaajakertoimet.jatkoaika_mukana(kuva):
             lisaa(kuva["yhtio"], kuva["kertoimet"], kuva.get("haettu"))
         lisaa("Unibet", kuva.get("kambi"), kuva.get("kambi_haettu"))
     kambi = viimeisimmat["Unibet"][1] if "Unibet" in viimeisimmat else {}

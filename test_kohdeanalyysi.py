@@ -123,6 +123,15 @@ class KohdeTesti(unittest.TestCase):
                 del kuvat["NHL_1"][0][kentta]
             self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)], yhtiot)
 
+    def test_vahvistamaton_jatkoaika_ei_ole_kohde(self):
+        # Vanhoissa sivun kuvissa ja = True oli pelkkä oletus: yhtiön vahvistamaton sääntö kumoaa sen
+        for yhtio, ja, yhtiot in [("Veikkaus", True, ["Veikkaus"]), ("Veikkaus", None, ["Unibet"]),
+                                  ("Veikkaus", False, ["Unibet"]), ("EpicBet", None, ["Unibet"]), ("EpicBet", True, ["Unibet"])]:
+            kuvat = kerroinkuva()
+            kuvat["NHL_1"][0].update(yhtio=yhtio, ja=ja)
+            self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)],
+                             yhtiot, (yhtio, ja))
+
     def test_markkinapaino_luetaan_ennusteista(self):
         def tn(malli):
             ennusteet = dict(testiennusteet(), **malli)

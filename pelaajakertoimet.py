@@ -19,6 +19,9 @@ VEIKKAUS_OSOITE = "https://vedot-icasino.veikkaus.fi/api/openbet/content/"
 VEIKKAUS_LIIGA = 550            # drilldownTagIds: 550 = Finland Liiga (944 = NHL testiä varten)
 # liiga.fi:n nimi -> Veikkauksen nimen osa (muut täsmäävät sellaisenaan, esim. "Sport", "K-Espoo")
 VEIKKAUS_JOUKKUEET = {}
+# Sisältääkö yhtiön pelaajaveto jatkoajan, kuten malli ja Kambi? None = ei vahvistettu (sama kuin sivulla, pelaajat.js).
+# Vanhoissa sivun kuvissa ja = True oli pelkkä oletus, joten tämä kumoaa sen (jatkoaika_mukana).
+JATKOAIKA_MUKAAN = {"Veikkaus": True, "EpicBet": None, "Coolbet": None}
 TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"]
 KUVAT = "pelaajakertoimet.json"            # Actions: Veikkaus + Kambi
 KUVAT_SELAIN = "pelaajakertoimet_selain.json"   # sivu: EpicBet / Coolbet + Kambi
@@ -45,7 +48,7 @@ def veikkaus_vedot(markkinat):
     for m in markkinat or []:
         koodi = m.get("groupCode") or ""
         nimi = m.get("name") or ""
-        if koodi.endswith("_1ST_PERIOD") or koodi.startswith("GOALSCORER_"):
+        if koodi.endswith("_1ST_PERIOD") or koodi.startswith("GOALSCORER_") or "varsinai" in nimi.lower():
             continue
         for v in m.get("outcomes") or []:
             hinnat = v.get("prices") or []
@@ -145,6 +148,12 @@ def aikaleima(teksti):
     return datetime.fromisoformat(teksti.replace("Z", "+00:00"))
 
 
+def jatkoaika_mukana(kuva):
+    # Voiko kuvan yhtiön kertoimia verrata malliin ja Kambiin? Yhtiön omien hintojen vertailu keskenään
+    # (sulkeutuva_kerroin) ei tarvitse tätä: sääntö on molemmissa sama.
+    return kuva.get("ja") is True and JATKOAIKA_MUKAAN.get(kuva["yhtio"], True) is True
+
+
 def lue_kuvat(tiedosto):
     if os.path.exists(tiedosto):
         with open(tiedosto, "r", encoding="utf-8") as f:
@@ -227,8 +236,8 @@ def kerroinkuvaraportti(pelit):
     viimeisimmat = {}         # (avain, yhtiö, pelaaja, tyyppi) -> (kerroin, kambi_reilu)
     for avain, lista in kuvat.items():
         for kuva in lista:
-            if kuva.get("ja") is False or kuva.get("ajat"):
-                continue          # vain varsinainen peliaika tai käsin syötetty eri aikaan: ei verrata suoraan
+            if not jatkoaika_mukana(kuva) or kuva.get("ajat"):
+                continue          # jatkoaika ei ole varmasti mukana tai käsin syötetty eri aikaan: ei verrata suoraan
             for pid, tyypit in kuva["kertoimet"].items():
                 for tyyppi, (kerroin, _) in tyypit.items():
                     kambi = kuva["kambi"].get(pid, {}).get(tyyppi)
@@ -280,7 +289,7 @@ def ennakkoraportti():
     for avain, lista in kuvat.items():
         for kuva in lista:
             alkaa = kuva.get("alkaa") or alut.get(avain)
-            if not alkaa or kuva.get("ja") is False or kuva.get("ajat"):
+            if not alkaa or not jatkoaika_mukana(kuva) or kuva.get("ajat"):
                 continue
             tunnit = (aikaleima(alkaa) - aikaleima(kuva["aika"])).total_seconds() / 3600
             jakso = "ennakko" if tunnit > ENNAKKO_TUNNIT else \

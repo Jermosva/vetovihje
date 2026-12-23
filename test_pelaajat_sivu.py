@@ -303,6 +303,48 @@ class SivuTesti(unittest.TestCase):
         tulos = self.aja("const tulos = " + json.dumps(nimet) + ".map(nimi => epicbetVetotyyppi(nimi, 0.5));")
         self.assertEqual(tulos, ["maalit_1", "pisteet_1", "syotot_1", "maalit_1"] + [None] * 7)
 
+    def test_vahvistamaton_jatkoaikasaanto_ei_ole_ev_vertailussa(self):
+        vahvistamatta, kuva, tila, vahvistettu = self.aja("""
+            aseta(1.9, 0.5);
+            const tieto = kerroin => ({ a: { "matti meikalainen": { pisteet_1: { kerroin, markkina: null } } } });
+            pelaajaData.muut.Veikkaus.kertoimet = tieto(1.95);
+            Object.assign(pelaajaData.muut.EpicBet, { tila: "ok", kertoimet: tieto(3), haettu: "2026-12-23T09:00:00.000Z" });
+            const laske = () => [laskeVihjeet().length, pelaajanKerroin(ottelu, pelaaja, "pisteet_1").lahde,
+                                 kerroinSarakkeet(ottelu, pelaaja, "pisteet_1").yhtioSolut];
+            const ennen = laske();
+            const kuva = teeKerroinkuvat(["a"])[0].kuva;
+            const tila = yhtionTila("EpicBet", pelaajaData.muut.EpicBet, 1);
+            JATKOAIKA_MUKAAN.EpicBet = true;
+            const tulos = [ennen, kuva, tila, laske()];""")
+        self.assertEqual(vahvistamatta[:2], [0, "Veikkaus"])
+        self.assertIn("(3,00)", vahvistamatta[2])                 # hinta näkyy, mutta ei vertailussa
+        self.assertIn("ei mukana vertailussa", vahvistamatta[2])
+        self.assertIsNone(kuva["ja"])
+        self.assertIn("jatkoaikasääntöä ei ole vahvistettu", tila)
+        self.assertEqual(vahvistettu[:2], [1, "EpicBet"])
+        self.assertNotIn("(3,00)", vahvistettu[2])
+        self.assertEqual(self.aja("const tulos = JATKOAIKA_MUKAAN;"), pelaajakertoimet.JATKOAIKA_MUKAAN)
+
+    def test_epicbetin_saantoa_ei_yleisteta_markkinasta_toiseen(self):
+        kertoimet, ohitetut, yhtiot = self.aja("""
+            const varoitukset = [];
+            console.warn = (...osat) => varoitukset.push(osat.join(" "));
+            const mk = (id, line) => ({ id, line, playerName: "Matti Meikäläinen", outcomes: [{ id: id * 10 }] });
+            haeJson = async osoite => ({ result: { data: osoite.includes("getFoByLeague")
+              ? { matches: [{ id: 1, homeTeamName: "Ilves", awayTeamName: "TPS", startDate: ottelu.alkaa, hasPlayersMarkets: true }] }
+              : osoite.includes("getSidebets") ? { marketGroups: [
+                  { name: "Pelaajan Maalit (varsinainen peliaika)", markets: [mk(1, 0.5)] },
+                  { name: "Pelaajan Pisteet", markets: [mk(2, 0.5)] }] }
+              : [{ outcomeId: 10, status: "open", value: 4 }, { outcomeId: 20, status: "open", value: 2 }] } });
+            console.log = (alkuperainen => () => paivitaEpicBet().then(() => alkuperainen(JSON.stringify(
+              [pelaajaData.muut.EpicBet.kertoimet.a, varoitukset,
+               kaikkiKertoimet(ottelu, pelaaja, "pisteet_1").map(k => k.yhtio)]))))(console.log);
+            if (typeof JATKOAIKA_MUKAAN === "object") JATKOAIKA_MUKAAN.EpicBet = true;
+            const tulos = null;""")
+        self.assertEqual(yhtiot, ["Unibet", "EpicBet"])           # pistevedon sääntö ei muuttunut
+        self.assertEqual(kertoimet, {"matti meikalainen": {"pisteet_1": {"kerroin": 2, "markkina": None}}})
+        self.assertIn("varsinainen peliaika", ohitetut[0])
+
     def test_itse_syotetty_kerroin_paatyy_analyysiin(self):
         kuva, lisatyt, ika = self.aja("""
             const avain = kerroinAvain(pelaaja.id, "pisteet_1", ottelu);

@@ -126,6 +126,10 @@ epäonnistuu vanhalla koodilla.
 - Coolbet: markkinan koko nimen on täsmättävä. Ylivoimapisteet, erät ja yhdistelmävedot eivät enää tule tavallisiksi
   vedoiksi. Ohitettujen nimet näkyvät ilmoituksessa ja konsolissa. HUOM: asenna kirjanmerkki uudelleen. Nimet
   perustuvat koodin aiempiin lausekkeisiin, eivät tuoreeseen vastaukseen.
+- EpicBet ja Coolbet: jatkoaikasääntö on yhtiökohtainen valinta `JATKOAIKA_MUKAAN` (pelaajat.js ja pelaajakertoimet.py), ja
+  se on vahvistamatta. Hinnat näkyvät suluissa, mutta eivät ole EV-vertailussa, vihjeissä eivätkä uutistarkistuksessa.
+  TARVITSEE KÄYTTÄJÄÄ: lue yhtiön säännöistä, lasketaanko pelaajan maalit, syötöt ja pisteet myös jatkoajalta. Jos kyllä,
+  vaihda arvoksi `true` / `True`. Kerroin on sitä ennen syötettävä itse, jos haluat sen mukaan.
 
 ## Käyttöönotto
 
