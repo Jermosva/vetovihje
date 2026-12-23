@@ -492,6 +492,40 @@ li {
   color: #9a6700;
 }
 
+/* Kohteen perustelu pelaajarivin alla: väri kertoo johtopäätöksen */
+.pelaajataulukko .perustelurivi td {
+  text-align: left;
+  white-space: normal;
+}
+
+.perustelu {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: 520px;
+  max-width: calc(100vw - 64px);
+  padding: 8px 10px;
+  border-left: 5px solid var(--oranssi);
+  border-radius: 8px;
+  background: var(--oranssi-vaalea);
+  color: var(--teksti);           /* luokat plus ja miinus värjäävät muuten tekstin */
+  font-size: 13px;
+}
+
+.perustelu.plus {
+  border-left-color: var(--vihrea);
+  background: var(--vihrea-vaalea);
+}
+
+.perustelu.miinus {
+  border-left-color: var(--punainen);
+  background: var(--punainen-vaalea);
+}
+
+.perustelu p {
+  margin: 4px 0;
+}
+
 /* Pelaajavetojen lista: sama ilme kuin päivälistassa */
 .pelaajavetolista {
   background: var(--kortti);

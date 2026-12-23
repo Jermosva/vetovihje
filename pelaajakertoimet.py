@@ -182,6 +182,8 @@ def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None, alut=None):
     for avain, pelaajat in kertoimet.items():
         if not pelaajat:
             continue
+        if alut.get(avain) and aika >= aikaleima(alut[avain]):
+            continue              # live-kertoimia ei verrata ennakkokertoimiin
         lista = kuvat.setdefault(avain, [])
         viimeisin = max((datetime.fromisoformat(k["aika"]) for k in lista if k["yhtio"] == yhtio), default=None)
         if viimeisin and aika - viimeisin < timedelta(minutes=KUVA_VALI_MIN):

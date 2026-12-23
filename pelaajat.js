@@ -289,6 +289,12 @@ function onEnnakko(ottelu) {
   return Boolean(ottelu) && !ottelu.kokoonpano && ottelu.ennakko === true && (ottelu.pelaajat || []).length > 0;
 }
 
+// Alkaneen ottelun kertoimet ovat live-kertoimia, mutta todennäköisyys on laskettu ennen peliä:
+// niitä ei saa verrata keskenään
+function onAlkanut(ottelu) {
+  return Boolean(ottelu.alkaa) && new Date(ottelu.alkaa) <= new Date();
+}
+
 // Ottelun pelipäivä Suomen aikaa "2026-12-08" (ennakko-ottelu voi olla eri päivänä kuin pvm)
 function ottelunPvm(ottelu, ennusteet) {
   return ottelu.alkaa
@@ -395,6 +401,48 @@ function laskeEnnakkoErittely(yhdistetyt) {
     }
   }
   return ryhmat;
+}
+
+// Mistä tulos tulee? Ratkaistut vedot luokittain: [osio, luokat valmiissa järjestyksessä, veto -> luokka]
+const EI_TIEDOSSA = "Ei tiedossa (vanha veto)";
+const VETOLUOKAT = [
+  ["Sarja ja vetotyyppi", [], v => (v.sarja || "Liiga") + " · " + (TYYPPIEN_NIMET[v.tyyppi] || v.tyyppi) + " " + v.raja + "+"],
+  ["Kerroin", ["Alle 2,00", "2,00–2,99", "3,00 tai yli"],
+   v => v.kerroin < 2 ? "Alle 2,00" : v.kerroin < 3 ? "2,00–2,99" : "3,00 tai yli"],
+  ["Value kirjattaessa", ["Alle 5 %", "5–10 %", "10–20 %", "20 % tai yli", EI_TIEDOSSA],
+   v => typeof v.value !== "number" ? EI_TIEDOSSA
+     : v.value < 5 ? "Alle 5 %" : v.value < 10 ? "5–10 %" : v.value < 20 ? "10–20 %" : "20 % tai yli"],
+  ["Valuen peruste", ["Malli ja markkina", "Vain malli", EI_TIEDOSSA],
+   v => v.kambi_reilu === undefined ? EI_TIEDOSSA : v.kambi_reilu === null ? "Vain malli" : "Malli ja markkina"],
+  ["Kirjausaika", ["Ennen ottelua", "Ottelun alettua", EI_TIEDOSSA],
+   v => typeof v.tunnit_alkuun !== "number" ? EI_TIEDOSSA : v.tunnit_alkuun > 0 ? "Ennen ottelua" : "Ottelun alettua"],
+];
+const ROI_VIRHE_MIN_N = 20;       // ROI:n virhemarginaali lasketaan vasta näin monesta vedosta
+
+// -> [[osio, [{nimi, n, osumat, odotetut, roi, virhe, clv, clvN}, ...]], ...]
+// roi ja virhe prosentteina, virhe = 95 %:n virhemarginaali (null, jos vetoja on liian vähän)
+function laskeLuokat(yhdistetyt) {
+  const ratkaistut = yhdistetyt.filter(v => v.tila === "osui" || v.tila === "ei osunut");
+  return VETOLUOKAT.map(([osio, jarjestys, luokka]) => {
+    const ryhmat = {};
+    for (const nimi of jarjestys) ryhmat[nimi] = [];
+    for (const veto of ratkaistut) (ryhmat[luokka(veto)] = ryhmat[luokka(veto)] || []).push(veto);
+    return [osio, Object.keys(ryhmat).filter(nimi => ryhmat[nimi].length > 0).map(nimi => {
+      const vedot = ryhmat[nimi];
+      const n = vedot.length;
+      const summa = arvo => vedot.reduce((s, v) => s + arvo(v), 0);
+      const keskiarvo = summa(v => v.voitto / v.panos) / n;
+      const varianssi = summa(v => (v.voitto / v.panos - keskiarvo) ** 2) / (n - 1);
+      const clvt = vedot.filter(v => v.sulkeutuva && typeof v.sulkeutuva.clv === "number").map(v => v.sulkeutuva.clv);
+      return {
+        nimi: nimi, n: n, osumat: vedot.filter(v => v.tila === "osui").length,
+        odotetut: summa(v => typeof v.markkina_tn === "number" ? v.markkina_tn : v.tn || 0),
+        roi: summa(v => v.voitto) / summa(v => v.panos) * 100,
+        virhe: n >= ROI_VIRHE_MIN_N ? 1.96 * Math.sqrt(varianssi / n) * 100 : null,
+        clv: clvt.length > 0 ? clvt.reduce((s, x) => s + x, 0) / clvt.length : null, clvN: clvt.length,
+      };
+    })];
+  });
 }
 
 // Kalibraatio: ennusteet 10 %:n väleihin ja kuinka usein ne toteutuivat.
@@ -955,7 +1003,7 @@ function vaadittuValue(avain, tn) {
 function laskeVihjeet() {
   const vihjeet = [];
   for (const ottelu of pelaajaData.ennusteet.ottelut || []) {
-    if (!ottelu.kokoonpano) continue;          // ennakko-otteluilla oma osionsa
+    if (!ottelu.kokoonpano || onAlkanut(ottelu)) continue;     // ennakko-otteluilla oma osionsa
     for (const pelaaja of ottelu.pelaajat || []) {
       for (const avain of VIHJE_TYYPIT) {
         const paras = pelaajanKerroin(ottelu, pelaaja, avain);
@@ -1059,9 +1107,9 @@ function naytaVihjeet() {
 function laskeTarkistettavat() {
   const ehdokkaat = [];
   for (const ottelu of pelaajaData.ennusteet.ottelut || []) {
-    if (!ottelu.kokoonpano) continue;
+    if (!ottelu.kokoonpano || onAlkanut(ottelu)) continue;
     for (const pelaaja of ottelu.pelaajat || []) {
-      let paras = null;               // lähimpänä rajaa oleva vetotyyppi
+      let paras = null;              // lähimpänä rajaa oleva vetotyyppi
       let vihjeita = 0;
       for (const avain of VIHJE_TYYPIT) {
         const kerroin = pelaajanKerroin(ottelu, pelaaja, avain);
@@ -1930,7 +1978,7 @@ function naytaOttelut() {
     }
 
     // Myöhässä käynnistynyt ajo voi tuoda sivulle jo alkaneen pelin: merkitään se
-    const alkanut = ottelu.alkaa && new Date(ottelu.alkaa) <= new Date() ? " (alkanut)" : "";
+    const alkanut = onAlkanut(ottelu) ? " (alkanut)" : "";
 
     const odotetut = Array.isArray(ottelu.odotetut_maalit)
       ? `<p class="selite">Odotetut maalit (60 min) ${desimaali(ottelu.odotetut_maalit[0], 2)} – ${desimaali(ottelu.odotetut_maalit[1], 2)}</p>`
@@ -1988,6 +2036,7 @@ function peliaikaTekstina(sekunnit) {
 
 // Value ≥ VALUE_KOROSTUS parhaalla tiedossa olevalla kertoimella?
 function onValuePelaaja(ottelu, pelaaja, vetotyyppi) {
+  if (onAlkanut(ottelu)) return false;
   const paras = pelaajanKerroin(ottelu, pelaaja, vetotyyppi);
   const tn = pelaajanTn(ottelu, pelaaja, vetotyyppi).tn;
   return Boolean(paras) && typeof tn === "number" && tn * paras.kerroin >= 1 + VALUE_KOROSTUS;
@@ -2172,6 +2221,7 @@ function paivitaValue(rivi) {
   if (kerroin === null || typeof tn !== "number") {
     valueSolu.textContent = "";
     tallennaSolu.innerHTML = "";
+    paivitaPerustelu(rivi);
     return;
   }
 
@@ -2185,8 +2235,176 @@ function paivitaValue(rivi) {
     valueSolu.classList.add("miinus");
   }
   if (!tallennaSolu.querySelector("button")) {
-    tallennaSolu.innerHTML = `<button type="button" class="pieni-nappi tallenna-veto">Tallenna veto</button>`;
+    tallennaSolu.innerHTML = `<button type="button" class="pieni-nappi perustele">Miksi?</button>
+      <button type="button" class="pieni-nappi tallenna-veto">Tallenna veto</button>`;
   }
+  paivitaPerustelu(rivi);
+}
+
+// ---------- Kohteen perustelu: miksi value on positiivinen tai negatiivinen ----------
+// Säännöt lukevat vain mallin, markkinan ja kertoimien lukuja. Ennustetta ei muuteta: riskit, joiden
+// suuruutta ei tiedetä (esim. loukkaantuminen), ovat sanallisia varoituksia.
+
+const PERUSTELU_MIN_PELIT = 10;      // tätä vähemmällä pelimäärällä pelaajan taso on epävarma
+const PERUSTELU_VIRE = 0.25;         // vire mainitaan, kun viime pelit poikkeavat kaudesta näin paljon
+const PERUSTELU_KERROINERO = 1.15;   // näin paljon Unibetiä korkeampi kerroin: onko veto varmasti sama?
+const PERUSTELU_LAHELLA = -5;        // value-%, josta ylöspäin kerrotaan, mikä kääntäisi vedon plussalle
+
+function tarkkaTn(tn) {
+  return desimaali(tn * 100, 1) + " %";
+}
+
+// lahde = kertoimen yhtiö, "" = itse syötetty. Palauttaa luvut, tekijät ja johtopäätöksen.
+// luokka: "plus" = hinta ylittää myös markkinan arvion, "epavarma" tai "miinus"
+function analysoiKohde(ottelu, pelaaja, avain, kerroin, lahde) {
+  const t = pelaajanTn(ottelu, pelaaja, avain);
+  const markkina = t.sidottu ? t.kambi.markkina : null;
+  const value = laskeValue(t.tn, kerroin);
+  const malliValue = laskeValue(t.malli, kerroin);
+  const markkinaValue = markkina === null ? null : laskeValue(markkina, kerroin);
+  const plussat = [];
+  const riskit = [];
+
+  // Hinta ja markkina
+  if (markkinaValue !== null && markkinaValue > 0) {
+    plussat.push(`Kerroin on korkeampi kuin markkinan reilu kerroin ${desimaali(1 / markkina, 2)}.`);
+  }
+  if (markkina === null) riskit.push("Markkinan arviota ei ole saatavilla: value on vain mallin varassa.");
+  else if (t.malli - markkina > VIHJE_RISTIRIITA) {
+    riskit.push(`Malli on yli ${Math.round(VIHJE_RISTIRIITA * 100)} %-yks. markkinaa korkeammalla: mallilta voi puuttua tieto, jonka markkina on huomioinut.`);
+  }
+  if (t.kambi && lahde !== KAMBI_YHTIO && kerroin >= t.kambi.kerroin * PERUSTELU_KERROINERO) {
+    riskit.push(`Kerroin on paljon korkeampi kuin Unibetin ${desimaali(t.kambi.kerroin, 2)}: tarkista, että veto on sama (raja, jatkoaika) ja kerroin yhä voimassa.`);
+  }
+
+  // Pelaaja ja kokoonpano
+  const luottamus = pelaaja.luottamus || {};
+  const kausi = pelaaja.kausi || {};
+  const viime = pelaaja.viime || {};
+  const tausta = pelaaja.tausta || {};
+  const pelit = typeof tausta.pelit === "number" ? tausta.pelit : kausi.ottelut || 0;
+  if (!ottelu.kokoonpano) riskit.push("Kokoonpano on oletettu edellisestä pelistä.");
+  if (luottamus.sama_ketju_3 === false) riskit.push("Ketju on vaihtunut viime peleissä.");
+  if (luottamus.peliaika_muuttunut) riskit.push("Peliaika on muuttunut viime peleissä.");
+  if (pelit < PERUSTELU_MIN_PELIT) riskit.push(`Pelaajalla on vain ${pelit} peliä pohjana.`);
+  if (onNhl()) riskit.push("NHL-mallin tarkkuutta ei ole vielä mitattu, eikä malli tiedä loukkaantumisia tai aloittavaa maalivahtia.");
+  if (kausi.ottelut >= PERUSTELU_MIN_PELIT && viime.ottelut >= PERUSTELU_MIN_PELIT && kausi.pisteet > 0) {
+    const nyt = viime.pisteet / viime.ottelut;
+    const taso = kausi.pisteet / kausi.ottelut;
+    const vire = `Vire: ${desimaali(nyt, 2)} pistettä/peli viimeiset ${viime.ottelut} peliä, kaudella ${desimaali(taso, 2)} (pelit ovat jo mallissa).`;
+    if (nyt >= taso * (1 + PERUSTELU_VIRE)) plussat.push(vire);
+    else if (nyt <= taso * (1 - PERUSTELU_VIRE)) riskit.push(vire);
+  }
+  if (Array.isArray(ottelu.eilen)) {
+    const oma = pelaaja.joukkue === ottelu.koti ? 0 : 1;
+    if (ottelu.eilen[1 - oma]) plussat.push("Vastustaja pelaa toisena päivänä peräkkäin (jo mallissa).");
+    if (ottelu.eilen[oma]) riskit.push("Oma joukkue pelaa toisena päivänä peräkkäin (jo mallissa).");
+  }
+
+  // Johtopäätös: tuleeko value hinnasta vai pelkästään mallista?
+  let luokka = "epavarma";
+  let johtopaatos;
+  if (onAlkanut(ottelu)) {
+    johtopaatos = "Ottelu on alkanut. Todennäköisyys on laskettu ennen peliä, joten value ei päde live-kertoimeen.";
+  } else if (value <= 0) {
+    luokka = "miinus";
+    johtopaatos = markkinaValue === null ? "Kerroin on liian pieni mallin arvioon nähden."
+      : malliValue > 0 ? "Malli pitää kohdetta kannattavana, markkina ei. Selvitä kokoonpano, ketju ja maalivahti ennen kuin luotat malliin."
+      : markkinaValue > 0 ? "Kerroin ylittää markkinan arvion, mutta mallin matalampi arvio vie valuen pois."
+      : "Kerroin on liian pieni sekä mallin että markkinan arvioon nähden.";
+    if (value >= PERUSTELU_LAHELLA) {
+      johtopaatos += ` Veto kääntyisi plussalle, jos kerroin olisi yli ${rajakerroinTekstina(t.tn)} tai vahvistettu tieto nostaisi todennäköisyyden yli ${tarkkaTn(1 / kerroin)}.`;
+    }
+  } else if (markkinaValue === null) {
+    johtopaatos = "Value perustuu vain malliin, joten mallin virhettä ei voi erottaa oikeasta valuesta.";
+  } else if (markkinaValue <= 0) {
+    johtopaatos = "Value tulee vain siitä, että malli on markkinaa optimistisempi. Markkina voi tietää jotain, mitä malli ei tiedä.";
+  } else if (value < VALUE_KOROSTUS * 100) {
+    johtopaatos = "Kerroin ylittää markkinan arvion, mutta value on niin pieni, että se mahtuu virhemarginaaliin.";
+  } else {
+    luokka = "plus";
+    johtopaatos = "Value tulee hinnasta: kerroin on parempi kuin markkinan oma arvio edellyttäisi.";
+  }
+
+  const vali = (pelaaja.vali || {})[avain] || null;
+  return {
+    malli: t.malli, markkina, tn: t.tn, value, malliValue, markkinaValue, pelit, plussat, riskit, luokka, johtopaatos,
+    // Unibetin marginaali yli/alle-parissa: 1 / (kerroin × reilu tn) − 1
+    marginaali: markkina === null ? null : (1 / (t.kambi.kerroin * markkina) - 1) * 100,
+    vali: vali, valiValue: vali ? vali.map(tn => laskeValue(tn, kerroin)) : null,
+  };
+}
+
+function perusteluHtml(ottelu, pelaaja, avain, kerroin, lahde) {
+  const a = analysoiKohde(ottelu, pelaaja, avain, kerroin, lahde);
+  const e = pelaajaData.ennusteet;
+  const lista = (otsikko, rivit) => rivit.length === 0 ? ""
+    : `<p><b>${otsikko}</b></p>` + rivit.map(r => `<div>• ${suojaa(r)}</div>`).join("");
+  const markkina = a.markkina === null ? "ei saatavilla" : tarkkaTn(a.markkina);
+  const vali = a.vali
+    ? `${tarkkaTn(a.vali[0])} – ${tarkkaTn(a.vali[1])}, value ${prosenttina(a.valiValue[0])} – ${prosenttina(a.valiValue[1])} (vain pelaajan tahdin epävarmuus)`
+    : "väliä ei ole laskettu";
+  const kambiAika = pelaajaData.kambiHaettu ? " klo " + kelloSuomeksi(pelaajaData.kambiHaettu) : " (ei haettu)";
+  const malliAika = e.paivitetty ? " " + paivaSuomeksi(e.paivitetty) + " klo " + kelloSuomeksi(e.paivitetty) : "";
+  return `
+    <div class="perustelu ${a.luokka}">
+      <div><b>${suojaa(pelaaja.nimi)}</b> (${suojaa(pelaaja.joukkue)}) · ${VETOTYYPIT[avain]} @ ${desimaali(kerroin, 2)}
+        (${suojaa(lahde || "itse syötetty")})</div>
+      <div class="tiedot">${suojaa(ottelunNimi(ottelu))}</div>
+      <p>${suojaa(a.johtopaatos)}</p>
+      <div>Todennäköisyys ${tarkkaTn(a.tn)} · reilu kerroin ${rajakerroinTekstina(a.tn)} · value ${prosenttina(a.value)}</div>
+      <details class="ohje">
+        <summary>Tarkemmat perustelut</summary>
+        <div>
+          <div>Malli yksin: ${tarkkaTn(a.malli)}, value ${prosenttina(a.malliValue)}</div>
+          <div>Markkina (Unibet ilman marginaalia): ${markkina}${a.markkinaValue === null ? ""
+            : `, value ${prosenttina(a.markkinaValue)}, marginaali ${desimaali(a.marginaali, 1)} %`}</div>
+          <div>Kannattavuusraja tällä kertoimella: ${tarkkaTn(1 / kerroin)}</div>
+          <div>Mallin 80 %:n väli: ${vali}</div>
+          <div>Pohjana ${a.pelit} pelaajan peliä</div>
+          ${lista("Puolesta", a.plussat)}
+          ${lista("Riskit", a.riskit)}
+          <p><b>Päivitetty ennuste:</b> ei ole. Uutisia ei tarkisteta automaattisesti eikä tekoälyarviota ole käytössä.</p>
+          <p>Lähteet: ennuste ${onNhl() ? "NHL:n" : "liiga.fi:n"} tilastoista${malliAika}, Unibetin kertoimet${kambiAika}.</p>
+        </div>
+      </details>
+    </div>`;
+}
+
+// Avoin perustelu pelaajarivin alla (tallennuslomake voi olla niiden välissä)
+function perusteluRivi(rivi) {
+  let seuraava = rivi.nextElementSibling;
+  if (seuraava && seuraava.classList.contains("lomakerivi")) seuraava = seuraava.nextElementSibling;
+  return seuraava && seuraava.classList.contains("perustelurivi") ? seuraava : null;
+}
+
+function avaaPerustelu(rivi) {
+  const avoin = perusteluRivi(rivi);
+  if (avoin) {
+    avoin.remove();                     // toinen painallus sulkee perustelun
+    return;
+  }
+  const uusi = document.createElement("tr");
+  uusi.className = "perustelurivi";
+  uusi.innerHTML = `<td colspan="${rivi.children.length}"></td>`;
+  const seuraava = rivi.nextElementSibling;
+  (seuraava && seuraava.classList.contains("lomakerivi") ? seuraava : rivi).after(uusi);
+  paivitaPerustelu(rivi);
+}
+
+// Kerroin muuttui: avoin perustelu lasketaan uudelleen
+function paivitaPerustelu(rivi) {
+  const avoin = perusteluRivi(rivi);
+  if (!avoin) return;
+  const kerroin = lueKerroin(rivi.querySelector(".kerroin-syotto").value);
+  const ottelu = etsiOttelu(rivi.dataset.avain);
+  const pelaaja = etsiPelaaja(ottelu, rivi.dataset.id);
+  if (kerroin === null || typeof pelaaja.tn[rivinTyyppi(rivi)] !== "number") {
+    avoin.remove();
+    return;
+  }
+  avoin.firstElementChild.innerHTML =
+    perusteluHtml(ottelu, pelaaja, rivinTyyppi(rivi), kerroin, rivi.dataset.lahde || "");
 }
 
 // Tallennuslomake avautuu pelaajarivin alle omaksi rivikseen
@@ -2205,11 +2423,14 @@ function avaaTallennuslomake(rivi) {
     vaihtoehdot += `<option${yhtio === viimeYhtio ? " selected" : ""}>${yhtio}</option>`;
   }
 
+  const alkanut = onAlkanut(etsiOttelu(rivi.dataset.avain))
+    ? `<p class="selite miinus">Ottelu on alkanut: value on laskettu ennen peliä eikä päde live-kertoimeen.</p>` : "";
   const lomakerivi = document.createElement("tr");
   lomakerivi.className = "lomakerivi";
   lomakerivi.innerHTML = `
     <td colspan="${rivi.children.length}">
       <form class="tallennuslomake">
+        ${alkanut}
         <label>Yhtiö <select name="yhtio">${vaihtoehdot}</select></label>
         <label>Panos <input name="panos" type="text" inputmode="decimal" value="${OLETUS_PANOS}"></label>
         <button type="submit" class="pieni-nappi">Tallenna</button>
@@ -2368,6 +2589,7 @@ function kytkeTaulukkotapahtumat(kohde) {
     const nappi = tapahtuma.target.closest("button");
     if (!nappi) return;
     if (nappi.classList.contains("tallenna-veto")) avaaTallennuslomake(nappi.closest("tr"));
+    else if (nappi.classList.contains("perustele")) avaaPerustelu(nappi.closest("tr"));
     else if (nappi.classList.contains("peruuta")) nappi.closest("tr").remove();
     else if (nappi.classList.contains("kopioi")) kopioi(nappi);
   });
@@ -2431,6 +2653,25 @@ function naytaPelaajasaldo(tuloksetVirhe) {
         <td>${clv}</td>
       </tr>`;
   }
+
+  // Mistä tulos tulee: samat vedot luokittain
+  let luokkaRivit = "";
+  for (const [osio, luokat] of laskeLuokat(yhdistetyt)) {
+    if (luokat.length === 0) continue;
+    luokkaRivit += `<tr><td colspan="5"><b>${osio}</b></td></tr>`;
+    for (const r of luokat) {
+      const virhe = r.virhe === null ? "" : ` ± ${desimaali(r.virhe, 0)}`;
+      luokkaRivit += `
+        <tr${r.n < KALIBRAATIO_MIN_N ? ` class="vahan-dataa"` : ""}>
+          <td>${suojaa(r.nimi)}</td>
+          <td>${r.osumat}/${r.n}</td>
+          <td>${desimaali(r.odotetut, 1)}</td>
+          <td class="${r.roi >= 0 ? "plus" : "miinus"}">${desimaali(r.roi, 1)}${virhe} %</td>
+          <td>${r.clv === null ? "–" : `${prosenttina(r.clv)} (${r.clvN})`}</td>
+        </tr>`;
+    }
+  }
+  if (luokkaRivit === "") luokkaRivit = `<tr><td colspan="5">Ei vielä ratkaistuja vetoja</td></tr>`;
 
   // Vetolista: uusin ensin
   const jarjestetyt = yhdistetyt.slice().sort((a, b) =>
@@ -2526,6 +2767,18 @@ function naytaPelaajasaldo(tuloksetVirhe) {
           <tr><th></th><th>Vetoja</th><th>Osumat</th><th>Odotetut</th><th>Saldo</th><th>ROI</th><th>CLV</th></tr>
         </thead>
         <tbody>${ennakkoRivit}</tbody>
+      </table>
+      <h3>Mistä tulos tulee?</h3>
+      ${ohje(`Samat ratkaistut vedot eri tavoin ryhmiteltyinä. Jos Osumat jää selvästi alle Odotettujen, todennäköisyydet
+        ovat olleet liian korkeita. Vain malli = vedolla ei ollut markkinan arviota, johon mallia olisi voinut verrata.
+        Ottelun alettua = veto on kirjattu pelin jo alettua, joten kerroin tai value ei välttämättä ole ennen peliä
+        voimassa ollut. ± = ROI:n 95 %:n virhemarginaali (vähintään ${ROI_VIRHE_MIN_N} vetoa): jos se on suurempi kuin
+        ROI, tulos voi olla sattumaa. Himmeät rivit = alle ${KALIBRAATIO_MIN_N} vetoa.`)}
+      <table>
+        <thead>
+          <tr><th></th><th>Osumat</th><th>Odotetut</th><th>ROI</th><th>CLV</th></tr>
+        </thead>
+        <tbody>${luokkaRivit}</tbody>
       </table>`);
 
   // Koko osio kiinni oletuksena, ettei sivu veny: otsikossa saldo ja avoimet
