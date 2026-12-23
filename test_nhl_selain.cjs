@@ -25,7 +25,7 @@ const assert = require("node:assert/strict");
       console.log(width, await page.locator("#pelaaja-otsikko").innerText(), errors);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       // Eristetty testihinta tarkistaa lomakkeen ja suodattimen. Ei vedon kirjausta.
-      const form = page.locator("#pelaaja-yhtiot form");
+      const form = page.locator("#pelaaja-yhtiot form").first();
       await form.locator("[name=tyyppi]").selectOption("laukaukset_3");
       await form.locator("[name=hinta]").fill("1,01");
       await form.locator("[name=ja]").check();

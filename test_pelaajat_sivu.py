@@ -42,6 +42,18 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual(ajo.returncode, 0, ajo.stderr)
         return json.loads(ajo.stdout)
 
+    def test_epic_tuonti(self):
+        tulos = self.aja("""
+            pelaajaValinnat.sarja = "NHL";
+            const lue = t => tulkitseEpic(t,ottelu,"laukaukset_3");
+            const nimi = pelaaja.nimi;
+            const ok = nimi+" Yli 2,5 1,89";
+            const tulos = [lue(ok).kelpaa[0].kerroin,lue(nimi+" 3+ 2.00").kelpaa.length,
+              lue([ok,ok,nimi+" Alle 2,5 1,99",nimi+" Yli 1,5 2,00","Tuntematon 3+ 2,00",
+                nimi+" 1. erä 3+ 2,10"].join("\\n")).hylatyt.length];
+        """)
+        self.assertEqual(tulos, [1.89,1,6])
+
     def test_nhl_tuoreus_ja_paras(self):
         tulos = self.aja("""
             pelaajaValinnat.sarja = "NHL";

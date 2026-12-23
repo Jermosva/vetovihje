@@ -1040,3 +1040,5 @@ details.ennakko-ottelu > summary::after {
 
 .ennakko-valinnat label { min-width: 0; max-width: 100%; }
 .ennakko-valinnat input { max-width: 100%; box-sizing: border-box; }
+
+#epic-tuonti textarea, #epic-tuonti output { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }

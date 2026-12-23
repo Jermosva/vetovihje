@@ -994,6 +994,73 @@ function lisaaNhlHinta(r) {
   return true;
 }
 
+// Käyttäjän itse kopioimat näkyvät hinnat. Ei yhteyttä yhtiön sivuun tai leikepöydän automaattilukua.
+function tulkitseEpic(teksti, ottelu, tyyppi) {
+  const hyvaks = [], hylatyt = [];
+  const rivit = teksti.trim().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const raja = puraVetotyyppi(tyyppi).raja;
+  const pelaajat = ottelu.pelaajat || [];
+  const osumat = nimi => pelaajat.filter(p => vertailunimi(p.nimi) === vertailunimi(nimi));
+  for (let i = 0; i < rivit.length; i++) {
+    let rivi = rivit[i];
+    if (osumat(rivi).length === 1 && i + 1 < rivit.length && /^(yli|over)\s/i.test(rivit[i+1])) {
+      rivi += " " + rivit[++i];
+    }
+    const m = rivi.match(/^(.+?)\s+(?:(?:yli|over)\s+(\d+[.,]5)|(\d+)\+)\s+(\d+[.,]\d+)$/i);
+    if (!m) { hylatyt.push(rivi + " — tarkista muoto ja yli-puoli"); continue; }
+    const p = osumat(m[1]);
+    const kerroin = lueKerroin(m[4]);
+    const yli = m[2] ? Number(m[2].replace(",", ".")) + .5 : Number(m[3]);
+    if (p.length !== 1 || yli !== raja || !kerroin) {
+      hylatyt.push(rivi + " — tarkista pelaaja, raja tai hinta");
+      continue;
+    }
+    hyvaks.push({id:String(p[0].id), nimi:p[0].nimi, kerroin});
+  }
+  const kelpaa = hyvaks.filter(r => {
+    if (hyvaks.filter(x => x.id === r.id).length === 1) return true;
+    hylatyt.push(r.nimi + " — useita hintoja");
+    return false;
+  });
+  return {kelpaa, hylatyt};
+}
+
+function epicTuonti(kohde, pelit) {
+  if (!pelit.length) return;
+  kohde.insertAdjacentHTML("beforeend", `<details class="peli-kortti"><summary>EpicBet · liitä usean pelaajan hinnat</summary>
+    <p>Kopioi vain tietoja, joita saat käyttää. Valitse yksi ottelu ja yksi markkina. Liitä jokaiselle pelaajalle oma rivi muodossa <b>Pelaajan nimi Yli 0,5 kerroin</b> tai <b>Pelaajan nimi 1+ kerroin</b>. Käytä desimaalikerrointa. Vain juuri tarkistetut avoimet hinnat.</p>
+    <form class="ennakko-valinnat" id="epic-tuonti">
+      <label>Ottelu<select name="peli">${pelit.map((o,i) => `<option value="${i}">${suojaa(ottelunNimi(o))}</option>`).join("")}</select></label>
+      <label>Markkina<select name="tyyppi">${sarjanVetotyypit().map(a => `<option value="${a}">${VETOTYYPIT[a]}</option>`).join("")}</select></label>
+      <label>EpicBetin rivit<br><textarea name="rivit" rows="5" required></textarea></label>
+      <output></output>
+      <label><input type="checkbox" name="ja" required> Tarkistin ottelun, pelaajat, hinnat ja markkinan. Jatkoaika mukana, voittolaukaukset pois.</label>
+      <button disabled>Tallenna hyväksytyt selaimeen</button>
+    </form></details>`);
+  const form = kohde.querySelector("#epic-tuonti"), f = form.elements;
+  let hyvaksytyt = [];
+  form.oninput = ev => {
+    if (ev.target === f.ja) return;
+    f.ja.checked = false;
+    const o = pelit[f.peli.value];
+    const {kelpaa,hylatyt} = tulkitseEpic(f.rivit.value, o, f.tyyppi.value);
+    const aika = new Date().toISOString();
+    hyvaksytyt = kelpaa.map(r => ({...r, aika, yhtio:"EpicBet", ottelu:o.avain, alkaa:o.alkaa,
+      tyyppi:f.tyyppi.value, jatkoaika:true, voittolaukaukset:false}));
+    form.querySelector("output").innerText = [`Hyväksytty ${kelpaa.length} · hylätty ${hylatyt.length}`,
+      ...kelpaa.map(r => r.nimi + " · " + VETOTYYPIT[f.tyyppi.value] + " @ " + desimaali(r.kerroin,2)), ...hylatyt].join("\n");
+    form.querySelector("button").disabled = !kelpaa.length;
+  };
+  form.onsubmit = ev => {
+    ev.preventDefault();
+    const uudet = hyvaksytyt.filter(lisaaNhlHinta);
+    if (!uudet.length) { form.querySelector("output").innerText = "Hinnat ovat vanhentuneet tai peli alkoi."; return; }
+    kirjoitaMuisti(NHL_HINNAT, JSON.stringify([...nhlHistoria(), ...uudet]));
+    naytaYhtiot();
+    naytaOttelut();
+  };
+}
+
 function nhlHintaLomake(kohde) {
   const pelit = pelaajaData.ennusteet.ottelut.filter(vihjeOttelu);
   const historia = nhlHistoria();
@@ -1011,6 +1078,7 @@ function nhlHintaLomake(kohde) {
     <details><summary>Syöttöhistoria (${historia.length})</summary>${historia.slice(-100).reverse().map(r =>
       `<p>${suojaa(new Date(r.aika).toLocaleString("fi-FI", {timeZone:"Europe/Helsinki"}))} · ${suojaa(r.yhtio)} · ${suojaa(r.nimi)} · ${suojaa(r.ottelu)} · ${suojaa(VETOTYYPIT[r.tyyppi])} · ${suojaa(r.kerroin)}</p>`).join("")}</details></details>`);
   const form = kohde.querySelector("form");
+  epicTuonti(kohde, pelit);
   const f = form.elements;
   const peli = () => pelit[f.peli.value];
   f.peli.onchange = () => {
