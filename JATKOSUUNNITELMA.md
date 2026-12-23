@@ -130,6 +130,8 @@ epäonnistuu vanhalla koodilla.
   se on vahvistamatta. Hinnat näkyvät suluissa, mutta eivät ole EV-vertailussa, vihjeissä eivätkä uutistarkistuksessa.
   TARVITSEE KÄYTTÄJÄÄ: lue yhtiön säännöistä, lasketaanko pelaajan maalit, syötöt ja pisteet myös jatkoajalta. Jos kyllä,
   vaihda arvoksi `true` / `True`. Kerroin on sitä ennen syötettävä itse, jos haluat sen mukaan.
+- Uutistarkistus: käsin syötetyistä kertoimista valitaan uusin pelaajan ja vetotyypin mukaan. Aiemmin koko kerroinkuva
+  sai vanhimman syöttönsä ajan, joten uusi hinta saattoi jäädä vanhemman kuvan alle.
 
 ## Käyttöönotto
 

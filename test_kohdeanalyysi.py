@@ -104,8 +104,26 @@ class KohdeTesti(unittest.TestCase):
         for piste_h in (4, -1):
             self.assertEqual(kohteet_(1, piste_h), [("laukaukset_3", 2.2, "oma", "2026-12-23T11:00:00+00:00")])
         self.assertEqual([k[0] for k in kohteet_(1, 2)], ["laukaukset_3", "pisteet_1"])
-        self.assertEqual({k[3] for k in kohteet_(1, 2)}, {"2026-12-23T10:00:00+00:00"})       # vanhin syöttö
+        self.assertEqual({k[0]: k[3][11:13] for k in kohteet_(1, 2)}, {"laukaukset_3": "11", "pisteet_1": "10"})
         self.assertEqual(kohteet_(4, 5), [])
+
+    def test_uusin_oma_kerroin_valitaan_vedoittain(self):
+        # Uudemmassa kuvassa on mukana vanha syöttö: se ei saa pudottaa samassa kuvassa olevaa uutta hintaa
+        ennusteet = testiennusteet()
+        ennusteet["ottelut"][0]["pelaajat"][0]["tn"] = {"pisteet_1": 0.5, "maalit_1": 0.3}
+
+        def kuva(tuntia_sitten, **vedot):                    # veto = (kerroin, syötetty tuntia sitten)
+            return {"aika": (NYT - timedelta(hours=tuntia_sitten)).isoformat(), "yhtio": "oma", "ja": True, "kambi": {},
+                    "kertoimet": {"1": {t: [k, None] for t, (k, _) in vedot.items()}},
+                    "ajat": {"1": {t: (NYT - timedelta(hours=h)).isoformat() for t, (_, h) in vedot.items()}}}
+        vanha = kuva(1.9, pisteet_1=(2.6, 2), maalit_1=(3.6, 2.8))
+        uusi = kuva(0.5, pisteet_1=(2.1, 0.5), maalit_1=(3.6, 2.8))
+        vain_maali = kuva(0.2, maalit_1=(3.4, 0.2))          # osittainen kuva ei poista muita hintoja
+        for kuvat, odotettu in [([vanha, uusi], {"pisteet_1": 2.1, "maalit_1": 3.6}),
+                                ([uusi, vanha], {"pisteet_1": 2.1, "maalit_1": 3.6}),
+                                ([vanha, uusi, vain_maali], {"pisteet_1": 2.1, "maalit_1": 3.4})]:
+            lista = ka.etsi_kohteet("NHL", ennusteet, {}, {"NHL_1": kuvat}, NYT)
+            self.assertEqual({k["tyyppi"]: k["kerroin"] for k in lista}, odotettu)
 
     def test_sivun_kuvasta_luetaan_hakuaika(self):
         # Kuva tallennettiin äsken, mutta kertoimet haettiin yli kolme tuntia sitten
