@@ -135,6 +135,7 @@ epäonnistuu vanhalla koodilla.
   sai vanhimman syöttönsä ajan, joten uusi hinta saattoi jäädä vanhemman kuvan alle.
 - Suljettu markkina erotetaan epäonnistuneesta hausta (Kambi ja Veikkaus). Onnistunut haku ilman vetoja poistaa vanhan hinnan varjosta, vihjeistä ja kohdeanalyysista heti. Hakuvirheessä vanha hinta kelpaa yhä enintään kolme tuntia. Testit 133/133 OK.
 - Vedon tallennus lähettää käsin syötetyistä kertoimista vain kirjatun vedon. Muut lähtevät vain painikkeella "Tallenna kerroinkuva". Testit 134/134 OK.
+- Varjokirjanpito: pelaaja, jolla on voimassa oleva poissaolomerkintä, ei ole vihje (sama sääntö kuin sivulla). Ennuste ja kerroin kirjataan silti. NHL-ennakkovihjeiden näyttö sivulla on Codexin commitissa 68428b7. Testit 135/135 OK.
 
 ## Käyttöönotto
 

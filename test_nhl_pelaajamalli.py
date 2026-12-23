@@ -366,6 +366,20 @@ class EnnusteTesti(unittest.TestCase):
         self.assertTrue(peli["versiot"][-1]["vihjeet"])
         self.assertEqual({k: v for k, v in peli.items() if k != "versiot"}, ennen)
 
+    def test_poissaololistan_pelaaja_ei_ole_vihje(self):
+        # Sama sääntö kuin sivun vihjelistoilla. Pelannut merkinnän jälkeen (ristiriita) = merkintä ei ole voimassa
+        kambi = {"NHL_2026020500": {"1": {"pisteet_1": [9.0, 0.5]}}}
+        for poissaolo, vihje in [(None, True), ({"tila": "Out", "ristiriita": False}, False),
+                                 ({"tila": "Out", "ristiriita": True}, True)]:
+            ennusteet = self.ennusteet()
+            next(p for p in ennusteet["ottelut"][0]["pelaajat"] if p["id"] == 1)["poissaolo"] = poissaolo
+            varjo = {}
+            nhl.paivita_varjo(varjo, ennusteet, kambi, self.NYT)
+            peli = varjo["NHL_2026020500"]
+            self.assertEqual(bool(peli["vihjeet"]), vihje, poissaolo)
+            self.assertIn(1, [r[0] for r in peli["ennusteet"]])       # ennuste ja kerroin kirjataan silti
+            self.assertEqual(peli["kertoimet"], kambi["NHL_2026020500"])
+
     def test_kirjattu_ennuste_ei_muutu_uudella_ajolla(self):
         def aja(varjo, tunnit, tn, kerroin):
             ennusteet = self.ennusteet()

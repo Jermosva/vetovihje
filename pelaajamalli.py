@@ -881,8 +881,11 @@ def vihjepaatokset(pelaajat, kertoimet, markkina_tn):
     # Mitkä vedot ovat vihjeitä Kambin kertoimella nyt voimassa olevilla säännöillä:
     # {"pelaaja_id": {vetotyyppi: ["varma" tai "iso", malli selvästi markkinaa korkeammalla]}}.
     # Lasketaan varjoon tallennettavista (pyöristetyistä) luvuista, jotta päätös on toistettavissa.
+    # Pelaaja, jolla on voimassa oleva poissaolomerkintä (NHL), ei ole vihje: sama sääntö kuin onPoissaolo (pelaajat.js).
     tulos = {}
     for p in pelaajat:
+        if p.get("poissaolo") and not p["poissaolo"].get("ristiriita"):
+            continue
         pid = str(p["id"])
         for avain, (kerroin, reilu) in kertoimet.get(pid, {}).items():
             if avain not in VARMA_RAJA or avain not in p["tn"]:
