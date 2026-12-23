@@ -1243,6 +1243,7 @@ function vihjeRivi(v) {
         <span class="vihje-nimi">${suojaa(v.pelaaja.nimi)}${nousija}${ristiriita}</span>
         <span class="vihje-value plus">${prosenttina(v.value)}</span>
       </div>
+      ${onNhl() ? `<div class="tiedot">${suojaa(ottelunNimi(v.ottelu))} · ${v.ottelu.kokoonpano ? "Vahvistettu" : "Oletettu"}</div>` : ""}
       <div class="tiedot">${suojaa(v.pelaaja.joukkue)} · <b>${VETOTYYPIT[v.avain]} @ ${desimaali(v.kerroin, 2)}</b>${oma}
         · raja ${rajakerroinTekstina(v.tn)} · tn ${tnTekstina(v.tn)}${v.sidottu
           ? " (malli " + tnTekstina(v.malli) + ")" : ` <span class="merkinta">vain malli</span>`}${markkina}</div>
@@ -1323,7 +1324,7 @@ function naytaVihjeet() {
   const tila = { haetaan: "Haetaan kertoimia…", virhe: "Unibetin haku epäonnistui.", pois: "Automaattihaku on pois käytöstä." };
   const ohjeNhl = onNhl() ? `<div class="peli-kortti">${otsikko}
     <p class="ennakko-varoitus">${NHL_VAROITUS}</p>
-    <p class="selite">Esikatselu · tilastot ${pelaajaData.ennusteet.historia_alkaa ? suojaa(pvmSuomeksi(pelaajaData.ennusteet.historia_alkaa)) + " alkaen" : "rajatusta historiasta"}.</p>
+    <p class="selite">Tilastot ${pelaajaData.ennusteet.historia_alkaa ? suojaa(pvmSuomeksi(pelaajaData.ennusteet.historia_alkaa)) + " alkaen" : "rajatusta historiasta"}.</p>
     <p class="selite">${tila[pelaajaData.kambiTila] || ""} Voit syöttää oman kertoimen alla olevaan ennakkotaulukkoon. Vain rajan ylittävät kohteet näkyvät listoilla.</p></div>` : "";
   kohde.innerHTML = ohjeNhl + (onNhl() && !vihjeet.length ? nhlArviot() : "") +
     vihjelistaKortti("varma", onNhl() ? "NHL · Varmat value" : "✅ Varmat value", ohje(`Todennäköiset osumat: mallin todennäköisyys vähintään
@@ -2081,6 +2082,7 @@ function naytaSuodattimet() {
 
   let otteluvaihtoehdot = `<option value="kaikki">Kaikki</option>`;
   for (const ottelu of ottelut) {
+    if (onNhl() && !ottelu.kokoonpano) continue;
     otteluvaihtoehdot += `<option value="${suojaa(ottelu.avain)}">${suojaa(ottelunNimi(ottelu))}</option>`;
   }
 

@@ -1,4 +1,6 @@
+import json
 import tempfile
+import pelaajatulokset
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -19,6 +21,20 @@ class Paivitys(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ajo.aja(Path(kansio))
             self.assertEqual(polku.read_text(), "edellinen")
+
+    def test_tulosajo_ohittaa_liigan(self):
+        with tempfile.TemporaryDirectory() as kansio:
+            vedot = Path(kansio) / "vedot.json"
+            tulokset = Path(kansio) / "tulokset.json"
+            vedot.write_text(json.dumps([{"avain": "liiga", "id": "l"},
+                                         {"avain":"NHL_1", "id":"n", "pvm":"2020-01-01", "tyyppi":"maalit"}]))
+            tulokset.write_text('{"l":{"tila":"osui"}}')
+            with patch.object(pelaajatulokset, "PELAAJAVEDOT", vedot), patch.object(
+                    pelaajatulokset, "TULOKSET", tulokset), patch.object(
+                    pelaajatulokset, "pelin_tilasto", return_value=None) as hae:
+                pelaajatulokset.ratkaise_vedot(vain_nhl=True)
+                hae.assert_called_once_with("NHL_1")
+            self.assertEqual(json.loads(tulokset.read_text()), {"l":{"tila":"osui"}})
 
     def test_puuttuva_peli(self):
         nyt = datetime(2026, 12, 26, 22, tzinfo=timezone.utc)

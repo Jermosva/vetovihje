@@ -59,7 +59,7 @@ Se käyttää Python 3.12:ta ja Node 22:ta. Windowsissa asenna myös `tzdata`.
 Kohdan 2 pitkän historiatestin kytkimiä ei tarvitse muuttaa.
 Ominaisuushaarassa työnkulun käynnistävät tiedostossa luetellut koodimuutokset.
 GitHubin tuntiajastus tulee käyttöön vasta työnkulun ollessa oletushaarassa.
-Ajo päivittää vain oman haaransa neljä NHL-tiedostoa. Epäonnistuneesta ajosta ei tehdä datacommitia.
+Ajo päivittää vain oman haaransa neljä NHL-tiedostoa sekä NHL-vetojen tulokset yhteiseen tulostiedostoon. Epäonnistuneesta ajosta ei tehdä datacommitia.
 
 NHL-pelipäivä vaihtuu klo 10 UTC. Päivitys aloittaa 28 päivän historiasta,
 täydentää sitä ja tarkistaa uudestaan viime päivien tulokset. Ennuste kattaa 96 tuntia.
