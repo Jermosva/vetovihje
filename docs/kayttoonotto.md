@@ -80,6 +80,10 @@ Asenna `npm install --no-save playwright-core` ja käynnistä esikatselu.
 Aja toisessa terminaalissa `node test_nhl_selain.cjs "OSOITE"`, jossa OSOITE
 on esikatselun tulostama koko URL. Testi tarvitsee tulevia pelejä.
 
+NHL-ajo laskee joukkuemallin itse kerran pelipäivässä tiedostoon `nhl_joukkuemalli.json`. Repon `poisson.json`
+ei päivity, koska muut ajot laskevat sen vain omaan käyttöönsä. Ajolla on oma jono, jotta se ei voi perua odottavaa
+vetoajoa, ja se siirtää tallennuksensa muiden commitien päälle.
+
 ### Sivuston tarkistus ja kertoimien seuranta
 
 Kun omistaja on hyväksynyt PR:n ja Pages-julkaisu on valmis, suorita

@@ -8,6 +8,8 @@ on:
       - ".github/workflows/nhl.yml"
       - "nhl_paivitys.py"
       - "nhl_hinnat.py"
+      - "nhl_pelaajamalli.py"
+      - "poisson_malli.py"
       - "pelaajat.js"
   schedule:
     # UTC, kerran tunnissa myös Suomen kesä- ja talviajan vaihtuessa.
@@ -16,8 +18,10 @@ on:
 permissions:
   contents: write
 
+# Oma jono: GitHub pitää jonossa vain yhden odottavan ajon, joten yhteisessä jonossa tämä tunneittainen ajo voisi
+# perua odottavan vetoajon (vetovihje.yml, pelaajaennusteet.yml). Tallennus sietää muiden samanaikaiset commitit.
 concurrency:
-  group: vetovihje-repo
+  group: vetovihje-nhl-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -64,7 +68,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- nhl_pelaajat.json nhl_pelaajavarjo.json nhl_pelaajaennusteet.json nhl_hintahistoria.json pelaajavedot_tulokset.json
+          git add -- nhl_pelaajat.json nhl_pelaajavarjo.json nhl_pelaajaennusteet.json nhl_hintahistoria.json nhl_joukkuemalli.json pelaajavedot_tulokset.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Päivitä NHL-tulokset, ennusteet ja hintahistoria"
-          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          # Haaraan on voinut tulla uusi commit ajon aikana: siirretään päivitys sen päälle, ei koskaan ylikirjoiteta
+          for yritys in 1 2 3; do
+            if git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          echo "::warning::Tallennus ei onnistunut kolmella yrityksellä. Seuraava ajo hakee tiedot uudelleen."
+          exit 1

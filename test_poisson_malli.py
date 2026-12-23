@@ -81,6 +81,17 @@ class VanhentuminenTesti(unittest.TestCase):
         self.assertTrue(pm.malli_vanhentunut(malli(49), NYT))
         self.assertTrue(pm.malli_vanhentunut({"hyok": {}}, NYT))     # laskenta-aikaa ei tiedetä
 
+    def test_tallennettava_malli(self):
+        self.haku = mock.patch.object(pm.requests, "get", side_effect=[vastaus(data=[
+            {"triCode": "TOR", "fullName": "Toronto Maple Leafs"}, {"triCode": "BOS", "fullName": "Boston Bruins"}])]
+            + [vastaus(data=[rivi(i, pvm=f"2026-12-{10 + i}") for i in range(4)])] * len(pm.NHL_KAUDET)).start()
+        malli = pm.tallennettava_malli("NHL", pm.hae_pelit("NHL"), NYT)
+        self.assertEqual(malli["laskettu"], "2026-12-23T12:00:00+00:00")
+        self.assertEqual(malli["viimeisin_peli"], {"Toronto Maple Leafs": "2026-12-13", "Boston Bruins": "2026-12-13"})
+        self.assertAlmostEqual(malli["koti_ka"], 4)         # kaikki pelit 4–2
+        self.assertAlmostEqual(malli["vieras_ka"], 2)
+        self.assertFalse(pm.malli_vanhentunut(malli, NYT))
+
     def test_vanhentuneella_mallilla_ei_kirjata_vetoja(self):
         # laske_value.py on skripti: se ajetaan omassa kansiossaan valmiilla kertoimilla
         koti, vieras = "Toronto Maple Leafs", "Boston Bruins"

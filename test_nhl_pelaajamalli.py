@@ -38,11 +38,12 @@ def testidata(paivat, viimeisen_maalit=1):
     return data
 
 
-def joukkuetulokset(paivat, viimeisen_maalit=3, era=3):
-    # Samat muunnokset kuin poisson_malli.hae_pelit("NHL"). era 4 = jatkoaika
-    pelit = [poisson_malli.muunna_nhl({"homeTeamId": 10, "visitingTeamId": 6, "gameDate": pvm, "period": era,
-                                       "homeScore": viimeisen_maalit if pvm == paivat[-1] else 3, "visitingScore": 2},
-                                      {10: NIMET["TOR"], 6: NIMET["BOS"]}) for pvm in paivat]
+def joukkuetulokset(paivat, viimeisen_maalit=3, jatkoaika=False):
+    # Samat muunnokset kuin poisson_malli.hae_pelit("NHL")
+    pelit = [poisson_malli.muunna_nhl({"teamFullName": NIMET["TOR"], "opponentTeamAbbrev": "BOS", "gameDate": pvm,
+                                       "goalsFor": viimeisen_maalit if pvm == paivat[-1] else 3, "goalsAgainst": 2,
+                                       "wins": 1, "winsInRegulation": 0 if jatkoaika else 1, "otLosses": 0},
+                                      NIMET) for pvm in paivat]
     poisson_malli.aseta_xg(pelit, 0)
     return pelit
 
@@ -115,7 +116,7 @@ class WalkForwardTesti(unittest.TestCase):
         # Jatkoajalla 3–2 päättynyt peli oli 60 minuutin jälkeen 2–2, vaikka pelaajien maaleja on enemmän
         with mock.patch.object(poisson_malli, "sovita", wraps=poisson_malli.sovita) as sovita:
             nhl.keraa_testiin(nhl.lue_pelit(testidata(self.PAIVAT)), date(2026, 12, 3),
-                              joukkuetulokset(self.PAIVAT, era=4), NIMET)
+                              joukkuetulokset(self.PAIVAT, jatkoaika=True), NIMET)
         self.assertEqual(sovita.call_count, 5)
         for kutsu in sovita.call_args_list:
             aiemmat, hetki = kutsu[0]
