@@ -447,7 +447,8 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt, haettu=None):
         vanha = varjo.get(ottelu["avain"]) or {}
         if vanha.get("tulokset") is not None:
             continue
-        kertoimet, kertoimet_haettu = kertoimet_varjoon(kambi.get(ottelu["avain"]), vanha, haettu or nyt)
+        kerrointiedot = kertoimet_varjoon(kambi.get(ottelu["avain"]), vanha, haettu or nyt, nyt)
+        kertoimet = kerrointiedot["kertoimet"]
         # [koti, vieras]: None = joukkuetta ei ole tarkistettu kertaakaan ennen peliä (eri asia kuin
         # "ei poissaoloja"). Jos joukkue puuttuu uudesta listasta, aiemmin tarkistettu tieto jää voimaan.
         poissaolot = list(vanha.get("poissaolot") or [None, None])
@@ -470,7 +471,7 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt, haettu=None):
             "sarakkeet": VARJO_SARAKKEET,
             "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
-            "kertoimet": kertoimet, "kertoimet_haettu": kertoimet_haettu,
+            **kerrointiedot,
             "markkina_tn": markkina_tn,
             "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet, markkina_tn),
             "poissaolot": poissaolot,
@@ -718,9 +719,11 @@ def aja():
         return 0
     try:
         import pelaajakertoimet
+        veikkaus_haettu = datetime.now(timezone.utc)
         veikkaus = pelaajakertoimet.hae_veikkaus_kertoimet(ennusteet["ottelut"], VEIKKAUS_NHL, nhl_sama_joukkue)
         pelaajakertoimet.lisaa_kerroinkuvat(pelaajakertoimet.KUVAT_NHL, "Veikkaus", veikkaus, kambi,
-                                            alut={o["avain"]: o["alkaa"] for o in ennusteet["ottelut"]})
+                                            alut={o["avain"]: o["alkaa"] for o in ennusteet["ottelut"]},
+                                            haettu=veikkaus_haettu, kambi_haettu=haettu)
     except Exception as virhe:
         print("VIRHE: Veikkaus / NHL-kerroinkuvat:", repr(virhe))
     return 0

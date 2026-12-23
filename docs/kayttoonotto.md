@@ -81,6 +81,7 @@ TEKOALYT = {"Nimi": kysy_nimi}      # def kysy_nimi(kehote): ... return vastauks
 Lue avain ympäristömuuttujasta, älä kirjoita sitä koodiin. Yksi ajo tekee korkeintaan `MAX_KUTSUT` kutsua. Vastaus
 on vain kanta ja lista havainnoista, jotka ohjelma on todennut aineistosta. Tekoäly ei kirjoita tekstiä eikä lukuja:
 perustelu kootaan valmiista lauseista ja uutisten omista otsikoista. Vastaus hylätään, jos havaintoa ei ole aineistossa,
-siinä on ylimääräinen kenttä tai yksikään havainto ei tue kantaa. Otsikon suunta (paluu / poissa) päätellään
+siinä on ylimääräinen kenttä tai yksikään havainto ei ole kannan suuntainen. Avoin, vanha tai päiväämätön uutinen ei
+riitä. Otsikon suunta (paluu / poissa) päätellään
 sanalistasta, joten se voi olla väärä. Uutislähteet voivat sisältää terveystietoja: sama päätös kuin
 poissaololistasta. Arvio ei muuta ennustetta.

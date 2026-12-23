@@ -293,11 +293,30 @@ class EnnusteTesti(unittest.TestCase):
         kambi = {"NHL_2026020500": {"1": {"pisteet_1": [1.9, 0.5]}}}
         nhl.paivita_varjo(varjo, self.ennusteet(), kambi, self.NYT, self.NYT - timedelta(minutes=2))
         # Seuraavan ajon haku epäonnistuu: kertoimet säilyvät, mutta ne eivät muutu tuoreiksi
-        nhl.paivita_varjo(varjo, self.ennusteet(), {}, self.NYT + timedelta(hours=5))
+        nhl.paivita_varjo(varjo, self.ennusteet(), {}, self.NYT + timedelta(hours=2))
         peli = varjo["NHL_2026020500"]
         self.assertTrue(peli["kertoimet"])
         self.assertEqual(peli["kertoimet_haettu"], "2026-12-23T11:58:00+00:00")
-        self.assertEqual(peli["kirjattu"], "2026-12-23T17:00:00+00:00")
+        self.assertEqual(peli["kirjattu"], "2026-12-23T14:00:00+00:00")
+
+    def test_vanhentunut_kerroin_ei_ole_vihje_uudella_ennusteella(self):
+        varjo = {}
+        kambi = {"NHL_2026020500": {"1": {"pisteet_1": [9.0, 0.5]}}}
+        nhl.paivita_varjo(varjo, self.ennusteet(), kambi, self.NYT)
+        ennen = copy.deepcopy(varjo["NHL_2026020500"])
+        self.assertTrue(ennen["vihjeet"])
+        # Haku epäonnistuu kahdesti: uusi ennuste jää ilman kertoimia, vanha pari säilyy muuttumattomana
+        for tunnit in (5, 6):
+            nhl.paivita_varjo(varjo, self.ennusteet(), {}, self.NYT + timedelta(hours=tunnit))
+            peli = varjo["NHL_2026020500"]
+            self.assertEqual((peli["kertoimet"], peli["kertoimet_haettu"], peli["markkina_tn"], peli["vihjeet"]),
+                             ({}, None, {}, {}))
+            self.assertTrue(peli["ennusteet"])
+            self.assertEqual(peli["vanhentunut"], {k: ennen[k] for k in pelaajamalli.VARJO_PARI})
+        # Uudet kertoimet: vihjepäätös tehdään taas
+        nhl.paivita_varjo(varjo, self.ennusteet(), kambi, self.NYT + timedelta(hours=7))
+        self.assertTrue(varjo["NHL_2026020500"]["vihjeet"])
+        self.assertNotIn("vanhentunut", varjo["NHL_2026020500"])
 
     def test_varjo_ratkaistaan_datasta(self):
         varjo = {"NHL_1": {"tulokset": None}, "NHL_99": {"tulokset": None}}
@@ -412,6 +431,21 @@ class LiigaKorjauksetTesti(unittest.TestCase):
         self.paivita(varjo, nyt + timedelta(hours=1), {})
         self.assertTrue(varjo["a"]["kertoimet"])
         self.assertEqual(varjo["a"]["kertoimet_haettu"], "2026-12-23T15:00:00+00:00")
+
+    def test_liigan_vanhentunut_kerroin_ei_ole_vihje(self):
+        aamu = datetime(2026, 12, 23, 10, tzinfo=timezone.utc)
+        kambi = {"a": {"1": {"pisteet_1": [2.4, 0.5]}}}
+        for tunnit, voimassa in [(3, True), (3.1, False)]:
+            varjo = self.paivita({}, aamu, kambi)
+            self.paivita(varjo, aamu + timedelta(hours=tunnit), {})
+            self.assertEqual(bool(varjo["a"]["vihjeet"]), voimassa, tunnit)
+            self.assertEqual("vanhentunut" in varjo["a"], not voimassa, tunnit)
+        # Vanhalla rivillä ei ole hakuaikaa: ikää ei tiedetä, joten kerrointa ei yhdistetä uuteen ennusteeseen
+        varjo = self.paivita({}, aamu, kambi)
+        del varjo["a"]["kertoimet_haettu"]
+        self.paivita(varjo, aamu + timedelta(minutes=30), {})
+        self.assertEqual((varjo["a"]["kertoimet"], varjo["a"]["vihjeet"]), ({}, {}))
+        self.assertEqual(varjo["a"]["vanhentunut"]["kertoimet"], kambi["a"])
 
     def paivita(self, varjo, nyt, kambi=None):
         tn = pelaajamalli.todennakoisyydet(0.2, 0.4)

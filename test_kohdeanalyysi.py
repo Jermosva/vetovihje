@@ -33,7 +33,8 @@ def testiennusteet():
 
 
 def kerroinkuva(tuntia_sitten=1, kerroin=2.1):
-    return {"NHL_1": [{"aika": (NYT - timedelta(hours=tuntia_sitten)).isoformat(), "yhtio": "Veikkaus", "ja": True,
+    aika = (NYT - timedelta(hours=tuntia_sitten)).isoformat()
+    return {"NHL_1": [{"aika": aika, "haettu": aika, "kambi_haettu": aika, "yhtio": "Veikkaus", "ja": True,
                        "kertoimet": {"1": {"pisteet_1": [kerroin, None], "maalit_1": [3.0, None]}},
                        "kambi": {"1": {"pisteet_1": [1.9, 0.5]}}}]}
 
@@ -88,6 +89,23 @@ class KohdeTesti(unittest.TestCase):
         kuvat["NHL_1"][0]["kambi_haettu"] = kuvat["NHL_1"][0]["haettu"]
         self.assertEqual(ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT), [])
 
+    def test_kuvaa_ilman_hakuaikaa_ei_kayteta(self):
+        # Tallennusaika ei todista, milloin kerroin haettiin
+        for puuttuu, yhtiot in [(["haettu"], ["Unibet"]), (["haettu", "kambi_haettu"], [])]:
+            kuvat = kerroinkuva()
+            for kentta in puuttuu:
+                del kuvat["NHL_1"][0][kentta]
+            self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)], yhtiot)
+
+    def test_markkinapaino_luetaan_ennusteista(self):
+        def tn(malli):
+            ennusteet = dict(testiennusteet(), **malli)
+            ennusteet["ottelut"][0]["pelaajat"][0]["tn"] = {"pisteet_1": 0.6}
+            return ka.etsi_kohteet("NHL", ennusteet, {}, kerroinkuva(), NYT)[0]["tn"]
+        self.assertAlmostEqual(tn({"malli": {"markkina_paino": 0}}), 0.6)            # pelkkä malli
+        self.assertAlmostEqual(tn({"malli": {"markkina_paino": 1}}), 0.5)            # pelkkä markkina
+        self.assertEqual(tn({}), tn({"malli": {"markkina_paino": ka.MARKKINA_PAINO}}))
+
     def test_kertoimen_hakuaika_tallentuu(self):
         self.assertEqual(kohteet()[0]["kerroin_haettu"], "2026-12-23T11:00:00+00:00")
 
@@ -117,6 +135,13 @@ class UutisTesti(unittest.TestCase):
         self.assertEqual([u["ristiriita"] for u in uutiset], [True, True, False])
         self.assertEqual([u["vanhentunut"] for u in uutiset], [False, False, True])
         self.assertEqual(uutiset[2]["koskee"], "vastustaja")
+
+    def test_paivaamaton_uutinen_ei_tee_ristiriitaa(self):
+        uutiset = ka.lue_syote(RSS, LAHDE, NYT)
+        uutiset[0]["julkaistu"] = None
+        tulos = ka.kohteen_uutiset(kohteet()[0], uutiset, NYT)
+        self.assertEqual([u["aihe"] for u in tulos[:2]], ["poissa", "palaa"])
+        self.assertFalse(any(u["ristiriita"] for u in tulos))
 
     def test_tulevaisuuteen_paivatty_uutinen_suljetaan_pois(self):
         def loytyy(julkaistu):
@@ -214,16 +239,19 @@ class TekoalyTesti(unittest.TestCase):
         self.assertTrue(ka.lue_vastaus(vastaus(), ka.tee_aineisto(kohteet()[0], uutiset))["perustelu"])
 
     def test_arvion_suunta_vaatii_samansuuntaisen_havainnon(self):
-        def uutinen(numero, otsikko, koskee="pelaaja", vanhentunut=False):
-            return {"otsikko": otsikko, "osoite": "https://esimerkki.test/" + str(numero), "julkaistu": None,
+        def uutinen(numero, otsikko, koskee="pelaaja", vanhentunut=False, julkaistu=NYT.isoformat()):
+            return {"otsikko": otsikko, "osoite": "https://esimerkki.test/" + str(numero), "julkaistu": julkaistu,
                     "lahde": "Testilehti", "luotettavuus": "testi", "koskee": koskee, "vanhentunut": vanhentunut,
                     "ristiriita": False}
         uutiset = [uutinen(1, "Matti Meikäläinen ruled out"), uutinen(2, "Matti Meikäläinen returns"),
                    uutinen(3, "Bruins goalie injured", "vastustaja"), uutinen(4, "Matti Meikäläinen injured", vanhentunut=True),
-                   uutinen(5, "Matti Meikäläinen returns to injured list")]
+                   uutinen(5, "Matti Meikäläinen returns to injured list"),
+                   uutinen(6, "Matti Meikäläinen out with flu", julkaistu=None),
+                   uutinen(7, "Matti Meikäläinen cleared to play", julkaistu=None)]
         aineisto = ka.tee_aineisto(kohteet()[0], uutiset)
-        for numero, tukee, varoittaa in [(1, False, True), (2, True, False), (3, True, True), (4, False, False),
-                                         (5, True, True)]:
+        # Suunnaltaan avoin (3, 5), vanha (4) tai päiväämätön (6, 7) havainto ei yksin riitä kumpaankaan kantaan
+        for numero, tukee, varoittaa in [(1, False, True), (2, True, False), (3, False, False), (4, False, False),
+                                         (5, False, False), (6, False, False), (7, False, False)]:
             for arvio, kelpaa in [("tukee", tukee), ("varoittaa", varoittaa), ("ei kantaa", True)]:
                 tulos = ka.lue_vastaus(vastaus(arvio, ["https://esimerkki.test/" + str(numero)]), aineisto)
                 self.assertEqual(tulos is not None, kelpaa, (numero, arvio))
@@ -235,6 +263,9 @@ class TekoalyTesti(unittest.TestCase):
         teksti = vastaus("varoittaa", ["poissaololista"])
         self.assertIsNotNone(ka.lue_vastaus(teksti, ka.tee_aineisto(kohde, None)))
         self.assertIsNone(ka.lue_vastaus(teksti, ka.tee_aineisto(kohteet()[0], None)))
+        # Pelaaja on pelannut merkinnän jälkeen: merkintä ei yksin riitä varoitukseen
+        kohde["poissaolo"]["ristiriita"] = True
+        self.assertIsNone(ka.lue_vastaus(teksti, ka.tee_aineisto(kohde, None)))
 
     def test_usea_tekoaly_ja_virheen_eristys(self):
         kaatuva = mock.Mock(side_effect=RuntimeError("salainen avain"))

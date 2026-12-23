@@ -84,6 +84,63 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual((ennen, jalkeen), (1, 0))
         self.assertEqual(a["luokka"], "epavarma")
         self.assertIn("alkanut", a["johtopaatos"])
+        self.assertEqual((a["value"], a["malliValue"], a["markkinaValue"]), (None, None, None))
+
+    def test_alkaneelle_ottelulle_ei_lasketa_valueta(self):
+        ennen, jalkeen, html, nakyy, kuvia = self.aja("""
+            const luokat = { add: () => {}, remove: () => {} };
+            const solut = () => {
+              const osat = { ".kerroin-syotto": { value: "2,2", classList: luokat },
+                             ".value-solu": { textContent: "", classList: luokat },
+                             ".tallenna-solu": { innerHTML: "", querySelector: () => null } };
+              paivitaValue({ dataset: { avain: "a", id: "1", tyyppi: "pisteet_1" }, nextElementSibling: null,
+                             querySelector: s => osat[s] });
+              return [osat[".value-solu"].textContent, osat[".tallenna-solu"].innerHTML];
+            };
+            const ennen = solut();
+            Object.assign(pelaajaData.muut.EpicBet, { haettu: "2026-12-23T09:00:00.000Z",
+              kertoimet: { a: { "matti meikalainen": { pisteet_1: { kerroin: 2, markkina: null } } } } });
+            ottelu.alkaa = "2020-01-01T00:00:00Z";
+            const tulos = [ennen, solut(), perusteluHtml(ottelu, pelaaja, "pisteet_1", 2.2, ""),
+              ennakkoSuodatin(ottelu, pelaaja, Object.assign({}, pelaajaValinnat.ennakko, { minValue: "-5" })),
+              teeKerroinkuvat(["a"]).length];""")
+        self.assertEqual(ennen[0], "+10,0 %")
+        self.assertIn("Tallenna veto", ennen[1])
+        self.assertEqual(jalkeen[0], "alkanut")
+        self.assertIn("Kirjaa jälkikäteen", jalkeen[1])
+        self.assertNotIn("Miksi?", jalkeen[1])
+        self.assertIn("alkanut", html)
+        self.assertNotIn(" %", html)
+        self.assertEqual((nakyy, kuvia), (False, 0))
+
+    def test_jalkikirjaus_erotetaan_ennusteseurannasta(self):
+        ennen, jalkeen, saldo, erittely, luokat = self.aja("""
+            const tee = () => rakennaVeto(pelaajaData.ennusteet, ottelu, pelaaja, "pisteet_1", 2.2, "Unibet", 10);
+            const ennen = tee();
+            ottelu.alkaa = "2020-01-01T00:00:00Z";
+            ottelu.kokoonpano = false;
+            ottelu.ennakko = true;                 // NHL:n ottelut ovat aina ennakko-otteluita
+            const jalkeen = tee();
+            const vedot = [ennen, jalkeen].map(v => Object.assign({}, v, { tila: "osui", voitto: 12 }));
+            const tulos = [ennen, jalkeen, laskePelaajasaldo(vedot), laskeEnnakkoErittely(vedot), laskeLuokat(vedot)];""")
+        self.assertEqual((ennen["jalkikirjaus"], ennen["tn"], ennen["value"]), (False, 0.5, 10.0))
+        self.assertEqual((jalkeen["jalkikirjaus"], jalkeen["ennakko"], jalkeen["kerroin"]), (True, False, 2.2))
+        for kentta in ("tn", "value", "malli_tn", "markkina_tn", "kambi_kerroin", "kambi_reilu"):
+            self.assertIsNone(jalkeen[kentta], kentta)
+        # Raha näkyy saldossa, mutta hintavertailussa ja ennustevertailussa on vain ennen peliä kirjattu veto
+        self.assertEqual(saldo["Yhteensä"]["vedot"], 2)
+        self.assertEqual(saldo["Ei Kambin kerrointa"]["vedot"], 0)
+        self.assertEqual(erittely["Pelipäivän vedot"]["vetoja"], 1)
+        for osio, rivit in luokat:
+            self.assertEqual(sum(r["n"] for r in rivit), 2 if osio == "Kirjausaika" else 1, osio)
+        self.assertEqual({r["nimi"]: r["odotetut"] for r in dict(luokat)["Kirjausaika"]},
+                         {"Ennen ottelua": 0.5, "Ottelun alettua": None})
+
+    def test_pieni_value_ei_vaita_virhemarginaalia(self):
+        a = self.aja('const tulos = analyysi(2.05, "Veikkaus");')
+        self.assertEqual(a["luokka"], "epavarma")
+        self.assertIn("alle 5 %:n korostusrajan", a["johtopaatos"])
+        self.assertNotIn("virhemarginaali", a["johtopaatos"])
 
     def test_poissaolo_varoittaa_mutta_ei_muuta_lukuja(self):
         ennen, poissa, vanha, value, html = self.aja("""
@@ -259,7 +316,10 @@ class SivuTesti(unittest.TestCase):
                            tila: i < 10 ? "osui" : "ei osunut", voitto: i < 10 ? 12 : -10 });
             }
             vedot.push({ sarja: "NHL", tyyppi: "maalit", raja: 1, kerroin: 4, panos: 10, tn: 0.3, value: 20,
-                         kambi_reilu: null, tunnit_alkuun: -1.6, tila: "ei osunut", voitto: -10 });
+                         kambi_reilu: null, tunnit_alkuun: 1.6, tila: "ei osunut", voitto: -10 });
+            // Vanha veto ottelun alettua: mukana vain osiossa Kirjausaika
+            vedot.push({ sarja: "NHL", tyyppi: "syotot", raja: 1, kerroin: 4, panos: 10, tn: 0.3, value: 3,
+                         kambi_reilu: 0.3, tunnit_alkuun: -1.6, tila: "ei osunut", voitto: -10 });
             vedot.push({ tyyppi: "maalit", raja: 1, kerroin: 4, panos: 10, tn: 0.3, tila: "mitätöity", voitto: 0 });
             const tulos = laskeLuokat(vedot);"""))
         sarjat = {r["nimi"]: r for r in luokat["Sarja ja vetotyyppi"]}
@@ -269,7 +329,8 @@ class SivuTesti(unittest.TestCase):
         self.assertAlmostEqual(piste["odotetut"], 10.0)
         self.assertAlmostEqual(piste["virhe"], 49.46, places=1)
         self.assertIsNone(sarjat["NHL · Maali 1+"]["virhe"])
-        self.assertEqual([r["nimi"] for r in luokat["Kirjausaika"]], ["Ottelun alettua", "Ei tiedossa (vanha veto)"])
+        self.assertEqual([r["nimi"] for r in luokat["Kirjausaika"]],
+                         ["Ennen ottelua", "Ottelun alettua", "Ei tiedossa (vanha veto)"])
         self.assertEqual([r["nimi"] for r in luokat["Valuen peruste"]], ["Vain malli", "Ei tiedossa (vanha veto)"])
         self.assertEqual([r["nimi"] for r in luokat["Value kirjattaessa"]], ["10–20 %", "20 % tai yli"])
 
@@ -324,6 +385,17 @@ class SivuTesti(unittest.TestCase):
 
 
 class KerroinkuvaTesti(unittest.TestCase):
+    def test_kuvaan_tallentuu_hakuaika(self):
+        def aika(minuutti):
+            return datetime(2026, 12, 23, 15, minuutti, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as kansio:
+            polku = os.path.join(kansio, "kuvat.json")
+            pelaajakertoimet.lisaa_kerroinkuvat(polku, "Veikkaus", {"a": {"1": {"pisteet_1": [2.0, None]}}}, {}, aika(9),
+                                                haettu=aika(5), kambi_haettu=aika(1))
+            kuva = pelaajakertoimet.lue_kuvat(polku)["a"][0]
+        self.assertEqual((kuva["aika"], kuva["haettu"], kuva["kambi_haettu"]),
+                         tuple(aika(m).isoformat() for m in (9, 5, 1)))
+
     def test_live_kertoimista_ei_tule_kuvaa(self):
         kertoimet = {"a": {"1": {"pisteet_1": [2.0, None]}}}
         alut = {"a": "2026-12-23T16:30:00Z"}

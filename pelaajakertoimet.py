@@ -171,10 +171,12 @@ def tallenna_kuvat(tiedosto, kuvat):
         f.write("{\n" + ",\n".join(rivit) + "\n}\n")
 
 
-def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None, alut=None):
+def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None, alut=None, haettu=None, kambi_haettu=None):
     # Lisää jokaiselle ottelulle kuvan: yhtiön kertoimet + samalla hetkellä haetut Kambin kertoimet.
     # Korkeintaan yksi kuva / ottelu / yhtiö / KUVA_VALI_MIN, yli KUVA_SAILYTYS_PV vanhat poistetaan.
     # alut = ottelun avain -> alkamisaika: kuvasta nähdään, kuinka kauan ennen ottelua se otettiin.
+    # haettu, kambi_haettu = milloin kertoimet haettiin (aika = kuvan tallennus). kohdeanalyysi.py ei käytä
+    # kertoimia ilman hakuaikaa.
     aika = aika or datetime.now(timezone.utc)
     alut = alut or {}
     kuvat = lue_kuvat(tiedosto)
@@ -192,6 +194,9 @@ def lisaa_kerroinkuvat(tiedosto, yhtio, kertoimet, kambi, aika=None, alut=None):
                 "kertoimet": pelaajat, "kambi": kambi.get(avain, {})}
         if alut.get(avain):
             kuva["alkaa"] = alut[avain]
+        for kentta, hakuaika in [("haettu", haettu), ("kambi_haettu", kambi_haettu)]:
+            if hakuaika:
+                kuva[kentta] = hakuaika.isoformat(timespec="seconds")
         lista.append(kuva)
         lisatty += 1
     raja = aika - timedelta(days=KUVA_SAILYTYS_PV)

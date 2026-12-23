@@ -98,6 +98,9 @@ VARMA_MIN_VALUE = 0.08
 ISO_MIN_VALUE = 0.15
 ISO_MIN_TN = 0.08
 VIHJE_RISTIRIITA = 0.10
+KERROIN_IKA_H = 3         # vanhempaa kerrointa ei yhdistetä uuteen ennusteeseen (myös kohdeanalyysi.py)
+# Varjorivin kentät, jotka säilytetään yhdessä, kun rivin kertoimet ovat vanhentuneet
+VARJO_PARI = ["versio", "kirjattu", "sarakkeet", "ennusteet", "kertoimet", "kertoimet_haettu", "markkina_tn", "vihjeet"]
 
 # Ennakkoennusteet: yhtiöt julkaisevat Liigan pelaajavedot jo 1–2 päivää ennen ottelua, mutta
 # kokoonpano julkaistaan vasta pelipäivänä klo 12. Walk-forward (Liiga 2024–2027, 25 044
@@ -820,12 +823,20 @@ def tallenna_varjo(varjo):
         tiedosto.write("{\n" + ",\n".join(rivit) + "\n}\n")
 
 
-def kertoimet_varjoon(uudet, vanha, haettu):
-    # -> (kertoimet, milloin ne haettiin). Jos haku epäonnistui, aiemman ajon kertoimet ja niiden
-    # alkuperäinen hakuaika jäävät voimaan. None = hakuaikaa ei tiedetä (vanha rivi).
+def kertoimet_varjoon(uudet, vanha, haettu, nyt):
+    # -> {"kertoimet", "kertoimet_haettu"} varjoriville. Jos haku epäonnistui, aiemman ajon kertoimet ja
+    # niiden alkuperäinen hakuaika jäävät voimaan, kunnes ne ovat yli KERROIN_IKA_H vanhoja (tai hakuaikaa
+    # ei tiedetä). Sen jälkeen hintaa ei ehkä enää tarjota: uusi ennuste jää ilman kertoimia, ja vanha
+    # ennuste kertoimineen säilyy sellaisenaan kentässä "vanhentunut". Seuranta ei lue sitä.
     if uudet:
-        return uudet, haettu.isoformat(timespec="seconds")
-    return vanha.get("kertoimet") or {}, vanha.get("kertoimet_haettu")
+        return {"kertoimet": uudet, "kertoimet_haettu": haettu.isoformat(timespec="seconds")}
+    tyhja = {"kertoimet": {}, "kertoimet_haettu": None}
+    if not vanha.get("kertoimet"):
+        return dict(tyhja, vanhentunut=vanha["vanhentunut"]) if vanha.get("vanhentunut") else tyhja
+    aika = vanha.get("kertoimet_haettu")
+    if aika and nyt - datetime.fromisoformat(aika) <= timedelta(hours=KERROIN_IKA_H):
+        return {"kertoimet": vanha["kertoimet"], "kertoimet_haettu": aika}
+    return dict(tyhja, vanhentunut={k: vanha.get(k) for k in VARJO_PARI})
 
 
 def vihjepaatokset(pelaajat, kertoimet, markkina_tn):
@@ -870,7 +881,8 @@ def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
             if not vanha:
                 print("VAROITUS: peli alkoi ennen ajoa, ei varjokirjanpitoon:", ottelu["avain"])
             continue
-        kertoimet_nyt, kertoimet_haettu = kertoimet_varjoon(kambi.get(ottelu["avain"]), vanha, haettu or nyt)
+        kerrointiedot = kertoimet_varjoon(kambi.get(ottelu["avain"]), vanha, haettu or nyt, nyt)
+        kertoimet_nyt = kerrointiedot["kertoimet"]
         # Markkinaan sidottu todennäköisyys niille vedoille, joille Kambilla on reilu tn
         markkina_tn = {
             str(p["id"]): {t: round(sido_markkinaan(p["tn"][t], k[1]), 4)
@@ -885,8 +897,7 @@ def paivita_varjo(ennusteet, kambi, nyt=None, haettu=None):
             "sarakkeet": VARJO_SARAKKEET,
             "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
-            # Jos Kambin haku epäonnistuu, aiemman ajon kertoimet jäävät voimaan
-            "kertoimet": kertoimet_nyt, "kertoimet_haettu": kertoimet_haettu,
+            **kerrointiedot,
             "markkina_tn": markkina_tn,
             "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet_nyt, markkina_tn),
             "tulokset": None,
@@ -1202,9 +1213,11 @@ if __name__ == "__main__":
     # Yhden yhtiön virhe ei saa kaataa ajoa.
     try:
         import pelaajakertoimet
+        veikkaus_haettu = datetime.now().astimezone()
         veikkaus = pelaajakertoimet.hae_veikkaus_kertoimet(ennusteet["ottelut"])
         alut = {o["avain"]: o["alkaa"] for o in ennusteet["ottelut"]}
-        pelaajakertoimet.lisaa_kerroinkuvat(pelaajakertoimet.KUVAT, "Veikkaus", veikkaus, kambi, alut=alut)
+        pelaajakertoimet.lisaa_kerroinkuvat(pelaajakertoimet.KUVAT, "Veikkaus", veikkaus, kambi, alut=alut,
+                                            haettu=veikkaus_haettu, kambi_haettu=haettu)
     except Exception as virhe:
         print("VIRHE: Veikkaus / kerroinkuvat:", repr(virhe))
 

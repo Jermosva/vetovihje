@@ -62,6 +62,23 @@ tulosta ei tiedetä. Aja ne ensin (`docs/kayttoonotto.md`, vaihe 1) ja kirjaa tu
 - Tekoäly valitsee vain ohjelman toteamia havaintoja. Se ei kirjoita tekstiä eikä lukuja.
 - NHL:n walk-forward pisteyttää kaikki lasketut rajat. Sitä ei ole ajettu.
 
+## Kierros 5
+
+Testejä ei ajettu kierroksella 5: käytössä oli vain tiedostotyökalut. Kierrosten 2–5 regressiotestien läpäisystä ei
+siis ole näyttöä. TARVITSEE KÄYTTÄJÄÄ: aja `python -m unittest discover -p "test_*.py"` (Node asennettuna, muuten sivun
+testit ohitetaan) ja kirjaa tulos tähän.
+
+- `kohdeanalyysi.py` lukee markkinapainon ennustetiedostosta (`malli.markkina_paino`), kuten sivu.
+- Varjo: yli 3 h vanhaa tai hakuajatonta kerrointa ei yhdistetä uuteen ennusteeseen. Vanha ennuste kertoimineen säilyy
+  kentässä `vanhentunut`, jota seuranta ei lue. Kun uusi haku onnistuu, kenttä poistuu.
+- Kerroinkuviin tallennetaan hakuajat myös Actionsissa. Kohdeanalyysi ei käytä kuvia ilman hakuaikaa, joten vanhat
+  kuvat jäävät pois.
+- Alkaneelle ottelulle ei lasketa valueta. Veto kirjataan jälkikirjauksena (`jalkikirjaus`) ilman todennäköisyyksiä: se
+  näkyy saldossa ja kohdassa "Kirjausaika", ei muissa vertailuissa. Sama koskee vanhoja ottelun alettua kirjattuja vetoja,
+  joten "Mistä tulos tulee?" -luvut muuttuvat.
+- Tekoälyn kanta vaatii samansuuntaisen havainnon. Avoin, vanha tai päiväämätön uutinen ei riitä.
+- Perustelu ei enää väitä pienen valuen mahtuvan virhemarginaaliin.
+
 ## Käyttöönotto
 
 Käsin tehtävät vaiheet ja työnkulkujen lisäykset: `docs/kayttoonotto.md`. `.github`-kansiota ei muutettu, joten
