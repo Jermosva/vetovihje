@@ -55,6 +55,30 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual(tulos, ["Pelaajakertoimia ei ole julkaistu", "Hintoja saatavilla",
             "Pelaajien nimet eivät täsmää", "Markkina suljettu"] + ["Markkinoita ei tunnisteta"]*3)
 
+    def test_epic_vertailu_molemmat_sarjat(self):
+        tulos = self.aja("""
+            const tulos = [];
+            for (const sarja of ["Liiga","NHL"]) {
+              pelaajaValinnat.sarja = sarja;
+              const y = pelaajaData.muut.EpicBet;
+              y.haettu = new Date().toISOString();
+              y.kertoimet = {a:{"matti meikalainen":{pisteet_1:{kerroin:2.20}}}};
+              const f = {vain:true,parempi:true,kerroin:true,tn:.4,value:"10",haku:"matti"};
+              const rivit = () => vertailurivit([ottelu],f);
+              tulos.push(rivit()[0].epicValue);
+              f.vahvistettu = true;
+              ottelu.kokoonpano = false;
+              tulos.push(rivit().length);
+              ottelu.kokoonpano = true;
+              aseta(2.30,.5);
+              tulos.push(rivit().length);
+              f.vain = f.parempi = false;
+              tulos.push(rivit()[0].paras.yhtio);
+              aseta(1.9,.5);
+            }
+        """)
+        self.assertEqual(tulos, [10,0,0,"Unibet"]*2)
+
     def test_epic_tuonti(self):
         tulos = self.aja("""
             pelaajaValinnat.sarja = "NHL";
