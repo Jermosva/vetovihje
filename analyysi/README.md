@@ -81,19 +81,24 @@ negatiivinen = parempi, * = 95 %:n väli (arvottu kokonaisia pelejä) ei sisäll
 
 | Muutos | 1+ maali | 1+ syöttö | 1+ piste | 2+ pist. | 2+ lauk. | 3+ lauk. | 4+ lauk. |
 |---|---|---|---|---|---|---|---|
-| **Versio 2 vs versio 1** | −10,4* | −5,3 | −16,8* | −5,3 | −27,5* | −16,7* | −6,5 |
-| siitä ylivoima erikseen | −4,9* | −5,2 | −9,7* | −1,9 | −9,7* | −6,4 | −1,0 |
-| Ketjukaverit (3 viime peliä) version 2 päälle | −1,1 | −5,1* | −5,1* | −3,7 | −1,5 | −1,1 | +1,0 |
-| Laukausyritykset ja oma xG version 2 päälle | 0,0 | 0,0 | 0,0 | 0,0 | −7,1* | −3,5 | +0,4 |
+| **Versio 2 vs versio 1** | −9,9* | −13,5* | −22,4* | −9,1 | −27,3* | −17,2* | −6,4 |
+| siitä ylivoima erikseen | −4,1 | −6,4 | −9,5* | −3,1 | −7,6* | −7,4* | −2,9 |
+| Ketjukaverit (3 viime peliä) version 2 päälle ¹ | −1,1 | −5,1* | −5,1* | −3,7 | −1,5 | −1,1 | +1,0 |
+| Laukausyritykset, oma xG ja laukausvire version 2 päälle | 0,0 | 0,0 | 0,0 | 0,0 | −7,6* | −5,4* | −4,7 |
+
+¹ Mitattu ennen kuin ylivoimarooli lisättiin syöttöihin. Rooli voi selittää osan samasta hyödystä.
+
+Ylivoiman määritelmä korjattiin 23.12.2026: 6–5-peli oma maali tyhjänä ei ole ylivoimaa. Korjauksen jälkeen kertyneet
+tilastot vastaavat NHL:n raportteja (1 260 riviä, ylivoiman aika ja tapahtumat samat, 2 rivillä yhden laukauksen ero). Säätökausi
+valitsi korjatusta datasta ylivoimaroolin myös syöttöihin: tuotantokoodilla 1+ syöttö −8,7 ja 1+ piste −6,8 lisää.
 
 - Mukaan otettiin: ylivoima ja muu peli erikseen, laukausten suurempi paino maaleissa, peliaika 3 ja 20 viime pelistä,
   ylivoimarooli ja vastustajan päästämät laukaukset. Tuotantokoodi antaa saman tuloksen (tarkistettu samoilla peleillä).
 - Ei hyötyä: vire 5, 10 ja 20 pelistä, lepo, pelitiheys, joukkueen xG, vastustajan alivoima ja jäähyt × ylivoimarooli,
   poissa olevien pisteet. Edes todellinen aloittava maalivahti ei auttanut pelaajavedoissa (−0,1…−0,4).
 - Ketjukavereita ei otettu: hyöty on pieni, haku vaatii pyynnön jokaisesta pelistä, ja vaihtodata puuttuu 10 %:sta pelejä.
-- Kärkipelaajat (1+ piste vähintään 45 %): versio 2 ennustaa 55,5 %, toteuma 57,0 %. Eroa versioon 1 ei ole pisteissä,
-  laukauksissa versio 2 on parempi myös heillä.
-- Historian pituus: 28 päivän historialla 1+ pisteen log loss joulukuun peleissä oli 0,6050, koko historialla 0,5997.
+- Kalibraatio, 1+ piste: ennuste 45 % → toteuma 45 %, 55 % → 53 %, 64 % → 66 %, 74 % → 79 % (n 296).
+- Historian pituus: 28 päivän historialla 1+ pisteen log loss joulukuun peleissä oli 0,6054, koko historialla 0,5998.
   Ero on kolme kertaa niin suuri kuin versioiden 1 ja 2 ero, joten malli tarvitsee koko historian.
 - NHL:lle ei voi laskea ROI:ta: vanhoja pelaajakertoimia ei ole. Kertoimet kertyvät varjokirjanpitoon.
 

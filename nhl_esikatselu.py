@@ -1,12 +1,13 @@
 """Käynnistä paikallinen NHL-näkymä. Ei julkaise dataa eikä muuta Liigan asetuksia."""
 import json
 import os
+import shutil
 import sys
-from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import nhl_paivitys
 import nhl_pelaajamalli as nhl
 
 ROOT = Path(__file__).resolve().parent
@@ -36,18 +37,25 @@ class Sivu(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
+def pohjusta():
+    # Repon julkaistut tiedostot lähtökohdaksi. Oma seuranta säilyy. Pelihistoriasta käytetään pidempää
+    for nimi in nhl_paivitys.TIEDOSTOT:
+        lahde, kohde = ROOT / nimi, CACHE / nimi
+        if lahde.exists() and (not kohde.exists() or (
+                nimi == nhl.PELAAJADATA and lahde.stat().st_size > kohde.stat().st_size)):
+            shutil.copyfile(lahde, kohde)
+
+
 def main():
     CACHE.mkdir(exist_ok=True)
     os.chdir(CACHE)
-    nhl.POISSON = str(ROOT / "poisson.json")
-    nhl.ENNAKKO_TUNNIT = 96
-    nhl.DATA_ALKAA = (nhl.nhl_paiva(datetime.now(timezone.utc)) - timedelta(days=28)).isoformat()
-    nhl.NHL_KAYTOSSA = nhl.KERTOIMET_KAYTOSSA = True
-    nhl.pelaajauutiset.POISSAOLOT_KAYTOSSA = False
     if "--nayta" not in sys.argv:
-        print("Päivitetään NHL-tilastot ja kertoimet. Ensimmäinen haku voi kestää useita minuutteja.", flush=True)
-        if nhl.aja():
-            raise SystemExit("Haku epäonnistui. Vanhoja ennusteita ei avata. Yritä myöhemmin uudelleen.")
+        print("Päivitetään NHL-tilastot ja kertoimet. Haku kestää muutaman minuutin.", flush=True)
+        pohjusta()
+        try:
+            nhl_paivitys.aja(CACHE)          # sama laskenta kuin julkaistavalla sivulla
+        except Exception as virhe:
+            raise SystemExit(f"Haku epäonnistui: {virhe!r}. Vanhoja ennusteita ei avata. Yritä myöhemmin uudelleen.")
     elif not Path(nhl.ENNUSTEET).exists():
         raise SystemExit("Aja ensin python nhl_esikatselu.py ilman --nayta-valintaa.")
     ennusteet = json.loads(Path(nhl.ENNUSTEET).read_text(encoding="utf-8"))

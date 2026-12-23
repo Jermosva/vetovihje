@@ -68,8 +68,8 @@ ASETUKSET = {
     "ottelukerroin": 0.5,
     # Tasokorjaukset (logaritmisia). yv_rooli: ylivoima-aika pelipaikan keskiarvoon verrattuna. Ylivoimalla
     # pelaavat ovat parempia kuin pelipaikan keskitaso, johon kutistus heidät vetää
-    "taso": {"m": -0.0111, "s": -0.0136, "l": -0.0246},
-    "yv_rooli": 0.106,
+    "taso": {"m": -0.012, "s": -0.019, "l": -0.0246},
+    "yv_rooli": {"m": 0.110, "s": 0.091},
     "vastustajan_laukaukset": 1.077,
 }
 # Vastustajan päästämät laukaukset: puoliintuminen päivinä, kausikerroin ja kutistus peleinä
@@ -346,8 +346,8 @@ def pelaajan_odotus(historia, hetki, perus, kerroin=1.0, vastustajan_laukaukset=
     viime = [h[6] for h in historia[-5:]]
     yv_rooli = math.log(((sum(viime) / len(viime) if viime else perus["yv_toi"]) + 30) / (perus["yv_toi"] + 30))
     ok = kerroin ** a["ottelukerroin"]
-    korjaus = {"m": ok * math.exp(a["taso"]["m"] + a["yv_rooli"] * yv_rooli),
-               "s": ok * math.exp(a["taso"]["s"]),
+    korjaus = {"m": ok * math.exp(a["taso"]["m"] + a["yv_rooli"]["m"] * yv_rooli),
+               "s": ok * math.exp(a["taso"]["s"] + a["yv_rooli"]["s"] * yv_rooli),
                "l": math.exp(a["taso"]["l"] + a["vastustajan_laukaukset"] * vastustajan_laukaukset)}
     # Tahdin suhteellinen hajonta ei riipu korjauksista
     tieto = {x: lam[x] ** 2 / varianssi[x] if varianssi[x] > 0 else 0.0 for x in "msl"}

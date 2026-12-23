@@ -3,7 +3,7 @@
 ## Paikallinen NHL-esikatselu
 
 Asenna projektin requirements.txt-riippuvuudet. Aja projektikansiossa
-`python nhl_esikatselu.py`. Komento hakee aluksi 28 päivän NHL-historian, seuraavan 96 tunnin
+`python nhl_esikatselu.py`. Komento käyttää repon pelihistoriaa (`nhl_pelaajat.json`), hakee puuttuvat päivät, seuraavan 96 tunnin
 ottelut sekä Kambin ja Veikkauksen kertoimet. Käytä komentoa
 `python nhl_esikatselu.py --nayta` avataksesi viimeksi lasketut ennusteet heti.
 Seuraa päivämääriä terminaalissa. Avaa tulostettu
@@ -55,14 +55,16 @@ myös silloin, kun `NHL_KAYTOSSA` on `False`.
 ## 3. NHL:n automaattipäivitys
 
 Erillinen `.github/workflows/nhl.yml` ajaa komennon `python nhl_paivitys.py`.
-Se käyttää Python 3.12:ta ja Node 22:ta. Windowsissa asenna myös `tzdata`.
+Se käyttää Python 3.12:ta ja Node 22:ta. Windowsin tarvitsema `tzdata` on tiedostossa requirements.txt.
 Kohdan 2 pitkän historiatestin kytkimiä ei tarvitse muuttaa.
 Ominaisuushaarassa työnkulun käynnistävät tiedostossa luetellut koodimuutokset.
 GitHubin tuntiajastus tulee käyttöön vasta työnkulun ollessa oletushaarassa.
-Ajo päivittää vain oman haaransa neljä NHL-tiedostoa sekä NHL-vetojen tulokset yhteiseen tulostiedostoon. Epäonnistuneesta ajosta ei tehdä datacommitia.
+Ajo päivittää vain oman haaransa viisi NHL-tiedostoa sekä NHL-vetojen tulokset yhteiseen tulostiedostoon. Epäonnistuneesta ajosta ei tehdä datacommitia.
 
-NHL-pelipäivä vaihtuu klo 10 UTC. Päivitys aloittaa 28 päivän historiasta,
-täydentää sitä ja tarkistaa uudestaan viime päivien tulokset. Ennuste kattaa 96 tuntia.
+NHL-pelipäivä vaihtuu klo 10 UTC. `nhl_pelaajat.json` sisältää kaikki pelit kaudesta 2024–25 alkaen (3 224 peliä
+23.12.2026). Päivitys täydentää sitä ja tarkistaa uudestaan viime päivien tulokset. Älä poista tiedostoa: koko
+historian haku kestäisi yli työnkulun aikarajan, ja 28 päivän historialla malli oli selvästi heikompi
+(`analyysi/README.md`). Ennuste kattaa 96 tuntia.
 Sivu näyttää ajan Suomen ajassa. Pelaajien toteumat kirjataan varjoon tilastoista.
 Kokoonpano on oletettu, kunnes lähde ilmoittaa vahvistetun kokoonpanon.
 Nykyinen NHL-malli tuottaa vain oletettuja kokoonpanoja.
@@ -79,6 +81,10 @@ Selaintesti käyttää paikallista Chromea ja ohittaa ulkoiset pyynnöt.
 Asenna `npm install --no-save playwright-core` ja käynnistä esikatselu.
 Aja toisessa terminaalissa `node test_nhl_selain.cjs "OSOITE"`, jossa OSOITE
 on esikatselun tulostama koko URL. Testi tarvitsee tulevia pelejä.
+
+NHL-ajo laskee joukkuemallin itse kerran pelipäivässä tiedostoon `nhl_joukkuemalli.json`. Repon `poisson.json`
+ei päivity, koska muut ajot laskevat sen vain omaan käyttöönsä. Ajolla on oma jono, jotta se ei voi perua odottavaa
+vetoajoa, ja se siirtää tallennuksensa muiden commitien päälle.
 
 ### Sivuston tarkistus ja kertoimien seuranta
 

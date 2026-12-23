@@ -612,6 +612,36 @@ def pisteyta(ennusteet, tasapelikerroin, vasymys=0, mv_paino=0, mv_kutistus=30, 
 
 
 # ===== PÄÄOHJELMA =====
+def tallennettava_malli(sarja, pelit, nyt):
+    # Sarjan malli samassa muodossa kuin poisson.json:ssa
+    asetukset = SARJA_ASETUKSET[sarja]
+    aseta_xg(pelit, asetukset["xg_paino"])
+
+    malli = sovita(pelit, nyt, kausikerroin=asetukset["kausikerroin"])
+    # Maalivahtien tasot (vain Liiga: muilla ei ole xG:tä eikä aloittajia)
+    summat = maalivahtien_summat(pelit)
+    mv_tasot = {str(mv): mv_taso(summat[mv], asetukset["mv_kutistus"]) for mv in summat}
+    # Jokaisen joukkueen viimeisin pelattu päivä (väsymyskorjausta varten)
+    viimeisimmat = {}
+    for p in pelit:
+        paiva = p["paiva"].date().isoformat()     # esim. "2026-10-20"
+        for joukkue in [p["koti"], p["vieras"]]:
+            if joukkue not in viimeisimmat or paiva > viimeisimmat[joukkue]:
+                viimeisimmat[joukkue] = paiva
+    return {
+        "laskettu": nyt.isoformat(timespec="seconds"),
+        "koti_ka": malli["koti_ka"],
+        "vieras_ka": malli["vieras_ka"],
+        "hyok": malli["hyok"],
+        "puol": malli["puol"],
+        "tasapelikerroin": asetukset["tasapelikerroin"],
+        "vasymys": asetukset["vasymys"],
+        "viimeisin_peli": viimeisimmat,
+        "mv_paino": asetukset["mv_paino"],
+        "mv_tasot": mv_tasot,
+    }
+
+
 if __name__ == "__main__":
     nyt = datetime.now(timezone.utc)
 
@@ -631,31 +661,8 @@ if __name__ == "__main__":
             print("VAROITUS:", sarja, "- pelejä ei saatu, vanha malli jää voimaan")
             continue
 
-        aseta_xg(pelit, asetukset["xg_paino"])
-
-        malli = sovita(pelit, nyt, kausikerroin=asetukset["kausikerroin"])
-        # Maalivahtien tasot (vain Liiga: muilla ei ole xG:tä eikä aloittajia)
-        summat = maalivahtien_summat(pelit)
-        mv_tasot = {str(mv): mv_taso(summat[mv], asetukset["mv_kutistus"]) for mv in summat}
-        # Jokaisen joukkueen viimeisin pelattu päivä (väsymyskorjausta varten)
-        viimeisimmat = {}
-        for p in pelit:
-            paiva = p["paiva"].date().isoformat()     # esim. "2026-10-20"
-            for joukkue in [p["koti"], p["vieras"]]:
-                if joukkue not in viimeisimmat or paiva > viimeisimmat[joukkue]:
-                    viimeisimmat[joukkue] = paiva
-        tallennettavat[sarja] = {
-            "laskettu": nyt.isoformat(timespec="seconds"),
-            "koti_ka": malli["koti_ka"],
-            "vieras_ka": malli["vieras_ka"],
-            "hyok": malli["hyok"],
-            "puol": malli["puol"],
-            "tasapelikerroin": asetukset["tasapelikerroin"],
-            "vasymys": asetukset["vasymys"],
-            "viimeisin_peli": viimeisimmat,
-            "mv_paino": asetukset["mv_paino"],
-            "mv_tasot": mv_tasot,
-        }
+        malli = tallennettava_malli(sarja, pelit, nyt)
+        tallennettavat[sarja] = malli
 
         print()
         print("=====", sarja, "=====")

@@ -13,11 +13,13 @@ from zoneinfo import ZoneInfo
 
 import nhl_hinnat as hinnat
 import nhl_pelaajamalli as nhl
+import poisson_malli
 from pelaajamalli import vertailunimi
 
 JUURI = Path(__file__).resolve().parent
 HISTORIA = "nhl_hintahistoria.json"
-TIEDOSTOT = (nhl.PELAAJADATA, nhl.VARJO, HISTORIA, nhl.ENNUSTEET)
+JOUKKUEMALLI = "nhl_joukkuemalli.json"
+TIEDOSTOT = (nhl.PELAAJADATA, nhl.VARJO, HISTORIA, JOUKKUEMALLI, nhl.ENNUSTEET)
 
 
 def lue(nimi, oletus):
@@ -97,6 +99,22 @@ def rauhallinen_haku():
             nhl.hae_json = alkuperainen
 
 
+def joukkuemalli(nyt):
+    # Repon poisson.json ei päivity: muut työnkulut laskevat sen vain omaan ajoonsa. NHL-malli lasketaan siksi
+    # täällä kerran pelipäivässä ja tallennetaan omaan tiedostoonsa.
+    malli = lue(JOUKKUEMALLI, {})
+    if malli and nhl.nhl_paiva(hinnat.aika(malli["laskettu"])) == nhl.nhl_paiva(nyt):
+        return malli
+    pelit = poisson_malli.hae_pelit("NHL")
+    if pelit:
+        malli = poisson_malli.tallennettava_malli("NHL", pelit, nyt)
+        kirjoita(JOUKKUEMALLI, malli)
+        print("NHL-joukkuemalli laskettu,", len(pelit), "peliä")
+    if not malli or poisson_malli.malli_vanhentunut(malli, nyt):
+        raise ValueError("NHL-joukkuemalli on vanhentunut")
+    return malli
+
+
 def muodosta():
     nyt = datetime.now(timezone.utc)
     suomi = ZoneInfo("Europe/Helsinki")
@@ -105,7 +123,7 @@ def muodosta():
     if not valmis or not data["pelit"]:
         raise ValueError("Tilastohaku jäi kesken")
     ohjelma = nhl.hae_ohjelma(nyt)
-    e = nhl.tee_ennusteet(data, lue(JUURI / "poisson.json", {})["NHL"], nyt)
+    e = nhl.tee_ennusteet(data, joukkuemalli(nyt), nyt)
     tarkista(e, ohjelma, nyt)
     vanha = lue(nhl.ENNUSTEET, {})
     if not e["ottelut"] and any(hinnat.aika(o["alkaa"]) > nyt for o in vanha.get("ottelut", [])):
