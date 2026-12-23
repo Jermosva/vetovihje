@@ -77,7 +77,7 @@ const KUVA_SAILYTYS_PV = 60;
 // (VERSIO 7) laskee niille ennusteet olettaen joukkueen edellisen pelin kokoonpanon.
 const ENNAKKO_VAROITUS = "Kokoonpano oletettu edellisestä pelistä. Noin 1/12 pelaajista ei pelaa seuraavaa peliä. " +
   "Tarkista yhtiön sääntö: mitätöidäänkö veto, jos pelaaja ei pelaa.";
-const NHL_VAROITUS = "Kokoonpano oletettu edellisestä pelistä. Malli ei tiedä loukkaantumisia, ketjumuutoksia eikä " +
+const NHL_VAROITUS = "Ennakkokokoonpano perustuu edelliseen peliin. Malli ei tiedä loukkaantumisia, ketjumuutoksia eikä " +
   "aloittavaa maalivahtia: tarkista ne ennen vetoa. NHL-mallin tarkkuutta ei ole vielä mitattu.";
 
 // Vetotyypit valintalistaan: avain -> näytettävä nimi
@@ -693,6 +693,8 @@ function vaihdaSarja(sarja) {
   if (onNhl()) ennakko.before(vihjeet);
   else vihjeet.before(ennakko);
   pelaajaValinnat.ottelu = "kaikki";
+  pelaajaValinnat.ennakko.ottelu = "";
+  if (pelaajaValinnat.ennakko.minValue === "miinus") pelaajaValinnat.ennakko.minValue = "";
   pelaajaValinnat.auki.clear();
   for (const valinnat of [pelaajaValinnat, pelaajaValinnat.ennakko]) {
     if (!sarjanVetotyypit().includes(valinnat.vetotyyppi)) valinnat.vetotyyppi = OLETUS_VETOTYYPPI;
@@ -1082,7 +1084,7 @@ async function paivitaKambi() {
 // Kummalle listalle veto kuuluu ja kuinka paljon valueta se vaatii
 // null = liian pieni todennäköisyys kummallekaan listalle
 function vihjeLuokka(avain, tn) {
-  if (tn >= VARMA_RAJA[avain]) return "varma";
+  if (tn >= (VARMA_RAJA[avain] ?? (onNhl() ? 0.35 : Infinity))) return "varma";
   return tn >= ISO_MIN_TN ? "iso" : null;
 }
 
@@ -1105,7 +1107,7 @@ function laskeVihjeet() {
     if (!vihjeOttelu(ottelu)) continue;
     for (const pelaaja of ottelu.pelaajat || []) {
       if (onNhl() && onPoissaolo(pelaaja)) continue;
-      for (const avain of VIHJE_TYYPIT) {
+      for (const avain of (onNhl() ? sarjanVetotyypit() : VIHJE_TYYPIT)) {
         const paras = pelaajanKerroin(ottelu, pelaaja, avain);
         const t = pelaajanTn(ottelu, pelaaja, avain);
         const tn = t.tn;
@@ -1217,8 +1219,8 @@ function naytaVihjeet() {
     <p class="selite">Esikatselu · tilastot ${pelaajaData.ennusteet.historia_alkaa ? suojaa(pvmSuomeksi(pelaajaData.ennusteet.historia_alkaa)) + " alkaen" : "rajatusta historiasta"}.</p>
     <p class="selite">${tila[pelaajaData.kambiTila] || ""} Voit syöttää oman kertoimen alla olevaan ennakkotaulukkoon. Vain rajan ylittävät kohteet näkyvät listoilla.</p></div>` : "";
   kohde.innerHTML = ohjeNhl + (onNhl() && !vihjeet.length ? nhlArviot() : "") +
-    vihjelistaKortti("varma", onNhl() ? "NHL · Korkeampi osuma-arvio" : "✅ Varmat value", ohje(`Todennäköiset osumat: mallin todennäköisyys vähintään
-      vetotyypin raja (${rajat}) ja value vähintään +${Math.round(VARMA_MIN_VALUE * 100)} %. ${yhteinen}`),
+    vihjelistaKortti("varma", onNhl() ? "NHL · Varmat value" : "✅ Varmat value", ohje(`Todennäköiset osumat: mallin todennäköisyys vähintään
+      vetotyypin raja (${rajat}${onNhl() ? ", muut rajat 35 %" : ""}) ja value vähintään +${Math.round(VARMA_MIN_VALUE * 100)} %. ${yhteinen}`),
       vihjeet.filter(v => v.luokka === "varma")) +
     vihjelistaKortti("iso", "🎯 Isot value", ohje(`Pidemmät kertoimet: todennäköisyys alle varmojen rajan, joten
       vaaditaan value vähintään +${Math.round(ISO_MIN_VALUE * 100)} % (pitkissä kertoimissa mallin pienikin virhe
@@ -1328,7 +1330,7 @@ function siirryPelaajaan(rivi) {
   if (onNhl() && pelaajaData.ennusteet.ottelut.some(o => o.avain === rivi.dataset.avain && onEnnakko(o))) {
     pelaajaValinnat.auki.add(rivi.dataset.avain);
     Object.assign(pelaajaValinnat.ennakko, { vetotyyppi: rivi.dataset.tyyppi,
-      haku: "", minValue: "", minTn: "", kerroin: "", varoitukset: "" });
+      ottelu: "", haku: "", minValue: "", minTn: "", kerroin: "", varoitukset: "" });
     naytaEnnakko();
     const kohde = document.querySelector(`#pelaaja-ennakko tr[data-avain="${CSS.escape(rivi.dataset.avain)}"][data-id="${CSS.escape(rivi.dataset.id)}"]`);
     if (kohde) {
@@ -1339,6 +1341,10 @@ function siirryPelaajaan(rivi) {
     return;
   }
   pelaajaValinnat.auki.add(rivi.dataset.avain);
+  if (onNhl()) {
+    pelaajaValinnat.nimi = document.getElementById("nhl-nimi").value = "";
+    pelaajaValinnat.negatiiviset = document.getElementById("nhl-miinus").checked = false;
+  }
   pelaajaValinnat.ottelu = rivi.dataset.avain;
   pelaajaValinnat.vetotyyppi = rivi.dataset.tyyppi;
   pelaajaValinnat.vainNousijat = false;
@@ -1962,6 +1968,9 @@ function naytaSuodattimet() {
 
   const suodattimet = document.getElementById("pelaaja-suodattimet");
   suodattimet.innerHTML = `
+    ${onNhl() ? `<strong>Vahvistetut kokoonpanot</strong>
+      <label>Pelaaja <input id="nhl-nimi" value="${suojaa(pelaajaValinnat.nimi || "")}"></label>
+      <label><input type="checkbox" id="nhl-miinus"${pelaajaValinnat.negatiiviset ? " checked" : ""}> Vain negatiiviset</label>` : ""}
     <label>Ottelu
       <select id="valitse-ottelu">${otteluvaihtoehdot}</select>
     </label>
@@ -1998,6 +2007,11 @@ function naytaSuodattimet() {
   // Kun valinta muuttuu, piirretään ottelut uudelleen. onchange eikä addEventListener: suodattimet
   // piirretään uudelleen sarjan vaihtuessa, eikä käsittelijöitä saa kertyä monta
   suodattimet.onchange = tapahtuma => {
+    if (onNhl()) {
+      pelaajaValinnat.nimi = document.getElementById("nhl-nimi").value;
+      pelaajaValinnat.negatiiviset = document.getElementById("nhl-miinus").checked;
+      if (tapahtuma.target.id.startsWith("nhl-")) return naytaOttelut();
+    }
     const kohde = tapahtuma.target;
     if (kohde.id === "valitse-ottelu") pelaajaValinnat.ottelu = kohde.value;
     else if (kohde.id === "valitse-vetotyyppi") pelaajaValinnat.vetotyyppi = kohde.value;
@@ -2129,6 +2143,10 @@ function naytaOttelut() {
     } else {
       // Suodatetaan nousijat ja järjestetään todennäköisin ensin
       let pelaajat = (ottelu.pelaajat || []).filter(p => !pelaajaValinnat.vainNousijat || p.nousija);
+      if (onNhl()) pelaajat = pelaajat.filter(p => ennakkoSuodatin(ottelu, p, {
+        ...pelaajaValinnat.ennakko, ottelu: "", vetotyyppi, haku: pelaajaValinnat.nimi || "",
+        minValue: pelaajaValinnat.negatiiviset ? "miinus" : "", minTn: "", kerroin: "", varoitukset: ""
+      }));
       if (pelaajaValinnat.parasYhtio === "epic_cool") {
         pelaajat = pelaajat.filter(p => {
           const paras = pelaajanKerroin(ottelu, p, vetotyyppi);
@@ -2249,6 +2267,7 @@ function onLuotettava(ottelu, pelaaja, vetotyyppi) {
 
 // Ennakko-osion suodattimet (ks. pelaajaValinnat.ennakko)
 function ennakkoSuodatin(ottelu, pelaaja, valinnat) {
+  if (valinnat.ottelu && valinnat.ottelu !== ottelu.avain) return false;
   const haku = vertailunimi(valinnat.haku);
   if (haku && !vertailunimi(pelaaja.nimi + " " + pelaaja.joukkue).includes(haku)) return false;
   if (valinnat.varoitukset === "ei" && !onLuotettava(ottelu, pelaaja, valinnat.vetotyyppi)) return false;
@@ -2261,6 +2280,7 @@ function ennakkoSuodatin(ottelu, pelaaja, valinnat) {
     const [alin, ylin] = valinnat.kerroin.split("-").map(Number);
     if (paras.kerroin < alin || paras.kerroin >= ylin) return false;
   }
+  if (valinnat.minValue === "miinus") return !onAlkanut(ottelu) && typeof tn === "number" && tn * paras.kerroin < 1;
   return valinnat.minValue === "" ||
     (!onAlkanut(ottelu) && typeof tn === "number" && laskeValue(tn, paras.kerroin) >= Number(valinnat.minValue));
 }
@@ -2320,11 +2340,12 @@ function naytaEnnakko() {
   }
 
   const valinnat = pelaajaValinnat.ennakko;
+  if (valinnat.ottelu && !ottelut.some(o => o.avain === valinnat.ottelu)) valinnat.ottelu = "";
   const vetotyyppi = valinnat.vetotyyppi;
   const vaihtoehdot = (valittu, lista) => lista.map(([a, nimi]) =>
     `<option value="${a}"${a === valittu ? " selected" : ""}>${nimi}</option>`).join("");
   const valueVaihtoehdot = vaihtoehdot(valinnat.minValue,
-    [["", "Kaikki"], ["-5", "≥ −5 %"], ["0", "≥ 0 %"], ["5", "≥ 5 %"]]);
+    [["", "Kaikki"], ...(onNhl() ? [["miinus", "Vain negatiiviset"]] : []), ["-5", "≥ −5 %"], ["0", "≥ 0 %"], ["5", "≥ 5 %"]]);
   const tnVaihtoehdot = vaihtoehdot(valinnat.minTn,
     [["", "Kaikki"], ["0.2", "≥ 20 %"], ["0.35", "≥ 35 %"], ["0.5", "≥ 50 %"]]);
   const kerroinVaihtoehdot = vaihtoehdot(valinnat.kerroin,
@@ -2358,7 +2379,7 @@ function naytaEnnakko() {
       <details class="peli-kortti ottelukortti ennakko-ottelu" data-avain="${suojaa(ottelu.avain)}"${auki ? " open" : ""}>
         <summary>
           <span class="peli-nimi">${suojaa(ottelunNimi(ottelu))}</span>
-          <span class="peli-info">${nakyvat.length} pelaajaa · ${info}</span>
+          <span class="peli-info">${onNhl() ? "Oletettu · " : ""}${nakyvat.length} pelaajaa · ${info}</span>
         </summary>
         ${vahdit}
         <div class="taulukko-vieritys">
@@ -2405,6 +2426,8 @@ function naytaEnnakko() {
         kokoonpano julkaistaan. Tallennettu veto merkitään ennakkovedoksi, ja Statsit-välilehti vertaa ennakko- ja
         pelipäivän vetoja.`)}
       <div class="ennakko-valinnat">
+        ${onNhl() ? `<label>Ottelu <select id="ennakko-ottelu"><option value="">Kaikki</option>
+          ${ottelut.map(o => `<option value="${suojaa(o.avain)}"${valinnat.ottelu === o.avain ? " selected" : ""}>${suojaa(ottelunNimi(o))}</option>`).join("")}</select></label>` : ""}
         <label>Vetotyyppi <select id="ennakko-tyyppi">${tyyppiVaihtoehdot}</select></label>
         <label>Järjestys <select id="ennakko-jarjestys">${jarjestysVaihtoehdot}</select></label>
         <label>Value <select id="ennakko-minvalue">${valueVaihtoehdot}</select></label>
@@ -2414,7 +2437,7 @@ function naytaEnnakko() {
         <label>Pelaaja tai joukkue <input type="text" id="ennakko-haku" value="${suojaa(valinnat.haku)}"></label>
       </div>
     </div>
-    ${kortit}`;
+    ${kortit || "<p>Suodattimilla ei löytynyt pelaajia.</p>"}`;
 
   for (const rivi of kohde.querySelectorAll("tr[data-id]")) {
     paivitaValue(rivi);
@@ -2888,11 +2911,12 @@ function kytkeTaulukkotapahtumat(kohde) {
       paivitaVeikkausVaroitus(valinta.form);
       return;
     }
-    const kentta = { "ennakko-tyyppi": "vetotyyppi", "ennakko-jarjestys": "jarjestys",
+    const kentta = { "ennakko-ottelu": "ottelu", "ennakko-tyyppi": "vetotyyppi", "ennakko-jarjestys": "jarjestys",
                      "ennakko-minvalue": "minValue", "ennakko-haku": "haku", "ennakko-mintn": "minTn",
                      "ennakko-kerroin": "kerroin", "ennakko-varoitukset": "varoitukset" }[valinta.id];
     if (kentta) {
       pelaajaValinnat.ennakko[kentta] = valinta.value;
+      if (kentta === "ottelu" && valinta.value) pelaajaValinnat.auki.add(valinta.value);
       naytaEnnakko();
     }
   });

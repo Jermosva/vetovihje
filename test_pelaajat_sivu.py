@@ -41,6 +41,25 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual(ajo.returncode, 0, ajo.stderr)
         return json.loads(ajo.stdout)
 
+    def test_nhl_rajat_ja_suodattimet(self):
+        tulos = self.aja("""
+            pelaajaValinnat.sarja = "NHL";
+            const v = {...pelaajaValinnat.ennakko, minValue:"miinus", haku:"matti", ottelu:"a"};
+            const testi = () => ennakkoSuodatin(ottelu, pelaaja, v);
+            const tulos = [testi()];
+            v.ottelu = "b";
+            tulos.push(testi());
+            v.ottelu = "";
+            v.haku = "pekka";
+            tulos.push(testi());
+            for (const a of sarjanVetotyypit()) {
+              pelaaja.tn[a] = .5;
+              kertoimet[kerroinAvain(1,a,ottelu)] = "2.50";
+            }
+            tulos.push(laskeVihjeet().length, vihjeLuokka("laukaukset_4", .15));
+        """)
+        self.assertEqual(tulos, [True, False, False, 12, "iso"])
+
     def test_value_tulee_hinnasta(self):
         a = self.aja('const tulos = analyysi(2.1, "Veikkaus");')
         self.assertEqual(a["luokka"], "plus")
