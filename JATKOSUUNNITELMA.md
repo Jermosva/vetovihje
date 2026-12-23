@@ -141,11 +141,12 @@ epäonnistuu vanhalla koodilla.
 - Tarkistettu oikealla datalla 23.12.2026: NHL:n `skater/summary` ja ottelupöytäkirja antavat samat maalit, syötöt ja laukaukset kuudesta jatkoajalle menneestä pelistä. Jatkoaikamaalit ovat mukana, voittolaukaukset eivät. Haku toimii vasta Codexin commitin 4bcab1e kyselyllä.
 - 23.12.2026 (testit 161/161 OK, yksi oikea Claude Haiku -kutsu): `kohdeanalyysi.py` kokoaa jokaiselle kohteelle (value ≥ −5 %) tiivistelmän: faktat, tulkinta mallin ja markkinan erosta, epävarmuudet. Saman ottelun kohteet kysytään tekoälyltä yhdellä kutsulla. Oletuksena yhä pois päältä: `--yle` ja `--claude` ottavat valmiit yhteydet käyttöön. NHL-uutisille ei ole sallittua lähdettä (NHL.comin ehdot kieltävät luvattoman keruun).
 - 23.12.2026 (testit 186/186 OK): NHL-malli versio 2 (ylivoima erikseen, vastustajan laukaukset, peliaika 3 ja 20 pelistä), versio 1 kirjataan varjoon vertailuksi. Liigan versio 7 pysyy käytössä, ja versio 8 (laukaukset, xG, peliaika, Corsi) kirjataan rinnalla haastajana. `mallien_seuranta.py` vertaa versioita kaikissa vedoissa ja erikseen vedoissa, joille on kerroin. NHL-joukkuemallin tuloshaku korjattu (haara feature/nhl-joukkuemalli): malli oli jäänyt 20.10.2026 tilaan, eikä vanhentuneella mallilla enää ennusteta. Perustelut: `analyysi/README.md`.
+24.12.2026 (testit 205/205 OK, Chrome-testi 1440 ja 390 px OK): NHL- ja Liiga-työ yhdistetty yhdeksi versioksi. NHL-malli käyttää kaikkia 3 224 peliä, ylivoimarooli lisätty syöttöihin. Liigan ajot (maalivahdit, pelitilastot, joukkuemalli, pelaajamalli, value) ajettu oikealla datalla vanhalla ja uudella koodilla: kirjanpito, vedot ja varjo säilyivät, erot johtuvat vain liiga.fi:n korjaamista tilastoista (6 peliä) ja haastajamallin lisäkentistä. value testattiin lokakuun kerroinlistalla, jonka päivät siirrettiin.
 
 ## Käyttöönotto
 
-Käsin tehtävät vaiheet ja työnkulkujen lisäykset: `docs/kayttoonotto.md`. `.github`-kansiota ei muutettu, joten
-NHL-malli ei vielä käynnisty itsestään.
+Ohjeet: `docs/kayttoonotto.md`. NHL päivittyy tunneittain työnkulussa `.github/workflows/nhl.yml`, kun se on mainissa.
+Liigan työnkulkuja ei muutettu. `mallien_seuranta.py` ja `kohdeanalyysi.py` ajetaan käsin.
 
 ## Tarkistettava oikealla datalla
 
@@ -161,7 +162,9 @@ Rajapintojen vastauksia ei päästy kokeilemaan, joten nämä ovat vahvistamatta
 
 ## Seuraavat vaiheet
 
-1. Aja walk-forward ja vaihda `ASETUKSET` vain, jos muutos voittaa myös varmistuskaudella.
+1. NHL:n ensimmäiset pelaajahinnat: pelejä on seuraavan kerran 27.12. klo 1.00 Suomen aikaa. Tarkista silloin sivun
+   markkinaraportista, tunnistuvatko Kambin ja Veikkauksen NHL-pelaajamarkkinat, ja `nhl_hintahistoria.json`.
+   Vaihda NHL:n `ASETUKSET` vain, jos muutos voittaa säätökaudella ja kestää varmistuskauden (`analyysi/nhl_testi.py`).
 2. Liigan tappiot: vertaa `vertaa_malleja`-tulostetta ja vetojen CLV:tä. Hypoteesi: vanhoissa vedoissa (ennen versiota 5)
    value laskettiin pelkällä mallilla, joka oli Kambia epätarkempi (`analyysi/README.md`: 1+ piste 0,647 vs 0,636).
    Lisäksi 27 vedosta, joissa on aikatieto, 14 on kirjattu ottelun alettua, ja 27 vedosta, joissa on Kambin tieto, 22:lta
@@ -169,7 +172,7 @@ Rajapintojen vastauksia ei päästy kokeilemaan, joten nämä ovat vahvistamatta
 3. Epicbetin NHL-sarjatunnus ja Pinnaclen pelaajakertoimet: etsi luotettava lähde.
 4. Aloittava maalivahti: etsi luotettava maksuton lähde. Liigan poissaolot: selvitä, täyttääkö liiga.fi tulevan
    ottelun `injured`- ja `suspended`-kentät ennen kokoonpanon julkaisua.
-5. Uutiset ja tekoäly (tehtävän kohdat 5–6): runko ja sen testit on kirjoitettu, mutta niitä ei ole ajettu eikä
-   kokeiltu oikealla syötteellä tai tekoälyllä. Vaatii päätöksen lähteistä ja tekoäly-yhteydestä. Puuttuu: taivutettujen suomenkielisten
+5. Uutiset ja tekoäly (`kohdeanalyysi.py`): kokeiltu Ylen syötteellä ja yhdellä oikealla tekoälykutsulla, oletuksena pois
+   päältä. NHL-uutisille puuttuu sallittu lähde. Puuttuu: taivutettujen suomenkielisten
    nimien tunnistus, uutisen perusteella päivitetty ennuste, artikkelien sisältö ja tulosten näyttö sivun Statsit-osiossa (nyt vain ajon tulosteessa).
 6. Poissaolojen vaikutus: vertaa varjosta, kuinka usein listalla ollut pelaaja pelasi ja osuiko ennuste.

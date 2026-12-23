@@ -43,7 +43,8 @@ jobs:
         with:
           node-version: "22"
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover
+      # test_: oletuskuvio lataisi myös testaa_*.py-skriptit, jotka tekevät verkkohakuja
+      - run: python -m unittest discover -p "test_*.py"
       - name: Päivitä tulokset, ennusteet ja hinnat
         shell: bash
         run: |

@@ -2855,8 +2855,9 @@ function naytaEnnakko() {
     <div class="peli-kortti ennakkokortti">
       <h2>📅 Ennakko value pelaajat <span class="lukumaara">${valueYhteensa}</span></h2>
       <p class="ennakko-varoitus">⚠ ${onNhl() ? NHL_VAROITUS : ENNAKKO_VAROITUS}</p>
-      ${onNhl() ? ohje(`Ennuste = pelaajan maali-, syöttö- ja laukaustahti jäällä oltua aikaa kohti × viiden viime
-        pelin peliaika × vastustajan puolustus, koti/vieras ja väsymys (pelasiko joukkue eilen). Kokoonpanoksi on
+      ${onNhl() ? ohje(`Ennuste = pelaajan maali-, syöttö- ja laukaustahti erikseen ylivoimalla ja muussa pelissä ×
+        odotettu peliaika (3 ja 20 viime peliä) × vastustajan puolustus, koti/vieras ja väsymys (pelasiko joukkue
+        eilen). Laukauksissa vastustaja huomioidaan sen päästämien laukausten mukaan. Kokoonpanoksi on
         oletettu joukkueen edellisen pelin pelaajat, jotka ovat yhä joukkueessa. Todennäköisyydestä
         ${Math.round(markkinaPaino() * 100)} % tulee Kambin reilusta todennäköisyydestä, kun se on saatavilla.
         <b>Mallin väli</b> = pelkän matemaattisen mallin 80 %:n väli, kun vain pelaajan tahti on epävarma: todellinen epävarmuus on suurempi.
