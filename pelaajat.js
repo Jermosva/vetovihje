@@ -688,6 +688,10 @@ async function lataaPelaajadata() {
 // Sarjan vaihto: tyhjennetään edellisen sarjan näkymä ja kertoimet ja ladataan uusi sarja
 function vaihdaSarja(sarja) {
   pelaajaValinnat.sarja = sarja;
+  const ennakko = document.getElementById("pelaaja-ennakko");
+  const vihjeet = document.getElementById("pelaaja-vihjeet");
+  if (onNhl()) ennakko.before(vihjeet);
+  else vihjeet.before(ennakko);
   pelaajaValinnat.ottelu = "kaikki";
   pelaajaValinnat.auki.clear();
   for (const valinnat of [pelaajaValinnat, pelaajaValinnat.ennakko]) {
@@ -1088,11 +1092,18 @@ function vaadittuValue(avain, tn) {
 }
 
 // Kaikki illan vedot, joissa paras kerroin (Kambi tai oma) on selvästi yli mallin rajakertoimen
+function vihjeOttelu(ottelu) {
+  if (!onNhl()) return ottelu.kokoonpano && !onAlkanut(ottelu);
+  return !ottelu.paattynyt && Date.parse(ottelu.alkaa) > Date.now() &&
+    (ottelu.kokoonpano || onEnnakko(ottelu));
+}
+
 function laskeVihjeet() {
   const vihjeet = [];
   for (const ottelu of pelaajaData.ennusteet.ottelut || []) {
-    if (!ottelu.kokoonpano || onAlkanut(ottelu)) continue;     // ennakko-otteluilla oma osionsa
+    if (!vihjeOttelu(ottelu)) continue;
     for (const pelaaja of ottelu.pelaajat || []) {
+      if (onNhl() && onPoissaolo(pelaaja)) continue;
       for (const avain of VIHJE_TYYPIT) {
         const paras = pelaajanKerroin(ottelu, pelaaja, avain);
         const t = pelaajanTn(ottelu, pelaaja, avain);
@@ -1152,16 +1163,20 @@ function naytaVihjeet() {
   const kohde = document.getElementById("pelaaja-vihjeet");
   if (!kohde || !pelaajaData.ennusteet) return;
 
-  const otsikko = `<h2>Vihjeet · ${KAMBI_YHTIOT}</h2>`;
-  if (pelaajaData.kambiTila === "haetaan") {
+  const otsikko = onNhl() ? "<h2>NHL · ennakkovihjeet</h2>" : `<h2>Vihjeet · ${KAMBI_YHTIOT}</h2>`;
+  if (onNhl() && !(pelaajaData.ennusteet.ottelut || []).some(vihjeOttelu)) {
+    kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p>Ei tulevia NHL-otteluita, joille olisi pelaajaennusteet.</p></div>`;
+    return;
+  }
+  if (!onNhl() && pelaajaData.kambiTila === "haetaan") {
     kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Haetaan kertoimia...</p></div>`;
     return;
   }
-  if (pelaajaData.kambiTila === "virhe") {
+  if (!onNhl() && pelaajaData.kambiTila === "virhe") {
     kohde.innerHTML = `<div class="peli-kortti">${otsikko}<p class="selite">Kertoimien haku epäonnistui. Syötä kertoimet itse taulukkoon.</p></div>`;
     return;
   }
-  if (!(pelaajaData.ennusteet.ottelut || []).some(o => o.kokoonpano)) {
+  if (!onNhl() && !(pelaajaData.ennusteet.ottelut || []).some(o => o.kokoonpano)) {
     const ennakko = (pelaajaData.ennusteet.ottelut || []).some(onEnnakko)
       ? " Ennakkoarviot oletetulla kokoonpanolla ovat yllä kohdassa Ennakko value pelaajat." : "";
     const syy = onNhl() ? "NHL:n vahvistettuja kokoonpanoja ei ole saatavilla." : "Kokoonpanoja ei ole vielä julkaistu (pelipäivänä klo 12).";
@@ -1171,13 +1186,17 @@ function naytaVihjeet() {
 
   const vihjeet = laskeVihjeet();
   const rajat = VIHJE_TYYPIT.map(a => `${VETOTYYPIT[a]} ${Math.round(VARMA_RAJA[a] * 100)} %`).join(", ");
-  const yhteinen = `Paras kerroin Unibetista (Kambi), Veikkauksesta, EpicBetistä tai Coolbetista, tai itse syöttämäsi parempi (merkintä "oma").
+  const yhteinen = onNhl() ? "Paras saatavilla oleva kerroin Unibetilta, Veikkaukselta tai omasta syötteestä. Paina vihjettä nähdäksesi pelaajan ennakkotaulukossa." : `Paras kerroin Unibetista (Kambi), Veikkauksesta, EpicBetistä tai Coolbetista, tai itse syöttämäsi parempi (merkintä "oma").
     Raja = pienin kannattava kerroin, malli = mallin todennäköisyys, markkina = yhtiön oma arvio ilman marginaalia.
     ⚠ = malli yli ${Math.round(VIHJE_RISTIRIITA * 100)} %-yks. markkinaa korkeammalla: tarkista kokoonpano ja uutiset.
     Paina vihjettä nähdäksesi pelaajan taulukossa.`;
 
-  kohde.innerHTML =
-    vihjelistaKortti("varma", "✅ Varmat value", ohje(`Todennäköiset osumat: mallin todennäköisyys vähintään
+  const tila = { haetaan: "Haetaan kertoimia…", virhe: "Unibetin haku epäonnistui.", pois: "Automaattihaku on pois käytöstä." };
+  const ohjeNhl = onNhl() ? `<div class="peli-kortti">${otsikko}
+    <p class="ennakko-varoitus">${NHL_VAROITUS}</p>
+    <p class="selite">${tila[pelaajaData.kambiTila] || ""} Voit syöttää oman kertoimen alla olevaan ennakkotaulukkoon. Vain rajan ylittävät kohteet näkyvät listoilla.</p></div>` : "";
+  kohde.innerHTML = ohjeNhl +
+    vihjelistaKortti("varma", onNhl() ? "NHL · Korkeampi osuma-arvio" : "✅ Varmat value", ohje(`Todennäköiset osumat: mallin todennäköisyys vähintään
       vetotyypin raja (${rajat}) ja value vähintään +${Math.round(VARMA_MIN_VALUE * 100)} %. ${yhteinen}`),
       vihjeet.filter(v => v.luokka === "varma")) +
     vihjelistaKortti("iso", "🎯 Isot value", ohje(`Pidemmät kertoimet: todennäköisyys alle varmojen rajan, joten
@@ -1285,6 +1304,18 @@ function naytaTarkistettavat() {
 // Rivin painallus (vihje tai tarkistettava): valitaan sen ottelu ja vetotyyppi ja
 // vieritetään pelaajan riville taulukossa
 function siirryPelaajaan(rivi) {
+  if (onNhl() && pelaajaData.ennusteet.ottelut.some(o => o.avain === rivi.dataset.avain && onEnnakko(o))) {
+    Object.assign(pelaajaValinnat.ennakko, { vetotyyppi: rivi.dataset.tyyppi,
+      haku: "", minValue: "", minTn: "", kerroin: "", varoitukset: "" });
+    naytaEnnakko();
+    const kohde = document.querySelector(`#pelaaja-ennakko tr[data-avain="${CSS.escape(rivi.dataset.avain)}"][data-id="${CSS.escape(rivi.dataset.id)}"]`);
+    if (kohde) {
+      kohde.closest("details").open = true;
+      kohde.scrollIntoView({ behavior: "smooth", block: "center" });
+      kohde.classList.add("korostus");
+    }
+    return;
+  }
   pelaajaValinnat.auki.add(rivi.dataset.avain);
   pelaajaValinnat.ottelu = rivi.dataset.avain;
   pelaajaValinnat.vetotyyppi = rivi.dataset.tyyppi;

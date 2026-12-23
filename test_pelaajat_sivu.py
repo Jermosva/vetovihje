@@ -76,6 +76,34 @@ class SivuTesti(unittest.TestCase):
         for virhe in ("undefined", "NaN", "null"):
             self.assertNotIn(virhe, html)
 
+    def test_nhl_ennakko_vihjekortteihin_mutta_ei_liigassa(self):
+        vastaus = self.aja("""
+            ottelu.kokoonpano = false;
+            ottelu.ennakko = true;
+            aseta(2.2, 0.5);
+            const tulos = [laskeVihjeet().length];
+            pelaajaValinnat.sarja = pelaajaData.ennusteet.sarja = "NHL";
+            const osio = {};
+            const document = { getElementById: () => osio };
+            const ohje = html => html;
+            naytaVihjeet();
+            tulos.push(laskeVihjeet().length, osio.innerHTML.includes(pelaaja.nimi),
+                       osio.innerHTML.includes("NHL · ennakkovihjeet"));
+            pelaaja.poissaolo = {tila: "out"};
+            tulos.push(laskeVihjeet().length);
+            delete pelaaja.poissaolo;
+            pelaajaData.kambi = {};
+            pelaajaData.kambiTila = "virhe";
+            tulos.push(laskeVihjeet().length);
+            kertoimet[kerroinAvain(pelaaja.id, "pisteet_1", ottelu)] = "2.20";
+            naytaVihjeet();
+            tulos.push(osio.innerHTML.includes(pelaaja.nimi));
+            for (const aika of ["", "virhe", "2020-01-01T00:00:00Z"]) {
+                ottelu.alkaa = aika;
+                tulos.push(laskeVihjeet().length);
+            }""")
+        self.assertEqual(vastaus, [0, 1, True, True, 0, 0, True, 0, 0, 0])
+
     def test_alkanut_ottelu_ei_ole_vihje(self):
         ennen, jalkeen, a = self.aja("""
             aseta(2.2, 0.5);
