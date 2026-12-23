@@ -80,6 +80,25 @@ Asenna `npm install --no-save playwright-core` ja käynnistä esikatselu.
 Aja toisessa terminaalissa `node test_nhl_selain.cjs "OSOITE"`, jossa OSOITE
 on esikatselun tulostama koko URL. Testi tarvitsee tulevia pelejä.
 
+### Sivuston tarkistus ja kertoimien seuranta
+
+Kun omistaja on hyväksynyt PR:n ja Pages-julkaisu on valmis, suorita
+`node test_nhl_selain.cjs "https://jermosva.github.io/vetovihje/?sarja=NHL#pelaajat"`.
+Julkinen testi käyttää vain lukuoperaatioita. Jos pelejä ei ole, tarkista pelaajarivit seuraavana pelipäivänä.
+
+EpicBet value -osio toimii Liigassa ja NHL:ssä. Oletus on EpicBetin vähintään 0 % value.
+Poista Vain EpicBet -valinta vertaillaksesi parasta yhtiötä. Hinnat vanhenevat kolmessa tunnissa.
+Liitä NHL-hintoja valitsemalla peli ja markkina sekä kopioimalla yksi pelaaja riviä kohti.
+Esikatselu vaatii pelaajan koko nimen, yli-rajan tai vastaavan N+ -rajan ja desimaalikertoimen.
+Tarkista myös jatkoaika ja voittolaukausten rajaus. Liigan sarjatunnusta 2419 ei käytetä NHL:lle.
+
+Kerroinhistoria säilyttää tämän selaimen havaitsemat yhtiöhinnat paikallisesti.
+NHL:n palvelinhistoria täydentää Kambin ja Veikkauksen havaintoja.
+Avaushinnan CLV vertaa ensimmäistä havaintoa viimeiseen saman markkinan havaintoon ennen alkua.
+Se ei ole käyttäjän toteutuneen vedon CLV. Jos loppuhinta on yli kolme tuntia vanha, arvo jää tyhjäksi.
+Markkinaraportin nimivirheet lasketaan pelaajittain. Muut luvut ovat markkinoiden lukumääriä.
+Avoin NHL-sivu tarkistaa julkaistun tiedoston kymmenen minuutin välein.
+
 ## 4. Uutislähteet (`kohdeanalyysi.py`, `UUTISLAHTEET`)
 
 Tarkista ensin syötteen käyttöehdot ja että osoite palauttaa RSS- tai Atom-syötteen. Muoto:
