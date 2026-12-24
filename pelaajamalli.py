@@ -10,6 +10,8 @@ from datetime import datetime, date, timedelta
 import requests
 
 from hae_maalivahdit import TAUKO, pelipaikka
+from poisson_malli import malli_vanhentunut
+from verkko import hae_json
 
 # Pelaajamalli: todennäköisyys, että pelaaja tekee illan pelissä vähintään
 # 1/2/3 maalia, syöttöä tai pistettä (jatkoaika mukaan, voittolaukaukset ei).
@@ -91,7 +93,6 @@ TASOKORJAUS = {
 TASO_KUTISTUS = {"m": 20, "s": 20, "l": 5, "xg": 10, "toi": 2}
 NOUSIJA_RAJA = 0.25       # nousija: odotus vähintään 25 % yli pelaajan tason ennen tätä kautta
 NOUSIJA_MIN_PELIT = 8     # ja tällä kaudella vähintään näin monta peliä
-AIKAKATKAISU = 30         # sekuntia: jumiin jäänyt haku ei saa pysäyttää GitHub Actionsia
 
 # Unibetin, Pafin ja LeoVegasin pelaajavetojen kertoimet (Kambi, samat kaikilla kolmella).
 # Tallennetaan varjokirjanpitoon, jotta vihjeiden tuotto voidaan mitata ilman omaa vaivaa.
@@ -406,19 +407,6 @@ def historiat(pelit, ennen):
 
 
 # ===== ILLAN ENNUSTEET =====
-def hae_json(osoite):
-    # None = haku epäonnistui (ei kaadeta ajoa, mutta ei myöskään tallenneta vajaita ennusteita)
-    try:
-        vastaus = requests.get(osoite, timeout=AIKAKATKAISU)
-    except requests.RequestException as virhe:
-        print("VIRHE:", osoite, virhe)
-        return None
-    if vastaus.status_code != 200:
-        print("VIRHE:", osoite, vastaus.status_code)
-        return None
-    return vastaus.json()
-
-
 def illan_pelit(ohjelma, tanaan):
     # Ensimmäinen pelipäivä tänään tai myöhemmin, jolla on päättymättömiä pelejä. Mukaan
     # koko päivä, myös jo alkaneet pelit, jotta myöhässä käynnistyvä ajo ei pudota niitä.
@@ -1333,6 +1321,10 @@ if __name__ == "__main__":
 
     with open(POISSON, "r", encoding="utf-8") as tiedosto:
         pmalli = json.load(tiedosto)["Liiga"]
+    # Repossa on lokakuun joukkuemalli: se jää käyttöön, jos poisson_malli.py ei saanut pelejä
+    if malli_vanhentunut(pmalli):
+        print("::warning::Liigan joukkuemalli on vanhentunut: edelliset pelaajaennusteet jäävät voimaan")
+        raise SystemExit(1)
 
     ennusteet = tee_ennusteet(pelit, nimet, pmalli, datetime.now().date())
     if ennusteet is None:

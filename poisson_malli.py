@@ -5,6 +5,8 @@ import os
 import time
 from datetime import datetime, timezone, timedelta
 
+from verkko import hae_json
+
 # ===== ASETUKSET =====
 KAUDET = [2024, 2025, 2026, 2027]
 # SHL:n kaudet: avain = päättymisvuosi (kuten Liigassa), arvo = shl.se:n kausitunnus
@@ -55,13 +57,9 @@ ARVIOINTI_ALKAA = datetime(2025, 9, 1, tzinfo=timezone.utc)   # arvioidaan kaksi
 
 # ===== DATA =====
 def hae_kausi(kausi):
-    osoite = ("https://liiga.fi/api/v2/schedule?tournament=runkosarja&season="
-              + str(kausi))
-    vastaus = requests.get(osoite)
-    if vastaus.status_code != 200:
-        print("VIRHE: kausi", kausi, vastaus.status_code)
-        return []
-    return [peli for peli in vastaus.json() if peli["ended"]]
+    # None = haku epäonnistui. Tyhjä lista = kaudella ei ole vielä pelattu
+    pelit = hae_json("https://liiga.fi/api/v2/schedule?tournament=runkosarja&season=" + str(kausi))
+    return None if pelit is None else [peli for peli in pelit if peli["ended"]]
 
 def kausi_vuosi(paiva):
     # Liigan kausi nimetään päättymisvuoden mukaan:
@@ -102,15 +100,13 @@ def muunna(peli):
     }
 
 def hae_shl_kausi(tunnus):
+    # None = haku epäonnistui
     osoite = ("https://www.shl.se/api/sports-v2/game-schedule?seasonUuid=" + tunnus
               + "&seriesUuid=qQ9-bb0bzEWUk&gameTypeUuid=qQ9-af37Ti40B"
               + "&gamePlace=all&played=all")
-    vastaus = requests.get(osoite)
-    if vastaus.status_code != 200:
-        print("VIRHE: SHL-kausi", tunnus, vastaus.status_code)
-        return []
+    data = hae_json(osoite)
     # Vain pelatut pelit
-    return [peli for peli in vastaus.json()["gameInfo"] if peli["state"] == "post-game"]
+    return None if data is None else [peli for peli in data["gameInfo"] if peli["state"] == "post-game"]
 
 
 def muunna_shl(peli):
@@ -245,25 +241,32 @@ def aseta_xg(pelit, xg_paino):
             p["v_malli"] = (1 - xg_paino) * p["v60"] + xg_paino * p["vxg"]
 
 
-def hae_pelit(sarja):
-    # Hakee ja muuntaa kaikkien kausien pelit samaan muotoon
+def hae_kaudet(kaudet, hae, muuntaja):
+    # Vajaasta datasta ei lasketa mallia: yhdenkin kauden puuttuessa tulos on tyhjä
     pelit = []
-    if sarja == "Liiga":
-        for kausi in KAUDET:
-            for peli in hae_kausi(kausi):
-                pelit.append(muunna(peli))
-    elif sarja == "SHL":
-        for kausi in SHL_KAUDET:
-            for peli in hae_shl_kausi(SHL_KAUDET[kausi]):
-                pelit.append(muunna_shl(peli))
-    elif sarja == "NHL":
-        joukkueet = hae_nhl_joukkueet()
-        for kausi in NHL_KAUDET if joukkueet else []:
-            kauden = hae_nhl_kausi(kausi)
-            if kauden is None:
-                pelit = []               # vajaasta datasta ei lasketa mallia
-                break
-            pelit += [muunna_nhl(peli, joukkueet) for peli in kauden]
+    for kausi in kaudet:
+        kauden = hae(kausi)
+        if kauden is None:
+            return []
+        pelit += [muuntaja(peli) for peli in kauden]
+    return pelit
+
+
+def hae_pelit(sarja):
+    # Hakee ja muuntaa kaikkien kausien pelit samaan muotoon. Tyhjä lista = haku epäonnistui.
+    # Yhden sarjan katkos tai muuttunut rajapinta ei saa pysäyttää muita sarjoja
+    pelit = []
+    try:
+        if sarja == "Liiga":
+            pelit = hae_kaudet(KAUDET, hae_kausi, muunna)
+        elif sarja == "SHL":
+            pelit = hae_kaudet(SHL_KAUDET.values(), hae_shl_kausi, muunna_shl)
+        elif sarja == "NHL":
+            joukkueet = hae_nhl_joukkueet()
+            pelit = hae_kaudet(NHL_KAUDET if joukkueet else [], hae_nhl_kausi,
+                               lambda peli: muunna_nhl(peli, joukkueet))
+    except (requests.RequestException, KeyError, TypeError, ValueError) as virhe:
+        print("VIRHE:", sarja, type(virhe).__name__, virhe)
 
     # Merkitään jokaiseen peliin, pelasiko joukkue edellisenä päivänä
     pelipaivat = {}
@@ -660,7 +663,7 @@ if __name__ == "__main__":
         asetukset = SARJA_ASETUKSET[sarja]
         pelit = hae_pelit(sarja)
         if len(pelit) == 0:
-            print("VAROITUS:", sarja, "- pelejä ei saatu, vanha malli jää voimaan")
+            print("::warning::" + sarja + ": pelejä ei saatu, ottelumallia ei päivitetty")
             continue
 
         malli = tallennettava_malli(sarja, pelit, nyt)

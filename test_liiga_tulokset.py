@@ -36,7 +36,7 @@ class HakuTesti(unittest.TestCase):
     def aja(self, kansio, data, tanaan):
         # Ajetaan koko ohjelma: ohjelmassa on yksi pelattu peli
         def hae(osoite, **_):
-            vastaus = mock.Mock(status_code=200 if data else 500)
+            vastaus = mock.Mock(status_code=200 if data else 404)
             vastaus.json.return_value = data
             if "schedule" in osoite:
                 vastaus.status_code = 200

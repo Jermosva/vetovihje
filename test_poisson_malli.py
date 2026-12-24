@@ -71,6 +71,16 @@ class NhlHakuTesti(unittest.TestCase):
                 mock.patch.object(pm, "hae_nhl_kausi", side_effect=[[rivi(1)], None, [rivi(2)], [rivi(3)]]):
             self.assertEqual(pm.hae_pelit("NHL"), [])
 
+    def test_liigan_ja_shln_yhden_kauden_virhe_ei_tuota_vajaata_mallia(self):
+        for sarja, haku, muunto in [("Liiga", "hae_kausi", "muunna"), ("SHL", "hae_shl_kausi", "muunna_shl")]:
+            with mock.patch.object(pm, haku, side_effect=[[1], [2], [3], None]), mock.patch.object(pm, muunto):
+                self.assertEqual(pm.hae_pelit(sarja), [])
+
+    def test_yhden_sarjan_katkos_ei_kaada_ajoa(self):
+        for virhe in [pm.requests.ConnectionError("poikki"), KeyError("uusi muoto")]:
+            with mock.patch.object(pm, "hae_nhl_joukkueet", side_effect=virhe), mock.patch("builtins.print"):
+                self.assertEqual(pm.hae_pelit("NHL"), [])
+
 
 class VanhentuminenTesti(unittest.TestCase):
     def test_vanhentunut_malli(self):

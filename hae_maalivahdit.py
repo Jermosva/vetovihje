@@ -3,7 +3,7 @@ import os
 import time
 from datetime import date
 
-import requests
+from verkko import hae_json
 
 # Hakee jokaisesta pelatusta Liigan pelistä sekä aloittavat maalivahdit että
 # pelaajien tehopisteet. Sama ottelutietohaku täyttää molemmat tiedostot,
@@ -13,7 +13,6 @@ KAUDET = [2024, 2025, 2026, 2027]
 TIEDOSTO = "liiga_maalivahdit.json"
 PELAAJATIEDOSTO = "liiga_pelaajat.json"
 TAUKO = 0.2                  # sekuntia hakujen välillä, ettei kuormiteta palvelinta
-AIKAKATKAISU = 30
 # Liiga korjaa maalin- ja syötöntekijöitä pelin jälkeen (kaudella 2027 noin 7 % marras-joulukuun peleistä),
 # joten tuoreet pelit haetaan uudelleen: KORJAUS_PAIVAT pelistä, enintään KORJAUS_VALI päivän välein
 KORJAUS_PAIVAT = 30
@@ -26,13 +25,11 @@ YLIVOIMA = ["YV", "YV2"]     # YV = 5 vs 4, YV2 = 5 vs 3
 
 
 def hae_kauden_pelit(kausi):
-    osoite = ("https://liiga.fi/api/v2/schedule?tournament=runkosarja&season="
-              + str(kausi))
-    vastaus = requests.get(osoite)
-    if vastaus.status_code != 200:
-        print("VIRHE: kausi", kausi, vastaus.status_code)
+    pelit = hae_json("https://liiga.fi/api/v2/schedule?tournament=runkosarja&season=" + str(kausi))
+    if pelit is None:
+        print("::warning::Liigan kauden", kausi, "pelejä ei saatu")
         return []
-    return [peli for peli in vastaus.json() if peli["ended"]]
+    return [peli for peli in pelit if peli["ended"]]
 
 
 def aloittaja(pelaajat):
@@ -182,17 +179,9 @@ if __name__ == "__main__":
             if avain in tallennetut and vanha and not tarkistettava(vanha, tanaan):
                 continue                     # haettu jo aiemmin
 
-            osoite = "https://liiga.fi/api/v2/games/" + str(peli["season"]) + "/" + str(peli["id"])
-            try:
-                vastaus = requests.get(osoite, timeout=AIKAKATKAISU)
-            except requests.RequestException as virhe:
-                print("  VIRHE: peli", avain, virhe)
+            data = hae_json("https://liiga.fi/api/v2/games/" + str(peli["season"]) + "/" + str(peli["id"]))
+            if data is None:
                 continue
-            if vastaus.status_code != 200:
-                print("  VIRHE: peli", avain, vastaus.status_code)
-                continue
-
-            data = vastaus.json()
             if vanha and not (data.get("homeTeamPlayers") and data.get("awayTeamPlayers")):
                 print("  VAROITUS: peli", avain, "ilman kokoonpanoa, vanhat tiedot jäävät voimaan")
                 continue

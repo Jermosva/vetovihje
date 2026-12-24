@@ -16,9 +16,9 @@ import requests
 
 import pelaajakertoimet
 from hae_maalivahdit import TAUKO, lue
-from pelaajamalli import (AIKAKATKAISU, KERROIN_IKA_H, MARKKINA_PAINO, sido_markkinaan, varjon_versiot,
-                          vertailunimi)
+from pelaajamalli import KERROIN_IKA_H, MARKKINA_PAINO, sido_markkinaan, varjon_versiot, vertailunimi
 from pelaajatulokset import osuiko, tallenna_peleittain, toteutuneet
+from verkko import AIKAKATKAISU
 
 # Uutiset ja tekoälyarviot kohteille, joiden value on vähintään MIN_VALUE (Liiga ja NHL).
 #

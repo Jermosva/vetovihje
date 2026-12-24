@@ -1,13 +1,17 @@
 import json
 import os
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from dotenv import load_dotenv
+
+from verkko import hae_json
 
 load_dotenv()
 API_AVAIN = os.getenv("ODDS_API_KEY")
 KIRJANPITO = "kirjanpito.json"
 SARJATUNNUKSET = {}
+MYOHASSA_PV = 3          # avoimesta vedosta varoitetaan, kun ottelun alusta on kulunut näin monta päivää
 
 # Liigan kausi nimetään päättymisvuoden mukaan: 2026–27 = 2027
 LIIGA_KAUSI = 2027
@@ -49,6 +53,13 @@ def odds_tulos(ottelu):
         "varma60": abs(koti - vieras) >= 2,
     }
 
+@lru_cache(maxsize=None)
+def hae_nhl_paiva(paiva):
+    # Saman illan vedot jakavat haun
+    data = hae_json("https://api-web.nhle.com/v1/score/" + paiva)
+    return (data or {}).get("games", [])
+
+
 def nhl_tulos(veto):
     koti_nimi, vieras_nimi = veto["ottelu"].split(" - ")
     alkaa = datetime.fromisoformat(veto["alkaa"].replace("Z", "+00:00"))
@@ -56,12 +67,7 @@ def nhl_tulos(veto):
     # NHL käyttää Pohjois-Amerikan päivämäärää. Esim. Suomen yöllä alkava peli
     # on siellä vielä edellistä päivää, joten katsotaan molemmat päivät.
     for paiva in [alkaa, alkaa - timedelta(days=1)]:
-        osoite = "https://api-web.nhle.com/v1/score/" + paiva.strftime("%Y-%m-%d")
-        vastaus = requests.get(osoite)
-        if vastaus.status_code != 200:
-            continue
-
-        for peli in vastaus.json()["games"]:
+        for peli in hae_nhl_paiva(paiva.strftime("%Y-%m-%d")):
             koti = peli["homeTeam"]
             vieras = peli["awayTeam"]
 
@@ -69,6 +75,10 @@ def nhl_tulos(veto):
             if not koti_nimi.endswith(koti["name"]["default"]):
                 continue
             if not vieras_nimi.endswith(vieras["name"]["default"]):
+                continue
+
+            # Samat joukkueet voivat pelata samassa hallissa peräkkäisinä päivinä
+            if abs(datetime.fromisoformat(peli["startTimeUTC"].replace("Z", "+00:00")) - alkaa) > timedelta(hours=12):
                 continue
 
             # Peli löytyi, mutta onko se päättynyt?
@@ -101,11 +111,7 @@ def nhl_tulos(veto):
 def hae_liigan_pelit():
     osoite = ("https://liiga.fi/api/v2/schedule?tournament=runkosarja&season="
               + str(LIIGA_KAUSI))
-    vastaus = requests.get(osoite)
-    if vastaus.status_code != 200:
-        print("VIRHE: Liigan tulokset", vastaus.status_code)
-        return []          # tyhjä lista: ei tuloksia, mutta ohjelma ei kaadu
-    return vastaus.json()
+    return hae_json(osoite) or []          # tyhjä lista: ei tuloksia, mutta ohjelma ei kaadu
 
 
 def liiga_tulos(veto, pelit):
@@ -148,11 +154,8 @@ def liiga_tulos(veto, pelit):
     return None
 
 def hae_shl_pelit():
-    vastaus = requests.get(SHL_OSOITE)
-    if vastaus.status_code != 200:
-        print("VIRHE: SHL:n tulokset", vastaus.status_code)
-        return []
-    return vastaus.json()["gameInfo"]
+    data = hae_json(SHL_OSOITE)
+    return (data or {}).get("gameInfo", [])
 
 
 def shl_tulos(veto, pelit):
@@ -301,7 +304,12 @@ def paivita(vedot, tulosta):
         if veto["tila"] not in ["avoin", "tarkista"]:
             continue
 
-        tulos = hae_tulos(veto)
+        # Yhden sarjan muuttunut rajapinta ei saa estää muiden vetojen tarkistusta ja kirjausta
+        try:
+            tulos = hae_tulos(veto)
+        except (KeyError, TypeError, ValueError) as virhe:
+            print("VIRHE:", veto["ottelu"], repr(virhe))
+            continue
         if tulos is None:
             continue
 
@@ -358,6 +366,12 @@ print("Nyt ratkaistu:", ratkaistuja)
 print("Ratkaistuja vetoja yhteensä:", pelattuja, "| osuneita:", osuneita)
 print("Leikkirahasaldo:", round(saldo, 2), "€")
 print("Odottaa käsin tarkistusta:", tarkistettavia)
+
+# Siirretty tai peruttu ottelu, muuttunut joukkueen nimi tai rikkoutunut tuloshaku jäisi muuten huomaamatta
+raja = datetime.now(timezone.utc) - timedelta(days=MYOHASSA_PV)
+for veto in kirjanpito:
+    if veto["tila"] == "avoin" and datetime.fromisoformat(veto["alkaa"].replace("Z", "+00:00")) < raja:
+        print("::warning::Tulos puuttuu yli", MYOHASSA_PV, "päivää:", veto["ottelu"], veto["alkaa"][:10])
 
 # ===== Pelaajavedot ja pelaajavarjo (ks. pelaajatulokset.py) =====
 # Virhe pelaajapuolella ei saa kaataa ajoa (muuten kirjanpitoa ei tallenneta GitHubiin)

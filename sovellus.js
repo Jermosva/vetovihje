@@ -398,13 +398,16 @@ async function lataa() {
     naytaYhteenveto(vedot);
     naytaErittely(vedot);
     naytaPaivat(vedot);
-
-    const varjoVastaus = await fetch(VARJO_OSOITE + "?t=" + Date.now());
-    const varjo = await varjoVastaus.json();
-    naytaClv(varjo);
   } catch (virhe) {
     // try/catch = jos jokin epäonnistuu, näytetään virhe sivun kaatumisen sijaan
     document.getElementById("paivat").textContent = "Kirjanpidon lataus epäonnistui: " + virhe;
+  }
+  // Oma virheenkäsittely: varjon katkos ei saa peittää jo ladattuja vetoja
+  try {
+    const varjoVastaus = await fetch(VARJO_OSOITE + "?t=" + Date.now());
+    naytaClv(await varjoVastaus.json());
+  } catch (virhe) {
+    document.getElementById("clv").textContent = "Kertoimen liikkeen lataus epäonnistui: " + virhe;
   }
 }
 
