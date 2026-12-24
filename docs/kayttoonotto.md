@@ -119,6 +119,18 @@ Se ei ole käyttäjän toteutuneen vedon CLV. Jos loppuhinta on yli kolme tuntia
 Markkinaraportin nimivirheet lasketaan pelaajittain. Muut luvut ovat markkinoiden lukumääriä.
 Avoin NHL-sivu tarkistaa julkaistun tiedoston kymmenen minuutin välein.
 
+### Varmat-välilehti
+
+`varmat.js` hakee selaimessa Kambin ja Veikkauksen voittajakertoimet lajeista, joissa ottelu ratkeaa aina (`LAJIT`), ja
+etsii parit, joissa 1/kerroin A + 1/kerroin B on alle 1. GitHub Actions ei tarvitse eikä tallenna mitään.
+
+- Ottelut yhdistetään nimen ja alkuajan perusteella. `aikaero` on lajikohtainen: pöytätenniksessä 20 minuuttia, koska
+  samat pelaajat kohtaavat useita kertoja päivässä, dartsissa 20 tuntia, koska yhtiöiden alkuajat erosivat 10 tuntia.
+- Lajit, joissa tasapeli on harvinainen mutta mahdollinen (NFL, vapaaottelu, nyrkkeily, Japanin ja Korean baseball), näkyvät vain valinnalla.
+- Yli 10 %:n ero (`EPAILY_RAJA`) näytetään erikseen, koska se on lähes aina virhe tai vanha hinta.
+- EpicBet ja Coolbet: kirjanmerkki `varmat_kirjanmerkki.js` lukee käyttäjän avaaman ottelulistan. Liitos kelpaa 30 minuuttia.
+- Yhtiöiden säännöt luovutuksesta ja perutusta ottelusta voivat erota. Sivu muistuttaa siitä yksilölajeissa.
+
 ## 4. Uutislähteet (`kohdeanalyysi.py`, `UUTISLAHTEET`)
 
 Valmis lähde Liigalle (ehdot luettu ja syöte kokeiltu 23.12.2026):

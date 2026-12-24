@@ -4015,16 +4015,16 @@ function kytkeAsetukset() {
 
 // #pelaajat osoitteen lopussa = Pelaajavedot auki (toimii myös kirjanmerkkinä)
 function naytaValilehti() {
-  // #pelaajat, #statsit tai muuten Vedot
-  const valittu = ["#pelaajat", "#statsit"].includes(location.hash) ? location.hash.slice(1) : "vedot";
-  for (const nimi of ["vedot", "pelaajat", "statsit"]) {
+  // #pelaajat, #varmat, #statsit tai muuten Vedot
+  const valittu = ["#pelaajat", "#varmat", "#statsit"].includes(location.hash) ? location.hash.slice(1) : "vedot";
+  for (const nimi of ["vedot", "pelaajat", "varmat", "statsit"]) {
     document.getElementById("nakyma-" + nimi).hidden = nimi !== valittu;
     document.getElementById("valilehti-" + nimi).classList.toggle("aktiivinen", nimi === valittu);
   }
 
   // Pelaajadata (myös Statsit-välilehden pelaajatilastot) ladataan vasta, kun
   // jompikumpi välilehti avataan ensimmäisen kerran
-  if (valittu !== "vedot" && !pelaajadataLadattu) {
+  if (["pelaajat", "statsit"].includes(valittu) && !pelaajadataLadattu) {
     lataaPelaajadata();
   }
 }
