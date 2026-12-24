@@ -1,8 +1,9 @@
 /* Varmat -> Vetovihje -kirjanmerkki (epicbet.com ja coolbet.com).
    Lukee ottelun voittajan kertoimet siltä ottelulistalta, jonka käyttäjä on itse avannut: hakee uudelleen samat osoitteet,
    jotka sivu on jo hakenut, ja kopioi hinnat leikepöydälle. Ei lue eikä kopioi evästeitä, tokeneita tai tilin tietoja.
-   Sivujen tietomuotoa ei ole julkaistu, joten kentät etsitään nimen perusteella. Jos voittajavetoa ei tunnisteta, mukaan
-   kopioidaan näyte yhden ottelun julkisista tiedoista, jotta tuki voidaan lisätä.
+   EpicBetistä mukaan tulevat myös ottelulistojen osoitteet, jotta Varmat-sivu voi hakea ne jatkossa itse.
+   Jos voittajavetoa ei tunnisteta, mukaan kopioidaan näyte yhden ottelun julkisista tiedoista, jotta tuki voidaan lisätä.
+   Ottelulistan tulkinta (poimiVoittajat) on varmat.js:ssä: sivu lisää sen tähän, kun se tekee kirjanmerkin linkin.
    Vain kauttaviiva-tähti-kommentteja, koska selain voi poistaa rivinvaihdot kirjanmerkin koodista. */
 (async () => {
   const EPIC = /(^|\.)epicbet\.com$/.test(location.hostname);
@@ -26,32 +27,7 @@
     return;
   }
 
-  const siisti = teksti => String(teksti === undefined || teksti === null ? "" : teksti).toLowerCase().normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  const lue = (olio, ...nimet) => { for (const n of nimet) if (olio[n] !== undefined && olio[n] !== null) return olio[n]; return null; };
-
-  /* Kaikki sisäkkäiset oliot, jotka täyttävät ehdon. Löydetyn olion sisältä ei etsitä enää. */
-  const etsi = (arvo, ehto, tulos = []) => {
-    if (!arvo || typeof arvo !== "object") return tulos;
-    if (!Array.isArray(arvo) && ehto(arvo)) { tulos.push(arvo); return tulos; }
-    for (const x of Object.values(arvo)) etsi(x, ehto, tulos);
-    return tulos;
-  };
-  const koti = m => lue(m, "homeTeamName", "home_team_name");
-  const vieras = m => lue(m, "awayTeamName", "away_team_name");
-  const markkinanNimi = mk => lue(mk, "marketTypeName", "market_type_name", "name") || "";
-
-  /* Koko ottelun voittaja kahdella vaihtoehdolla. Erä, tasoitus, varsinainen peliaika ja palautuva tasapeli eivät kelpaa. */
-  const EI_KELPAA = /\b(eran?|set|setin|setti|period|half|puoliaika|puoliajan|neljannes|neljanneksen|quarter|tasoitus|handicap|kartta|kartan|map|game|peli|tasapeli|draw|ei vetoa|varsinai\w*|regular|60|yli|alle|over|under|mestari|turnaus\w*)\b/;
-  const KELPAA = /voittaja|winner|money ?line|match result|ottelun tulos/;
-  const puolet = (m, mk) => {
-    const etsiPuoli = (sanat, nimi) => mk.outcomes.find(o => [o.resultKey, o.result_key, o.name].some(x => {
-      const s = siisti(x);
-      return s !== "" && (sanat.includes(s) || s === siisti(nimi));
-    }));
-    const a = etsiPuoli(["home", "koti", "1"], koti(m)), b = etsiPuoli(["away", "vieras", "2"], vieras(m));
-    return a && b && a !== b ? [a, b] : null;
-  };
+  const poimiVoittajat = __POIMI_VOITTAJAT__;
 
   try {
     const osoitteet = [...new Set(performance.getEntriesByType("resource").map(h => h.name))].filter(osoite => {
@@ -65,27 +41,12 @@
       return;
     }
 
-    const ottelut = new Map();
+    const vastaukset = [];
     for (const osoite of osoitteet) {
       const vastaus = await fetch(osoite, { credentials: "same-origin" });
-      if (!vastaus.ok) continue;
-      for (const m of etsi(await vastaus.json(), x => koti(x) && vieras(x))) if (!ottelut.has(m.id)) ottelut.set(m.id, m);
+      if (vastaus.ok) vastaukset.push(await vastaus.json());
     }
-
-    const ohitetut = new Set();
-    const vedot = [];
-    for (const m of ottelut.values()) {
-      const alkaa = lue(m, "startDate", "match_start", "startTime", "matchStart");
-      if (!(Date.parse(alkaa) > Date.now())) continue;
-      for (const mk of etsi(Object.values(m), x => Array.isArray(x.outcomes))) {
-        if (mk.outcomes.length !== 2 || Number(lue(mk, "line", "raw_line", "rawLine") || 0) !== 0) continue;
-        const nimi = siisti(markkinanNimi(mk));
-        const pari = puolet(m, mk);
-        if (!pari || EI_KELPAA.test(nimi) || !KELPAA.test(nimi)) { ohitetut.add(markkinanNimi(mk) || "nimetön"); continue; }
-        vedot.push({ m, mk, pari, alkaa });
-        break;
-      }
-    }
+    const { ottelut, vedot, ohitetut } = poimiVoittajat(vastaukset, Date.now());
 
     /* Hinnat: samat kertoimien haut, joita sivut itse käyttävät */
     const hinnat = {};
@@ -93,7 +54,7 @@
       if (Number(arvo) > 1 && !/suspend|closed|disabled/i.test(String(tila))) hinnat[String(id)] = Math.round(Number(arvo) * 100) / 100;
     };
     for (let i = 0; i < vedot.length; i += ERA) {
-      const idt = vedot.slice(i, i + ERA).map(v => v.mk.id);
+      const idt = vedot.slice(i, i + ERA).map(v => v.markkina);
       if (EPIC) {
         for (const syote of [idt, { marketIds: idt }]) {
           const vastaus = await fetch("/s/core-proxy/public/sport-odds/activeOdds.getPreMatchByMarketIds?input=" +
@@ -112,14 +73,13 @@
       }
     }
 
-    const kohteet = vedot.map(({ m, pari, alkaa }) => ({ koti: koti(m), vieras: vieras(m), alkaa,
-      sarja: lue(m, "leagueName", "league_name", "categoryName", "category_name") || "",
-      k1: hinnat[String(pari[0].id)] || null, k2: hinnat[String(pari[1].id)] || null })).filter(k => k.k1 && k.k2);
+    const kohteet = vedot.map(v => ({ koti: v.koti, vieras: v.vieras, alkaa: v.alkaa, sarja: v.sarja,
+      k1: hinnat[String(v.puolet[0])] || null, k2: hinnat[String(v.puolet[1])] || null })).filter(k => k.k1 && k.k2);
     const tulos = { yhtio: EPIC ? "EpicBet" : "Coolbet", tyyppi: "varmat", haettu: new Date().toISOString(),
-                    sivu: location.pathname, kohteet, ohitetut: [...ohitetut].slice(0, 20) };
+                    sivu: location.pathname, kohteet, ohitetut,
+                    listat: EPIC ? osoitteet.map(o => new URL(o)).map(u => u.pathname + u.search) : [] };
     if (!kohteet.length) {
-      const eka = [...ottelut.values()][0];
-      tulos.nayte = { ottelu: eka ? JSON.stringify(eka).slice(0, 4000) : null, otteluita: ottelut.size, vetoja: vedot.length,
+      tulos.nayte = { ottelu: ottelut.length ? JSON.stringify(ottelut[0]).slice(0, 4000) : null, otteluita: ottelut.length, vetoja: vedot.length,
                       haut: osoitteet.map(o => new URL(o).pathname) };
     }
     await navigator.clipboard.writeText(JSON.stringify(tulos));

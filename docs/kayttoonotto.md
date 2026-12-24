@@ -121,7 +121,7 @@ Avoin NHL-sivu tarkistaa julkaistun tiedoston kymmenen minuutin välein.
 
 ### Varmat-välilehti
 
-`varmat.js` hakee selaimessa Kambin ja Veikkauksen voittajakertoimet lajeista, joissa ottelu ratkeaa aina (`LAJIT`), ja
+`varmat.js` hakee selaimessa Kambin (Paf, Unibet, LeoVegas), Veikkauksen, TonyBetin ja EpicBetin voittajakertoimet lajeista, joissa ottelu ratkeaa aina (`LAJIT`), ja
 etsii parit, joissa 1/kerroin A + 1/kerroin B on alle 1. GitHub Actions ei tarvitse eikä tallenna mitään.
 
 - Ottelut yhdistetään nimen ja alkuajan perusteella. `aikaero` on lajikohtainen: pöytätenniksessä 20 minuuttia, koska
@@ -130,7 +130,14 @@ etsii parit, joissa 1/kerroin A + 1/kerroin B on alle 1. GitHub Actions ei tarvi
 - Yli 10 %:n ero (`EPAILY_RAJA`) näytetään erikseen, koska se on lähes aina virhe tai vanha hinta.
 - Kohteet, joiden varma voitto jää alle rajan "Voitto vähintään" (oletus 5 €), ovat omassa osiossaan. Se kertoo, kuinka suuri
   kokonaispanos rajaan tarvittaisiin.
-- EpicBet ja Coolbet: kirjanmerkki `varmat_kirjanmerkki.js` lukee käyttäjän avaaman ottelulistan. Liitos kelpaa 30 minuuttia.
+- "Molemmat kertoimet vähintään" (oletus 1,80) koskee kohteen pienempää kerrointa. Kohteet, jotka jäävät rajan alle, ovat omassa osiossaan.
+- Kambi ja TonyBet estävät tiheät haut (429). Unibet ja LeoVegas haetaan vain lajeista, joissa hinta voi erota Pafista
+  (`KAMBI_EROT`). TonyBet haetaan enintään 2 minuutin välein, ja haku lopetetaan ensimmäiseen virheeseen. Älä poista näitä rajoja.
+- EpicBet: sivu hakee suoraan Liigan listan, NHL:n listan (jos numero on opittu pelaajavedoissa) ja kirjanmerkillä opitut listat.
+  Jos muotoa ei tunnisteta, sivulla on nappi "Kopioi näyte". Tulkinta on funktiossa `poimiVoittajat`, jota myös kirjanmerkki käyttää.
+- Coolbet: kirjanmerkki `varmat_kirjanmerkki.js` lukee käyttäjän avaaman ottelulistan. Liitos kelpaa 30 minuuttia.
+- The Odds API: 14 yhtiötä lisää, 1 krediitti sarjaa kohti. Haku lähtee vain napista käyttäjän omalla avaimella, joka on vain
+  selaimen muistissa. Kiintiö on sama kuin ottelukertoimilla, jos avain on sama.
 - Yhtiöiden säännöt luovutuksesta ja perutusta ottelusta voivat erota. Sivu muistuttaa siitä yksilölajeissa.
 
 ## 4. Uutislähteet (`kohdeanalyysi.py`, `UUTISLAHTEET`)

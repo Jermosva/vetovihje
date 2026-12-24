@@ -934,7 +934,8 @@ details.vetolista .paiva > summary {
 }
 
 /* ---------- Yhtiöiden kertoimet ---------- */
-#pelaaja-yhtiot .yhtiokortti {
+#pelaaja-yhtiot .yhtiokortti,
+#varmat-yhtiot {
   border-left: 5px solid var(--sininen);
 }
 
@@ -1114,6 +1115,27 @@ details.ennakko-ottelu > summary::after {
 /* Avattavan osion otsikossa on jo oma reunuksensa */
 #nakyma-varmat .peli-kortti {
   padding: 0;
+}
+
+#nakyma-varmat .yhtiokortti {
+  padding: 12px 16px;
+}
+
+#varmat-yhtiot .valintaruutu {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+#varmat-yhtiot .valintaruutu span {
+  min-width: 0;
+}
+
+#varmat-odds-avain {
+  display: block;
+  margin-bottom: 6px;
 }
 
 .varma-sisus {

@@ -1,20 +1,45 @@
 // Varmat voitot -välilehti: etsii ottelut, joissa vain toinen osapuoli voi voittaa ja joissa kahden yhtiön kertoimet
 // ovat niin erilaiset, että molempia puolia pelaamalla jää voitolle. Ehto on 1/kerroin A + 1/kerroin B < 1.
-// Kaikki haetaan selaimessa: ei Odds API -hakuja eikä tallennusta GitHubiin.
-// Käyttää pelaajat.js:n apufunktioita (vertailunimi, suojaa, lueMuisti, kirjoitaMuisti, VEIKKAUS_OSOITE).
+// Kaikki haetaan selaimessa eikä mitään tallenneta GitHubiin. The Odds API kuluttaa kiintiötä, joten sitä kutsutaan vain,
+// kun käyttäjä on antanut avaimensa ja painaa hakunappia.
+// Käyttää pelaajat.js:n apufunktioita (vertailunimi, suojaa, lueMuisti, kirjoitaMuisti, epicbetOsoite, VEIKKAUS_OSOITE, EPICBET_*, SARJAT).
 
 const VARMAT = (() => {
   const MIN = 60000;
   const H = 60 * MIN;
 
-  // Kambin syöte yhtiöittäin. Paf ja Unibet ovat lähes aina samat, LeoVegas on usein hieman matalampi (mitattu 24.12.2026).
+  // Kambin syöte yhtiöittäin. Ottelut ovat samat. 24.12.2026 Unibetin tai LeoVegasin hinta oli Pafia parempi vain jääkiekossa
+  // ja amerikkalaisessa jalkapallossa (276 ottelua), joten muut lajit haetaan vain ensimmäiseltä valitulta yhtiöltä.
+  // Kambi rajoittaa tiheitä hakuja (429), ja sama raja koskee pelaajavetojen hakua.
   const KAMBI = "https://eu-offering-api.kambicdn.com/offering/v2018/";
-  const KAMBI_YHTIOT = { paf: "Paf", ub: "Unibet", leo: "LeoVegas" };
+  const KAMBI_YHTIOT = { Paf: "paf", Unibet: "ub", LeoVegas: "leo" };
+  const KAMBI_EROT = ["jaakiekko", "amjalkapallo"];
   const KAMBI_ERA = 20;               // ottelua yhdessä lisähaussa
   const HAUN_AIKARAJA = 12000;
   const YRITYKSIA = 2;
   const RINNAKKAIN = 3;               // hakuja kerrallaan yhteen palveluun
+  // Avoin rajapinta, jonka CORS sallii tämän sivun (kokeiltu 24.12.2026). Vastauksessa on enintään 150 ottelua.
+  const TONYBET = "https://platform.tonybet.com/api/event/list?";
+  const TONYBET_RAJA = 150;
+  // TonyBet estää tiheät haut muutamaksi minuutiksi (429). Siksi hinnat haetaan enintään näin usein, lajit joissa ei ole
+  // otteluita ohitetaan hetken, eikä epäonnistunutta hakua yritetä heti uudelleen.
+  const TONYBET_VALI = 2 * MIN;
+  const TONYBET_TYHJA = 30 * MIN;
+  const TONYBET_KERRALLA = 2;
+  // Sivu hakee nämä itse. Coolbet estää haun muilta sivuilta, joten sen hinnat tulevat kirjanmerkillä.
+  const HAETTAVAT = ["Paf", "Unibet", "LeoVegas", "Veikkaus", "TonyBet", "EpicBet"];
   const LIITETTAVAT = ["EpicBet", "Coolbet"];
+  const EPICBET_LISTOJA = 20;         // kirjanmerkillä opittuja ottelulistoja muistissa
+  // The Odds API: yksi krediitti hakee yhden sarjan kaikki eu-alueen yhtiöt. Pois jäävät vain yhdessä muussa maassa toimivat
+  // versiot (esim. Winamax FR) ja vedonvälityspörssit, joiden kertoimesta menee palkkio.
+  const ODDS_OSOITE = "https://api.the-odds-api.com/v4/sports/";
+  const ODDS_YHTIOT = { onexbet: "1xBet", sport888: "888sport", betanysports: "BetAnySports", betonlineag: "BetOnline", betsson: "Betsson",
+    betvictor: "BetVictor", coolbet: "Coolbet", everygame: "Everygame", gtbets: "GTbets", marathonbet: "Marathonbet", mybookieag: "MyBookie",
+    nordicbet: "NordicBet", pinnacle: "Pinnacle", williamhill: "William Hill" };
+  // Vain sarjat, joiden voittajavedossa on kaksi vaihtoehtoa. Jääkiekosta vain NHL: muissa sarjoissa hinta on 1X2.
+  const ODDS_LAJIT = [[/^icehockey_nhl$/, "jaakiekko"], [/^basketball_/, "koripallo"], [/^americanfootball_/, "amjalkapallo"],
+    [/^tennis_/, "tennis"], [/^baseball_/, "baseball"], [/^mma_/, "mma"], [/^boxing_/, "nyrkkeily"], [/^lacrosse_/, "lacrosse"]];
+  const YHTIOT = [...new Set([...HAETTAVAT, ...LIITETTAVAT, ...Object.values(ODDS_YHTIOT)])];
   const OMA = "Itse syötetty";
   const LIITOS_IKA = 30 * MIN;        // liitetty tai itse syötetty kerroin kelpaa näin kauan
   const VANHA_IKA = 10 * MIN;         // haetuista kertoimista varoitetaan tämän jälkeen
@@ -25,37 +50,37 @@ const VARMAT = (() => {
   const HAKUTULOKSIA = 20;
   const HAVAINTOJA = 200;
 
-  // Lajit, joiden ottelu ratkeaa aina. kambi = polun osat, veikkaus = drilldownTagIds (null = ei tarjolla).
+  // Lajit, joiden ottelu ratkeaa aina. kambi = polun osat, veikkaus = drilldownTagIds (null = ei tarjolla), tony = TonyBetin sportId:t.
   // yksilo = nimet ovat henkilöitä. aikaero = kuinka paljon yhtiöiden ilmoittamat alkuajat saavat erota:
   // pöytätenniksessä samat pelaajat voivat kohdata uudelleen samana päivänä, tenniksessä ja dartsissa ei.
   // tasapeli(sarja) = true, jos tasapeli on harvinainen mutta mahdollinen. tunnus = lajin tunnistus sivun osoitteesta.
   const LAJIT = [
-    { avain: "tennis", nimi: "Tennis", kambi: ["tennis"], veikkaus: 12, yksilo: true, aikaero: 20 * H, tunnus: /(^|-)tennis/ },
-    { avain: "poytatennis", nimi: "Pöytätennis", kambi: ["table_tennis"], veikkaus: 39, yksilo: true, aikaero: 20 * MIN,
+    { avain: "tennis", nimi: "Tennis", kambi: ["tennis"], veikkaus: 12, tony: [3], yksilo: true, aikaero: 20 * H, tunnus: /(^|-)tennis/ },
+    { avain: "poytatennis", nimi: "Pöytätennis", kambi: ["table_tennis"], veikkaus: 39, tony: [15], yksilo: true, aikaero: 20 * MIN,
       tunnus: /table-?tennis|poytatennis/ },
-    { avain: "sulkapallo", nimi: "Sulkapallo", kambi: ["badminton"], veikkaus: 15, yksilo: true, aikaero: 12 * H, tunnus: /badminton|sulkapallo/ },
-    { avain: "squash", nimi: "Squash", kambi: ["squash"], veikkaus: null, yksilo: true, aikaero: 12 * H, tunnus: /squash/ },
-    { avain: "padel", nimi: "Padel", kambi: ["padel"], veikkaus: null, yksilo: true, aikaero: 12 * H, tunnus: /padel/ },
-    { avain: "snooker", nimi: "Snooker", kambi: ["snooker"], veikkaus: 37, yksilo: true, aikaero: 20 * H, tunnus: /snooker/ },
-    { avain: "darts", nimi: "Darts", kambi: ["darts"], veikkaus: 23, yksilo: true, aikaero: 20 * H, tunnus: /darts/ },
-    { avain: "lentopallo", nimi: "Lentopallo", kambi: ["volleyball"], veikkaus: 42, aikaero: 3 * H, tunnus: /(^|-)(volleyball|lentopallo)/ },
-    { avain: "rantalentopallo", nimi: "Rantalentopallo", kambi: ["beach_volleyball"], veikkaus: 18, yksilo: true, aikaero: 2 * H,
+    { avain: "sulkapallo", nimi: "Sulkapallo", kambi: ["badminton"], veikkaus: 15, tony: [12], yksilo: true, aikaero: 12 * H, tunnus: /badminton|sulkapallo/ },
+    { avain: "squash", nimi: "Squash", kambi: ["squash"], veikkaus: null, tony: [29], yksilo: true, aikaero: 12 * H, tunnus: /squash/ },
+    { avain: "padel", nimi: "Padel", kambi: ["padel"], veikkaus: null, tony: [102], yksilo: true, aikaero: 12 * H, tunnus: /padel/ },
+    { avain: "snooker", nimi: "Snooker", kambi: ["snooker"], veikkaus: 37, tony: [8], yksilo: true, aikaero: 20 * H, tunnus: /snooker/ },
+    { avain: "darts", nimi: "Darts", kambi: ["darts"], veikkaus: 23, tony: [18], yksilo: true, aikaero: 20 * H, tunnus: /darts/ },
+    { avain: "lentopallo", nimi: "Lentopallo", kambi: ["volleyball"], veikkaus: 42, tony: [7], aikaero: 3 * H, tunnus: /(^|-)(volleyball|lentopallo)/ },
+    { avain: "rantalentopallo", nimi: "Rantalentopallo", kambi: ["beach_volleyball"], veikkaus: 18, tony: [16], yksilo: true, aikaero: 2 * H,
       tunnus: /beach-?volley|rantalentopallo/ },
-    { avain: "koripallo", nimi: "Koripallo (sis. jatkoaika)", kambi: ["basketball"], veikkaus: 5, aikaero: 3 * H, tunnus: /basketball|koripallo/ },
-    { avain: "jaakiekko", nimi: "Jääkiekko (sis. jatkoaika ja voittolaukaukset)", kambi: ["ice_hockey"], veikkaus: 8, aikaero: 3 * H,
+    { avain: "koripallo", nimi: "Koripallo (sis. jatkoaika)", kambi: ["basketball"], veikkaus: 5, tony: [2], aikaero: 3 * H, tunnus: /basketball|koripallo/ },
+    { avain: "jaakiekko", nimi: "Jääkiekko (sis. jatkoaika ja voittolaukaukset)", kambi: ["ice_hockey"], veikkaus: 8, tony: [4], aikaero: 3 * H,
       lisahaku: true, tunnus: /ice-?hockey|jaakiekko/ },
-    { avain: "amjalkapallo", nimi: "Amerikkalainen jalkapallo (sis. jatkoaika)", kambi: ["american_football"], veikkaus: 3, aikaero: 3 * H,
+    { avain: "amjalkapallo", nimi: "Amerikkalainen jalkapallo (sis. jatkoaika)", kambi: ["american_football"], veikkaus: 3, tony: [17], aikaero: 3 * H,
       tasapeli: sarja => !/ncaa|college/i.test(sarja), tunnus: /american-?football|amerikkalainen/ },
-    { avain: "baseball", nimi: "Baseball (sis. lisävuoroparit)", kambi: ["baseball"], veikkaus: 4, aikaero: H,
+    { avain: "baseball", nimi: "Baseball (sis. lisävuoroparit)", kambi: ["baseball"], veikkaus: 4, tony: [5], aikaero: H,
       tasapeli: sarja => /npb|kbo|japan|korea/i.test(sarja), tunnus: /baseball/ },
-    { avain: "softball", nimi: "Softball", kambi: ["softball"], veikkaus: 64, aikaero: H, tunnus: /softball/ },
-    { avain: "pesapallo", nimi: "Pesäpallo", kambi: ["pesapallo"], veikkaus: 34, aikaero: 3 * H, tunnus: /pesapallo/ },
-    { avain: "curling", nimi: "Curling", kambi: ["curling"], veikkaus: 21, aikaero: 3 * H, tunnus: /curling/ },
-    { avain: "lacrosse", nimi: "Lacrosse (sis. jatkoaika)", kambi: ["lacrosse"], veikkaus: 57, aikaero: 3 * H, tunnus: /lacrosse/ },
-    { avain: "esports", nimi: "E-urheilu", kambi: ["esports", "esports_basketball"], veikkaus: 24, aikaero: H, tunnus: /(^|-)e-?(sports?|urheilu)/ },
-    { avain: "mma", nimi: "Vapaaottelu", kambi: ["ufc_mma"], veikkaus: 76, yksilo: true, aikaero: 20 * H, tasapeli: () => true,
+    { avain: "softball", nimi: "Softball", kambi: ["softball"], veikkaus: 64, tony: [68], aikaero: H, tunnus: /softball/ },
+    { avain: "pesapallo", nimi: "Pesäpallo", kambi: ["pesapallo"], veikkaus: 34, tony: [89, 1093], aikaero: 3 * H, tunnus: /pesapallo/ },
+    { avain: "curling", nimi: "Curling", kambi: ["curling"], veikkaus: 21, tony: [34], aikaero: 3 * H, tunnus: /curling/ },
+    { avain: "lacrosse", nimi: "Lacrosse (sis. jatkoaika)", kambi: ["lacrosse"], veikkaus: 57, tony: [88], aikaero: 3 * H, tunnus: /lacrosse/ },
+    { avain: "esports", nimi: "E-urheilu", kambi: ["esports", "esports_basketball"], veikkaus: 24, tony: [1217, 1054, 1056, 1067, 1086, 1051, 1076, 1077, 1070, 1215], aikaero: H, tunnus: /(^|-)e-?(sports?|urheilu)/ },
+    { avain: "mma", nimi: "Vapaaottelu", kambi: ["ufc_mma"], veikkaus: 76, tony: [1122], yksilo: true, aikaero: 20 * H, tasapeli: () => true,
       tunnus: /(^|-)(mma|ufc|vapaaottelu)/ },
-    { avain: "nyrkkeily", nimi: "Nyrkkeily", kambi: ["boxing"], veikkaus: 6, yksilo: true, aikaero: 20 * H, tasapeli: () => true,
+    { avain: "nyrkkeily", nimi: "Nyrkkeily", kambi: ["boxing"], veikkaus: 6, tony: [11], yksilo: true, aikaero: 20 * H, tasapeli: () => true,
       tunnus: /boxing|nyrkkeily/ },
   ];
   const lajiAvaimella = avain => LAJIT.find(l => l.avain === avain) || null;
@@ -63,8 +88,10 @@ const VARMAT = (() => {
   const TUNNISTUS = [...LAJIT].sort((a, b) => ["poytatennis", "rantalentopallo", "esports"].indexOf(b.avain) -
     ["poytatennis", "rantalentopallo", "esports"].indexOf(a.avain));
 
+  const sivunLaji = sivu => (TUNNISTUS.find(l => l.tunnus.test(vertailunimi(sivu).replace(/ /g, "-"))) || { avain: null }).avain;
+
   // ---------- Kertoimien tulkinta ----------
-  // Rivi = { yhtio, laji, sarja, nimet: [A, B], alkaa (ms), kertoimet: [A, B], haettu (ms) }.
+  // Rivi = { yhtio, laji, sarja, nimet: [A, B], alkaa (ms), kertoimet: [A, B], haettu (ms), tunnus? }. Sama tunnus = sama ottelu.
   // Kerroin yhdistetään aina nimeen: yhtiöt eivät listaa vaihtoehtoja kotijoukkue ensin (24.12.2026 Kambi ja Veikkaus),
   // ja väärin päin luettu pari näyttäisi suurelta varmalta voitolta.
 
@@ -98,7 +125,7 @@ const VARMAT = (() => {
       if (e.state !== "NOT_STARTED" || !(alkaa > nyt) || !e.homeName || !e.awayName) continue;
       const kertoimet = kambiVoittaja(e, lisavedot ? lisavedot[e.id] : betOffers);
       if (!kertoimet) continue;
-      rivit.push({ yhtio, laji: laji.avain, sarja: kambiSarja(e), nimet: [e.homeName, e.awayName], alkaa, kertoimet, haettu: nyt });
+      rivit.push({ yhtio, laji: laji.avain, sarja: kambiSarja(e), nimet: [e.homeName, e.awayName], alkaa, kertoimet, haettu: nyt, tunnus: "kambi " + e.id });
     }
     return rivit;
   }
@@ -127,6 +154,101 @@ const VARMAT = (() => {
     return rivit;
   }
 
+  // TonyBetin markkinat ovat Betradarin numeroita: 186 voittaja, 219 ja 406 voittaja jatkoaikoineen, 251 lisävuoroparien jälkeen.
+  // Vaihtoehto 4 = ensimmäinen osapuoli, 5 = toinen. Numero 11 palauttaa panoksen tasapelissä, joten se ei kelpaa.
+  const TONY_VOITTAJA = new Set([186, 219, 251, 406]);
+
+  function tonybetRivit(data, laji, nyt) {
+    const { items, relations: r } = (data && data.data) || {};
+    const idlla = lista => new Map((lista || []).map(x => [x.id, x]));
+    const [osapuolet, sarjat] = [idlla(r && r.competitors), idlla(r && r.league)];
+    // Naisten ja junioreiden joukkueet on merkitty kenttiin eikä nimeen: ilman merkintää ne voisivat yhdistyä miesten otteluun
+    const nimi = o => laji.yksilo ? o.name : o.name + (/^U\d\d$/.test(o.ageGroup) && !/\bU\d\d\b/.test(o.name) ? " " + o.ageGroup : "") +
+      (o.gender === 2 && !/\((w|women)\)|\bwomen\b/i.test(o.name) ? " (W)" : "");
+    const rivit = [];
+    for (const e of items || []) {
+      const alkaa = Date.parse(String(e.time).replace(" ", "T") + "Z");
+      const pari = [osapuolet.get(e.competitor1Id), osapuolet.get(e.competitor2Id)];
+      if (e.status !== 0 || e.isHomeAwayReversed || !(alkaa > nyt) || !pari.every(o => o && o.name)) continue;
+      const m = ((r.odds || {})[e.id] || []).find(x => TONY_VOITTAJA.has(x.vendorMarketId) && !x.specifiers && x.status === 1 &&
+        (x.outcomes || []).length === 2);
+      if (!m) continue;
+      const kertoimet = [4, 5].map(id => {
+        const v = m.outcomes.find(o => o.id === id);
+        return v && v.active === 1 && v.odds > 1 ? v.odds : null;
+      });
+      if (!kertoimet.every(Boolean)) continue;
+      rivit.push({ yhtio: "TonyBet", laji: laji.avain, sarja: (sarjat.get(e.leagueId) || {}).name || "", nimet: pari.map(nimi), alkaa, kertoimet, haettu: nyt });
+    }
+    return rivit;
+  }
+
+  const oddsLaji = sarja => (ODDS_LAJIT.find(([tunnus]) => tunnus.test(sarja)) || [])[1] || null;
+
+  function oddsApiRivit(ottelut, nyt) {
+    const rivit = [];
+    for (const e of ottelut || []) {
+      const alkaa = Date.parse(e.commence_time), laji = oddsLaji(e.sport_key);
+      if (!laji || !(alkaa > nyt)) continue;
+      for (const b of e.bookmakers || []) {
+        const m = (b.markets || []).find(x => x.key === "h2h");
+        if (!ODDS_YHTIOT[b.key] || !m || (m.outcomes || []).length !== 2) continue;        // kolme vaihtoehtoa = tasapeli mukana
+        const kertoimet = [e.home_team, e.away_team].map(n => (m.outcomes.find(o => o.name === n) || {}).price);
+        if (!kertoimet.every(k => k > 1)) continue;
+        const paivitetty = Date.parse(m.last_update || b.last_update);
+        rivit.push({ yhtio: ODDS_YHTIOT[b.key], laji, sarja: e.sport_title || "", nimet: [e.home_team, e.away_team], alkaa, kertoimet,
+                     haettu: paivitetty < nyt ? paivitetty : nyt, tunnus: "odds " + e.id, lahde: "The Odds API" });
+      }
+    }
+    return rivit;
+  }
+
+  // EpicBetin ja Coolbetin ottelulistan voittajavedot. Sivujen tietomuotoa ei ole julkaistu, joten kentät etsitään nimen perusteella.
+  // Sama koodi on kirjanmerkissä, johon funktio kopioidaan tekstinä: siksi se ei saa käyttää muita funktioita eikä rivikommentteja.
+  // Palauttaa { ottelut, vedot: [{ koti, vieras, alkaa, sarja, markkina, puolet: [A:n id, B:n id] }], ohitetut }.
+  function poimiVoittajat(vastaukset, nyt) {
+    const siisti = teksti => String(teksti === undefined || teksti === null ? "" : teksti).toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const lue = (olio, ...nimet) => { for (const n of nimet) if (olio[n] !== undefined && olio[n] !== null) return olio[n]; return null; };
+    /* Kaikki sisäkkäiset oliot, jotka täyttävät ehdon. Löydetyn olion sisältä ei etsitä enää. */
+    const etsi = (arvo, ehto, tulos = []) => {
+      if (!arvo || typeof arvo !== "object") return tulos;
+      if (!Array.isArray(arvo) && ehto(arvo)) { tulos.push(arvo); return tulos; }
+      for (const x of Object.values(arvo)) etsi(x, ehto, tulos);
+      return tulos;
+    };
+    const koti = m => lue(m, "homeTeamName", "home_team_name");
+    const vieras = m => lue(m, "awayTeamName", "away_team_name");
+    const markkinanNimi = mk => lue(mk, "marketTypeName", "market_type_name", "name") || "";
+    /* Koko ottelun voittaja kahdella vaihtoehdolla. Erä, tasoitus, varsinainen peliaika ja palautuva tasapeli eivät kelpaa. */
+    const EI_KELPAA = /\b(eran?|set|setin|setti|period|half|puoliaika|puoliajan|neljannes|neljanneksen|quarter|tasoitus|handicap|kartta|kartan|map|game|peli|tasapeli|draw|ei vetoa|varsinai\w*|regular|60|yli|alle|over|under|mestari|turnaus\w*)\b/;
+    const KELPAA = /voittaja|winner|money ?line|match result|ottelun tulos/;
+    const puolet = (m, mk) => {
+      const etsiPuoli = (sanat, nimi) => mk.outcomes.find(o => [o.resultKey, o.result_key, o.name].some(x => {
+        const s = siisti(x);
+        return s !== "" && (sanat.includes(s) || s === siisti(nimi));
+      }));
+      const a = etsiPuoli(["home", "koti", "1"], koti(m)), b = etsiPuoli(["away", "vieras", "2"], vieras(m));
+      return a && b && a !== b ? [a.id, b.id] : null;
+    };
+    const ottelut = new Map(), ohitetut = new Set(), vedot = [];
+    for (const m of etsi(vastaukset, x => koti(x) && vieras(x))) if (!ottelut.has(m.id)) ottelut.set(m.id, m);
+    for (const m of ottelut.values()) {
+      const alkaa = lue(m, "startDate", "match_start", "startTime", "matchStart");
+      if (!(Date.parse(alkaa) > nyt)) continue;
+      for (const mk of etsi(Object.values(m), x => Array.isArray(x.outcomes))) {
+        if (mk.outcomes.length !== 2 || Number(lue(mk, "line", "raw_line", "rawLine") || 0) !== 0) continue;
+        const nimi = siisti(markkinanNimi(mk));
+        const pari = puolet(m, mk);
+        if (!pari || EI_KELPAA.test(nimi) || !KELPAA.test(nimi)) { ohitetut.add(markkinanNimi(mk) || "nimetön"); continue; }
+        vedot.push({ koti: koti(m), vieras: vieras(m), alkaa, sarja: lue(m, "leagueName", "league_name", "categoryName", "category_name") || "",
+                     markkina: mk.id, puolet: pari });
+        break;
+      }
+    }
+    return { ottelut: [...ottelut.values()], vedot, ohitetut: [...ohitetut].slice(0, 20) };
+  }
+
   // ---------- Saman ottelun tunnistus ----------
   const TARKENTEET = { w: "w", women: "w", ladies: "w", naiset: "w", b: "b", ii: "b", reserves: "b",
     academy: "nuoret", youth: "nuoret", juniors: "nuoret" };
@@ -135,7 +257,14 @@ const VARMAT = (() => {
   const LYHENTEET = { ny: ["new", "york"], la: ["los", "angeles"], prague: ["praha"] };
 
   // Nimi osiin. Tarkenteet (naiset, U20, kakkosjoukkue) ja sulkeissa oleva teksti (e-urheilun pelaaja) on oltava samat.
+  const osatMuisti = new Map();
   function nimenOsat(nimi, yksilo) {
+    const avain = (yksilo ? "y " : "j ") + nimi;
+    if (!osatMuisti.has(avain)) osatMuisti.set(avain, laskeOsat(nimi, yksilo));
+    return osatMuisti.get(avain);
+  }
+
+  function laskeOsat(nimi, yksilo) {
     const tarkenteet = new Set();
     let sulku = "";
     let teksti = String(nimi || "").replace(/\(([^)]*)\)/g, (_, sisus) => {
@@ -223,23 +352,38 @@ const VARMAT = (() => {
   // Rivit otteluiksi: { laji, sarja, nimet, alkaa, hinnat: { yhtiö: { kertoimet: [A, B], haettu } }, ajat }
   function ryhmittele(rivit) {
     const kohteet = [];
+    const tunnuksella = new Map();          // yhtiön oma ottelunumero -> kohde (Kambin yhtiöillä yhteinen)
     for (const r of rivit) {
+      const hinta = s => ({ kertoimet: s === 1 ? r.kertoimet : [r.kertoimet[1], r.kertoimet[0]], haettu: r.haettu });
+      const tuttu = r.tunnus && tunnuksella.get(r.tunnus);
+      if (tuttu && !(r.yhtio in tuttu.kohde.hinnat) && tuttu.nimet.join("|") === r.nimet.join("|")) {
+        tuttu.kohde.hinnat[r.yhtio] = hinta(tuttu.s);
+        tuttu.kohde.ajat.push(r.alkaa);
+        continue;
+      }
+      const muista = (kohde, s) => { if (r.tunnus && !tunnuksella.has(r.tunnus)) tunnuksella.set(r.tunnus, { kohde, s, nimet: r.nimet }); };
       // Kirjanmerkki ei aina tunnista lajia (laji = null): silloin rivi liitetään vain muualta löytyneeseen otteluun
       const ehdokkaat = kohteet.map(k => {
         const laji = lajiAvaimella(k.laji);
         const ero = Math.abs(k.alkaa - r.alkaa);
-        if ((r.laji && r.laji !== k.laji) || r.yhtio in k.hinnat || ero > laji.aikaero) return null;
+        // Saman yhtiön toinen rivi on sama ottelu vain, jos alkuaika on sama: e-urheilussa sama pari voi pelata tunnin päästä uudelleen
+        if ((r.laji && r.laji !== k.laji) || ero > laji.aikaero || (r.yhtio in k.hinnat && ero > SAMA_ALKU)) return null;
         const s = suunta(k.nimet, r.nimet, laji.yksilo, ero);
         return s ? { k, ero, s } : null;
       }).filter(Boolean).sort((a, b) => a.ero - b.ero);
       if (ehdokkaat.length > 1 && ehdokkaat[0].ero === ehdokkaat[1].ero) continue;       // ei tiedetä, kumpi ottelu
       const osuma = ehdokkaat[0];
-      const hinta = s => ({ kertoimet: s === 1 ? r.kertoimet : [r.kertoimet[1], r.kertoimet[0]], haettu: r.haettu });
       if (osuma) {
+        // Saman yhtiön hinta kahdesta lähteestä (esim. Coolbet liitettynä ja The Odds API:sta): uudempi jää
+        const vanha = osuma.k.hinnat[r.yhtio];
+        if (vanha && vanha.haettu >= r.haettu) continue;
         osuma.k.hinnat[r.yhtio] = hinta(osuma.s);
-        osuma.k.ajat.push(r.alkaa);
+        if (!vanha) osuma.k.ajat.push(r.alkaa);
+        muista(osuma.k, osuma.s);
       } else if (r.laji) {
-        kohteet.push({ laji: r.laji, sarja: r.sarja || "", nimet: r.nimet, alkaa: r.alkaa, ajat: [r.alkaa], hinnat: { [r.yhtio]: hinta(1) } });
+        const kohde = { laji: r.laji, sarja: r.sarja || "", nimet: r.nimet, alkaa: r.alkaa, ajat: [r.alkaa], hinnat: { [r.yhtio]: hinta(1) } };
+        kohteet.push(kohde);
+        muista(kohde, 1);
       }
     }
     return kohteet;
@@ -286,6 +430,9 @@ const VARMAT = (() => {
     return pyoristetty;
   }
 
+  // Raja koskee kohteen pienempää kerrointa: varmassa voitossa toinen on aina yli 2, joten suuremmasta raja ei karsisi mitään
+  const alleRajan = (r, asetukset) => Math.min(...r.parhaat.map(p => p.kerroin)) < (asetukset.minKerroin || 0) - 1e-9;
+
   // Lista näytettäväksi: varmat voitot, epäilyttävän suuret ja lähimmät
   function lajittele(kohteet, asetukset, nyt) {
     const tulos = { varmat: [], epailyttavat: [], lahimmat: [] };
@@ -301,17 +448,17 @@ const VARMAT = (() => {
       const rivi = { kohde, laji, harvinainen, tuotto, parhaat: a.parhaat };
       if (tuotto > EPAILY_RAJA) tulos.epailyttavat.push(rivi);
       else if (tuotto > 1e-9) tulos.varmat.push(rivi);
-      else tulos.lahimmat.push(rivi);
+      else if (!alleRajan(rivi, asetukset)) tulos.lahimmat.push(rivi);
     }
     for (const lista of Object.values(tulos)) lista.sort((x, y) => y.tuotto - x.tuotto);
     return tulos;
   }
 
-  // Varmat voitot euroina: riittavat tuottavat vähintään asetetun voiton, pienet eivät. varma = voitto huonommassa
-  // tapauksessa pyöristetyillä panoksilla, tarvittava = pienin nykyistä suurempi kokonaispanos, jolla raja täyttyy.
+  // Varmat voitot euroina: riittavat tuottavat vähintään asetetun voiton, pienet eivät, matalat jäävät alle pienimmän
+  // kertoimen. varma = voitto huonommassa tapauksessa pyöristetyillä panoksilla, tarvittava = pienin nykyistä suurempi kokonaispanos, jolla raja täyttyy.
   function jaaVoitonMukaan(varmat, asetukset) {
     const raja = asetukset.minVoitto || 0;
-    const jako = { riittavat: [], pienet: [] };
+    const jako = { riittavat: [], pienet: [], matalat: [] };
     for (const r of varmat) {
       const jaa = summa => panokset(r.parhaat.map(x => x.kerroin), summa, asetukset.yksikko, asetukset.samatPanokset);
       const p = jaa(asetukset.panos);
@@ -322,12 +469,14 @@ const VARMAT = (() => {
         const alku = Math.max(Math.ceil(raja / r.tuotto - 1e-6), Math.ceil(asetukset.panos));
         for (let summa = alku; summa < alku + 1000 && !rivi.tarvittava; summa++) if (Math.min(...jaa(summa).voitot) >= raja) rivi.tarvittava = summa;
       }
-      jako[varma >= raja ? "riittavat" : "pienet"].push(rivi);
+      jako[alleRajan(r, asetukset) ? "matalat" : varma >= raja ? "riittavat" : "pienet"].push(rivi);
     }
     return jako;
   }
 
-  // Kirjanmerkin teksti -> { yhtio, haettu, rivit, ohitetut, nayte }. Heittää virheen, jos teksti ei kelpaa.
+  const EPICBET_LISTA = /^\/s\/core-proxy\/public\/(?![^?]*\.\.)[\w.,/-]*match\.getFo[\w.,/-]*\?/;
+
+  // Kirjanmerkin teksti -> { yhtio, rivit, listat, ohitetut, nayte }. Heittää virheen, jos teksti ei kelpaa.
   function lueLiitos(teksti, nyt) {
     let data;
     try { data = JSON.parse(teksti); } catch (virhe) { throw new Error("Teksti ei ole kirjanmerkin tulosta."); }
@@ -338,22 +487,32 @@ const VARMAT = (() => {
     if (!(haettu <= nyt + MIN && nyt - haettu <= LIITOS_IKA)) {
       throw new Error("Kertoimet ovat yli " + LIITOS_IKA / MIN + " minuuttia vanhoja. Hae uudet kirjanmerkillä.");
     }
-    const sivu = vertailunimi(String(data.sivu || "")).replace(/ /g, "-");
-    const laji = TUNNISTUS.find(l => l.tunnus.test(sivu)) || null;
+    const sivu = String(data.sivu || "").slice(0, 200);
+    const laji = sivunLaji(sivu);
     const rivit = data.kohteet.filter(k => k && k.koti && k.vieras && Number(k.k1) > 1 && Number(k.k2) > 1 && Date.parse(k.alkaa) > nyt)
-      .map(k => ({ yhtio: data.yhtio, laji: laji && laji.avain, sarja: String(k.sarja || ""), nimet: [String(k.koti), String(k.vieras)],
+      .map(k => ({ yhtio: data.yhtio, laji, sarja: String(k.sarja || ""), nimet: [String(k.koti), String(k.vieras)],
                    alkaa: Date.parse(k.alkaa), kertoimet: [Number(k.k1), Number(k.k2)], haettu }));
-    return { yhtio: data.yhtio, rivit, ohitetut: (data.ohitetut || []).map(String).slice(0, 20), nayte: Boolean(data.nayte) };
+    // Vain EpicBetin julkisen ottelulistan osoitteet: sivu hakee ne jatkossa itse
+    const listat = data.yhtio !== "EpicBet" ? [] : (Array.isArray(data.listat) ? data.listat : [])
+      .filter(o => typeof o === "string" && o.length < 2000 && EPICBET_LISTA.test(o)).map(osoite => ({ osoite, sivu }));
+    return { yhtio: data.yhtio, rivit, listat, ohitetut: (data.ohitetut || []).map(String).slice(0, 20), nayte: Boolean(data.nayte) };
   }
 
   // ---------- Haku ----------
   const ASETUKSET_AVAIN = "varmat_asetukset_v1";
   const HAVAINNOT_AVAIN = "varmat_havainnot_v1";
-  const OLETUKSET = { panos: 100, minVoitto: 5, yksikko: 100, tunnit: 168, kambi: "paf", samatPanokset: false, harvinaiset: false, auto: false };
-  const tila = { asetukset: Object.assign({}, OLETUKSET), rivit: [], liitetyt: [], omat: {}, kohteet: [], virheet: [], maarat: {},
-                 haettu: null, piirretty: 0, haetaan: false, haku: "" };
+  const EPICBET_LISTAT = "varmat_epicbet_v1";
+  const ODDS_AVAIN = "varmat_oddsapi_v1";
+  const TONYBET_TYHJAT = "varmat_tonybet_tyhjat_v1";
+  const OLETUKSET = { panos: 100, minVoitto: 5, minKerroin: 1.8, yksikko: 100, tunnit: 168, samatPanokset: false, harvinaiset: false, auto: false };
+  // yhtiot: nimi -> { tila: "haetaan" | "ok" | "virhe", rivit, haettu, virheet, huomautus, nayte }. asetukset.pois = yhtiöt, joita käyttäjä ei halua mukaan
+  const tila = { asetukset: Object.assign({ pois: [] }, OLETUKSET), yhtiot: {}, liitetyt: [], omat: {}, kohteet: [],
+                 haettu: null, piirretty: 0, haetaan: false, haku: "", odds: { avain: "", valitut: [], sarjat: null, jaljella: null } };
+  const lueJson = (avain, oletus) => { try { return JSON.parse(lueMuisti(avain)) || oletus; } catch (virhe) { return oletus; } };
+  const mukana = nimi => !tila.asetukset.pois.includes(nimi);
+  const paaKambi = () => Object.keys(KAMBI_YHTIOT).find(mukana);
 
-  async function haeTiedot(osoite) {
+  async function haeTiedot(osoite, yrityksia = YRITYKSIA) {
     // Aikaraja: yksi jumittunut haku ei saa pysäyttää sivua. Ruuhka, palvelinvika ja katkos yritetään kerran uudelleen.
     for (let yritys = 1; ; yritys++) {
       let syy;
@@ -361,11 +520,11 @@ const VARMAT = (() => {
         const vastaus = await fetch(osoite, { cache: "no-store", signal: AbortSignal.timeout(HAUN_AIKARAJA) });
         if (vastaus.ok) return await vastaus.json();
         syy = "HTTP " + vastaus.status;
-        if (vastaus.status !== 429 && vastaus.status < 500) yritys = YRITYKSIA;
+        if (vastaus.status !== 429 && vastaus.status < 500) yritys = yrityksia;
       } catch (virhe) {
         syy = virhe.name === "TimeoutError" ? "ei vastausta" : "yhteysvirhe";
       }
-      if (yritys >= YRITYKSIA) throw new Error(syy);
+      if (yritys >= yrityksia) throw new Error(syy);
       await new Promise(valmis => setTimeout(valmis, 2000));
     }
   }
@@ -378,20 +537,26 @@ const VARMAT = (() => {
     }));
   }
 
-  async function haeKaikki(asetukset, nyt, hae) {
-    const rivit = [], virheet = [];
-    const kambi = KAMBI + asetukset.kambi + "/";
-    const loppu = "lang=en_GB&market=FI";
-    const yhtio = KAMBI_YHTIOT[asetukset.kambi];
+  // Yhden yhtiön haku -> { rivit, virheet, huomautus, nayte }. Yhden lajin virhe ei estä muita lajeja.
+  async function haeYhtio(yhtio, asetukset, nyt, hae) {
+    const tulos = { rivit: [], virheet: [], huomautus: "", nayte: null };
+    let onnistui = 0;
     const suojattu = (nimi, tehtava) => async () => {
-      try { await tehtava(); } catch (virhe) { virheet.push(nimi + ": " + virhe.message); }
+      try { await tehtava(); onnistui += 1; } catch (virhe) { tulos.virheet.push(nimi + ": " + virhe.message); }
     };
+    const loppuaika = asetukset.tunnit ? new Date(nyt + asetukset.tunnit * H).toISOString() : null;
 
-    const kambiTehtavat = async () => {
+    if (KAMBI_YHTIOT[yhtio]) {
+      const kambi = KAMBI + KAMBI_YHTIOT[yhtio] + "/";
+      const loppu = "lang=en_GB&market=FI";
+      const paa = asetukset.paaKambi || yhtio;
+      const lajit = paa === yhtio ? LAJIT : LAJIT.filter(l => KAMBI_EROT.includes(l.avain));
+      tulos.kaikkiLajit = paa === yhtio;
+      if (paa !== yhtio) tulos.huomautus = "vain lajit, joissa hinta voi erota: " + paa + " kattaa muut";
       // Lajilista ensin: haetaan vain lajit, joissa on vetoja
       const ryhmat = await hae(kambi + "group.json?" + loppu);
       const tarjolla = new Set(((ryhmat.group && ryhmat.group.groups) || []).map(g => g.termKey));
-      await jonossa(LAJIT.flatMap(laji => laji.kambi.filter(polku => tarjolla.has(polku)).map(polku => suojattu(yhtio + " " + laji.nimi, async () => {
+      await jonossa(lajit.flatMap(laji => laji.kambi.filter(polku => tarjolla.has(polku)).map(polku => suojattu(laji.nimi, async () => {
         const data = await hae(kambi + "listView/" + polku + "/all/all/all/matches.json?" + loppu);
         let lisavedot = null;
         if (laji.lisahaku) {
@@ -403,29 +568,125 @@ const VARMAT = (() => {
             for (const v of vedot.betOffers || []) (lisavedot[v.eventId] = lisavedot[v.eventId] || []).push(v);
           }
         }
-        rivit.push(...kambiRivit(data, laji, yhtio, nyt, lisavedot));
+        tulos.rivit.push(...kambiRivit(data, laji, yhtio, nyt, lisavedot));
       }))), RINNAKKAIN);
-    };
-
-    const veikkausTehtavat = () => jonossa(LAJIT.filter(l => l.veikkaus).map(laji => suojattu("Veikkaus " + laji.nimi, async () => {
-      // marketSortsIncluded=HH rajaa kaksivaihtoehtoisiin vetoihin: jääkiekon lista on ilman sitä lähes 20 Mt
-      const data = await hae(VEIKKAUS_OSOITE + "event-list?drilldownTagIds=" + laji.veikkaus +
-        "&eventSortsIncluded=MTCH&orderEventsBy=startTime&excludeExpiredMarkets=true&excludeResultedEvents=true" +
-        "&includeChildMarkets=true&marketSortsIncluded=HH&channel=I&lang=en-GB" +
-        (asetukset.tunnit ? "&startTimeTo=" + new Date(nyt + asetukset.tunnit * H).toISOString().slice(0, 19) + "Z" : ""));
-      rivit.push(...veikkausRivit(data, laji, nyt));
-    })), RINNAKKAIN);
-
-    await Promise.all([suojattu(yhtio, kambiTehtavat)(), veikkausTehtavat()]);
-    // Kambi ensin, jotta tulos ei riipu siitä, kumpi vastasi nopeammin
-    rivit.sort((a, b) => (a.yhtio === "Veikkaus") - (b.yhtio === "Veikkaus") || a.alkaa - b.alkaa);
-    return { rivit, virheet };
+    } else if (yhtio === "Veikkaus") {
+      await jonossa(LAJIT.filter(l => l.veikkaus).map(laji => suojattu(laji.nimi, async () => {
+        // marketSortsIncluded=HH rajaa kaksivaihtoehtoisiin vetoihin: jääkiekon lista on ilman sitä lähes 20 Mt
+        const data = await hae(VEIKKAUS_OSOITE + "event-list?drilldownTagIds=" + laji.veikkaus +
+          "&eventSortsIncluded=MTCH&orderEventsBy=startTime&excludeExpiredMarkets=true&excludeResultedEvents=true" +
+          "&includeChildMarkets=true&marketSortsIncluded=HH&channel=I&lang=en-GB" +
+          (loppuaika ? "&startTimeTo=" + loppuaika.slice(0, 19) + "Z" : ""));
+        tulos.rivit.push(...veikkausRivit(data, laji, nyt));
+      })), RINNAKKAIN);
+    } else if (yhtio === "TonyBet") {
+      const vajaat = [], tyhjat = lueJson(TONYBET_TYHJAT, {});
+      const jono = LAJIT.flatMap(laji => laji.tony.map(numero => ({ laji, numero, avain: numero + "/" + (asetukset.tunnit || "") })))
+        .filter(x => !(nyt - tyhjat[x.avain] < TONYBET_TYHJA));
+      let esto = null;
+      await jonossa(jono.map(({ laji, numero, avain }) => async () => {
+        if (esto) return;
+        let data;
+        try {
+          data = await hae(TONYBET + new URLSearchParams([["sportId_eq", numero], ["status_in[]", 0], ["main", 1], ["oddsExists_eq", 1],
+            ["relations[]", "odds"], ["relations[]", "league"], ["relations[]", "competitors"], ["lang", "en"], ["limit", TONYBET_RAJA],
+            ...(loppuaika ? [["time_lt", loppuaika.slice(0, 19).replace("T", " ")]] : [])]), 1);
+          if (!data.data || data.status !== "ok") throw new Error("tuntematon vastaus");
+        } catch (virhe) {
+          // Estovastausta ei saa luettua selaimessa, joten se näkyy yhteysvirheenä: loput haut jätetään tekemättä
+          esto = virhe.message;
+          return;
+        }
+        onnistui += 1;
+        if (data.data.totalCount) delete tyhjat[avain]; else tyhjat[avain] = nyt;
+        if (data.data.totalCount > TONYBET_RAJA) vajaat.push(laji.nimi);
+        tulos.rivit.push(...tonybetRivit(data, laji, nyt));
+      }), TONYBET_KERRALLA);
+      kirjoitaMuisti(TONYBET_TYHJAT, JSON.stringify(tyhjat));
+      if (esto) tulos.virheet.push((onnistui ? "osa lajeista, " : "") + esto + ", yritä uudelleen noin 5 minuutin kuluttua");
+      if (vajaat.length) tulos.huomautus = "Vain " + TONYBET_RAJA + " ottelua lajista: " + vajaat.join(", ") + ".";
+    } else if (yhtio === "EpicBet") {
+      await haeEpicbet(tulos, suojattu, nyt, hae);
+    }
+    if (!onnistui && tulos.virheet.length) throw new Error([...new Set(tulos.virheet.map(v => v.split(": ").pop()))].join(", "));
+    return tulos;
   }
 
-  // Haetut, liitetyt ja itse syötetyt kertoimet yhteen. Vanhentuneet liitokset jäävät pois.
+  // EpicBetin rajapinta antaa ottelut sarjoittain. Tiedossa on Liigan numero. Muut listat opitaan kirjanmerkillä, ja ne haetaan jatkossa suoraan.
+  function epicbetListat() {
+    const sarja = (numero, sivu) => ({ sivu, osoite: epicbetOsoite("sport-base/match.getFoByLeague", { country: "FI", hasStream: false,
+      isBetaEnabled: false, language: "fi", leagueCategoryId: numero, limit: EPICBET_RAJA, period: "all" }) });
+    const nhl = Number(lueMuisti(EPICBET_AVAIN + "NHL"));
+    return [sarja(SARJAT.Liiga.epicbet, "jaakiekko-liiga"), ...(nhl > 0 ? [sarja(nhl, "jaakiekko-nhl")] : []),
+      ...lueJson(EPICBET_LISTAT, []).filter(l => l && EPICBET_LISTA.test(l.osoite)).map(l => ({ sivu: String(l.sivu), osoite: "https://epicbet.com" + l.osoite }))];
+  }
+
+  async function haeEpicbet(tulos, suojattu, nyt, hae) {
+    const ohitetut = new Set();
+    let otteluita = 0;
+    await jonossa(epicbetListat().map(({ osoite, sivu }) => suojattu(sivu, async () => {
+      const p = poimiVoittajat([await hae(osoite)], nyt);
+      otteluita += p.ottelut.length;
+      p.ohitetut.forEach(o => ohitetut.add(o));
+      if (!p.vedot.length && p.ottelut.length && !tulos.nayte) tulos.nayte = { sivu, ottelu: JSON.stringify(p.ottelut[0]).slice(0, 4000) };
+      const hinnat = {};
+      for (let i = 0; i < p.vedot.length; i += EPICBET_ERA) {
+        const idt = p.vedot.slice(i, i + EPICBET_ERA).map(v => v.markkina);
+        let lista = null;
+        // Rajapinnan syötteeksi kokeillaan ensin pelkkää id-listaa, kuten pelaajavedoissa
+        for (const syote of [idt, { marketIds: idt }]) {
+          const data = await hae(epicbetOsoite("sport-odds/activeOdds.getPreMatchByMarketIds", syote)).catch(() => null);
+          lista = data && data.result && data.result.data;
+          if (Array.isArray(lista)) break;
+        }
+        if (!Array.isArray(lista)) throw new Error("kertoimien haku epäonnistui");
+        for (const r of lista) if (r.status === "open" && Number(r.value) > 1) hinnat[String(r.outcomeId)] = Number(r.value);
+      }
+      const laji = sivunLaji(sivu);
+      for (const v of p.vedot) {
+        const kertoimet = v.puolet.map(id => hinnat[String(id)]);
+        if (kertoimet.every(Boolean)) tulos.rivit.push({ yhtio: "EpicBet", laji, sarja: v.sarja, nimet: [v.koti, v.vieras], alkaa: Date.parse(v.alkaa), kertoimet, haettu: nyt });
+      }
+    })), RINNAKKAIN);
+    if (tulos.rivit.length) tulos.nayte = null;
+    else if (otteluita) tulos.huomautus = "Listoilla oli " + otteluita + " ottelua, mutta voittajan kertoimia ei tunnistettu" +
+      (ohitetut.size ? " (muut vedot: " + [...ohitetut].join(", ") + ")" : "") + ".";
+  }
+
+  // Valitut yhtiöt yhtä aikaa, Kambin yhtiöt peräkkäin. valmis(nimi, tulos | null, virhe | null) kutsutaan, kun yhtiön haku päättyy.
+  async function haeKaikki(yhtiot, asetukset, nyt, hae, valmis) {
+    const yksi = async nimi => {
+      let tulos = null, ongelma = null;
+      try { tulos = await haeYhtio(nimi, asetukset, nyt, hae); } catch (virhe) { ongelma = virhe; }
+      valmis(nimi, tulos, ongelma);
+    };
+    const kambi = yhtiot.filter(n => KAMBI_YHTIOT[n]);
+    await Promise.all([jonossa(kambi.map(n => () => yksi(n)), 1), ...yhtiot.filter(n => !KAMBI_YHTIOT[n]).map(yksi)]);
+  }
+
+  // The Odds API. Ei uusintayritystä: katkennut haku on voinut jo kuluttaa krediitin. Virheeseen ei oteta osoitetta, koska avain on siinä.
+  async function haeOdds(polku, ehdot) {
+    let vastaus;
+    try {
+      vastaus = await fetch(ODDS_OSOITE + polku + "?" + new URLSearchParams(Object.assign({}, ehdot, { apiKey: tila.odds.avain })),
+        { cache: "no-store", signal: AbortSignal.timeout(20000) });
+    } catch (virhe) {
+      throw new Error("yhteysvirhe");
+    }
+    const jaljella = vastaus.headers.get("x-requests-remaining");
+    if (jaljella !== null && jaljella !== "") tila.odds.jaljella = Number(jaljella);
+    const data = await vastaus.json().catch(() => null);
+    if (vastaus.ok && Array.isArray(data)) return data;
+    throw new Error(data && data.error_code === "OUT_OF_USAGE_CREDITS" ? "krediitit ovat loppu tältä kuulta" :
+      vastaus.status === 401 ? "avain ei kelpaa" : "HTTP " + vastaus.status);
+  }
+
+  // Haetut, liitetyt ja itse syötetyt kertoimet yhteen. Vanhentuneet liitokset ja poistetut yhtiöt jäävät pois.
   function kokoa(nyt) {
     tila.liitetyt = tila.liitetyt.filter(r => nyt - r.haettu <= LIITOS_IKA && r.alkaa > nyt);
-    const kohteet = ryhmittele([...tila.rivit, ...tila.liitetyt]);
+    // Kiinteä järjestys, jotta tulos ei riipu siitä, kuka vastasi nopeimmin
+    const rivit = [...HAETTAVAT.flatMap(nimi => ((tila.yhtiot[nimi] || {}).rivit || []).slice().sort((a, b) => a.alkaa - b.alkaa)), ...tila.liitetyt];
+    const kohteet = ryhmittele(rivit.filter(r => mukana(r.yhtio)));
     for (const k of kohteet) {
       const oma = tila.omat[kohdeAvain(k)];
       if (oma && nyt - oma.haettu <= LIITOS_IKA && oma.kertoimet.some(Boolean)) k.hinnat[OMA] = oma;
@@ -505,11 +766,13 @@ const VARMAT = (() => {
     const varoitus = tila.haettu && nyt - tila.haettu > VANHA_IKA ? `<p class="varma-varoitus">Kertoimet ovat yli ${VANHA_IKA / MIN} minuuttia vanhoja. Hae uudet ennen vetoa.</p>` : "";
     elementti("varmat-tulokset").innerHTML = !tila.haettu ? "" : `
       <h2 class="osio-otsikko">Varmat voitot nyt: ${jako.riittavat.length}</h2>${varoitus}
-      ${jako.riittavat.map(r => varmaKortti(r, false)).join("") || `<div class="peli-kortti"><p class="varma-tyhja">${jako.pienet.length
-        ? `Nyt ei löytynyt varmaa voittoa, joka olisi vähintään ${luku(tila.asetukset.minVoitto)} €. Pienemmät ovat alla.`
+      ${jako.riittavat.map(r => varmaKortti(r, false)).join("") || `<div class="peli-kortti"><p class="varma-tyhja">${jako.pienet.length + jako.matalat.length
+        ? `Nyt ei löytynyt varmaa voittoa, joka olisi vähintään ${luku(tila.asetukset.minVoitto)} € ja jossa molemmat kertoimet olisivat vähintään ${luku(tila.asetukset.minKerroin)}. Muut ovat alla.`
         : "Nyt ei löytynyt yhtään varmaa voittoa. Se on tavallista: yhtiöt korjaavat hintaerot nopeasti. Alla näet, mitä kerrointa kannattaa etsiä muista yhtiöistä."}</p></div>`}
       ${jako.pienet.length ? `<details class="peli-kortti"><summary>Voitto alle ${luku(tila.asetukset.minVoitto)} €: ${jako.pienet.length}</summary>
         <div class="varma-sisus">${jako.pienet.map(r => varmaKortti(r, false)).join("")}</div></details>` : ""}
+      ${jako.matalat.length ? `<details class="peli-kortti"><summary>Pienempi kerroin alle ${luku(tila.asetukset.minKerroin)}: ${jako.matalat.length}</summary>
+        <div class="varma-sisus">${jako.matalat.map(r => varmaKortti(r, false)).join("")}</div></details>` : ""}
       ${lista.epailyttavat.length ? `<details class="peli-kortti"><summary>Epäilyttävän suuret erot: ${lista.epailyttavat.length}</summary>
         <div class="varma-sisus">${lista.epailyttavat.map(r => varmaKortti(r, true)).join("")}</div></details>` : ""}
       <details class="peli-kortti" open><summary>Lähimpänä varmaa voittoa</summary>
@@ -517,18 +780,87 @@ const VARMAT = (() => {
           löytyä jostain yhtiöstä, jotta voitto on varma.</p>
         <ul>${lista.lahimmat.slice(0, LAHIMMAT).map(lahinRivi).join("") || "<li>Ei otteluita, joilla on kertoimet kahdelta yhtiöltä.</li>"}</ul></details>`;
     naytaHavainnot(kirjaaHavainnot(lista.varmat, nyt));
-    naytaTila(lista);
+    naytaTila();
   }
 
-  function naytaTila(lista) {
+  function naytaTila() {
+    naytaYhtiot();
     const kohde = elementti("varmat-tila");
     if (tila.haetaan) { kohde.textContent = "Haetaan kertoimia…"; return; }
     if (!tila.haettu) return;
-    const maarat = {};
-    for (const k of tila.kohteet) for (const y of Object.keys(k.hinnat)) maarat[y] = (maarat[y] || 0) + 1;
-    kohde.textContent = "Haettu klo " + kello(tila.haettu) + ". " + Object.entries(maarat).map(([y, n]) => y + " " + n).join(", ") +
-      " ottelua. Kahdella yhtiöllä: " + (lista.varmat.length + lista.epailyttavat.length + lista.lahimmat.length) + "." +
-      (tila.virheet.length ? " Haku epäonnistui: " + tila.virheet.join("; ") + "." : "");
+    kohde.textContent = "Haettu klo " + kello(tila.haettu) + ". Vähintään kahdella yhtiöllä on hinta " +
+      tila.kohteet.filter(k => Object.keys(k.hinnat).length > 1).length + " ottelulle.";
+  }
+
+  // Yhtiöiden tila samaan tapaan kuin Liigan pelaajavedoissa. Valinta poistaa yhtiön, jossa ei voi tai halua pelata.
+  function yhtionRivi(nimi) {
+    const y = tila.yhtiot[nimi];
+    const liitetyt = tila.liitetyt.filter(r => r.yhtio === nimi);
+    const lahteet = [];
+    if (!mukana(nimi)) lahteet.push("ei mukana");
+    else {
+      if (y && y.tila === "haetaan") lahteet.push("haetaan…");
+      else if (y && y.tila === "virhe") lahteet.push(`<span class="miinus">ei saatu (${suojaa(y.virheet.join(", "))})</span>`);
+      else if (y) lahteet.push(`${y.rivit.length} ottelua, haettu ${kello(y.haettu)}` + (y.virheet.length ? ` · <span class="miinus">ei saatu: ${suojaa(y.virheet.join(", "))}</span>` : "") +
+        (y.huomautus ? " · " + suojaa(y.huomautus) : "") + (y.nayte ? ` <button type="button" class="pieni-nappi" data-nayte="${suojaa(nimi)}">Kopioi näyte</button>` : ""));
+      if (liitetyt.length) lahteet.push(`${liitetyt.length} ottelua ${liitetyt[0].lahde ? "The Odds API:sta" : "liitetty"}, klo ${kello(Math.min(...liitetyt.map(r => r.haettu)))}`);
+      if (!lahteet.length) lahteet.push(HAETTAVAT.includes(nimi) ? "ei haettu" : "ei liitetty");
+    }
+    return `<label class="valintaruutu"><input type="checkbox" data-yhtio="${suojaa(nimi)}"${mukana(nimi) ? " checked" : ""}> <span><strong>${suojaa(nimi)}</strong>: ${lahteet.join(" · ")}</span></label>`;
+  }
+
+  function naytaYhtiot() {
+    const kohde = elementti("varmat-yhtiolista");
+    const valittu = kohde.contains(document.activeElement) && document.activeElement.dataset.yhtio;
+    const nakyvat = YHTIOT.filter(n => HAETTAVAT.includes(n) || LIITETTAVAT.includes(n) || !mukana(n) || tila.liitetyt.some(r => r.yhtio === n));
+    kohde.innerHTML = nakyvat.map(yhtionRivi).join("");
+    if (valittu) kohde.querySelector(`[data-yhtio="${valittu}"]`)?.focus();
+  }
+
+  function naytaOdds() {
+    const { avain, valitut, sarjat, jaljella } = tila.odds;
+    elementti("varmat-odds-haku").hidden = !avain;
+    elementti("varmat-odds-avainlomake").hidden = Boolean(avain);
+    elementti("varmat-odds-sarjat").innerHTML = (sarjat || []).map(x => `<label class="valintaruutu"><input type="checkbox" value="${suojaa(x.key)}"${valitut.includes(x.key) ? " checked" : ""}> ${suojaa(x.title)}</label>`).join("");
+    const hinta = (sarjat || []).filter(x => valitut.includes(x.key)).length;
+    elementti("varmat-odds-hae").disabled = !hinta || tila.odds.haetaan;
+    elementti("varmat-odds-hae").textContent = `Hae kertoimet (${hinta} ${hinta === 1 ? "krediitti" : "krediittiä"})`;
+    elementti("varmat-odds-jaljella").textContent = jaljella === null ? "" : `Jäljellä tässä kuussa: ${jaljella} krediittiä.`;
+  }
+
+  // Sarjojen lista ei kuluta krediittejä
+  async function haeOddsSarjat() {
+    const viesti = elementti("varmat-odds-viesti");
+    try {
+      tila.odds.sarjat = (await haeOdds("", {})).filter(x => x.active && !x.has_outrights && oddsLaji(x.key));
+      viesti.textContent = tila.odds.sarjat.length ? "" : "Yhtään sopivaa sarjaa ei ole nyt tarjolla.";
+    } catch (virhe) {
+      viesti.textContent = "The Odds API: " + virhe.message + ".";
+    }
+    naytaOdds();
+  }
+
+  async function haeOddsKertoimet() {
+    if (tila.odds.haetaan) return;
+    const viesti = elementti("varmat-odds-viesti");
+    const nyt = Date.now(), uudet = [], virheet = [];
+    tila.odds.haetaan = true;
+    viesti.textContent = "Haetaan…";
+    naytaOdds();
+    for (const sarja of (tila.odds.sarjat || []).filter(x => tila.odds.valitut.includes(x.key))) {
+      try {
+        uudet.push(...oddsApiRivit(await haeOdds(sarja.key + "/odds/", Object.assign({ regions: "eu", markets: "h2h", oddsFormat: "decimal", dateFormat: "iso" },
+          tila.asetukset.tunnit ? { commenceTimeTo: new Date(nyt + tila.asetukset.tunnit * H).toISOString().slice(0, 19) + "Z" } : {})), nyt));
+      } catch (virhe) {
+        virheet.push(sarja.title + ": " + virhe.message);
+      }
+    }
+    tila.odds.haetaan = false;
+    if (uudet.length) tila.liitetyt = [...tila.liitetyt.filter(r => !r.lahde), ...uudet];
+    viesti.textContent = `Haettu ${uudet.length} hintaa ${new Set(uudet.map(r => r.yhtio)).size} yhtiöltä.` + (virheet.length ? " Ei saatu: " + virheet.join("; ") + "." : "");
+    naytaOdds();
+    naytaTulokset();
+    naytaHaku();
   }
 
   function naytaHavainnot(havainnot) {
@@ -577,17 +909,28 @@ const VARMAT = (() => {
       Samoilla panoksilla (${luku(yht / 2)} € + ${luku(yht / 2)} €): ${eurot(tasan.voitot[0])}, jos ensimmäinen voittaa, ja ${eurot(tasan.voitot[1])}, jos toinen voittaa.`;
   }
 
-  async function paivita() {
+  // Hakee kaikki mukana olevat yhtiöt tai vain annetut (yhtiö lisättiin takaisin)
+  async function paivita(nimet) {
     if (tila.haetaan) return;
+    const nyt = Date.now(), tunnit = tila.asetukset.tunnit;
+    const vanhat = Object.assign({}, tila.yhtiot);
+    const haettavat = (nimet || HAETTAVAT).filter(mukana).filter(n => {
+      const y = vanhat[n];
+      return !(n === "TonyBet" && y && y.tila === "ok" && y.tunnit === tunnit && nyt - y.haettu < TONYBET_VALI);
+    });
     tila.haetaan = true;
     elementti("varmat-hae").disabled = true;
+    for (const nimi of haettavat) tila.yhtiot[nimi] = { tila: "haetaan", rivit: [], virheet: [] };
     naytaTila();
     try {
-      const nyt = Date.now();
-      const tulos = await haeKaikki(tila.asetukset, nyt, haeTiedot);
-      Object.assign(tila, { rivit: tulos.rivit, virheet: tulos.virheet, haettu: nyt });
-    } catch (virhe) {
-      tila.virheet = [virhe.message];
+      await haeKaikki(haettavat, Object.assign({ paaKambi: paaKambi() }, tila.asetukset), nyt, haeTiedot, (nimi, tulos, virhe) => {
+        const vanha = vanhat[nimi];
+        // Epäonnistunut haku ei hävitä vielä tuoreita hintoja
+        if (!tulos && vanha && vanha.rivit.length && nyt - vanha.haettu < VANHA_IKA) tila.yhtiot[nimi] = Object.assign({}, vanha, { tila: "ok", virheet: ["uusi haku, " + virhe.message] });
+        else tila.yhtiot[nimi] = tulos ? Object.assign({ tila: "ok", haettu: nyt, tunnit }, tulos) : { tila: "virhe", rivit: [], haettu: nyt, virheet: [virhe.message] };
+        naytaTila();
+      });
+      if (!nimet || !tila.haettu) tila.haettu = nyt;
     } finally {
       tila.haetaan = false;
       elementti("varmat-hae").disabled = false;
@@ -596,18 +939,22 @@ const VARMAT = (() => {
     if (!elementti("varmat-hakutulos").contains(document.activeElement)) naytaHaku();
   }
 
+  // Kirjanmerkki ja sivu tulkitsevat ottelulistan samalla funktiolla
+  const kirjanmerkinKoodi = pohja => pohja.replace("__POIMI_VOITTAJAT__", () => poimiVoittajat.toString());
+
   async function naytaKirjanmerkkiohje() {
     let linkki = "Kirjanmerkin lataus epäonnistui.";
     try {
-      const vastaus = await fetch("varmat_kirjanmerkki.js?v=1", { cache: "no-store" });
-      if (vastaus.ok) linkki = `<a class="kirjanmerkki" href="javascript:${encodeURIComponent(await vastaus.text())}" title="Raahaa kirjanmerkkipalkkiin">Varmat → Vetovihje</a>`;
+      const vastaus = await fetch("varmat_kirjanmerkki.js?v=2", { cache: "no-store" });
+      if (vastaus.ok) linkki = `<a class="kirjanmerkki" href="javascript:${encodeURIComponent(kirjanmerkinKoodi(await vastaus.text()))}" title="Raahaa kirjanmerkkipalkkiin">Varmat → Vetovihje</a>`;
     } catch (virhe) { /* linkki jää virheilmoitukseksi */ }
     elementti("varmat-kirjanmerkki").innerHTML = linkki;
   }
 
   function kytke() {
-    try { Object.assign(tila.asetukset, JSON.parse(lueMuisti(ASETUKSET_AVAIN) || "{}")); } catch (virhe) { /* oletukset */ }
-    if (!KAMBI_YHTIOT[tila.asetukset.kambi]) tila.asetukset.kambi = OLETUKSET.kambi;
+    const muisti = lueJson(ASETUKSET_AVAIN, {});
+    for (const nimi of Object.keys(OLETUKSET)) if (nimi in muisti) tila.asetukset[nimi] = muisti[nimi];
+    tila.asetukset.pois = (Array.isArray(muisti.pois) ? muisti.pois : []).filter(n => YHTIOT.includes(n));
     const lomake = elementti("varmat-asetukset");
     for (const kentta of lomake.elements) {
       if (!(kentta.name in OLETUKSET)) continue;
@@ -618,15 +965,63 @@ const VARMAT = (() => {
     lomake.addEventListener("change", e => {
       const { name, type, checked, value } = e.target;
       if (!(name in OLETUKSET)) return;
-      const uusi = type === "checkbox" ? checked : name === "kambi" ? value : lueLuku(value);
-      if ((name === "panos" && !(uusi > 0)) || (name === "minVoitto" && !(uusi !== null && uusi >= 0))) {
+      const uusi = type === "checkbox" ? checked : lueLuku(value);
+      if ((name === "panos" && !(uusi > 0)) || (["minVoitto", "minKerroin"].includes(name) && !(uusi !== null && uusi >= 0))) {
         e.target.value = String(tila.asetukset[name]).replace(".", ",");
         return;
       }
       tila.asetukset[name] = uusi;
       kirjoitaMuisti(ASETUKSET_AVAIN, JSON.stringify(tila.asetukset));
-      if (name === "kambi" || name === "tunnit") paivita(); else naytaTulokset();
+      if (name === "tunnit") paivita(); else naytaTulokset();
     });
+    elementti("varmat-yhtiolista").addEventListener("change", e => {
+      const nimi = e.target.dataset.yhtio;
+      tila.asetukset.pois = tila.asetukset.pois.filter(n => n !== nimi).concat(e.target.checked ? [] : [nimi]);
+      kirjoitaMuisti(ASETUKSET_AVAIN, JSON.stringify(tila.asetukset));
+      const puuttuu = n => n && HAETTAVAT.includes(n) && !(tila.yhtiot[n] && tila.yhtiot[n].haettu);
+      // Kun Paf poistetaan, seuraava Kambi-yhtiö tarvitsee kaikki lajit
+      const paa = paaKambi();
+      const haettavat = [...new Set([e.target.checked && puuttuu(nimi) ? nimi : null, KAMBI_YHTIOT[nimi] && paa && !(tila.yhtiot[paa] || {}).kaikkiLajit ? paa : null])].filter(Boolean);
+      if (haettavat.length && !tila.haetaan) paivita(haettavat);
+      else naytaTulokset();
+      naytaHaku();
+    });
+    elementti("varmat-yhtiolista").addEventListener("click", async e => {
+      const y = tila.yhtiot[e.target.dataset.nayte];
+      if (!y) return;
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(Object.assign({ yhtio: e.target.dataset.nayte }, y.nayte)));
+        e.target.textContent = "Kopioitu";
+      } catch (virhe) {
+        e.target.textContent = "Kopiointi ei onnistunut";
+      }
+    });
+    Object.assign(tila.odds, { valitut: ["icehockey_nhl", "basketball_nba"] }, lueJson(ODDS_AVAIN, {}));
+    const tallennaOdds = () => kirjoitaMuisti(ODDS_AVAIN, JSON.stringify({ avain: tila.odds.avain, valitut: tila.odds.valitut }));
+    elementti("varmat-odds").addEventListener("toggle", e => { if (e.target.open && tila.odds.avain && !tila.odds.sarjat) haeOddsSarjat(); });
+    elementti("varmat-odds-tallenna").addEventListener("click", () => {
+      const avain = elementti("varmat-odds-avain").value.trim();
+      if (!/^[0-9a-z]{20,64}$/i.test(avain)) { elementti("varmat-odds-viesti").textContent = "Teksti ei näytä The Odds API:n avaimelta."; return; }
+      tila.odds.avain = avain;
+      elementti("varmat-odds-avain").value = "";
+      tallennaOdds();
+      haeOddsSarjat();
+    });
+    elementti("varmat-odds-poista").addEventListener("click", () => {
+      Object.assign(tila.odds, { avain: "", sarjat: null, jaljella: null });
+      tallennaOdds();
+      elementti("varmat-odds-viesti").textContent = "Avain poistettu tästä selaimesta.";
+      naytaOdds();
+    });
+    elementti("varmat-odds-sarjat").addEventListener("change", e => {
+      tila.odds.valitut = tila.odds.valitut.filter(k => k !== e.target.value).concat(e.target.checked ? [e.target.value] : []);
+      tallennaOdds();
+      const arvo = e.target.value;
+      naytaOdds();
+      elementti("varmat-odds-sarjat").querySelector(`[value="${arvo}"]`)?.focus();
+    });
+    elementti("varmat-odds-hae").addEventListener("click", haeOddsKertoimet);
+    naytaOdds();
     elementti("varmat-haku").addEventListener("input", e => { tila.haku = e.target.value; naytaHaku(); });
     elementti("varmat-hakutulos").addEventListener("input", e => {
       const kortti = e.target.closest("[data-avain]");
@@ -642,6 +1037,10 @@ const VARMAT = (() => {
       const kentta = elementti("varmat-liitos"), viesti = elementti("varmat-liitosviesti");
       try {
         const liitos = lueLiitos(kentta.value, Date.now());
+        // Listat muistiin myös silloin, kun kertoimia ei tunnistettu: tuki voidaan lisätä sivulle myöhemmin
+        const vanhat = lueJson(EPICBET_LISTAT, []);
+        const uusia = liitos.listat.filter(l => !vanhat.some(v => v.osoite === l.osoite));
+        if (uusia.length) kirjoitaMuisti(EPICBET_LISTAT, JSON.stringify([...uusia, ...vanhat].slice(0, EPICBET_LISTOJA)));
         if (!liitos.rivit.length) {
           viesti.textContent = liitos.nayte
             ? "Kirjanmerkki ei tunnistanut sivun kertoimia. Teksti sisältää näytteen sivun tiedoista: lähetä se kehittäjälle, niin tuki voidaan lisätä."
@@ -651,11 +1050,12 @@ const VARMAT = (() => {
         // Uusi liitos korvaa saman yhtiön samat ottelut, muut liitokset (toinen laji) säilyvät
         const avain = r => r.yhtio + "|" + r.nimet.map(vertailunimi).join("|") + "|" + r.alkaa;
         const uudet = new Set(liitos.rivit.map(avain));
-        tila.liitetyt = [...tila.liitetyt.filter(r => !uudet.has(avain(r))), ...liitos.rivit];
+        tila.liitetyt = [...tila.liitetyt.filter(r => r.lahde || !uudet.has(avain(r))), ...liitos.rivit];
         naytaTulokset();
         naytaHaku();
-        const mukana = tila.kohteet.filter(k => liitos.yhtio in k.hinnat && Object.keys(k.hinnat).length > 1).length;
-        viesti.textContent = liitos.yhtio + ": liitetty " + liitos.rivit.length + " ottelua. Muiltakin yhtiöiltä löytyi " + mukana + " ottelua.";
+        const yhteisia = tila.kohteet.filter(k => liitos.yhtio in k.hinnat && Object.keys(k.hinnat).length > 1).length;
+        viesti.textContent = liitos.yhtio + ": liitetty " + liitos.rivit.length + " ottelua. Muiltakin yhtiöiltä löytyi " + yhteisia + " ottelua." +
+          (uusia.length ? " Sivu hakee nämä listat jatkossa itse." : "");
         kentta.value = "";
       } catch (virhe) {
         viesti.textContent = virhe.message;
@@ -689,5 +1089,5 @@ const VARMAT = (() => {
     }, MIN);
   }
 
-  return { LAJIT, EPAILY_RAJA, kambiRivit, veikkausRivit, samaNimi, suunta, ryhmittele, analysoi, vaadittuKerroin, panokset, lajittele, jaaVoitonMukaan, lueLiitos, haeKaikki };
+  return { LAJIT, HAETTAVAT, EPAILY_RAJA, kambiRivit, veikkausRivit, tonybetRivit, oddsApiRivit, poimiVoittajat, kirjanmerkinKoodi, samaNimi, suunta, ryhmittele, analysoi, vaadittuKerroin, panokset, lajittele, jaaVoitonMukaan, lueLiitos, haeYhtio, haeKaikki };
 })();

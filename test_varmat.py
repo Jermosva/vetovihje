@@ -215,11 +215,144 @@ class VarmatTesti(unittest.TestCase):
             if (osoite.includes("drilldownTagIds=12&")) return { data: { events: [veikkaus("Aa Aho", "Bb Bo", [["H", "Aa Aho", 1.7], ["A", "Bb Bo", 2.06]])] } };
             return { data: { events: [] } };
           };
-          const { rivit, virheet } = await VARMAT.haeKaikki({ kambi: "paf", tunnit: 24 }, NYT, hae);
-          console.log(JSON.stringify([rivit.map(r => [r.yhtio, r.laji]), virheet, osoitteet.filter(o => o.includes("listView")).length,
-            osoitteet.some(o => o.includes("the-odds-api")), osoitteet.filter(o => o.includes("veikkaus")).every(o => o.includes("marketSortsIncluded=HH") && o.includes("startTimeTo=2026-12-27T10:00:00Z"))]));""")
+          const tulos = {};
+          await VARMAT.haeKaikki(["Paf", "Unibet", "Veikkaus"], { tunnit: 24 }, NYT, async o => {
+            if (o.includes("/ub/")) throw new Error("ei vastausta"); return hae(o); }, (nimi, t, virhe) => { tulos[nimi] = t || virhe.message; });
+          console.log(JSON.stringify([[...tulos.Paf.rivit, ...tulos.Veikkaus.rivit].map(r => [r.yhtio, r.laji]), tulos.Paf.virheet, tulos.Unibet,
+            osoitteet.filter(o => o.includes("listView")).length, osoitteet.some(o => /the-odds-api|epicbet|tonybet/.test(o)),
+            osoitteet.filter(o => o.includes("veikkaus")).every(o => o.includes("marketSortsIncluded=HH") && o.includes("startTimeTo=2026-12-27T10:00:00Z"))]));""")
         self.assertEqual(sorted(tulos[0]), [["Paf", "jaakiekko"], ["Paf", "tennis"], ["Veikkaus", "tennis"]])
-        self.assertEqual(tulos[1:], [["Paf Darts: HTTP 500"], 3, False, True])
+        self.assertEqual(tulos[1:], [["Darts: HTTP 500"], "ei vastausta", 3, False, True])
+
+    def test_muut_kambi_yhtiot_haetaan_vain_lajeista_joissa_hinta_eroaa(self):
+        # 24.12.2026 kolme täyttä Kambi-hakua peräkkäisillä sivulatauksilla johti estoon (429)
+        tulos = self.aja("""
+          const jarjestys = [], hae = async o => { const [, op, loput] = o.match(/v2018\\/(\\w+)\\/(.*?)\\.json/); jarjestys.push(op + " " + loput.split("/").slice(0, 2).join("/"));
+            await new Promise(r => setTimeout(r, 1));
+            return loput === "group" ? { group: { groups: ["tennis", "darts", "ice_hockey", "american_football"].map(termKey => ({ termKey })) } } : { events: [] }; };
+          const kaikki = {};
+          const aja = async (yhtiot, paaKambi) => { jarjestys.length = 0; await VARMAT.haeKaikki(yhtiot, { tunnit: 24, paaKambi }, NYT, hae, (n, t) => { kaikki[n] = t.kaikkiLajit; }); return jarjestys.map(x => x.split(" ")[0]); };
+          const eka = await aja(["Paf", "Unibet", "LeoVegas"], "Paf"), liput = Object.assign({}, kaikki), toka = await aja(["Unibet"], "Unibet");
+          console.log(JSON.stringify([eka, liput, toka.length]));""")
+        self.assertEqual(tulos, [["paf"] * 5 + ["ub"] * 3 + ["leo"] * 3, {"Paf": True, "Unibet": False, "LeoVegas": False}, 5])
+
+    TONY = """
+          const tony = (nimet, markkinat, lisa = {}, sarja = "Sarja") => ({ status: "ok", data: { totalCount: 1,
+            items: [Object.assign({ id: 5, leagueId: 9, competitor1Id: 1, competitor2Id: 2, status: 0, time: "2026-12-26 18:00:00", isHomeAwayReversed: false }, lisa)],
+            relations: { league: [{ id: 9, name: sarja }], competitors: nimet.map((n, i) => Object.assign({ id: i + 1, gender: 1, ageGroup: null }, typeof n === "string" ? { name: n } : n)),
+              odds: { 5: markkinat.map(([vendorMarketId, a, b, m = {}]) => Object.assign({ vendorMarketId, status: 1, specifiers: null,
+                outcomes: [{ id: 5, active: 1, odds: b }, { id: 4, active: 1, odds: a }] }, m)) } } } });
+          const tr = (d, l = "tennis") => VARMAT.tonybetRivit(d, laji(l), NYT);
+    """
+
+    def test_tonybet(self):
+        tulos = self.aja(self.TONY + """
+          const [r] = tr(tony(["Swiatek, Iga", "Gauff, Cori"], [[189, 9, 9], [186, 1.5, 2.6]]));
+          const k = VARMAT.ryhmittele([rivi("Paf", "tennis", "Cori Gauff", "Iga Swiatek", 2.7, 1.45), r]);
+          console.log(JSON.stringify([r, k.length, k[0].hinnat.TonyBet.kertoimet]));""")
+        self.assertEqual(tulos[0]["kertoimet"], [1.5, 2.6])          # vaihtoehto 4 = ensimmäinen, järjestyksestä riippumatta
+        self.assertEqual(tulos[0]["alkaa"], 1798308000000)           # aika on UTC: 26.12.2026 18.00
+        self.assertEqual(tulos[1:], [1, [2.6, 1.5]])
+        # Panoksen palauttava tasapeli (11), keskeytetty veto, alkanut ottelu, erän voittaja ja peruttu ottelu eivät kelpaa
+        self.assertEqual(self.aja(self.TONY + """const n = ["A Aho", "B Bo"]; console.log(JSON.stringify([
+            tony(n, [[406, 2, 1.8]]), tony(n, [[11, 2, 1.8]]), tony(n, [[186, 2, 1.8, { status: 0 }]]), tony(n, [[186, 2, 1.8, { specifiers: "setnr=1" }]]),
+            tony(n, [[186, 2, 1]]), tony(n, [[186, 2, 1.8, { outcomes: [{ id: 4, active: 1, odds: 2 }, { id: 5, active: 0, odds: 1.8 }] }]]),
+            tony(n, [[186, 2, 1.8]], { time: "2026-12-26 09:00:00" }), tony(n, [[186, 2, 1.8]], { status: 2 }), tony(n, [[186, 2, 1.8]], { isHomeAwayReversed: true }),
+            { data: { items: [] } }, {}].map(d => tr(d).length)));"""), [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+
+    def test_tonybetin_naiset_ja_juniorit_eivat_yhdisty_miesten_otteluun(self):
+        self.assertEqual(self.aja(self.TONY + """
+          const pari = (lisa, nimet) => { const [r] = tr(tony(["Crvena Zvezda", "Shandong"].map(name => Object.assign({ name }, lisa)), [[219, 2, 1.8]]), "koripallo");
+            return [r.nimet[0], VARMAT.ryhmittele([rivi("Paf", "koripallo", ...nimet, 2, 1.8), r]).length]; };
+          console.log(JSON.stringify([pari({}, ["Crvena Zvezda", "Shandong"]), pari({ gender: 2 }, ["Crvena Zvezda", "Shandong"]),
+            pari({ gender: 2 }, ["Crvena Zvezda (W)", "Shandong (W)"]), pari({ ageGroup: "U20" }, ["Crvena Zvezda", "Shandong"])]));"""),
+            [["Crvena Zvezda", 1], ["Crvena Zvezda (W)", 2], ["Crvena Zvezda (W)", 1], ["Crvena Zvezda U20", 2]])
+
+    def test_tonybetin_haku_on_saastelias(self):
+        # 24.12.2026 TonyBet esti tiheät haut (429). Tyhjät lajit ohitetaan puoli tuntia, ja ensimmäinen virhe lopettaa haut.
+        tulos = self.aja(self.TONY + """
+          const muisti = {}; globalThis.localStorage = { getItem: a => muisti[a] ?? null, setItem: (a, v) => { muisti[a] = v; } };
+          let osoitteet = [], yrityksia = new Set();
+          const hae = async (o, y) => { osoitteet.push(new URL(o).searchParams); yrityksia.add(y);
+            const id = new URL(o).searchParams.get("sportId_eq");
+            if (id === "3") return tony(["A Aho", "B Bo"], [[186, 2, 1.8]]);
+            if (id === "2") { const d = tony(["A Aho", "B Bo"], [[219, 2, 1.8]]); d.data.totalCount = 151; return d; }
+            return { status: "ok", data: { totalCount: 0, items: [] } }; };
+          const aja = async (tunnit, nyt, h = hae) => { osoitteet = []; const t = await VARMAT.haeYhtio("TonyBet", { tunnit }, nyt, h); return [t.rivit.length, t.virheet, t.huomautus, osoitteet.length]; };
+          const eka = await aja(24, NYT), ajat = osoitteet.every(o => o.get("time_lt") === "2026-12-27 10:00:00"), toka = await aja(24, NYT + 60000);
+          const eriRaja = await aja(168, NYT + 60000), myohemmin = await aja(24, NYT + 31 * 60000);
+          let n = 0; const osittain = await aja(null, NYT, async o => { if (++n > 2) throw new Error("yhteysvirhe"); return hae(o, 1); });
+          let virhe = null, m = 0; await VARMAT.haeYhtio("TonyBet", { tunnit: 72 }, NYT, async () => { m++; throw new Error("yhteysvirhe"); }).catch(e => { virhe = e.message; });
+          console.log(JSON.stringify({ eka, ajat, toka: toka[3], eriRaja: eriRaja[3], myohemmin: myohemmin[3], osittain: [osittain[1], n], virhe: [virhe, m], yrityksia: [...yrityksia] }));""")
+        lajeja = tulos["eka"][3]
+        self.assertGreater(lajeja, 25)
+        self.assertEqual(tulos["eka"][:3], [2, [], "Vain 150 ottelua lajista: Koripallo (sis. jatkoaika)."])
+        self.assertEqual([tulos[k] for k in ("ajat", "toka", "eriRaja", "myohemmin", "yrityksia")], [True, 2, lajeja, lajeja, [1]])
+        self.assertEqual(tulos["osittain"][0], ["osa lajeista, yhteysvirhe, yritä uudelleen noin 5 minuutin kuluttua"])
+        self.assertLessEqual(tulos["osittain"][1], 4)
+        self.assertIn("yhteysvirhe, yritä uudelleen noin 5 minuutin kuluttua", tulos["virhe"][0])
+        self.assertLessEqual(tulos["virhe"][1], 2)
+
+    def test_odds_api(self):
+        # Kolme vaihtoehtoa, pörssi ja toisen maan versio jäävät pois. Hinta yhdistetään nimeen, ja aika on yhtiön oma päivitysaika.
+        tulos = self.aja("""
+          const b = (key, outcomes, last_update = "2026-12-26T09:58:00Z") => ({ key, last_update, markets: [{ key: "h2h", outcomes: outcomes.map(([name, price]) => ({ name, price })) }] });
+          const peli = (sport_key, bookmakers) => ({ id: "x", sport_key, sport_title: "NHL", commence_time: "2026-12-26T18:00:00Z", home_team: "Boston Bruins", away_team: "Dallas Stars", bookmakers });
+          const kaksi = [["Dallas Stars", 1.8], ["Boston Bruins", 2.1]];
+          const r = VARMAT.oddsApiRivit([peli("icehockey_nhl", [b("pinnacle", kaksi), b("betsson", kaksi, "2026-12-26T10:05:00Z"), b("coolbet", [...kaksi, ["Draw", 4]]),
+            b("betfair_ex_eu", kaksi), b("winamax_fr", kaksi)]), peli("icehockey_liiga", [b("pinnacle", kaksi)]), peli("soccer_epl", [b("pinnacle", kaksi)])], NYT);
+          const k = VARMAT.ryhmittele([rivi("Paf", "jaakiekko", "Boston Bruins", "Dallas Stars", 2.0, 1.85), ...r]);
+          console.log(JSON.stringify([r.map(x => [x.yhtio, x.laji, x.kertoimet, NYT - x.haettu]), k.length, Object.keys(k[0].hinnat)]));""")
+        self.assertEqual(tulos, [[["Pinnacle", "jaakiekko", [2.1, 1.8], 120000], ["Betsson", "jaakiekko", [2.1, 1.8], 0]], 1, ["Paf", "Pinnacle", "Betsson"]])
+
+    def test_saman_yhtion_uudempi_hinta_jaa(self):
+        koodi = """const v = rivi("Coolbet", "koripallo", "Boston Celtics", "Miami Heat", 1.5, 2.5), u = rivi("Coolbet", "koripallo", "Boston Celtics", "Miami Heat", 1.6, 2.4);
+          v.haettu -= 60000; console.log(JSON.stringify([[v, u], [u, v]].map(x => VARMAT.ryhmittele(x).map(k => [k.hinnat.Coolbet.kertoimet, k.ajat.length]))));"""
+        self.assertEqual(self.aja(koodi), [[[[1.6, 2.4], 1]], [[[1.6, 2.4], 1]]])
+        # E-urheilussa sama pari voi pelata uudelleen puolen tunnin päästä: hinnat eivät saa sekoittua
+        self.assertEqual(self.tulosta("""VARMAT.ryhmittele([rivi("Paf", "esports", "Team Aa", "Team Bb", 1.5, 2.5, "2026-12-26T12:00:00Z"),
+            rivi("Paf", "esports", "Team Aa", "Team Bb", 2.5, 1.5, "2026-12-26T12:40:00Z"), rivi("Veikkaus", "esports", "Team Aa", "Team Bb", 2.6, 1.45, "2026-12-26T12:40:00Z")])
+            .map(k => Object.keys(k.hinnat).length)"""), [1, 2])
+
+    def test_pienin_kerroin(self):
+        # Raja koskee pienempää kerrointa: 1,50 / 3,20 on varma voitto mutta alle rajan
+        tulos = self.aja("""
+          const kohteet = VARMAT.ryhmittele([rivi("Paf", "tennis", "Aa Aho", "Bb Bo", 1.5, 2.4), rivi("Veikkaus", "tennis", "Aa Aho", "Bb Bo", 1.3, 3.2),
+            rivi("Paf", "tennis", "Cc Co", "Dd Do", 1.8, 1.9), rivi("Veikkaus", "tennis", "Cc Co", "Dd Do", 1.6, 2.4),
+            rivi("Paf", "tennis", "Ee Eo", "Ff Fo", 1.3, 3.4), rivi("Veikkaus", "tennis", "Ee Eo", "Ff Fo", 1.31, 3.3)]);
+          console.log(JSON.stringify([1.8, 1.81, 0].map(minKerroin => { const as = { panos: 100, minVoitto: 0, minKerroin, yksikko: 1, tunnit: null };
+            const l = VARMAT.lajittele(kohteet, as, NYT), j = VARMAT.jaaVoitonMukaan(l.varmat, as);
+            return [j.riittavat, j.matalat, l.lahimmat].map(x => x.map(r => r.kohde.nimet[0])); })));""")
+        self.assertEqual(tulos, [[["Cc Co"], ["Aa Aho"], []], [[], ["Cc Co", "Aa Aho"], []], [["Cc Co", "Aa Aho"], [], ["Ee Eo"]]])
+
+    EPIC_SIVU = """
+          const muisti = {}; globalThis.localStorage = { getItem: a => muisti[a] ?? null, setItem: (a, v) => { muisti[a] = v; } };
+          const lista = (markets, alkaa = "2026-12-26T18:00:00Z") => ({ result: { data: { matches: [{ id: 1, homeTeamName: "Aa Aho", awayTeamName: "Bb Bo", startDate: alkaa, markets }] } } });
+          const voittaja = { id: 7, name: "Voittaja", outcomes: [{ id: 71, name: "Bb Bo" }, { id: 72, name: "Aa Aho" }] };
+          const kysytyt = [];
+          const epic = lista => VARMAT.haeYhtio("EpicBet", { tunnit: 24 }, NYT, async o => { kysytyt.push(o); return o.includes("activeOdds") ?
+            { result: { data: [{ outcomeId: 71, status: "open", value: 2.2 }, { outcomeId: 72, status: "open", value: 1.7 }] } } : lista; });
+    """
+
+    def test_epicbet_haetaan_suoraan_opituilta_listoilta(self):
+        tulos = self.aja(self.EPIC_SIVU + """
+          muisti.varmat_epicbet_v1 = JSON.stringify([{ osoite: "/s/core-proxy/public/sport-base/match.getFoByLeague?input=x", sivu: "/fi/urheilu/tennis/atp" }, { osoite: "https://muu.example/match.getFo?x", sivu: "x" }]);
+          const t = await epic(lista([voittaja]));
+          console.log(JSON.stringify([t.rivit.map(r => [r.laji, r.nimet, r.kertoimet]), t.nayte, kysytyt.filter(o => o.includes("getFo")).map(o => [o.startsWith("https://epicbet.com/s/"), o.includes("2419")])]));""")
+        self.assertEqual(tulos, [[["jaakiekko", ["Aa Aho", "Bb Bo"], [1.7, 2.2]], ["tennis", ["Aa Aho", "Bb Bo"], [1.7, 2.2]]], None, [[True, True], [True, False]]])
+
+    def test_epicbetin_tuntematon_muoto_antaa_naytteen(self):
+        tulos = self.aja(self.EPIC_SIVU + """const t = await epic(lista([{ id: 8, name: "1X2", outcomes: [1, 2, 3].map(id => ({ id })) }, { id: 9, name: "Yli/alle", outcomes: [{ id: 1, name: "Yli" }, { id: 2, name: "Alle" }] }]));
+          console.log(JSON.stringify([t.rivit, t.huomautus, JSON.parse(t.nayte.ottelu).homeTeamName, kysytyt.length]));""")
+        self.assertEqual(tulos, [[], "Listoilla oli 1 ottelua, mutta voittajan kertoimia ei tunnistettu (muut vedot: Yli/alle).", "Aa Aho", 1])
+
+    def test_liitos_opettaa_vain_epicbetin_ottelulistat(self):
+        hyva = "/s/core-proxy/public/sport-base/match.getFoByLeague?input=%7B%22leagueCategoryId%22%3A5%7D"
+        listat = [hyva, "https://muu.example/s/core-proxy/public/match.getFo?x", "//muu.example/match.getFo?x", "/s/core-proxy/public/../../account/match.getFo?x",
+                  "/s/core-proxy/private/match.getFo?x", 5, None]
+        koodi = "console.log(JSON.stringify(VARMAT.lueLiitos(%s, NYT).listat));"
+        self.assertEqual(self.aja(koodi % self.liitos(listat=listat)), [{"osoite": hyva, "sivu": "/fi/urheilu/tennis/atp"}])
+        self.assertEqual(self.aja(koodi % self.liitos(listat=listat, yhtio="Coolbet")), [])
 
     def liitos(self, **muutokset):
         data = {"yhtio": "EpicBet", "tyyppi": "varmat", "haettu": "2026-12-26T09:50:00Z", "sivu": "/fi/urheilu/tennis/atp",
@@ -252,7 +385,8 @@ class VarmatTesti(unittest.TestCase):
 class KirjanmerkkiTesti(unittest.TestCase):
     def aja(self, sivu, haut, lista, hinnat):
         with open(os.path.join(KANSIO, "varmat_kirjanmerkki.js"), encoding="utf-8") as tiedosto:
-            koodi = tiedosto.read()
+            koodi = VarmatTesti().tulosta("VARMAT.kirjanmerkinKoodi(" + json.dumps(tiedosto.read()) + ")")
+        self.assertNotIn("__POIMI", koodi)
         self.assertNotRegex(re.sub(r"https?://", "", koodi), r"(^|\s)//")       # rivikommentti rikkoisi kirjanmerkin
         ajo = subprocess.run([NODE, "-"], input="""
             const viestit = [], pyynnot = []; let leike = null;
@@ -284,6 +418,7 @@ class KirjanmerkkiTesti(unittest.TestCase):
         self.assertEqual([(k["koti"], k["vieras"], k["k1"], k["k2"]) for k in leike["kohteet"]], [("Aa Aho", "Bb Bo", 1.7, 2.2)])
         self.assertEqual((leike["yhtio"], leike["tyyppi"], leike["sivu"]), ("EpicBet", "varmat", "/fi/urheilu/tennis"))
         self.assertIn("Kopioitu 1 ottelua", viestit[-1])
+        self.assertEqual(leike["listat"], ["/s/core-proxy/public/sport-base/match.getFoByLeague?input=x"])
 
     def test_coolbet(self):
         lista = {"categories": [{"matches": [{"id": 5, "home_team_name": "Ilves", "away_team_name": "TPS", "match_start": "2999-01-01T00:00:00Z",
@@ -293,6 +428,7 @@ class KirjanmerkkiTesti(unittest.TestCase):
                                      lista, {"91": {"value": 2.104, "status": "OPEN"}, "92": {"value": 1.7, "status": "OPEN"}})
         self.assertEqual([(k["k1"], k["k2"]) for k in leike["kohteet"]], [(2.1, 1.7)])
         self.assertEqual(pyynnot[-1], "/s/sb-odds/odds/current/fo")
+        self.assertEqual(leike["listat"], [])
 
     def test_vaara_markkina_ei_kelpaa_ja_nayte_kopioituu(self):
         for markkina in ({"nimi": "1. erän voittaja"}, {"nimi": "Voittaja, varsinainen peliaika"}, {"nimi": "Voittaja (tasapeli: ei vetoa)"},

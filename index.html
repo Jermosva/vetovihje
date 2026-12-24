@@ -5,7 +5,7 @@
   <!-- viewport: sivu skaalautuu oikein puhelimella -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vetovihje</title>
-  <link rel="stylesheet" href="tyyli.css?v=21">
+  <link rel="stylesheet" href="tyyli.css?v=22">
 </head>
 <body>
   <h1>Veto<span>vihje</span></h1>
@@ -84,15 +84,55 @@
     <form id="varmat-asetukset" class="varma-asetukset" autocomplete="off">
       <label>Panos yhteensä (€)<input name="panos" inputmode="decimal" size="6"></label>
       <label>Voitto vähintään (€)<input name="minVoitto" inputmode="decimal" size="6"></label>
+      <label>Molemmat kertoimet vähintään<input name="minKerroin" inputmode="decimal" size="6"></label>
       <label>Pyöristä panokset<select name="yksikko"><option value="1">1 sentti</option><option value="100">1 euro</option><option value="500">5 euroa</option></select></label>
       <label>Ottelut<select name="tunnit"><option value="24">24 tuntia</option><option value="72">3 päivää</option><option value="168">7 päivää</option><option value="">Kaikki</option></select></label>
-      <label>Kambi-yhtiö<select name="kambi"><option value="paf">Paf</option><option value="ub">Unibet</option><option value="leo">LeoVegas</option></select></label>
       <button type="submit" id="varmat-hae" class="pieni-nappi">Hae kertoimet</button>
       <label class="valintaruutu"><input type="checkbox" name="samatPanokset"> Samat panokset molemmille (kertoimet yli 2,00)</label>
       <label class="valintaruutu"><input type="checkbox" name="harvinaiset"> Myös lajit, joissa tasapeli on harvinainen</label>
       <label class="valintaruutu"><input type="checkbox" name="auto"> Päivitä 5 minuutin välein</label>
       <p class="selite" id="varmat-tila" role="status"></p>
     </form>
+    <!-- Yhtiöiden tila ja lisäyhtiöt, sama malli kuin Liigan pelaajavetojen Kertoimet-osiossa -->
+    <section id="varmat-yhtiot" class="peli-kortti yhtiokortti">
+      <h2>Kertoimet</h2>
+      <div id="varmat-yhtiolista"></div>
+      <details class="ohje">
+        <summary>Liitä EpicBetin tai Coolbetin kertoimet</summary>
+        <div>
+          <p>Coolbet estää haun tältä sivulta. EpicBetistä sivu hakee vain ne ottelulistat, jotka se tuntee. Kirjanmerkki lukee molempien hinnat sivulta, jonka olet itse avannut. EpicBetin listan sivu hakee sen jälkeen itse.</p>
+          <ol>
+            <li>Raahaa linkki kirjanmerkkipalkkiin: <span id="varmat-kirjanmerkki"></span></li>
+            <li>Avaa epicbet.com tai www.coolbet.com ja siellä yhden lajin ottelulista, esimerkiksi tennis. Päivitä sivu (F5).</li>
+            <li>Paina kirjanmerkkiä, palaa tähän ja liitä teksti kenttään. Toista muille lajeille.</li>
+          </ol>
+          <textarea id="varmat-liitos" rows="3" aria-label="Kirjanmerkin kopioima teksti" placeholder="Liitä tähän kirjanmerkin kopioima teksti"></textarea>
+          <button type="button" id="varmat-liita" class="pieni-nappi">Liitä</button>
+          <p id="varmat-liitosviesti" role="status"></p>
+        </div>
+      </details>
+      <details class="ohje" id="varmat-odds">
+        <summary>Hae 14 yhtiötä lisää (The Odds API, kuluttaa krediittejä)</summary>
+        <div>
+          <p>Yhdellä krediitillä saat yhden sarjan kertoimet: 1xBet, 888sport, BetAnySports, BetOnline, Betsson, BetVictor, Coolbet, Everygame, GTbets, Marathonbet, MyBookie, NordicBet, Pinnacle ja William Hill. Haku lähtee vain napista. Ilmainen tili antaa 500 krediittiä kuussa, ja otteluvedot käyttävät samalla avaimella noin 16 päivässä.</p>
+          <div id="varmat-odds-avainlomake">
+            <label>The Odds API -avain<input type="password" id="varmat-odds-avain" autocomplete="off"></label>
+            <button type="button" id="varmat-odds-tallenna" class="pieni-nappi">Tallenna tähän selaimeen</button>
+          </div>
+          <div id="varmat-odds-haku" hidden>
+            <div id="varmat-odds-sarjat"></div>
+            <button type="button" id="varmat-odds-hae" class="pieni-nappi">Hae kertoimet</button>
+            <button type="button" id="varmat-odds-poista" class="pieni-nappi">Poista avain</button>
+            <span id="varmat-odds-jaljella"></span>
+          </div>
+          <p id="varmat-odds-viesti" role="status"></p>
+        </div>
+      </details>
+      <details class="ohje">
+        <summary>ⓘ Mitä tämä tarkoittaa?</summary>
+        <div>Sivu hakee Pafin, Unibetin, LeoVegasin, Veikkauksen, TonyBetin ja EpicBetin kertoimet itse. Poista rasti yhtiöltä, jossa et voi tai halua pelata: silloin sitä ei ehdoteta. Tarkista erityisesti ulkomaisista yhtiöistä, hyväksyvätkö ne pelaajia Suomesta. Paf, Unibet ja LeoVegas saavat hintansa samasta lähteestä. Niiden hinnat eroavat käytännössä vain jääkiekossa ja amerikkalaisessa jalkapallossa, joten muut lajit haetaan vain yhdeltä niistä.</div>
+      </details>
+    </section>
     <section id="varmat-tulokset"></section>
 
     <details class="peli-kortti" open>
@@ -112,20 +152,6 @@
           <label>Panos yhteensä (€)<input id="varmat-l3" inputmode="decimal" size="6" value="400"></label>
         </div>
         <p id="varmat-laskuritulos"></p>
-      </div>
-    </details>
-    <details class="peli-kortti">
-      <summary>Liitä EpicBetin ja Coolbetin hinnat (kokeilu)</summary>
-      <div class="varma-sisus">
-        <p class="selite">Näiden yhtiöiden hintoja ei voi hakea suoraan tältä sivulta. Kirjanmerkki lukee ne sivulta, jonka olet itse avannut.</p>
-        <ol class="selite">
-          <li>Raahaa linkki kirjanmerkkipalkkiin: <span id="varmat-kirjanmerkki"></span></li>
-          <li>Avaa epicbet.com tai www.coolbet.com ja siellä yhden lajin ottelulista, esimerkiksi tennis. Päivitä sivu (F5).</li>
-          <li>Paina kirjanmerkkiä, palaa tähän ja liitä teksti kenttään. Toista muille lajeille.</li>
-        </ol>
-        <textarea id="varmat-liitos" rows="3" aria-label="Kirjanmerkin kopioima teksti" placeholder="Liitä tähän kirjanmerkin kopioima teksti"></textarea>
-        <button type="button" id="varmat-liita" class="pieni-nappi">Liitä</button>
-        <p class="selite" id="varmat-liitosviesti" role="status"></p>
       </div>
     </details>
     <section id="varmat-havainnot"></section>
@@ -166,6 +192,6 @@
 
   <script src="sovellus.js?v=13"></script>
   <script src="pelaajat.js?v=34"></script>
-  <script src="varmat.js?v=3"></script>
+  <script src="varmat.js?v=4"></script>
 </body>
 </html>
