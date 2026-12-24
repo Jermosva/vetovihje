@@ -308,14 +308,20 @@ const VARMAT = (() => {
   }
 
   // Varmat voitot euroina: riittavat tuottavat vähintään asetetun voiton, pienet eivät. varma = voitto huonommassa
-  // tapauksessa pyöristetyillä panoksilla, tarvittava = kokonaispanos, jolla raja täyttyisi.
+  // tapauksessa pyöristetyillä panoksilla, tarvittava = pienin nykyistä suurempi kokonaispanos, jolla raja täyttyy.
   function jaaVoitonMukaan(varmat, asetukset) {
     const raja = asetukset.minVoitto || 0;
     const jako = { riittavat: [], pienet: [] };
     for (const r of varmat) {
-      const p = panokset(r.parhaat.map(x => x.kerroin), asetukset.panos, asetukset.yksikko, asetukset.samatPanokset);
+      const jaa = summa => panokset(r.parhaat.map(x => x.kerroin), summa, asetukset.yksikko, asetukset.samatPanokset);
+      const p = jaa(asetukset.panos);
       const varma = Math.min(...p.voitot);
-      const rivi = Object.assign({}, r, { jako: p, varma, tarvittava: Math.ceil(raja / r.tuotto - 1e-6) });
+      const rivi = Object.assign({}, r, { jako: p, varma, tarvittava: null });
+      if (varma < raja) {
+        // Pyöristys voi viedä osan voitosta, joten summa kokeillaan eikä vain lasketa
+        const alku = Math.max(Math.ceil(raja / r.tuotto - 1e-6), Math.ceil(asetukset.panos));
+        for (let summa = alku; summa < alku + 1000 && !rivi.tarvittava; summa++) if (Math.min(...jaa(summa).voitot) >= raja) rivi.tarvittava = summa;
+      }
       jako[varma >= raja ? "riittavat" : "pienet"].push(rivi);
     }
     return jako;
@@ -478,7 +484,7 @@ const VARMAT = (() => {
       <div class="taulukko-vieritys"><table class="varma-taulukko">
         <tr><th>Voittaja</th><th>Yhtiö</th><th>Kerroin</th><th>Panos</th><th>Voitto</th></tr>${rivit}</table></div>
       <p class="varma-summa">Panokset yhteensä ${luku(p.yhteensa)} €, varma voitto vähintään <strong>${luku(Math.min(...p.voitot))} €</strong>.${
-        r.jako && r.varma < minVoitto ? ` ${luku(minVoitto)} € voittoon tarvitaan noin ${r.tarvittava} € panokset.` : ""}</p>
+        r.tarvittava ? ` Vähintään ${luku(minVoitto)} € voittoon tarvitaan yhteensä ${r.tarvittava} € panokset.` : ""}</p>
       <p class="selite">Kertoimet haettu klo ${kello(Math.min(...r.parhaat.map(x => x.haettu)))}.
         ${huomiot.map(suojaa).join(" ")}</p></article>`;
   }

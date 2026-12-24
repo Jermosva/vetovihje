@@ -183,7 +183,23 @@ class VarmatTesti(unittest.TestCase):
             return [j.riittavat.length, j.pienet.length, [...j.riittavat, ...j.pienet][0].varma, [...j.riittavat, ...j.pienet][0].tarvittava]; })));"""
         tulos = self.aja(koodi)
         self.assertEqual(tulos[0], [0, 1, 1.06, 400])
-        self.assertEqual([t[:2] for t in tulos], [[0, 1], [1, 0], [1, 0], [1, 0], [0, 1]])
+        # 410 €: tasan jaettuna 5,12 €, mutta täysiin euroihin pyöristettynä 4,80 €
+        self.assertEqual([t[:3] for t in tulos], [[0, 1, 1.06], [1, 0, 1.06], [0, 1, 4.8], [1, 0, 1.06], [0, 1, 1.06]])
+
+    def test_tarvittava_panos_tuo_luvatun_voiton(self):
+        tulos = self.aja("""
+          const viat = []; let n = 0;
+          for (const [a, b] of [[2.7, 1.62], [2.47, 1.77], [2.02, 2.0], [3.05, 1.62], [1.22, 6.1], [2.14, 2.06]])
+            for (const yksikko of [1, 100, 500]) for (const panos of [20, 100, 410]) for (const minVoitto of [1, 5, 25]) {
+              const r = [{ tuotto: 1 / (1 / a + 1 / b) - 1, parhaat: [{ kerroin: a }, { kerroin: b }] }];
+              const jaa = summa => VARMAT.jaaVoitonMukaan(r, { panos: summa, minVoitto, yksikko, samatPanokset: false });
+              const [pieni] = jaa(panos).pienet;
+              if (!pieni) continue;
+              n++;
+              if (!(pieni.tarvittava >= panos) || jaa(pieni.tarvittava).riittavat.length !== 1) viat.push([a, b, yksikko, panos, minVoitto, pieni.tarvittava]);
+            }
+          console.log(JSON.stringify([n > 50, viat]));""")
+        self.assertEqual(tulos, [True, []])
 
     def test_haku_kasaa_yhtiot_ja_kestaa_virheen(self):
         tulos = self.aja("""
