@@ -146,7 +146,7 @@ epäonnistuu vanhalla koodilla.
 
 ## Käyttöönotto
 
-Ohjeet: `docs/kayttoonotto.md`. NHL päivittyy tunneittain työnkulussa `.github/workflows/nhl.yml`, kun se on mainissa.
+Ohjeet: `docs/kayttoonotto.md`. NHL päivittyy työnkulussa `.github/workflows/nhl.yml` Vetovihjeen ajojen perässä ja GitHubin tuntiajastuksella, joka voi myöhästyä.
 Liigan työnkulkuja ei muutettu. `mallien_seuranta.py` ja `kohdeanalyysi.py` ajetaan käsin.
 
 ## Tarkistettava oikealla datalla

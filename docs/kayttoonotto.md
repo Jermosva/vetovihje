@@ -58,7 +58,11 @@ Erillinen `.github/workflows/nhl.yml` ajaa komennon `python nhl_paivitys.py`.
 Se käyttää Python 3.12:ta ja Node 22:ta. Windowsin tarvitsema `tzdata` on tiedostossa requirements.txt.
 Kohdan 2 pitkän historiatestin kytkimiä ei tarvitse muuttaa.
 Ominaisuushaarassa työnkulun käynnistävät tiedostossa luetellut koodimuutokset.
-GitHubin tuntiajastus tulee käyttöön vasta työnkulun ollessa oletushaarassa.
+Oletushaarassa ajo käynnistyy kahdella tavalla: GitHubin tuntiajastuksella ja aina, kun Vetovihje- tai
+Pelaajaennusteet-ajo päättyy. Tuntiajastus voi myöhästyä: 24.12.2026 kolme ensimmäistä kertaa jäi väliin.
+Vetovihjeen ajot käynnistää cron-job.org viisi kertaa päivässä (klo 12.45, 13.15, 17.15, 22.15 ja 22.45 talviaikaa).
+Jos haluat varmasti tunneittaisen NHL-päivityksen, lisää cron-job.orgiin samanlainen ajo osoitteeseen
+`https://api.github.com/repos/Jermosva/vetovihje/actions/workflows/nhl.yml/dispatches`.
 Ajo päivittää vain oman haaransa viisi NHL-tiedostoa sekä NHL-vetojen tulokset yhteiseen tulostiedostoon. Epäonnistuneesta ajosta ei tehdä datacommitia.
 
 NHL-pelipäivä vaihtuu klo 10 UTC. `nhl_pelaajat.json` sisältää kaikki pelit kaudesta 2024–25 alkaen (3 224 peliä

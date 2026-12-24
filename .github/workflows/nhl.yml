@@ -15,6 +15,12 @@ on:
   schedule:
     # UTC, kerran tunnissa myös Suomen kesä- ja talviajan vaihtuessa.
     - cron: "17 * * * *"
+  # GitHubin oma ajastus voi myöhästyä tunteja. Nämä ajot käynnistää cron-job.org, joten NHL päivittyy
+  # ainakin niiden perässä. Myös epäonnistunut ajo kelpaa: NHL-päivitys ei käytä sen tuloksia.
+  workflow_run:
+    workflows: [Vetovihje, Pelaajaennusteet]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: write

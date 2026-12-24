@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import pelaajatulokset
 import unittest
@@ -8,6 +9,16 @@ from datetime import datetime, timedelta, timezone
 
 import nhl_esikatselu
 import nhl_paivitys as ajo
+
+
+class Tyonkulku(unittest.TestCase):
+    def test_nhl_ajo_kaynnistyy_olemassa_olevien_ajojen_perassa(self):
+        # Väärä nimi ei aiheuttaisi GitHubissa virhettä: ajo jäisi vain käynnistymättä
+        kansio = Path(__file__).parent / ".github" / "workflows"
+        lista = re.search(r"workflows: \[(.+)\]", (kansio / "nhl.yml").read_text(encoding="utf-8")).group(1)
+        nimet = {re.search(r"^name: (.+)$", (kansio / f).read_text(encoding="utf-8"), re.M).group(1).strip()
+                 for f in ("vetovihje.yml", "pelaajaennusteet.yml")}
+        self.assertEqual({n.strip() for n in lista.split(",")}, nimet)
 
 
 class Paivitys(unittest.TestCase):

@@ -981,7 +981,7 @@ function naytaKambiRaportti(e) {
     return `<p><b>${suojaa(ottelunNimi(o))}</b> · ${suojaa(r.tila)}${r.id ? " · #" + suojaa(r.id) : ""}${luvut}</p>`;
   }).join("");
   return rivit ? `<details class="peli-kortti"><summary>Unibet · markkinaraportti</summary>
-    <p>Viimeisin haku ${suojaa(new Date(h.haettu).toLocaleString("fi-FI",{timeZone:"Europe/Helsinki"}))}. Ajastettu haku kerran tunnissa tuotannossa.</p>${rivit}</details>` : "";
+    <p>Viimeisin haku ${suojaa(new Date(h.haettu).toLocaleString("fi-FI",{timeZone:"Europe/Helsinki"}))}. Haku tehdään Vetovihjeen ajastettujen ajojen perässä ja GitHubin ajastuksella, joka voi myöhästyä.</p>${rivit}</details>` : "";
 }
 
 function luePelaajakertoimet(vetotarjoukset) {
