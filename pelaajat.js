@@ -46,28 +46,39 @@ const TARKISTA_VALI = 0.15;
 const TARKISTA_MAARA = 10;
 // liiga.fi:n nimi -> Kambin nimen osa (muut nimet täsmäävät sellaisenaan, esim. "Sport" ~ "Vaasan Sport")
 const KAMBI_JOUKKUEET = { "K-Espoo": "Espoo" };
+// NHL-joukkueen nimen on täsmättävä kokonaan. Yhtiön lyhyt nimi (vertailunimi-muodossa) -> koko nimi
+const NHL_LYHYET_NIMET = { "ny rangers": "new york rangers", "n y rangers": "new york rangers",
+  "ny islanders": "new york islanders", "n y islanders": "new york islanders", "la kings": "los angeles kings" };
+// Joukkueet, joiden nimiä ei ole muissa sarjoissa: tunnistaa NHL-ottelulistan (sama lista kirjanmerkissä)
+const NHL_TUNNUSNIMET = /maple leafs|canadiens|oilers|golden knights|red wings|blackhawks|avalanche|kraken|sabres|flyers|capitals|predators|hurricanes|blue jackets|flames|sharks/;
+// Yhtiö voi ilmoittaa ottelun alun eri aikaan (Veikkaus 23.12.2026: 5 min myöhemmin kuin NHL). Samat joukkueet
+// eivät pelaa kahta ottelua näin lyhyen ajan sisällä. Sama raja kuin nhl_hinnat.py:ssä.
+const ALKU_ERO_MS = 3 * 3600 * 1000;
 
 // Muiden yhtiöiden pelaajavedot Kambin rinnalle. Joukkueet yhdistetään samalla aliaksella
 // (esim. EpicBetin "Vaasan Sport" ja Veikkauksen "Sport" sisältävät liiga.fi:n nimen "Sport").
 const MUUT_YHTIOT = ["Veikkaus", "EpicBet", "Coolbet"];
 // Sisältääkö yhtiön pelaajaveto jatkoajan, kuten malli ja Kambi? true = vahvistettu, false = ei, null = ei tiedossa.
 // Muut kuin true eivät ole mukana EV-vertailussa, koska pelkän varsinaisen peliajan veto osuu harvemmin. Veikkaus kertoo
-// jatkoajan markkinan nimessä. EpicBetin ja Coolbetin sääntöä ei ole löytynyt (haettu 23.12.2026): käyttäjä vahvistaa
-// sen EpicBet value -osiossa, kun on lukenut sen yhtiön säännöistä. Valinta säilyy tässä selaimessa.
-const JATKOAIKA_MUKAAN = { Veikkaus: true, EpicBet: null, Coolbet: null };
+// jatkoajan markkinan nimessä. EpicBetin maalit, syötöt ja pisteet: käyttäjä vahvisti säännön 24.12.2026. Laukauksilla
+// (vain NHL) on oma sääntönsä. Avoimet säännöt käyttäjä vahvistaa EpicBet value -osiossa, kun on lukenut ne yhtiön
+// sivulta. Valinta säilyy tässä selaimessa. Sama taulukko on pelaajakertoimet.py:ssä.
+const JATKOAIKA_MUKAAN = { Veikkaus: true, EpicBet: true, Coolbet: null, EpicBet_laukaukset: null, Coolbet_laukaukset: null };
 const JATKOAIKA_AVAIN = "jatkoaika_vahvistettu_v1";
 const PELAAJAVETO_TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"];
 const VEIKKAUS_OSOITE = "https://vedot-icasino.veikkaus.fi/api/openbet/content/";
 // Sarjat: tiedostot, Kambin polku ja Veikkauksen drilldownTagIds. NHL:n ennusteet laskee
-// nhl_pelaajamalli.py. EpicBetin ja Coolbetin haku tuntee vain Liigan (muutYhtiot = false).
+// nhl_pelaajamalli.py. epicbet = EpicBetin leagueCategoryId. NHL:n numero ei ole tiedossa (null): kirjanmerkki lukee
+// sen EpicBetin NHL-sivulta, ja se säilyy tässä selaimessa (EPICBET_AVAIN).
 const SARJAT = {
   Liiga: { ennusteet: "pelaajaennusteet.json", varjo: "pelaajavarjo.json",
-           kambi: "ice_hockey/finland/liiga/all", veikkaus: 550, muutYhtiot: true },
+           kambi: "ice_hockey/finland/liiga/all", veikkaus: 550, epicbet: 2419 },
   NHL: { ennusteet: "nhl_pelaajaennusteet.json", varjo: "nhl_pelaajavarjo.json",
-         kambi: "ice_hockey/nhl/all/all", veikkaus: 944, muutYhtiot: false },
+         kambi: "ice_hockey/nhl/all/all", veikkaus: 944, epicbet: null },
 };
 const EPICBET_OSOITE = "https://epicbet.com/s/core-proxy/public/";
-const EPICBET_LIIGA = 2419;           // leagueCategoryId: Liiga
+const EPICBET_AVAIN = "epicbet_sarja_";      // + sarja: kirjanmerkillä haettu leagueCategoryId
+const EPICBET_RAJA = 11;              // otteluita haussa, rajapinta hyväksyy vain tämän
 const EPICBET_ERA = 50;               // kertoimet enintään näin monelle markkinalle kerrallaan
 const COOLBET_MAX_IKA_H = 3;          // liitetyt Coolbet-kertoimet kelpaavat enintään 3 tuntia
 const COOLBET_AVAIN = "pelaajavedot_coolbet";
@@ -96,12 +107,20 @@ const VETOTYYPIT = {
   "pisteet_2": "Piste 2+",
   "pisteet_3": "Piste 3+",
   "maalit_3": "Maali 3+",
+  "syotot_3": "Syöttö 3+",
+  "laukaukset_1": "Laukaus 1+",
   "laukaukset_2": "Laukaus 2+",
   "laukaukset_3": "Laukaus 3+",
   "laukaukset_4": "Laukaus 4+",
   "laukaukset_5": "Laukaus 5+",
+  "laukaukset_6": "Laukaus 6+",
+  "laukaukset_7": "Laukaus 7+",
 };
-const VAIN_NHL_TYYPIT = ["maalit_3", "laukaukset_2", "laukaukset_3", "laukaukset_4", "laukaukset_5"];
+const VAIN_NHL_TYYPIT = ["maalit_3", "syotot_3", "laukaukset_1", "laukaukset_2", "laukaukset_3", "laukaukset_4",
+                         "laukaukset_5", "laukaukset_6", "laukaukset_7"];
+// Malli antaa vähän laukoville pelaajille noin 2 %-yksikköä liian suuren todennäköisyyden (analyysi/README.md):
+// hinta näkyy vertailussa, mutta vedosta ei tehdä vihjettä
+const EI_VIHJEITA = ["laukaukset_1"];
 const OLETUS_VETOTYYPPI = "pisteet_1";
 
 // Tyypin nimi saldotaulukossa
@@ -142,14 +161,19 @@ const pelaajaData = {
   muut: tyhjatMuut("Liiga"),
 };
 
+// ohitetut = yhtiön pelaajamarkkinat, joita sivu ei tunnista. huomautus = muu tieto käyttäjälle
 function tyhjatMuut(sarja) {
-  const tuettu = SARJAT[sarja].muutYhtiot;
-  const yhtio = tila => ({ tila: tila, kertoimet: {}, haettu: null, virhe: null });
+  const yhtio = tila => ({ tila: tila, kertoimet: {}, haettu: null, virhe: null, ohitetut: [], huomautus: "" });
   return {
     Veikkaus: yhtio("haetaan"),
-    EpicBet: yhtio(tuettu ? "haetaan" : "ei tuettu"),
-    Coolbet: yhtio(tuettu ? "ei liitetty" : "ei tuettu"),
+    EpicBet: yhtio(epicbetSarja(sarja) ? "haetaan" : "sarja puuttuu"),
+    Coolbet: yhtio("ei liitetty"),
   };
+}
+
+// EpicBetin numero sarjalle: tiedossa etukäteen tai kirjanmerkillä haettu. null = ei tiedossa
+function epicbetSarja(sarja) {
+  return SARJAT[sarja].epicbet || Number(lueMuisti(EPICBET_AVAIN + sarja)) || null;
 }
 
 const pelaajaValinnat = {
@@ -175,6 +199,11 @@ function onNhl() {
 // Vetotyypit, joille valitun sarjan malli laskee todennäköisyyden
 function sarjanVetotyypit() {
   return Object.keys(VETOTYYPIT).filter(avain => onNhl() || !VAIN_NHL_TYYPIT.includes(avain));
+}
+
+// Vetotyypit, jotka hyväksytään muiden yhtiöiden hinnoista
+function pelaajavetoTyypit() {
+  return onNhl() ? sarjanVetotyypit() : PELAAJAVETO_TYYPIT;
 }
 
 // Syötetyt kertoimet muistissa: "pvm|pelaaja_id|vetotyyppi" -> "2,15"
@@ -664,17 +693,16 @@ async function lataaPelaajadata() {
       naytaSuodattimet();
       naytaOttelut();
       // Ei odoteta: sivu näkyy heti, ja ennusteet ja kertoimet päivittyvät, kun ne saapuvat
+      naytaKirjanmerkki();
       if (onNhl() && lueNhlHinnat(ennusteet.data)) {
+        // Unibetin ja Veikkauksen hinnat tulivat ennusteiden mukana
         naytaYhtiot();
         naytaOttelut();
       } else {
-        if (!onNhl()) {
-          paivitaKokoonpanot();
-          naytaKirjanmerkki();
-        }
+        if (!onNhl()) paivitaKokoonpanot();
         paivitaKambi();
-        paivitaMuut();
       }
+      paivitaMuut();
     } else {
       document.getElementById("pelaaja-ottelut").innerHTML = `<div class="viestikortti">${suojaa(
         latausviesti(ennusteet, sarja === "NHL" ? "NHL-ennusteet puuttuvat. Aja projektikansiossa python nhl_esikatselu.py ja avaa sen näyttämä osoite." : sarja + ": pelaajaennusteita ei ole vielä julkaistu. Ne päivittyvät pelipäivinä."))}</div>`;
@@ -884,7 +912,7 @@ function samaJoukkue(liigaNimi, kambiNimi) {
   const a = vertailunimi(KAMBI_JOUKKUEET[liigaNimi] || liigaNimi);
   const b = vertailunimi(kambiNimi);
   // NHL-pelaajavedoissa käytetään vain täsmääviä joukkueiden nimiä.
-  if (onNhl()) return a !== "" && a === b;
+  if (onNhl()) return a !== "" && a === (NHL_LYHYET_NIMET[b] || b);
   return a !== "" && b !== "" && (b.includes(a) || a.includes(b));
 }
 
@@ -1053,9 +1081,8 @@ function lisaaNhlHinta(r) {
   const hinnat = (y.kertoimet[o.avain] ||= {});
   const pelaaja = (hinnat["id:" + r.id] ||= {});
   if (Date.parse(pelaaja[r.tyyppi]?.aika) > Date.parse(r.aika)) return false;
-  pelaaja[r.tyyppi] = { kerroin: r.kerroin, markkina: null, aika: r.aika };
-  y.tila = "ok";
-  y.haettu = r.aika;
+  // oma = käyttäjä tarkisti jatkoaikasäännön juuri tästä hinnasta. Yhtiön haun tila (y.tila, y.haettu) ei muutu
+  pelaaja[r.tyyppi] = { kerroin: r.kerroin, markkina: null, aika: r.aika, oma: true };
   return true;
 }
 
@@ -1130,7 +1157,7 @@ function nhlHintaLomake(kohde) {
   const pelit = pelaajaData.ennusteet.ottelut.filter(vihjeOttelu);
   const historia = nhlHistoria();
   kohde.insertAdjacentHTML("beforeend", `<details class="peli-kortti"><summary>EpicBet ja Coolbet · lisää tarkistettu kerroin</summary>
-    <p>Automaattihaku ei ole käytössä näille yhtiöille. Tarkista hinta yhtiön sivulta juuri ennen syöttöä. Hinnat säilyvät tässä selaimessa 60 päivää ja kelpaavat vertailuun 3 tuntia syötöstä, enintään ottelun alkuun.</p>
+    <p>Käytä tätä, jos haku ei löydä hintaa. Tarkista hinta yhtiön sivulta juuri ennen syöttöä. Hinnat säilyvät tässä selaimessa 60 päivää ja kelpaavat vertailuun 3 tuntia syötöstä, enintään ottelun alkuun.</p>
     <form class="ennakko-valinnat">
       <label>Yhtiö <select name="yhtio"><option>EpicBet</option><option>Coolbet</option></select></label>
       <label>Ottelu <select name="peli">${pelit.map((o,i) => `<option value="${i}">${suojaa(ottelunNimi(o))}</option>`).join("")}</select></label>
@@ -1189,12 +1216,24 @@ function pelaajanKertoimet(ottelu, pelaaja) {
 }
 
 // Pelaajan kertoimet yhtiön ottelukohtaisesta kartasta (nimi -> vetotyyppi -> kerroin)
-function etsiPelaajanKertoimet(kertoimetOttelu, ottelu, pelaaja) {
+// yhtio tarvitaan vain, kun NHL-pelaajalla voi olla sekä haettu että itse syötetty hinta
+function etsiPelaajanKertoimet(kertoimetOttelu, ottelu, pelaaja, yhtio) {
   if (!kertoimetOttelu) return {};
   const nimi = vertailunimi(pelaaja.nimi);
   if (onNhl()) {
-    if (kertoimetOttelu["id:" + pelaaja.id]) return kertoimetOttelu["id:" + pelaaja.id];
-    return ottelu.pelaajat.filter(p => vertailunimi(p.nimi) === nimi).length === 1 ? kertoimetOttelu[nimi] || {} : {};
+    // Sama nimi tai samat nimen osat eri järjestyksessä ("McDavid Connor"). Ei arvausta, jos nimi ei ole yksiselitteinen
+    const osat = n => n.split(" ").sort().join(" ");
+    const samat = ottelu.pelaajat.filter(p => osat(vertailunimi(p.nimi)) === osat(nimi)).length;
+    const avaimet = kertoimetOttelu[nimi] ? [nimi]
+      : Object.keys(kertoimetOttelu).filter(n => !n.startsWith("id:") && osat(n) === osat(nimi));
+    const haetut = samat === 1 && avaimet.length === 1 ? kertoimetOttelu[avaimet[0]] : {};
+    // Itse syötetty hinta korvataan haetulla, kun haettu on uudempi ja sen sääntö on vahvistettu
+    const tulos = { ...haetut };
+    for (const [avain, oma] of Object.entries(kertoimetOttelu["id:" + pelaaja.id] || {})) {
+      const uudempi = haetut[avain] && Date.parse(haetut[avain].aika) > Date.parse(oma.aika);
+      if (!uudempi || !jatkoaikaVahvistettu(yhtio, avain)) tulos[avain] = oma;
+    }
+    return tulos;
   }
   if (kertoimetOttelu[nimi]) return kertoimetOttelu[nimi];
 
@@ -1291,13 +1330,13 @@ async function paivitaKambi() {
   try {
     const lista = await haeKambi("listView/" + SARJAT[pelaajaValinnat.sarja].kambi + "/matches.json");
     if (pelaajaData.ennusteet !== e) return;      // sarja vaihdettiin haun aikana
-    // Liigan ottelu -> Kambin ottelu: samat joukkueet ja alkuaika enintään 3 h eri
+    // Ottelu -> Kambin ottelu: samat joukkueet ja alkuaika enintään 3 h eri
     const parit = [];
     for (const ottelu of e.ottelut || []) {
       const alkaa = new Date(ottelu.alkaa).getTime();
       const loydetty = (lista.events || []).find(k =>
         samaJoukkue(ottelu.koti, k.event.homeName) && samaJoukkue(ottelu.vieras, k.event.awayName) &&
-        Math.abs(new Date(k.event.start).getTime() - alkaa) < (onNhl() ? 60000 : 3 * 3600 * 1000));
+        Math.abs(new Date(k.event.start).getTime() - alkaa) < ALKU_ERO_MS);
       if (loydetty) parit.push([ottelu.avain, loydetty.event.id]);
     }
     await Promise.all(parit.map(async ([avain, id]) => {
@@ -1324,6 +1363,7 @@ async function paivitaKambi() {
 // Kummalle listalle veto kuuluu ja kuinka paljon valueta se vaatii
 // null = liian pieni todennäköisyys kummallekaan listalle
 function vihjeLuokka(avain, tn) {
+  if (EI_VIHJEITA.includes(avain)) return null;
   if (tn >= (VARMA_RAJA[avain] ?? (onNhl() ? 0.35 : Infinity))) return "varma";
   return tn >= ISO_MIN_TN ? "iso" : null;
 }
@@ -1642,7 +1682,7 @@ function etsiLiigaOttelu(koti, vieras, alkaa) {
   // ennusteet puuttuu, jos sarja vaihdettiin haun aikana
   return ((pelaajaData.ennusteet || {}).ottelut || []).find(o =>
     samaJoukkue(o.koti, koti) && samaJoukkue(o.vieras, vieras) &&
-    Math.abs(new Date(o.alkaa).getTime() - aika) < (onNhl() ? 60000 : 3 * 3600 * 1000)) || null;
+    Math.abs(new Date(o.alkaa).getTime() - aika) < ALKU_ERO_MS) || null;
 }
 
 // --- Veikkaus (avoin rajapinta, sama jäsennys kuin pelaajakertoimet.py) ---
@@ -1677,7 +1717,7 @@ function veikkausVedot(markkinat) {
         ? !/^Pelaaja \d\+ maalia? \(/i.test(nimi)
         : !/^\d\+$/.test(v.name) || !/ (teho|syöttö)pisteet yhteensä \(/i.test(nimi))) continue;
       const avain = tyyppi + "_" + raja[1];
-      if (!(onNhl() ? sarjanVetotyypit() : PELAAJAVETO_TYYPIT).includes(avain)) continue;
+      if (!pelaajavetoTyypit().includes(avain)) continue;
       const n = vertailunimi(pelaaja);
       (tulos[n] = tulos[n] || {})[avain] = { kerroin: hinta, markkina: null };
     }
@@ -1713,7 +1753,11 @@ function epicbetOsoite(polku, syote) {
 
 // Hyväksyttävät ryhmät vertailunimi-muodossa. Koko nimen on täsmättävä: ylimääräinen sana ("ylivoimalla",
 // "1. erä") tarkoittaa eri vetoa. Uusi nimi lisätään vasta, kun sen merkitys on tarkistettu sivustolta.
-const EPICBET_MARKKINAT = { "pelaajan maalit": "maalit", "pelaajan pisteet": "pisteet", "pelaajan syotot": "syotot" };
+// Laukauksista (vain NHL) kelpaa vain nimi, joka kertoo laukauksen menneen maalia kohti: pelkkä "laukaukset" voi
+// sisältää ohi menneet ja blokatut.
+const EPICBET_MARKKINAT = { "pelaajan maalit": "maalit", "pelaajan pisteet": "pisteet", "pelaajan syotot": "syotot",
+  "pelaajan laukaukset maalia kohti": "laukaukset", "pelaajan laukaukset maalia kohden": "laukaukset",
+  "pelaajan laukaukset kohti maalia": "laukaukset", "pelaajan laukaukset maaliin": "laukaukset" };
 
 function epicbetMarkkina(ryhma) {
   return EPICBET_MARKKINAT[vertailunimi(ryhma)] || null;
@@ -1724,7 +1768,7 @@ function epicbetVetotyyppi(ryhma, raja) {
   const tyyppi = epicbetMarkkina(ryhma);
   if (!tyyppi || Number(raja) % 1 !== 0.5) return null;      // kokonaisluku voi palauttaa panoksen
   const avain = tyyppi + "_" + (Number(raja) + 0.5);
-  return PELAAJAVETO_TYYPIT.includes(avain) ? avain : null;
+  return pelaajavetoTyypit().includes(avain) ? avain : null;
 }
 
 // Kertoimet markkinoille. Rajapinnan syötteeksi kokeillaan ensin pelkkää id-listaa.
@@ -1741,16 +1785,44 @@ async function haeEpicbetKertoimet(idt) {
   throw new Error("kertoimien haku epäonnistui");
 }
 
-async function paivitaEpicBet() {
-  const y = pelaajaData.muut.EpicBet;
+async function haeEpicbetOttelut(sarjanumero) {
   const lista = await haeJson(epicbetOsoite("sport-base/match.getFoByLeague", {
     country: "FI", hasStream: false, isBetaEnabled: false, language: "fi",
-    leagueCategoryId: EPICBET_LIIGA, limit: 11, period: "all",       // limit oltava tasan 11
+    leagueCategoryId: sarjanumero, limit: EPICBET_RAJA, period: "all",
   }));
-  const ottelut = (lista.result && lista.result.data && lista.result.data.matches) || [];
+  return (lista.result && lista.result.data && lista.result.data.matches) || [];
+}
+
+// Kirjanmerkin lukemat sarjanumerot: tallennetaan se, jonka ottelut ovat NHL-otteluita. Palauttaa numeron.
+async function opiEpicbetSarja(numerot) {
+  if (!onNhl()) throw new Error("Valitse ensin sarjaksi NHL. Liigan numero on jo tiedossa.");
+  const kelpaavat = [...new Set(numerot.map(Number))].filter(n => Number.isInteger(n) && n > 0).slice(0, 5);
+  for (const numero of kelpaavat) {
+    let ottelut = [];
+    try {
+      ottelut = await haeEpicbetOttelut(numero);
+    } catch (virhe) {
+      console.warn("EpicBet", numero, virhe.message);
+    }
+    if (ottelut.some(m => etsiLiigaOttelu(m.homeTeamName, m.awayTeamName, m.startDate) ||
+        [m.homeTeamName, m.awayTeamName].some(nimi => NHL_TUNNUSNIMET.test(vertailunimi(nimi))))) {
+      kirjoitaMuisti(EPICBET_AVAIN + "NHL", String(numero));
+      return numero;
+    }
+  }
+  throw new Error("EpicBetin NHL-otteluita ei löytynyt. Avaa epicbet.com:ssa NHL:n ottelulista ja paina kirjanmerkkiä uudelleen.");
+}
+
+async function paivitaEpicBet() {
+  const y = pelaajaData.muut.EpicBet;
+  const ottelut = await haeEpicbetOttelut(epicbetSarja(pelaajaValinnat.sarja));
   const ohitetut = new Set();
+  const tuntemattomat = [];
   for (const m of ottelut) {
     const ottelu = etsiLiigaOttelu(m.homeTeamName, m.awayTeamName, m.startDate);
+    if (!ottelu && onNhl() && Date.parse(m.startDate) < Date.now() + 48 * 3600000) {
+      tuntemattomat.push(m.homeTeamName + " – " + m.awayTeamName);
+    }
     if (!ottelu || !m.hasPlayersMarkets) continue;
     try {
       const data = await haeJson(epicbetOsoite("sport-base/match.getSidebets",
@@ -1775,14 +1847,20 @@ async function paivitaEpicBet() {
       const tulos = {};
       for (const mk of markkinat) {
         if (!hinnat[mk.vaihtoehto]) continue;
-        (tulos[mk.nimi] = tulos[mk.nimi] || {})[mk.avain] = { kerroin: hinnat[mk.vaihtoehto], markkina: null };
+        (tulos[mk.nimi] = tulos[mk.nimi] || {})[mk.avain] =
+          { kerroin: hinnat[mk.vaihtoehto], markkina: null, aika: new Date().toISOString() };
       }
       y.kertoimet[ottelu.avain] = tulos;
     } catch (virhe) {
       console.warn("EpicBet", m.homeTeamName, m.awayTeamName, virhe.message);
     }
   }
-  if (ohitetut.size > 0) console.warn("EpicBetin ohitetut markkinat:", [...ohitetut].join("; "));
+  y.ohitetut = [...ohitetut];
+  y.huomautus = [
+    tuntemattomat.length ? "Joukkueet eivät täsmää: " + tuntemattomat.join(", ") + "." : "",
+    ottelut.length >= EPICBET_RAJA && onNhl() ? "Haku kattaa " + EPICBET_RAJA + " seuraavaa ottelua." : "",
+  ].filter(Boolean).join(" ");
+  if (ohitetut.size > 0) console.warn("EpicBetin ohitetut markkinat:", y.ohitetut.join("; "));
 }
 
 // --- Coolbet (kirjanmerkki coolbet.com:ssa -> leikepöytä -> liitetään tänne) ---
@@ -1815,25 +1893,50 @@ function kaytaCoolbet(teksti) {
   }
   const y = pelaajaData.muut.Coolbet;
   y.kertoimet = {};
+  y.ohitetut = Array.isArray(data.ohitetut) ? data.ohitetut.map(String).slice(0, 40) : [];
   let pelaajia = 0;
   for (const o of data.ottelut) {
     const ottelu = etsiLiigaOttelu(o.koti, o.vieras, o.alkaa);
     if (!ottelu) continue;
     const tulos = {};
     for (const p of o.pelaajat || []) {
-      if (!PELAAJAVETO_TYYPIT.includes(p.tyyppi) || !(Number(p.yli) > 1)) continue;
+      if (!pelaajavetoTyypit().includes(p.tyyppi) || !(Number(p.yli) > 1)) continue;
       const n = vertailunimi(p.nimi);
-      (tulos[n] = tulos[n] || {})[p.tyyppi] = { kerroin: Number(p.yli), markkina: potenssiReilu(Number(p.yli), Number(p.alle)) };
+      (tulos[n] = tulos[n] || {})[p.tyyppi] =
+        { kerroin: Number(p.yli), markkina: potenssiReilu(Number(p.yli), Number(p.alle)), aika: data.haettu };
     }
     pelaajia += Object.keys(tulos).length;
     y.kertoimet[ottelu.avain] = tulos;
   }
   y.tila = "ok";
   y.haettu = data.haettu;
+  if (onNhl()) lisaaOmatNhl();
   return pelaajia;
 }
 
-// Liigan jatkoaikasääntö: tiedossa etukäteen tai käyttäjän vahvistama
+// Itse syötetyt NHL-hinnat takaisin, kun haku tai liitos on korvannut yhtiön hinnat
+function lisaaOmatNhl() {
+  for (const r of nhlHistoria()) lisaaNhlHinta(r);
+}
+
+// Kirjanmerkin kopioima teksti: Coolbetin hinnat tai EpicBetin sarjanumerot. Palauttaa viestin käyttäjälle.
+async function liitaTeksti(teksti) {
+  let data = null;
+  try { data = JSON.parse(teksti); } catch (virhe) { /* kaytaCoolbet kertoo virheestä */ }
+  if (Number.isInteger(data) || (data && data.yhtio === "EpicBet" && Array.isArray(data.sarjat))) {
+    const numero = await opiEpicbetSarja(Number.isInteger(data) ? [data] : data.sarjat);
+    pelaajaData.muut.EpicBet.tila = "haetaan";
+    await paivitaMuut();
+    return "EpicBetin NHL-sarja " + numero + " tallennettu tähän selaimeen. Hinnat haetaan jatkossa itsestään.";
+  }
+  const pelaajia = kaytaCoolbet(teksti);
+  kirjoitaMuisti(COOLBET_AVAIN, teksti);
+  naytaYhtiot();
+  naytaOttelut();
+  return "Liitetty " + pelaajia + " pelaajaa.";
+}
+
+// Jatkoaikasääntö: tiedossa etukäteen tai käyttäjän vahvistama. yhtio = JATKOAIKA_MUKAAN-taulukon avain
 function saantoVahvistettu(yhtio) {
   if (JATKOAIKA_MUKAAN[yhtio] !== null) return JATKOAIKA_MUKAAN[yhtio] === true;
   try { return JSON.parse(lueMuisti(JATKOAIKA_AVAIN) || "[]").includes(yhtio); } catch { return false; }
@@ -1844,23 +1947,25 @@ function vahvistaSaanto(yhtio, vahvistettu) {
   kirjoitaMuisti(JATKOAIKA_AVAIN, JSON.stringify(vahvistettu ? [...muut, yhtio] : muut));
 }
 
-// NHL:ssä Veikkauksen markkinan nimi kertoo jatkoajan, ja EpicBetin ja Coolbetin hinnoissa käyttäjä vahvistaa
-// säännön jokaisen syötön yhteydessä (lisaaNhlHinta)
-function jatkoaikaVahvistettu(yhtio) {
-  return !(yhtio in JATKOAIKA_MUKAAN) || onNhl() || saantoVahvistettu(yhtio);
+// Laukauksilla on oma sääntönsä, jos yhtiöllä on se taulukossa. Itse syötetystä NHL-hinnasta käyttäjä vahvistaa
+// säännön jokaisen syötön yhteydessä (lisaaNhlHinta, k.oma)
+function jatkoaikaVahvistettu(yhtio, avain) {
+  const laukaukset = yhtio + "_laukaukset";
+  const saanto = (avain || "").startsWith("laukaukset") && laukaukset in JATKOAIKA_MUKAAN ? laukaukset : yhtio;
+  return !(saanto in JATKOAIKA_MUKAAN) || saantoVahvistettu(saanto);
 }
 
-// Vertailukelpoiset kertoimet pelaajalle ja vetotyypille: [{yhtio, kerroin, markkina}]. Yhtiö, jonka
+// Vertailukelpoiset kertoimet pelaajalle ja vetotyypille: [{yhtio, kerroin, markkina}]. Hinta, jonka
 // jatkoaikasääntöä ei ole vahvistettu, jää pois (JATKOAIKA_MUKAAN).
 function kaikkiKertoimet(ottelu, pelaaja, avain) {
   const lista = [];
   const kambi = pelaajanKertoimet(ottelu, pelaaja)[avain];
   if (kambi) lista.push({ yhtio: KAMBI_YHTIO, kerroin: kambi.kerroin, markkina: kambi.markkina, aika: pelaajaData.kambiHaettu });
   for (const yhtio of MUUT_YHTIOT) {
-    if (!jatkoaikaVahvistettu(yhtio)) continue;
     const y = pelaajaData.muut[yhtio];
-    const k = etsiPelaajanKertoimet(y.kertoimet[ottelu.avain], ottelu, pelaaja)[avain];
-    if (!k || !tuoreHinta(k.aika || y.haettu) || (onNhl() && !vihjeOttelu(ottelu))) continue;
+    const k = etsiPelaajanKertoimet(y.kertoimet[ottelu.avain], ottelu, pelaaja, yhtio)[avain];
+    if (!k || !(k.oma || jatkoaikaVahvistettu(yhtio, avain))) continue;
+    if (!tuoreHinta(k.aika || y.haettu) || (onNhl() && !vihjeOttelu(ottelu))) continue;
     lista.push({ yhtio: yhtio, kerroin: k.kerroin, markkina: k.markkina, aika: k.aika || y.haettu });
   }
   return lista;
@@ -1874,8 +1979,7 @@ async function paivitaMuut() {
     naytaYhtiot();
     return;
   }
-  const muutYhtiot = SARJAT[pelaajaValinnat.sarja].muutYhtiot;
-  const liitetty = muutYhtiot ? lueMuisti(COOLBET_AVAIN) : null;
+  const liitetty = lueMuisti(COOLBET_AVAIN);
   if (liitetty) {
     try {
       kaytaCoolbet(liitetty);
@@ -1883,7 +1987,10 @@ async function paivitaMuut() {
       pelaajaData.muut.Coolbet.tila = "vanha";
     }
   }
-  const haut = [["Veikkaus", paivitaVeikkaus]].concat(muutYhtiot ? [["EpicBet", paivitaEpicBet]] : []);
+  // NHL:ssä Veikkauksen hinnat tulevat palvelinajosta (e.hinnat)
+  const haut = [];
+  if (!e.hinnat) haut.push(["Veikkaus", paivitaVeikkaus]);
+  if (epicbetSarja(pelaajaValinnat.sarja)) haut.push(["EpicBet", paivitaEpicBet]);
   await Promise.all(haut.map(async ([yhtio, haku]) => {
     const y = pelaajaData.muut[yhtio];
     try {
@@ -1897,22 +2004,51 @@ async function paivitaMuut() {
     }
   }));
   if (pelaajaData.ennusteet !== e) return;        // sarja vaihdettiin haun aikana
+  if (onNhl()) lisaaOmatNhl();
   naytaYhtiot();
   naytaOttelut();
 }
 
 // ---------- Näkymä: yhtiöiden tila, Coolbet-liitos ja kerroinkuvat ----------
 
+// Itse syötetyt NHL-hinnat ovat pelaajan id:n alla (lisaaNhlHinta)
+function omiaKertoimia(kartta) {
+  return Object.values(kartta || {}).reduce((n, pelaajat) => n + Object.entries(pelaajat || {})
+    .reduce((m, [avain, k]) => m + (avain.startsWith("id:") ? Object.keys(k).length : 0), 0), 0);
+}
+
 function yhtionTila(nimi, y, maara) {
+  const omia = omiaKertoimia(y.kertoimet);
+  const lisa = omia ? ` · itse lisättyjä ${omia}` : "";
+  return haunTila(nimi, y, maara - omia) + lisa;
+}
+
+function haunTila(nimi, y, maara) {
   if (y.tila === "haetaan") return `${nimi}: haetaan...`;
   if (y.tila === "pois") return `${nimi}: haku pois päältä, syötä kerroin itse`;
   if (y.tila === "virhe") return `${nimi}: <span class="miinus">ei saatu (${suojaa(y.virhe || "virhe")})</span>`;
-  if (y.tila === "ei tuettu") return `${nimi}: ei hakua tälle sarjalle, syötä kerroin itse`;
+  if (y.tila === "sarja puuttuu") return `${nimi}: NHL-sarjan numero puuttuu. Hae se kerran kirjanmerkillä (ohje alla)`;
   if (y.tila === "ei liitetty") return `${nimi}: ei liitetty`;
   if (y.tila === "vanha" || (y.haettu && !tuoreHinta(y.haettu))) return `${nimi}: kertoimet vanhentuneet`;
   const ja = maara > 0 && !jatkoaikaVahvistettu(nimi)
     ? " · jatkoaikasääntöä ei ole vahvistettu: hinnat näkyvät suluissa eivätkä ole mukana vertailussa" : "";
-  return `${nimi}: ${maara} kerrointa${y.haettu ? ", haettu " + kelloSuomeksi(y.haettu) : ""}${ja}`;
+  // Laukausten sääntö on erillään: kerrotaan, jos haettuja laukaushintoja jää pois vertailusta
+  const laukauksia = Object.values(y.kertoimet || {}).some(o => Object.entries(o || {}).some(([n, k]) =>
+    !n.startsWith("id:") && Object.keys(k).some(a => a.startsWith("laukaukset"))));
+  const lja = !ja && laukauksia && !jatkoaikaVahvistettu(nimi, "laukaukset_1")
+    ? " · laukausten jatkoaikasääntöä ei ole vahvistettu: ne eivät ole mukana vertailussa" : "";
+  return `${nimi}: ${maara} kerrointa${y.haettu ? ", haettu " + kelloSuomeksi(y.haettu) : ""}${ja}${lja}`;
+}
+
+// Markkinat, joita sivu ei tunnista, ja muut huomautukset: näkyviin, jotta puuttuva veto huomataan
+function yhtioidenHuomautukset() {
+  return ["EpicBet", "Coolbet"].map(nimi => {
+    const y = pelaajaData.muut[nimi];
+    const ohitetut = y.ohitetut && y.ohitetut.length
+      ? `<details class="ohje"><summary>${nimi}: ${y.ohitetut.length} markkinaa, joille mallilla ei ole ennustetta</summary>
+          <div>${suojaa(y.ohitetut.join(", "))}</div></details>` : "";
+    return (y.huomautus ? `<div class="selite">${nimi}: ${suojaa(y.huomautus)}</div>` : "") + ohitetut;
+  }).join("");
 }
 
 function naytaYhtiot() {
@@ -1921,34 +2057,43 @@ function naytaYhtiot() {
   const kambi = { tila: pelaajaData.kambiTila, haettu: pelaajaData.kambiHaettu };
   const tilat = [yhtionTila(KAMBI_YHTIO, kambi, kertoimiaYhteensa(pelaajaData.kambi))]
     .concat(MUUT_YHTIOT.map(n => yhtionTila(n, pelaajaData.muut[n], kertoimiaYhteensa(pelaajaData.muut[n].kertoimet))));
-  if (onNhl()) {
-    kohde.innerHTML = '<div class="peli-kortti"><h2>Kertoimet · jatkoaika mukana</h2>' +
-      tilat.map(t => '<div>' + t + '</div>').join("") + '</div>';
-    kohde.insertAdjacentHTML("beforeend", naytaKambiRaportti(pelaajaData.ennusteet));
-    nhlHintaLomake(kohde);
-    return;
-  }
+  const nhl = onNhl();
+  // Avatut kohdat ja kesken oleva liitos säilyvät, kun osio piirretään uudelleen (haku valmistuu, hinta vanhenee)
+  const tunnus = osio => osio.querySelector("summary").textContent.replace(/\d+/g, "");
+  const auki = new Set([...kohde.querySelectorAll("details[open]")].map(tunnus));
+  const kesken = document.getElementById("coolbet-liitos")?.value || "";
   kohde.innerHTML = `
     <div class="peli-kortti yhtiokortti">
       <h2>Kertoimet</h2>
       <div class="yhtio-tilat">${tilat.map(t => `<div>${t}</div>`).join("")}</div>
+      ${yhtioidenHuomautukset()}
       <details class="ohje">
-        <summary>Liitä Coolbet-kertoimet</summary>
+        <summary>${nhl ? "Liitä Coolbet-kertoimet tai EpicBetin NHL-numero" : "Liitä Coolbet-kertoimet"}</summary>
         <div>
-          <textarea id="coolbet-liitos" rows="3" placeholder="Liitä tähän Coolbet-kirjanmerkin kopioima teksti"></textarea>
+          <textarea id="coolbet-liitos" rows="3" placeholder="Liitä tähän kirjanmerkin kopioima teksti"></textarea>
           <button type="button" class="pieni-nappi" id="coolbet-liita">Liitä</button>
           <span class="lomakeviesti" id="coolbet-viesti"></span>
         </div>
       </details>
-      <button type="button" class="pieni-nappi" id="tallenna-kuva">Tallenna kerroinkuva</button>
-      <span class="lomakeviesti" id="kuva-viesti"></span>
-      ${ohje(`Sivu hakee Unibetin (Kambi), Veikkauksen ja EpicBetin kertoimet itse. Coolbet estää haun tältä
+      ${nhl ? "" : `<button type="button" class="pieni-nappi" id="tallenna-kuva">Tallenna kerroinkuva</button>
+      <span class="lomakeviesti" id="kuva-viesti"></span>`}
+      ${nhl ? ohje(`Unibetin (Kambi) ja Veikkauksen hinnat päivittyvät palvelimella noin tunnin välein. EpicBetin hinnat
+        sivu hakee itse, kun NHL:n sarjanumero on haettu kerran kirjanmerkillä epicbet.com:n NHL-sivulta. Coolbet estää
+        haun tältä sivulta, joten sen hinnat haetaan kirjanmerkillä coolbet.com:n NHL-sivulta ja liitetään tähän (ohje sivun
+        lopussa). NHL:n pelaajavedot ilmestyvät yhtiöille yleensä vasta pelipäivänä tai päivää ennen. Hinnat tallentuvat
+        itsestään kohtaan Kerroinhistoria ja CLV.`) : ohje(`Sivu hakee Unibetin (Kambi), Veikkauksen ja EpicBetin kertoimet itse. Coolbet estää haun tältä
         sivulta, joten sen kertoimet haetaan kirjanmerkillä coolbet.com:ssa ja liitetään tähän (ohje sivun lopussa).
         Liigan pelaajavedot ilmestyvät yhtiöille yleensä 1–2 päivää ennen ottelua. Kerroinkuva tallentaa EpicBetin, Coolbetin
         ja itse syöttämäsi kertoimet yhdessä saman hetken Kambi-kertoimien kanssa, jotta hintaero voidaan mitata (tallentuu
         myös aina, kun tallennat vedon). Uutistarkistus lukee GitHubiin tallennetut kuvat, myös itse syötetyt kertoimet
         ${KERROIN_IKA_H} tunnin ajan syötöstä.`)}
     </div>`;
+  document.getElementById("coolbet-liitos").value = kesken;
+  if (nhl) {
+    kohde.insertAdjacentHTML("beforeend", naytaKambiRaportti(pelaajaData.ennusteet));
+    nhlHintaLomake(kohde);
+  }
+  for (const osio of kohde.querySelectorAll("details")) osio.open = auki.has(tunnus(osio));
 }
 
 function kytkeYhtiot() {
@@ -1958,11 +2103,11 @@ function kytkeYhtiot() {
       const teksti = document.getElementById("coolbet-liitos").value.trim();
       const viesti = document.getElementById("coolbet-viesti");
       try {
-        const pelaajia = kaytaCoolbet(teksti);
-        kirjoitaMuisti(COOLBET_AVAIN, teksti);
-        naytaYhtiot();
-        naytaOttelut();
-        document.getElementById("coolbet-viesti").textContent = "Liitetty " + pelaajia + " pelaajaa.";
+        viesti.className = "lomakeviesti";
+        viesti.textContent = "Liitetään...";
+        const tulos = await liitaTeksti(teksti);
+        document.getElementById("coolbet-liitos").value = "";
+        document.getElementById("coolbet-viesti").textContent = tulos;
       } catch (virhe) {
         viesti.className = "lomakeviesti miinus";
         viesti.textContent = virhe.message;
@@ -1985,22 +2130,25 @@ async function naytaKirjanmerkki() {
   if (!kohde) return;
   let linkki = `<p class="selite">Kirjanmerkin lataus epäonnistui.</p>`;
   try {
-    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=2", { cache: "no-store" });
+    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=3", { cache: "no-store" });
     if (vastaus.ok) {
       const koodi = await vastaus.text();
       linkki = `<a class="kirjanmerkki" href="javascript:${encodeURIComponent(koodi)}"
-        title="Raahaa kirjanmerkkipalkkiin">Coolbet → Vetovihje</a>`;
+        title="Raahaa kirjanmerkkipalkkiin">Kertoimet → Vetovihje</a>`;
     }
   } catch (virhe) {
     // linkki jää virheilmoitukseksi
   }
   kohde.innerHTML = `
     <details class="peli-kortti avattava-ohje">
-      <summary>Asenna Coolbet-kirjanmerkki</summary>
+      <summary>Asenna kirjanmerkki (Coolbet ja EpicBet)</summary>
       <ol class="selite">
-        <li>Raahaa alla oleva linkki selaimen kirjanmerkkipalkkiin.</li>
-        <li>Avaa www.coolbet.com ja paina kirjanmerkkiä: Liigan pelaajavetojen kertoimet kopioituvat leikepöydälle.</li>
-        <li>Palaa Vetovihjeeseen ja liitä teksti kohtaan "Liitä Coolbet-kertoimet".</li>
+        <li>Raahaa alla oleva linkki selaimen kirjanmerkkipalkkiin. Poista vanha kirjanmerkki "Coolbet → Vetovihje": se
+          tuntee vain Liigan.</li>
+        <li>Coolbet: avaa www.coolbet.com ja paina kirjanmerkkiä. Liigan hinnat kopioituvat aina. NHL:n hinnat tulevat mukaan,
+          kun avaat ensin Coolbetin NHL-sivun. Seuraavilla kerroilla kirjanmerkki muistaa sen.</li>
+        <li>EpicBet (vain kerran): avaa epicbet.com:n NHL-ottelulista ja paina kirjanmerkkiä. NHL:n sarjanumero kopioituu.</li>
+        <li>Palaa Vetovihjeeseen, valitse sarja ja liitä teksti Kertoimet-osion liitoskenttään.</li>
       </ol>
       ${linkki}
     </details>`;
@@ -2043,7 +2191,7 @@ function teeKerroinkuvat(avaimet, vainVeto) {
       const y = pelaajaData.muut[yhtio];
       const kertoimetPelaajat = {};
       for (const p of ottelu.pelaajat || []) {
-        const k = etsiPelaajanKertoimet(y.kertoimet[avain], ottelu, p);
+        const k = etsiPelaajanKertoimet(y.kertoimet[avain], ottelu, p, yhtio);
         if (Object.keys(k).length) {
           kertoimetPelaajat[p.id] = Object.fromEntries(Object.entries(k).map(([t, v]) => [t, [v.kerroin, v.markkina]]));
         }
@@ -2098,7 +2246,9 @@ function kuvatTekstiksi(kuvat) {
 // vainVeto: vedon kirjaus lähettää itse syötetyistä vain kirjatun vedon kertoimen. Kaikki lähtevät vain, kun
 // käyttäjä painaa "Tallenna kerroinkuva".
 async function tallennaKerroinkuvat(avaimet, vainVeto) {
-  if (onNhl()) return "NHL-kertoimet säilytetään erillään Liigasta.";
+  // Kuvatiedoston raja GitHubin rajapinnassa on 1 Mt, ja NHL-illan hinnat täyttäisivät sen muutamassa päivässä.
+  // NHL-hinnat tallentuvat kerroinhistoriaan (kirjaaHinnat, nhl_hintahistoria.json).
+  if (onNhl()) return "NHL-hinnat tallentuvat itsestään kerroinhistoriaan.";
   const uudet = teeKerroinkuvat(avaimet, vainVeto);
   if (!uudet.length) return "Ei EpicBetin, Coolbetin tai itse syötettyjä kertoimia tallennettavaksi.";
   if (!lueToken()) {
@@ -2339,8 +2489,8 @@ function kerroinSarakkeet(ottelu, pelaaja, vetotyyppi) {
   const parasYhtio = kaikki.reduce((p, k) => (!p || k.kerroin > p.kerroin ? k : p), null);
   const yhtioSolut = [KAMBI_YHTIO].concat(MUUT_YHTIOT).map(yhtio => {
     const k = kaikki.find(x => x.yhtio === yhtio);
-    const muu = !k && !jatkoaikaVahvistettu(yhtio) &&
-      etsiPelaajanKertoimet(pelaajaData.muut[yhtio].kertoimet[ottelu.avain], ottelu, pelaaja)[vetotyyppi];
+    const muu = !k && !jatkoaikaVahvistettu(yhtio, vetotyyppi) &&
+      etsiPelaajanKertoimet(pelaajaData.muut[yhtio].kertoimet[ottelu.avain], ottelu, pelaaja, yhtio)[vetotyyppi];
     if (muu) {
       return `<td class="valittu" title="Yhtiön jatkoaikasääntöä ei ole vahvistettu: ei mukana vertailussa">(${desimaali(muu.kerroin, 2)})</td>`;
     }
@@ -2444,6 +2594,16 @@ function selaimenHinnat() {
   } catch { return {}; }
 }
 
+// Selaimen muisti on yhteinen kaikille tiedoille (noin 5 miljoonaa merkkiä). Jos hintahistoria täyttäisi sen, itse
+// syötetyt hinnat eivät tallentuisi. Raja karsii vanhimmat ottelut.
+const SEURANTA_MAX = 1500000;
+function seurantaTekstiksi(kartta) {
+  const teksti = JSON.stringify(kartta);
+  if (teksti.length <= SEURANTA_MAX) return teksti;
+  const rivit = Object.entries(kartta).sort((x, y) => y[1].alku - x[1].alku);
+  return JSON.stringify(Object.fromEntries(rivit.slice(0, Math.floor(rivit.length * 0.9 * SEURANTA_MAX / teksti.length))));
+}
+
 let seurantaVirhe = false;
 function kirjaaHinnat() {
   const kartta = selaimenHinnat();
@@ -2451,21 +2611,26 @@ function kirjaaHinnat() {
     if (o.paattynyt || !(Date.parse(o.alkaa) > Date.now())) continue;
     for (const p of o.pelaajat || []) {
       for (const a of sarjanVetotyypit()) {
-        for (const k of kaikkiKertoimet(o,p,a)) lisaaHintapiste(kartta,o,p,a,k.yhtio,k.aika,k.kerroin);
+        for (const k of kaikkiKertoimet(o,p,a)) {
+          // NHL:n Unibet ja Veikkaus tallentuvat palvelimelle (nhl_hintahistoria.json)
+          if (pelaajaData.ennusteet.hinnat && [KAMBI_YHTIO, "Veikkaus"].includes(k.yhtio)) continue;
+          lisaaHintapiste(kartta,o,p,a,k.yhtio,k.aika,k.kerroin);
+        }
       }
     }
   }
   try {
-    localStorage.setItem(seurantaAvain(),JSON.stringify(kartta));
+    localStorage.setItem(seurantaAvain(),seurantaTekstiksi(kartta));
     seurantaVirhe = false;
   } catch { seurantaVirhe = true; }
   naytaSeuranta();
 }
 
+// Palvelimen hintahistoria ladataan vasta, kun osio avataan: tiedosto on suuri
 let palvelinHinnat = [];
 async function lataaSeuranta() {
   palvelinHinnat = [];
-  if (!onNhl()) return;
+  if (!onNhl() || !document.getElementById("hintaseuranta")?.open) return;
   const e = pelaajaData.ennusteet;
   const vastaus = await haeTiedosto("nhl_hintahistoria.json");
   if (e !== pelaajaData.ennusteet || !Array.isArray(vastaus.data)) return;
@@ -2536,14 +2701,16 @@ function naytaVertailu() {
   const f = {vain:kentta("vain").checked,parempi:kentta("parempi").checked,kerroin:kentta("kerroin").checked,
     vahvistettu:kentta("vahvistettu").checked,tn:Number(kentta("tn").value),value:kentta("value").value,
     sort:kentta("sort").value,haku:kentta("haku").value};
-  kentta("saanto").hidden = onNhl();
+  for (const osa of document.querySelectorAll("#ev-saanto [data-sarja]")) osa.hidden = osa.dataset.sarja !== pelaajaValinnat.sarja;
   const rivit = vertailurivit(pelaajaData.ennusteet.ottelut || [], f);
   kentta("ohje").textContent = rivit.length + " kohdetta · Kerroin- ja value-rajat koskevat " +
     (f.vain || f.parempi ? "EpicBetiä." : "parasta yhtiötä.") +
-    " Laskenta käyttää yhdistettyä arviota, jos se on saatavilla. Muuten käytetään mallia. Ajat ovat Suomen aikaa.";
+    " Laskenta käyttää yhdistettyä arviota, jos se on saatavilla. Muuten käytetään mallia. Ajat ovat Suomen aikaa." +
+    (onNhl() ? " Laukaus 1+: malli on vähän laukovilla noin 2 %-yksikköä liian optimistinen." : "");
   if (!rivit.length) {
-    kentta("rivit").textContent = (f.vain || f.parempi) && !jatkoaikaVahvistettu("EpicBet")
-      ? "EpicBetin jatkoaikasääntöä ei ole vahvistettu, joten sen hintoja ei verrata. Vahvista sääntö yllä."
+    const epic = pelaajaData.muut.EpicBet;
+    kentta("rivit").textContent = (f.vain || f.parempi) && !kertoimiaYhteensa(epic.kertoimet)
+      ? "EpicBetin pelaajahintoja ei ole nyt saatavilla. Tila näkyy Kertoimet-osiossa."
       : "Ei suodattimiin sopivia tuoreita hintoja.";
     return;
   }
@@ -3850,6 +4017,21 @@ function naytaValilehti() {
   }
 }
 
+// NHL-hinnat, jotka ovat yli KERROIN_IKA_H vanhoja tai joiden ottelu on alkanut
+function poistaVanhatHinnat() {
+  const tulevat = new Set(pelaajaData.ennusteet.ottelut.filter(vihjeOttelu).map(o => o.avain));
+  for (const nimi of ["EpicBet", "Coolbet"]) {
+    const y = pelaajaData.muut[nimi];
+    for (const [avain, pelaajat] of Object.entries(y.kertoimet)) {
+      if (!tulevat.has(avain)) { delete y.kertoimet[avain]; continue; }
+      for (const [pelaaja, hinnat] of Object.entries(pelaajat)) {
+        for (const [tyyppi, k] of Object.entries(hinnat)) if (!tuoreHinta(k.aika)) delete hinnat[tyyppi];
+        if (!Object.keys(hinnat).length) delete pelaajat[pelaaja];
+      }
+    }
+  }
+}
+
 // Node-testeissä document puuttuu: silloin vain apufunktiot ladataan
 if (typeof document !== "undefined") {
   setInterval(() => {
@@ -3860,10 +4042,7 @@ if (typeof document !== "undefined") {
     const rajat = ajat.map(a => Date.parse(a) + KERROIN_IKA_H * 3600000)
       .concat(pelaajaData.ennusteet.ottelut.map(o => Date.parse(o.alkaa)));
     if (rajat.some(t => t <= nyt && t > viimeTarkistus)) {
-      if (onNhl()) {
-        for (const n of ["EpicBet", "Coolbet"]) pelaajaData.muut[n] = tyhjatMuut("NHL")[n];
-        for (const r of nhlHistoria()) lisaaNhlHinta(r);
-      }
+      if (onNhl()) poistaVanhatHinnat();
       naytaYhtiot();
       naytaOttelut();
     }
@@ -3875,19 +4054,25 @@ if (typeof document !== "undefined") {
     const e = pelaajaData.ennusteet;
     if (!onNhl() || !e?.hinnat || document.hidden || location.hash !== "#pelaajat") return;
     const uusi = await haeTiedosto(SARJAT.NHL.ennusteet);
-    if (document.querySelector("#epic-tuonti textarea")?.value || e !== pelaajaData.ennusteet || !onNhl() || !uusi.data?.hinnat ||
+    if (document.querySelector("#epic-tuonti textarea")?.value || document.getElementById("coolbet-liitos")?.value ||
+        e !== pelaajaData.ennusteet || !onNhl() || !uusi.data?.hinnat ||
         !(Date.parse(uusi.data.paivitetty) > Date.parse(e.paivitetty)) ||
         document.querySelector("#nakyma-pelaajat form:focus-within, #nakyma-pelaajat input:focus")) return;
     pelaajaData.ennusteet = uusi.data;
-    pelaajaData.muut = tyhjatMuut("NHL");
+    // EpicBetin ja Coolbetin hinnat säilyvät, kunnes uudet on haettu: jokaisella on oma hakuaikansa
+    pelaajaData.muut.Veikkaus = tyhjatMuut("NHL").Veikkaus;
     lueNhlHinnat(uusi.data);
     lataaSeuranta();
     naytaPelaajaOtsikko();
     naytaSuodattimet();
     naytaYhtiot();
     naytaOttelut();
+    paivitaMuut();
   }, 600000);
-  document.getElementById("hintaseuranta").addEventListener("toggle",naytaSeuranta);
+  document.getElementById("hintaseuranta").addEventListener("toggle", () => {
+    naytaSeuranta();
+    if (!palvelinHinnat.length && pelaajaData.ennusteet) lataaSeuranta();
+  });
   document.getElementById("hintahaku").addEventListener("input",naytaSeuranta);
   const vertailu = document.getElementById("epic-vertailu");
   vertailu.addEventListener("toggle", naytaVertailu);

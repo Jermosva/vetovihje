@@ -112,6 +112,25 @@ valitsi korjatusta datasta ylivoimaroolin myös syöttöihin: tuotantokoodilla 1
   Ero on kolme kertaa niin suuri kuin versioiden 1 ja 2 ero, joten malli tarvitsee koko historian.
 - NHL:lle ei voi laskea ROI:ta: vanhoja pelaajakertoimia ei ole. Kertoimet kertyvät varjokirjanpitoon.
 
+## NHL-pelaajamallin versio 3: laukausten jakauma (`laukausjakauma.py`, 24.12.2026)
+
+Uusia rajoja varten (1+, 6+ ja 7+) verrattiin Poisson-jakaumaa leveämpään negatiiviseen binomijakaumaan. Odotettu
+laukausmäärä on sama kuin versiossa 2. Hajonta valittiin kaudella 2025–26 (44 263 riviä) ja tarkistettiin kaudella
+2026–27 (20 163 riviä). Log loss -ero Poissoniin × 10 000, negatiivinen = parempi:
+
+| Hajonta 20 | 1+ | 2+ | 3+ | 4+ | 5+ | 6+ | 7+ | yht. |
+|---|---|---|---|---|---|---|---|---|
+| Säätökausi | −7,0 | +1,0 | +1,7 | −4,1 | −9,4 | −8,5 | −7,5 | −33,7 |
+| Varmistuskausi | −6,1 | +1,5 | +0,8 | −2,7 | −3,0 | −6,1 | −4,9 | −20,6 |
+
+- Säätökaudella hajonta 15 oli yhteensä hieman parempi (−34,5), mutta se heikensi päärajoja 2+ ja 3+ kaksinkertaisesti.
+  Siksi valittiin 20.
+- Poisson aliarvioi korkeat rajat: 5+ varmistuskaudella 2,3 % → 2,7 % ja 7+ 0,4 % → 0,7 %. Hajonnalla 20 luvut ovat
+  2,5 % → 2,5 % ja 0,6 % → 0,6 %.
+- Raja 1+ on yhä liian todennäköinen vähän laukovilla: 55,8 % → 53,0 % ja 65,3 % → 63,3 %. Hinta näkyy vertailussa, mutta
+  vedosta ei tehdä vihjettä (`EI_VIHJEITA`, pelaajat.js).
+- 3+ syöttöä: ennuste 0,6 % ja toteuma 0,6 % säätökaudella. Yli 10 %:n ennusteita on vain 29, joten kärki on todentamatta.
+
 ## Liigan haastaja, versio 8 (`liiga_*.py`, 23.12.2026)
 
 `liiga_aineisto.py` ja `liiga_testi.py`. Mukana `liiga_pelitilastot.json`:n peliaika, laukaukset, xG ja Corsi. Muuttujat ja

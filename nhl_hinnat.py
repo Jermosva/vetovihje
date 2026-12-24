@@ -12,15 +12,20 @@ from pelaajamalli import KAMBI_OSOITE, vertailunimi
 from pelaajakertoimet import VEIKKAUS_OSOITE
 from nhl_pelaajamalli import KAMBI_POLKU
 
+SAILYTYS_PV = 30
+LOPPUHINTA_H = 3        # sivu laskee CLV:n vain, jos viimeinen havainto on enintään 3 h ennen alkua
+
 
 def aika(arvo):
     return datetime.fromisoformat(arvo.replace("Z", "+00:00"))
 
 
 def vastaa(o, koti, vieras, alkaa):
+    # Yhtiö voi ilmoittaa alun muutaman minuutin eri aikaan kuin NHL (Veikkaus 23.12.2026: 5 min). Samat joukkueet
+    # eivät pelaa kahta ottelua kolmen tunnin sisällä. Sama raja kuin sivulla (ALKU_ERO_MS, pelaajat.js).
     return (vertailunimi(o["koti"]) == vertailunimi(koti)
             and vertailunimi(o["vieras"]) == vertailunimi(vieras)
-            and aika(o["alkaa"]) == aika(alkaa))
+            and abs(aika(o["alkaa"]) - aika(alkaa)) < timedelta(hours=3))
 
 
 def tapahtumat(yhtio, hae):
@@ -96,18 +101,37 @@ def paivita(ottelut):
 
 
 def historia(vanhat, hinnat, nyt, ottelut=()):
-    rivit = [r for r in vanhat if nyt - timedelta(days=60) <= aika(r["haettu"]) <= nyt]
+    # Uusi rivi sisältää vain hinnat, jotka ovat uusia tai muuttuneet edellisestä tallennuksesta, ja lisäksi yhden
+    # loppuhinnan (LOPPUHINTA_H), vaikka hinta ei olisi muuttunut. Ajo käynnistyy lähes joka tunti: koko hintalista
+    # joka ajosta kasvattaisi tiedoston yli GitHubin 100 Mt:n rajan muutamassa viikossa.
+    rivit = [r for r in vanhat if nyt - timedelta(days=SAILYTYS_PV) <= aika(r["haettu"]) <= nyt]
+    viimeiset = {}
+    for r in sorted(rivit, key=lambda r: aika(r["haettu"])):
+        for avain, pelaajat in r["kertoimet"].items():
+            alkaa = r.get("pelit", {}).get(avain, {}).get("alkaa")
+            for nimi, hinta in pelaajat.items():
+                for tyyppi, k in hinta.items():
+                    viimeiset[(r["yhtio"], avain, alkaa, nimi, tyyppi)] = (k["kerroin"], aika(r["haettu"]))
     for y, h in hinnat.items():
-        pelit = {k: v for k, v in h["kertoimet"].items() if v}
-        if pelit:
-            tiedot = {}
-            for o in ottelut:
-                if o["avain"] not in pelit or aika(o["alkaa"]) <= nyt:
+        kertoimet, tiedot = {}, {}
+        for o in ottelut:
+            avain, alkaa = o["avain"], aika(o["alkaa"])
+            if avain not in h["kertoimet"] or alkaa <= nyt:
+                continue
+            loppu = alkaa - timedelta(hours=LOPPUHINTA_H)
+            nimet = [vertailunimi(p["nimi"]) for p in o["pelaajat"]]
+            for n, p in zip(nimet, o["pelaajat"]):
+                if nimet.count(n) != 1:
                     continue
-                nimet = [vertailunimi(p["nimi"]) for p in o["pelaajat"]]
-                pelaajat = [dict(id=p["id"], nimi=p["nimi"], nimiavain=n)
-                            for n,p in zip(nimet,o["pelaajat"]) if nimet.count(n) == 1 and n in pelit[o["avain"]]]
-                tiedot[o["avain"]] = {k:o[k] for k in ("avain","alkaa","koti","vieras")}
-                tiedot[o["avain"]]["pelaajat"] = pelaajat
-            rivit.append({"yhtio": y, "haettu": h["haettu"], "kertoimet": pelit, "pelit": tiedot})
+                uudet = {}
+                for tyyppi, k in h["kertoimet"][avain].get(n, {}).items():
+                    vanha = viimeiset.get((y, avain, o["alkaa"], n, tyyppi))
+                    if vanha is None or vanha[0] != k["kerroin"] or vanha[1] < loppu <= nyt:
+                        uudet[tyyppi] = {"kerroin": k["kerroin"]}
+                if uudet:
+                    kertoimet.setdefault(avain, {})[n] = uudet
+                    tiedot.setdefault(avain, dict({x: o[x] for x in ("avain", "alkaa", "koti", "vieras")}, pelaajat=[]))
+                    tiedot[avain]["pelaajat"].append(dict(id=p["id"], nimi=p["nimi"], nimiavain=n))
+        if kertoimet:
+            rivit.append({"yhtio": y, "haettu": h["haettu"], "kertoimet": kertoimet, "pelit": tiedot})
     return rivit

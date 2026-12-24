@@ -77,6 +77,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- nhl_pelaajat.json nhl_pelaajavarjo.json nhl_pelaajaennusteet.json nhl_hintahistoria.json nhl_joukkuemalli.json pelaajavedot_tulokset.json
+          find . -maxdepth 1 -name "nhl_varjoarkisto_*.json" -exec git add -- {} +
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Päivitä NHL-tulokset, ennusteet ja hintahistoria"
           # Haaraan on voinut tulla uusi commit ajon aikana: siirretään päivitys sen päälle, ei koskaan ylikirjoiteta

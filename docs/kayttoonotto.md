@@ -63,7 +63,7 @@ Pelaajaennusteet-ajo päättyy. Tuntiajastus voi myöhästyä: 24.12.2026 kolme 
 Vetovihjeen ajot käynnistää cron-job.org viisi kertaa päivässä (klo 12.45, 13.15, 17.15, 22.15 ja 22.45 talviaikaa).
 Jos haluat varmasti tunneittaisen NHL-päivityksen, lisää cron-job.orgiin samanlainen ajo osoitteeseen
 `https://api.github.com/repos/Jermosva/vetovihje/actions/workflows/nhl.yml/dispatches`.
-Ajo päivittää vain oman haaransa viisi NHL-tiedostoa sekä NHL-vetojen tulokset yhteiseen tulostiedostoon. Epäonnistuneesta ajosta ei tehdä datacommitia.
+Ajo päivittää vain oman haaransa NHL-tiedostot (`nhl_*.json`) sekä NHL-vetojen tulokset yhteiseen tulostiedostoon. Epäonnistuneesta ajosta ei tehdä datacommitia.
 
 NHL-pelipäivä vaihtuu klo 10 UTC. `nhl_pelaajat.json` sisältää kaikki pelit kaudesta 2024–25 alkaen (3 224 peliä
 23.12.2026). Päivitys täydentää sitä ja tarkistaa uudestaan viime päivien tulokset. Älä poista tiedostoa: koko
@@ -73,10 +73,18 @@ Sivu näyttää ajan Suomen ajassa. Pelaajien toteumat kirjataan varjoon tilasto
 Kokoonpano on oletettu, kunnes lähde ilmoittaa vahvistetun kokoonpanon.
 Nykyinen NHL-malli tuottaa vain oletettuja kokoonpanoja.
 
-Kambi ja Veikkaus käyttävät täsmäävää ottelua ja jatkoajan sisältäviä pelaajamarkkinoita.
-Palvelin säilyttää saadut hinnat 60 päivää tiedostossa `nhl_hintahistoria.json`.
-EpicBetin ja Coolbetin automaattinen NHL-haku on kesken. Lisää tarkistettu hinta
-Kertoimet-osiossa. Nämä hinnat ja niiden historia säilyvät vain selaimessa.
+Kambi ja Veikkaus käyttävät täsmääviä joukkueita (alkuaika saa erota alle kolme tuntia) ja jatkoajan sisältäviä
+pelaajamarkkinoita. `nhl_hintahistoria.json` säilyttää 30 päivää hintojen muutokset ja yhden loppuhinnan ottelua edeltävien
+kolmen tunnin ajalta. Koko hintalistaa ei tallenneta joka ajossa, jotta tiedosto ei kasva yli GitHubin 100 Mt:n rajan.
+Samasta syystä ennuste kirjataan varjoon enintään kuuden tunnin välein (kahden viime tunnin aikana joka ajossa), ja
+ratkaistujen pelien vanhat versiot siirtyvät neljän päivän jälkeen tiedostoon `nhl_varjoarkisto_VVVV-KK.json`.
+
+EpicBetin hinnat sivu hakee selaimessa kuten Liigassa, kun NHL:n sarjanumero on tiedossa. Hae numero kerran: asenna sivun
+lopusta kirjanmerkki, avaa epicbet.com:n NHL-ottelulista, paina kirjanmerkkiä ja liitä teksti Kertoimet-osioon. Numero
+säilyy selaimessa ja näkyy viestissä. Kun kerrot sen, se voidaan lisätä pysyvästi kohtaan `SARJAT.NHL.epicbet` (pelaajat.js).
+Coolbetin hinnat tulevat samalla kirjanmerkillä coolbet.com:n NHL-sivulta. Markkinat, joita sivu ei tunnista, luetellaan
+Kertoimet-osiossa. EpicBetin haku antaa 11 seuraavaa ottelua.
+Itse syötetyt hinnat ja niiden historia säilyvät vain selaimessa.
 Vanhentuneet hinnat poistuvat vertailusta kolmessa tunnissa tai pelin alkaessa.
 Käyttöliittymä käyttää neljän alkuperäisen vihjetyypin rajoja ja muille 35 prosentin
 osumarajaa. Raja on käyttöliittymän luokittelu, eikä sitä ole kalibroitu NHL:lle.
@@ -101,6 +109,8 @@ Poista Vain EpicBet -valinta vertaillaksesi parasta yhtiötä. Hinnat vanhenevat
 Liitä NHL-hintoja valitsemalla peli ja markkina sekä kopioimalla yksi pelaaja riviä kohti.
 Esikatselu vaatii pelaajan koko nimen, yli-rajan tai vastaavan N+ -rajan ja desimaalikertoimen.
 Tarkista myös jatkoaika ja voittolaukausten rajaus. Liigan sarjatunnusta 2419 ei käytetä NHL:lle.
+EpicBetin maalit, syötöt ja pisteet ovat vertailussa: käyttäjä vahvisti jatkoaikasäännön 24.12.2026. Laukausten ja
+Coolbetin sääntö vahvistetaan valintaruuduilla, kun se on luettu yhtiön säännöistä.
 
 Kerroinhistoria säilyttää tämän selaimen havaitsemat yhtiöhinnat paikallisesti.
 NHL:n palvelinhistoria täydentää Kambin ja Veikkauksen havaintoja.
@@ -170,7 +180,7 @@ poissaololistasta. Arvio ei muuta ennustetta.
 
 Käynnistyy itsestään tulosten tarkistuksen lopuksi (`tarkista_tulokset.py`) ja tulostaa ajon lokiin malliversioittain:
 osuvuuden (Brier, log loss), yli- tai aliarvion, vihjeiden ROI:n ja CLV:n sekä ehdotuksen markkinan painosta.
-Lisäksi ajo vertaa käytössä olevaa versiota rinnalla kirjattuun: Liigassa 7 ja haastaja 8, NHL:ssä 2 ja vanha 1.
+Lisäksi ajo vertaa käytössä olevaa versiota rinnalla kirjattuun: Liigassa 7 ja haastaja 8, NHL:ssä 3 ja vanha 1.
 Rivi "hinnoitellut" kertoo tuloksen vedoissa, joille on kerroin. Vaihda versiota vain, jos uudempi on parempi myös niissä.
 Käsin: `python mallien_seuranta.py`. Samat luvut tallentuvat tiedostoon `mallien_seuranta.json`, jota työnkulku ei vielä
 vie GitHubiin.

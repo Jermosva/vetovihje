@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
+from urllib.parse import quote
 
 import kohdeanalyysi
 import pelaajakertoimet
@@ -66,7 +67,7 @@ class SivuTesti(unittest.TestCase):
               y.kertoimet = {a:{"matti meikalainen":{pisteet_1:{kerroin:2.20}}}};
               const f = {vain:true,parempi:true,kerroin:true,tn:.4,value:"10",haku:"matti"};
               const rivit = () => vertailurivit([ottelu],f);
-              // Liigassa EpicBet on vertailussa vasta, kun jatkoaikasääntö on vahvistettu
+              // Ilman vahvistettua jatkoaikasääntöä yhtiö ei ole vertailussa kummassakaan sarjassa
               JATKOAIKA_MUKAAN.EpicBet = null;
               tulos.push(rivit().length);
               JATKOAIKA_MUKAAN.EpicBet = true;
@@ -82,7 +83,7 @@ class SivuTesti(unittest.TestCase):
               aseta(1.9,.5);
             }
         """)
-        self.assertEqual(tulos, [0, 10,0,0,"Unibet", 1, 10,0,0,"Unibet"])
+        self.assertEqual(tulos, [0, 10,0,0,"Unibet", 0, 10,0,0,"Unibet"])
 
     def test_hintahistoria_ja_clv(self):
         tulos = self.aja("""
@@ -157,7 +158,8 @@ class SivuTesti(unittest.TestCase):
             }
             tulos.push(laskeVihjeet().length, vihjeLuokka("laukaukset_4", .15));
         """)
-        self.assertEqual(tulos, [True, False, False, 12, "iso"])
+        # 16 vetotyyppiä, joista laukaus 1+ ei kelpaa vihjeeksi (EI_VIHJEITA)
+        self.assertEqual(tulos, [True, False, False, 15, "iso"])
 
     def test_value_tulee_hinnasta(self):
         a = self.aja('const tulos = analyysi(2.1, "Veikkaus");')
@@ -429,6 +431,99 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual(tulokset, [[0, "pois", "pois"], [0, "pois", "pois"], [2, "haetaan", "haetaan"],
                                     [3, "haetaan", "haetaan"]])
 
+    def test_nhl_epicbet_ja_coolbet_kuten_liigassa(self):
+        # Sarjanumero luetaan kirjanmerkin tekstistä, ja sen jälkeen NHL:n EpicBet-hinnat haetaan kuten Liigassa.
+        # Coolbet liitetään samasta kentästä. Tunnistamaton markkina näkyy nimellä, eikä hintaa arvata.
+        tulos = self.aja("""
+            const muisti = {};
+            globalThis.localStorage = { getItem: a => muisti[a] ?? null, setItem: (a, x) => { muisti[a] = x; } };
+            pelaajaValinnat.sarja = "NHL";
+            Object.assign(ottelu, { alkaa: new Date(Date.now() + 5 * 3600000).toISOString(), ennakko: true,
+              koti: "New York Rangers", vieras: "Boston Bruins" });
+            Object.assign(pelaajaData.ennusteet, { sarja: "NHL", kertoimet_kaytossa: true, hinnat: {} });
+            pelaajaData.muut = tyhjatMuut("NHL");
+            const alkutila = yhtionTila("EpicBet", pelaajaData.muut.EpicBet, 0);
+            naytaYhtiot = naytaOttelut = () => {};
+            const pyynnot = [];
+            const mk = (id, line, playerName = "Meikäläinen Matti") => ({ id, line, playerName, outcomes: [{ id: id * 10 }] });
+            const alku5min = new Date(Date.parse(ottelu.alkaa) + 300000).toISOString();
+            haeJson = async osoite => {
+              const syote = JSON.parse(decodeURIComponent(osoite.split("input=")[1]));
+              pyynnot.push(osoite.split("?")[0].split(".").pop() + (syote.leagueCategoryId || ""));
+              return { result: { data: osoite.includes("getFoByLeague")
+                ? { matches: syote.leagueCategoryId === 77 ? [
+                    { id: 1, homeTeamName: "NY Rangers", awayTeamName: "Boston Bruins", startDate: alku5min, hasPlayersMarkets: true },
+                    { id: 2, homeTeamName: "Outo Joukkue", awayTeamName: "Vegas Golden Knights", startDate: alku5min }]
+                  : [{ id: 3, homeTeamName: "Ilves", awayTeamName: "Tappara", startDate: alku5min }] }
+                : osoite.includes("getSidebets") ? { marketGroups: [
+                    { name: "Pelaajan Syötöt", markets: [mk(1, 0.5)] },
+                    { name: "Pelaajan laukaukset maalia kohti", markets: [mk(2, 2.5)] },
+                    { name: "Pelaajan Blokkaukset", markets: [mk(3, 1.5)] }] }
+                : [10, 20, 30].map(outcomeId => ({ outcomeId, status: "open", value: 2.5 })) } };
+            };
+            const coolbet = JSON.stringify({ yhtio: "Coolbet", haettu: new Date().toISOString(), ohitetut: ["Taklaukset Yli/Alle 1.5"],
+              ottelut: [{ koti: "New York Rangers", vieras: "Boston Bruins", alkaa: ottelu.alkaa,
+                          pelaajat: [{ nimi: "Matti Meikäläinen", tyyppi: "laukaukset_3", yli: 2.2, alle: 1.65 }] }] });
+            console.log = (alkuperainen => () => (async () => {
+              const virhe = await liitaTeksti("5").catch(v => v.message);
+              const viesti = await liitaTeksti('{"yhtio":"EpicBet","sarjat":[2419,77]}');
+              const liitetty = await liitaTeksti(coolbet);
+              const yhtiot = a => kaikkiKertoimet(ottelu, pelaaja, a).map(k => [k.yhtio, k.kerroin]);
+              const ennen = [yhtiot("syotot_1"), yhtiot("laukaukset_3")];
+              vahvistaSaanto("EpicBet_laukaukset", true);
+              vahvistaSaanto("Coolbet_laukaukset", true);
+              alkuperainen(JSON.stringify([alkutila, virhe, viesti, liitetty, pyynnot, ennen, yhtiot("laukaukset_3"),
+                yhtioidenHuomautukset(), epicbetSarja("NHL"), tyhjatMuut("NHL").EpicBet.tila]));
+            })())(console.log);
+            const tulos = null;""")
+        alkutila, virhe, viesti, liitetty, pyynnot, ennen, jalkeen, huomautukset, numero, tila = tulos
+        self.assertIn("numero puuttuu", alkutila)
+        self.assertIn("ei löytynyt", virhe)                                  # sarja 5 ei ole NHL
+        self.assertIn("77", viesti)
+        self.assertEqual((numero, tila), (77, "haetaan"))
+        self.assertEqual(liitetty, "Liitetty 1 pelaajaa.")
+        self.assertEqual(pyynnot[:3], ["getFoByLeague5", "getFoByLeague2419", "getFoByLeague77"])
+        self.assertEqual(ennen, [[["EpicBet", 2.5]], []])                    # laukausten sääntö on vahvistamatta
+        self.assertEqual(jalkeen, [["EpicBet", 2.5], ["Coolbet", 2.2]])
+        for teksti in ("Pelaajan Blokkaukset", "Taklaukset Yli/Alle 1.5", "Outo Joukkue – Vegas Golden Knights"):
+            self.assertIn(teksti, huomautukset)
+
+    def test_haettu_ja_itse_syotetty_nhl_hinta(self):
+        # Uudempi voittaa. Vahvistamaton haettu hinta ei syrjäytä käyttäjän tarkistamaa
+        tulos = self.aja("""
+            pelaajaValinnat.sarja = "NHL";
+            const nyt = Date.now(), hetki = min => new Date(nyt - min * 60000).toISOString();
+            const y = pelaajaData.muut.EpicBet;
+            const laske = (tyyppi, haettuMin, omaMin) => {
+              y.haettu = hetki(haettuMin);
+              y.kertoimet = { a: { "meikalainen matti": { [tyyppi]: { kerroin: 2, markkina: null, aika: hetki(haettuMin) } } } };
+              lisaaNhlHinta({ aika: hetki(omaMin), yhtio: "EpicBet", ottelu: "a", alkaa: ottelu.alkaa, id: "1", tyyppi,
+                              kerroin: 3, jatkoaika: true, voittolaukaukset: false });
+              return kaikkiKertoimet(ottelu, pelaaja, tyyppi).map(k => k.kerroin).filter(k => k !== 1.9);
+            };
+            const tulos = [laske("pisteet_1", 10, 60), laske("pisteet_1", 60, 10), laske("laukaukset_3", 10, 60), laske("pisteet_1", 10, 200)];
+            tulos.push(yhtionTila("EpicBet", Object.assign(y, { tila: "ok" }), 1));
+            laske("pisteet_1", 10, 60);
+            tulos.push(yhtionTila("EpicBet", y, 2));
+            y.kertoimet.a["meikalainen matti"].pisteet_1.aika = hetki(181);
+            poistaVanhatHinnat();
+            tulos.push(Object.keys(y.kertoimet.a));
+            // Kaksi pelaajaa samoilla nimen osilla: hintaa ei anneta kummallekaan
+            ottelu.pelaajat = [pelaaja, { ...pelaaja, id: 2, nimi: "Meikäläinen Matti" }];
+            tulos.push(etsiPelaajanKertoimet({ "matti meikalainen": { pisteet_1: { kerroin: 2 } } }, ottelu, pelaaja, "EpicBet"));""")
+        self.assertEqual(tulos[:4], [[2], [3], [3], [2]])
+        self.assertRegex(tulos[4], r"^EpicBet: 1 kerrointa, haettu [\d.:]+$")
+        self.assertRegex(tulos[5], r"^EpicBet: 1 kerrointa, haettu [\d.:]+ · itse lisättyjä 1$")
+        self.assertEqual(tulos[6:], [["id:1"], {}])
+
+    def test_selaimen_hintahistoria_ei_tayta_muistia(self):
+        pituus, uusin, vanhin = self.aja("""
+            const kartta = {};
+            for (let i = 0; i < 20000; i++) kartta["x".repeat(80) + i] = { alku: i, pisteet: [[i, 2]] };
+            const jaljella = JSON.parse(seurantaTekstiksi(kartta));
+            const tulos = [seurantaTekstiksi(kartta).length <= SEURANTA_MAX, "x".repeat(80) + 19999 in jaljella, "x".repeat(80) + 0 in jaljella];""")
+        self.assertEqual((pituus, uusin, vanhin), (True, True, False))
+
     def test_kambin_tulkinta_on_sama_kuin_pythonissa(self):
         def tarjous(nimi, *vaihtoehdot):
             return {"criterion": {"englishLabel": nimi + " - Including Overtime"}, "outcomes": [
@@ -482,20 +577,20 @@ class SivuTesti(unittest.TestCase):
             const tieto = kerroin => ({ a: { "matti meikalainen": { pisteet_1: { kerroin, markkina: null } } } });
             const haettu = new Date().toISOString();
             Object.assign(pelaajaData.muut.Veikkaus, { tila: "ok", kertoimet: tieto(1.95), haettu });
-            Object.assign(pelaajaData.muut.EpicBet, { tila: "ok", kertoimet: tieto(3), haettu });
+            Object.assign(pelaajaData.muut.Coolbet, { tila: "ok", kertoimet: tieto(3), haettu });
             const laske = () => [laskeVihjeet().length, pelaajanKerroin(ottelu, pelaaja, "pisteet_1").lahde,
                                  kerroinSarakkeet(ottelu, pelaaja, "pisteet_1").yhtioSolut];
             const ennen = laske();
             const kuva = teeKerroinkuvat(["a"])[0].kuva;
-            const tila = yhtionTila("EpicBet", pelaajaData.muut.EpicBet, 1);
+            const tila = yhtionTila("Coolbet", pelaajaData.muut.Coolbet, 1);
             const muisti = {};
             globalThis.localStorage = { getItem: a => muisti[a] ?? null, setItem: (a, x) => { muisti[a] = x; } };
-            vahvistaSaanto("EpicBet", true);
+            vahvistaSaanto("Coolbet", true);
             const jalkeen = laske();
             const vahvistettuKuva = teeKerroinkuvat(["a"])[0].kuva;
-            vahvistaSaanto("Coolbet", true);
-            vahvistaSaanto("EpicBet", false);
-            if (laske()[0] !== ennen[0] || !saantoVahvistettu("Coolbet") || saantoVahvistettu("EpicBet")) throw Error("peruutus");
+            vahvistaSaanto("Coolbet_laukaukset", true);
+            vahvistaSaanto("Coolbet", false);
+            if (laske()[0] !== ennen[0] || !saantoVahvistettu("Coolbet_laukaukset") || saantoVahvistettu("Coolbet")) throw Error("peruutus");
             const tulos = [ennen, kuva, tila, jalkeen, vahvistettuKuva];""")
         self.assertEqual(vahvistamatta[:2], [0, "Veikkaus"])
         self.assertIn("(3,00)", vahvistamatta[2])                 # hinta näkyy, mutta ei vertailussa
@@ -504,11 +599,15 @@ class SivuTesti(unittest.TestCase):
         # Käyttäjän vahvistama kuva kelpaa myös uutistarkistukseen, vanha oletus ei
         self.assertFalse(pelaajakertoimet.jatkoaika_mukana(kuva))
         self.assertTrue(pelaajakertoimet.jatkoaika_mukana(vahvistettu_kuva))
-        self.assertFalse(pelaajakertoimet.jatkoaika_mukana({"yhtio": "EpicBet", "ja": True}))
+        self.assertFalse(pelaajakertoimet.jatkoaika_mukana({"yhtio": "Coolbet", "ja": True}))
         self.assertIn("jatkoaikasääntöä ei ole vahvistettu", tila)
-        self.assertEqual(vahvistettu[:2], [1, "EpicBet"])
+        self.assertEqual(vahvistettu[:2], [1, "Coolbet"])
         self.assertNotIn("(3,00)", vahvistettu[2])
         self.assertEqual(self.aja("const tulos = JATKOAIKA_MUKAAN;"), pelaajakertoimet.JATKOAIKA_MUKAAN)
+        # EpicBetin säännön käyttäjä vahvisti 24.12.2026: maalit, syötöt ja pisteet, ei laukauksia
+        self.assertTrue(pelaajakertoimet.jatkoaika_mukana({"yhtio": "EpicBet", "ja": True}))
+        self.assertEqual(self.aja("""const tulos = ["maalit_1", "syotot_2", "pisteet_3", "laukaukset_3"].map(
+            a => jatkoaikaVahvistettu("EpicBet", a));"""), [True, True, True, False])
 
     def test_epicbetin_saantoa_ei_yleisteta_markkinasta_toiseen(self):
         kertoimet, ohitetut, yhtiot = self.aja("""
@@ -525,9 +624,9 @@ class SivuTesti(unittest.TestCase):
             console.log = (alkuperainen => () => paivitaEpicBet().then(() => alkuperainen(JSON.stringify(
               [pelaajaData.muut.EpicBet.kertoimet.a, varoitukset,
                kaikkiKertoimet(ottelu, pelaaja, "pisteet_1").map(k => k.yhtio)]))))(console.log);
-            if (typeof JATKOAIKA_MUKAAN === "object") JATKOAIKA_MUKAAN.EpicBet = true;
             const tulos = null;""")
         self.assertEqual(yhtiot, ["Unibet", "EpicBet"])           # pistevedon sääntö ei muuttunut
+        kertoimet["matti meikalainen"]["pisteet_1"].pop("aika")
         self.assertEqual(kertoimet, {"matti meikalainen": {"pisteet_1": {"kerroin": 2, "markkina": None}}})
         self.assertIn("varsinainen peliaika", ohitetut[0])
 
@@ -719,9 +818,10 @@ class SivuTesti(unittest.TestCase):
 
 @unittest.skipUnless(NODE, "Node puuttuu")
 class KirjanmerkkiTesti(unittest.TestCase):
-    def aja(self, markkinat):
+    def aja(self, markkinat, sivu="www.coolbet.com", haut=()):
         # Koko kirjanmerkki ajetaan valeselaimessa. markkinat = [(markkinan nimi, pelaaja)], jokaisella
-        # yli 2,00 ja alle 1,70. -> (leikepöydän rivit {(pelaaja, tyyppi): yli-kerroin}, näytetty viesti)
+        # yli 2,00 ja alle 1,70. haut = osoitteet, joita avattu sivu on itse hakenut. Kategoria 99 on NHL.
+        # -> (leikepöydän rivit {(pelaaja, tyyppi): yli-kerroin}, näytetty viesti)
         with open(os.path.join(KANSIO, "coolbet_kirjanmerkki.js"), encoding="utf-8") as tiedosto:
             koodi = tiedosto.read()
         sivuvedot = {"markets": [{"name": "", "markets": [
@@ -732,23 +832,32 @@ class KirjanmerkkiTesti(unittest.TestCase):
                   for i in range(1, len(markkinat) + 1) for j, arvo in ((1, 2.0), (2, 1.7))}
         lista = {"categories": [{"matches": [{"id": 5, "home_team_name": "Ilves", "away_team_name": "TPS",
                                               "match_start": "2999-01-01T00:00:00Z"}]}]}
+        nhl = {"categories": [{"matches": [
+            {"id": 6, "home_team_name": "Calgary Flames", "away_team_name": "Dallas Stars", "match_start": "2020-01-01T00:00:00Z"},
+            {"id": 7, "home_team_name": "Dallas Stars", "away_team_name": "Calgary Flames", "match_start": "2999-01-01T00:00:00Z"}]}]}
         ajo = subprocess.run([NODE, "-"], input="""
             const viestit = [], varoitukset = [];
             let leike = null;
             console.warn = (...osat) => varoitukset.push(osat.join(" "));
             const aseta = (nimi, arvo) => Object.defineProperty(globalThis, nimi, { value: arvo, configurable: true });
-            aseta("location", { hostname: "www.coolbet.com" });
+            aseta("location", { hostname: """ + json.dumps(sivu) + """ });
+            aseta("performance", { getEntriesByType: () => """ + json.dumps([{"name": h} for h in haut]) + """ });
+            const muisti = {};
+            aseta("localStorage", { getItem: a => muisti[a] ?? null, setItem: (a, x) => { muisti[a] = x; } });
             aseta("document", { createElement: () => ({ style: {}, remove: () => {} }),
                                 body: { appendChild: laatikko => viestit.push(laatikko.textContent) } });
             aseta("navigator", { clipboard: { writeText: async teksti => { leike = JSON.parse(teksti); } } });
             aseta("setTimeout", () => {});
             aseta("fetch", async osoite => ({ ok: true, json: async () => osoite.includes("fo-category") ? """ +
-            json.dumps(lista) + " : osoite.includes(\"sidebets\") ? " + json.dumps(sivuvedot) + " : " + json.dumps(hinnat) +
+            "(osoite.includes(\"categoryId=99&\") ? " + json.dumps(nhl) + " : " + json.dumps(lista) + ") : osoite.includes(\"sidebets\") ? " + json.dumps(sivuvedot) + " : " + json.dumps(hinnat) +
             " }));\n(async () => { await " + koodi.strip() +
-            "\nconsole.log(JSON.stringify([leike, viestit, varoitukset])); })();",
+            "\nconsole.log(JSON.stringify([leike, viestit, varoitukset, muisti])); })();",
                              capture_output=True, encoding="utf-8", timeout=60)
         self.assertEqual(ajo.returncode, 0, ajo.stderr)
-        leike, viestit, varoitukset = json.loads(ajo.stdout)
+        self.leike, viestit, varoitukset, self.muisti = json.loads(ajo.stdout)
+        leike = self.leike or {"ottelut": []}
+        if not leike.get("ottelut"):
+            return {}, viestit[-1], " ".join(varoitukset)
         return ({(r["nimi"], r["tyyppi"]): r["yli"] for o in leike["ottelut"] for r in o["pelaajat"]},
                 viestit[-1], " ".join(varoitukset))
 
@@ -756,23 +865,49 @@ class KirjanmerkkiTesti(unittest.TestCase):
         oikeat = [("Pisteet Yli/Alle 0.5", "A", "pisteet_1"), ("Syöttöpisteet Yli/Alle 1.5", "B", "syotot_2"),
                   ("Maalit Yli/Alle 0.5", "C", "maalit_1"), ("Tekee / Ei tee maalia", "D", "maalit_1"),
                   ("Matti Meikäläinen Pisteet Yli/Alle 1.5", "Matti Meikäläinen", "pisteet_2"),
-                  ("Pelaajan pisteet yli/alle 0.5", "F", "pisteet_1")]
+                  ("Pelaajan pisteet yli/alle 0.5", "F", "pisteet_1"),
+                  ("Laukaukset maalia kohti Yli/Alle 2.5", "G", "laukaukset_3")]
         vaarat = ["Ylivoimapisteet Yli/Alle 0.5", "Pisteet ylivoimalla Yli/Alle 0.5", "1. erän Pisteet Yli/Alle 0.5",
                   "Pisteet Yli/Alle 0.5 (varsinainen peliaika)", "Maalit ja syöttöpisteet Yli/Alle 0.5",
                   "Joukkueen Maalit Yli/Alle 0.5", "Tekee / Ei tee maalia 1. erässä", "Tekee / Ei tee maalia ylivoimalla",
-                  "Pisteet Yli/Alle 1", "Pisteet", "Toinen Pelaaja Pisteet Yli/Alle 0.5"]
+                  "Pisteet Yli/Alle 1", "Pisteet", "Toinen Pelaaja Pisteet Yli/Alle 0.5", "Laukaukset Yli/Alle 2.5",
+                  "Blokatut laukaukset Yli/Alle 1.5"]
         rivit, viesti, varoitus = self.aja([o[:2] for o in oikeat] + [(nimi, "X") for nimi in vaarat])
         self.assertEqual(rivit, {(pelaaja, tyyppi): 2.0 for _, pelaaja, tyyppi in oikeat})
         # Ohitetut näkyvät, jotta markkinan nimenmuutos huomataan
         self.assertIn("Ohitettuja markkinoita " + str(len(vaarat)), viesti)
         for nimi in vaarat:
             self.assertIn(nimi, varoitus)
+        self.assertEqual(self.leike["ohitetut"], vaarat)
 
     def test_nimenmuutos_ei_nayta_tyhjalta_kierrokselta(self):
         rivit, viesti, _ = self.aja([("Pistemäärä 0.5", "A")])
         self.assertEqual(rivit, {})
         self.assertIn("Yhtään tuttua pelaajamarkkinaa ei löytynyt", viesti)
         self.assertIn("ei vielä ole", self.aja([])[1])
+
+    def test_nhl_kategoria_luetaan_avatulta_sivulta(self):
+        pohja = "https://www.coolbet.com/s/sbgate/sports/fo-category/?country=FI&categoryId="
+        _, viesti, _ = self.aja([("Pisteet Yli/Alle 0.5", "A")], haut=[pohja + "18747&limit=6", pohja + "55&limit=6"])
+        self.assertEqual([o["koti"] for o in self.leike["ottelut"]], ["Ilves"])      # 55 ei ole NHL
+        self.assertIn("avaa Coolbetin NHL-sivu", viesti)
+        self.assertEqual(self.muisti, {})
+        _, viesti, _ = self.aja([("Pisteet Yli/Alle 0.5", "A")], haut=[pohja + "99&limit=6", pohja + "18747&limit=6"])
+        # Yli kahden vuorokauden päässä alkava NHL-ottelu jää pois
+        self.assertEqual([o["koti"] for o in self.leike["ottelut"]], ["Ilves", "Calgary Flames"])
+        self.assertNotIn("NHL puuttuu", viesti)
+        self.assertEqual(self.muisti, {"vetovihje_nhl": "99"})
+
+    def test_epicbetin_sarjanumero_kopioituu(self):
+        def osoite(numero):
+            return "https://epicbet.com/s/core-proxy/public/sport-base/match.getFoByLeague?input=" + quote(
+                json.dumps({"country": "FI", "leagueCategoryId": numero}))
+        _, viesti, _ = self.aja([], sivu="epicbet.com", haut=[osoite(2419), "https://epicbet.com/kuva%.png", osoite(77), osoite(77)])
+        self.assertEqual(self.leike, {"yhtio": "EpicBet", "sarjat": [77, 2419]})
+        self.assertIn("Sarjanumero kopioitu", viesti)
+        self.assertIn("ei löytynyt", self.aja([], sivu="epicbet.com")[1])
+        self.assertIn("Avaa ensin", self.aja([], sivu="epicbet.com.huijaus.fi")[1])
+        self.assertIsNone(self.leike)
 
 
 class KerroinkuvaTesti(unittest.TestCase):

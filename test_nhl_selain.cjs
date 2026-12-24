@@ -35,7 +35,7 @@ const assert = require("node:assert/strict");
         continue;
       }
       await page.waitForSelector("#ennakko-ottelu");
-      assert.equal(await page.locator("#ennakko-tyyppi option").count(), 12);
+      assert.equal(await page.locator("#ennakko-tyyppi option").count(), 16);
       await page.selectOption("#ennakko-ottelu", {index:1});
       await page.selectOption("#ennakko-tyyppi", "laukaukset_3");
       assert.equal(await page.locator(".ennakko-ottelu").count(), 1);
@@ -52,6 +52,14 @@ const assert = require("node:assert/strict");
       await page.locator("#pelaaja-yhtiot summary").filter({hasText:"lisää tarkistettu kerroin"}).click();
       await page.waitForSelector("#pelaaja-yhtiot form");
       console.log(width, await page.locator("#pelaaja-otsikko").innerText(), errors);
+      // NHL:llä on sama Kertoimet-osio kuin Liigalla
+      const osio = page.locator("#pelaaja-yhtiot .yhtiokortti");
+      assert.match(await osio.innerText(), /EpicBet: NHL-sarjan numero puuttuu/);
+      await osio.locator("summary").filter({hasText:"EpicBetin NHL-numero"}).click();
+      await page.fill("#coolbet-liitos", JSON.stringify({yhtio:"Coolbet", haettu:new Date().toISOString(), ottelut:[]}));
+      await page.click("#coolbet-liita");
+      assert.match(await page.locator("#coolbet-viesti").innerText(), /Liitetty 0 pelaajaa/);
+      assert.equal(await page.locator(".kirjanmerkki").count(), 1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       // Eristetty testihinta tarkistaa lomakkeen ja suodattimen. Ei vedon kirjausta.
       const form = page.locator("#pelaaja-yhtiot form").first();

@@ -20,6 +20,11 @@ JUURI = Path(__file__).resolve().parent
 HISTORIA = "nhl_hintahistoria.json"
 JOUKKUEMALLI = "nhl_joukkuemalli.json"
 TIEDOSTOT = (nhl.PELAAJADATA, nhl.VARJO, HISTORIA, JOUKKUEMALLI, nhl.ENNUSTEET)
+# Ajo käynnistyy lähes joka tunti. Uusi versio ennusteesta kirjataan varjoon enintään näin usein, mutta viime tunteina
+# ennen peliä joka ajossa, jotta loppuhinta tallentuu (test_nhl_paivitys.py)
+VARJO_VALI_H = 6
+VARJO_LOPPU_H = 2
+ARKISTOI_PV = 4              # NHL korjaa tilastoja pelin jälkeen (nhl.UUSINTA_PAIVAT)
 
 
 def lue(nimi, oletus):
@@ -56,6 +61,30 @@ def kambi_idt(pelit, tarjoukset):
                 tulos.setdefault(o["avain"], {})[str(p["id"])] = {
                     a: [r["kerroin"], r["markkina"]] for a, r in k.items()}
     return tulos
+
+
+def kirjataan_varjoon(peli, on_kertoimia, alkaa, nyt):
+    # Kirjataanko ottelun ennusteesta uusi versio? Ensimmäinen ja ensimmäinen hinnoiteltu aina: jälkimmäistä seurataan
+    if not peli or (on_kertoimia and not peli.get("kertoimet")):
+        return True
+    viimeisin = hinnat.aika(nhl.varjon_versiot(peli)[-1]["kirjattu"])
+    return alkaa - nyt <= timedelta(hours=VARJO_LOPPU_H) or nyt - viimeisin >= timedelta(hours=VARJO_VALI_H)
+
+
+def arkistoi(varjo, nyt):
+    # Sivu lukee varjosta vain seurattavan version. Ratkaistujen pelien muut versiot siirretään sellaisinaan
+    # kuukausitiedostoon, jotta sivun lataama tiedosto pysyy pienenä. mallien_seuranta.py lukee ne takaisin.
+    siirrettavat = {}
+    for avain, peli in varjo.items():
+        if peli.get("tulokset") is not None and peli.get("versiot") and \
+                hinnat.aika(peli["alkaa"]) < nyt - timedelta(days=ARKISTOI_PV):
+            siirrettavat.setdefault(peli["pvm"][:7], {})[avain] = peli.pop("versiot")
+    for kuukausi, pelit in siirrettavat.items():
+        tiedosto = nhl.VARJOARKISTO.format(kuukausi)
+        arkisto = lue(tiedosto, {})
+        for avain, versiot in pelit.items():
+            arkisto[avain] = arkisto.get(avain, []) + versiot
+        nhl.tallenna_peleittain(tiedosto, arkisto)
 
 
 def odotus(arvo, yritys):
@@ -135,8 +164,11 @@ def muodosta():
     varjo = lue(nhl.VARJO, {})
     muutokset = nhl.ratkaise_varjo(varjo, data, loppu)
     k = h.get("Unibet", {})
-    nhl.paivita_varjo(varjo, e, kambi_idt(e["ottelut"], k.get("kertoimet", {})), loppu,
-                      hinnat.aika(k["haettu"]) if k else loppu)
+    kambi = kambi_idt(e["ottelut"], k.get("kertoimet", {}))
+    kirjattavat = [o for o in e["ottelut"] if kirjataan_varjoon(
+        varjo.get(o["avain"]), bool(kambi.get(o["avain"])), hinnat.aika(o["alkaa"]), loppu)]
+    nhl.paivita_varjo(varjo, dict(e, ottelut=kirjattavat), kambi, loppu, hinnat.aika(k["haettu"]) if k else loppu)
+    arkistoi(varjo, loppu)
     nhl.tallenna_peleittain(nhl.VARJO, varjo)
     e.update(hinnat=h, kertoimet_kaytossa=True, paivitetty=loppu.astimezone(suomi).isoformat(timespec="seconds"))
     e["pvm"] = min((hinnat.aika(o["alkaa"]).astimezone(suomi).date() for o in e["ottelut"]),
@@ -146,21 +178,25 @@ def muodosta():
           "hintalähteet", list(h))
 
 
+def kaikki_tiedostot(kansio):
+    return [*TIEDOSTOT, *sorted(p.name for p in Path(kansio).glob(nhl.VARJOARKISTO.format("*")))]
+
+
 def aja(kansio=JUURI):
     alku = Path.cwd()
     with tempfile.TemporaryDirectory(dir=kansio) as tmp:
-        for nimi in TIEDOSTOT:
+        for nimi in kaikki_tiedostot(kansio):
             if (kansio / nimi).exists():
                 shutil.copyfile(kansio / nimi, Path(tmp) / nimi)
         try:
             os.chdir(tmp)
             with rauhallinen_haku():
                 muodosta()
-            for nimi in TIEDOSTOT:
+            for nimi in kaikki_tiedostot("."):
                 json.loads(Path(nimi).read_text("utf8"))
         finally:
             os.chdir(alku)
-        for nimi in TIEDOSTOT:
+        for nimi in kaikki_tiedostot(tmp):
             os.replace(Path(tmp) / nimi, kansio / nimi)
 
 

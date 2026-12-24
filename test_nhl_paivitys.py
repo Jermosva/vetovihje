@@ -1,6 +1,9 @@
 import json
+import os
 import re
 import tempfile
+import mallien_seuranta
+import pelaajamalli
 import pelaajatulokset
 import unittest
 from pathlib import Path
@@ -103,6 +106,49 @@ class Paivitys(unittest.TestCase):
         with self.assertRaises(ValueError):
             ajo.tarkista({"ottelut":[]}, ohjelma, nyt)
         ajo.tarkista({"ottelut":[]}, [], nyt)
+
+    def test_varjo_ei_kasva_joka_ajossa(self):
+        # Ajo käynnistyy lähes joka tunti. Kaikkien versioiden tallennus kasvattaisi tiedoston yli GitHubin rajan
+        alku = datetime(2026, 12, 27, tzinfo=timezone.utc)
+        peli, kirjatut = None, []
+        for tunteja in range(30, 0, -1):
+            nyt, hinnoiteltu = alku - timedelta(hours=tunteja), tunteja <= 25
+            if ajo.kirjataan_varjoon(peli, hinnoiteltu, alku, nyt):
+                kirjatut.append(tunteja)
+                uusi = {"kirjattu": nyt.isoformat(), "kertoimet": {"1": {}} if hinnoiteltu else {}}
+                peli = dict(uusi, versiot=(peli or {}).get("versiot", []) + ([peli] if peli else []))
+        self.assertEqual(kirjatut, [30, 25, 19, 13, 7, 2, 1])
+
+    def test_vanhat_versiot_arkistoidaan(self):
+        nyt = datetime(2027, 1, 10, tzinfo=timezone.utc)
+        def peli(alkaa, tulokset, n):
+            rivi = {"pvm": alkaa[:10], "alkaa": alkaa, "ennusteet": [n], "tulokset": tulokset, "versiot": [{"n": n}]}
+            return dict(rivi, sinetti=pelaajamalli.sinetti(rivi))
+        varjo = {"NHL_1": peli("2026-12-27T00:00:00Z", [], 1), "NHL_2": peli("2027-01-02T00:00:00Z", [], 2),
+                 "NHL_3": peli("2027-01-09T00:00:00Z", [], 3), "NHL_4": peli("2027-01-02T00:00:00Z", None, 4)}
+        ennen = json.loads(json.dumps(varjo))
+        kansio = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                os.chdir(tmp)
+                ajo.arkistoi(varjo, nyt)
+                self.assertEqual([a for a, p in varjo.items() if "versiot" in p], ["NHL_3", "NHL_4"])  # tuore ja ratkaisematon
+                self.assertEqual(ajo.kaikki_tiedostot(".")[len(ajo.TIEDOSTOT):],
+                                 ["nhl_varjoarkisto_2026-12.json", "nhl_varjoarkisto_2027-01.json"])
+                self.assertEqual(mallien_seuranta.liita_arkisto(json.loads(json.dumps(varjo))), ennen)   # mitään ei katoa
+                varjo["NHL_1"]["versiot"] = [{"n": 9}]
+                ajo.arkistoi(varjo, nyt)                                # myöhempi lisäys ei korvaa aiempaa
+                self.assertEqual(ajo.lue("nhl_varjoarkisto_2026-12.json", {}), {"NHL_1": [{"n": 1}, {"n": 9}]})
+            finally:
+                os.chdir(kansio)
+        self.assertEqual(mallien_seuranta.muutetut(varjo), [])
+
+    def test_arkisto_julkaistaan(self):
+        tyonkulku = (ajo.JUURI / ".github" / "workflows" / "nhl.yml").read_text(encoding="utf-8")
+        self.assertIn(ajo.nhl.VARJOARKISTO.format("*"), tyonkulku)
+        self.assertEqual(ajo.nhl.VARJOARKISTO.format("*"), mallien_seuranta.NHL_ARKISTO)
+        for nimi in ajo.TIEDOSTOT:
+            self.assertIn(nimi, tyonkulku)
 
     def test_samannimisia_ei_yhdisteta(self):
         peli = dict(avain="a", pelaajat=[dict(nimi="A B", id=1), dict(nimi="A B", id=2)])

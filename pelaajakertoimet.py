@@ -21,7 +21,9 @@ VEIKKAUS_LIIGA = 550            # drilldownTagIds: 550 = Finland Liiga (944 = NH
 VEIKKAUS_JOUKKUEET = {}
 # Sisältääkö yhtiön pelaajaveto jatkoajan, kuten malli ja Kambi? None = ei vahvistettu (sama kuin sivulla, pelaajat.js).
 # Vanhoissa sivun kuvissa ja = True oli pelkkä oletus, joten tämä kumoaa sen (jatkoaika_mukana).
-JATKOAIKA_MUKAAN = {"Veikkaus": True, "EpicBet": None, "Coolbet": None}
+# EpicBetin maalit, syötöt ja pisteet: käyttäjä vahvisti säännön 24.12.2026. Laukauksilla (vain NHL) on oma sääntönsä.
+JATKOAIKA_MUKAAN = {"Veikkaus": True, "EpicBet": True, "Coolbet": None,
+                    "EpicBet_laukaukset": None, "Coolbet_laukaukset": None}
 TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"]
 KUVAT = "pelaajakertoimet.json"            # Actions: Veikkaus + Kambi
 KUVAT_SELAIN = "pelaajakertoimet_selain.json"   # sivu: EpicBet / Coolbet + Kambi

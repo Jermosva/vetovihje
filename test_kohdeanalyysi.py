@@ -168,9 +168,11 @@ class KohdeTesti(unittest.TestCase):
         self.assertEqual(yhtiot({}, [kuva, myohempi(haettu=aika(1), kambi_haettu=aika(1))]), [])
 
     def test_vahvistamaton_jatkoaika_ei_ole_kohde(self):
-        # Vanhoissa sivun kuvissa ja = True oli pelkkä oletus: yhtiön vahvistamaton sääntö kumoaa sen
+        # Vanhoissa sivun kuvissa ja = True oli pelkkä oletus: yhtiön vahvistamaton sääntö (Coolbet) kumoaa sen.
+        # EpicBetin säännön käyttäjä vahvisti 24.12.2026
         for yhtio, ja, yhtiot in [("Veikkaus", True, ["Veikkaus"]), ("Veikkaus", None, ["Unibet"]),
-                                  ("Veikkaus", False, ["Unibet"]), ("EpicBet", None, ["Unibet"]), ("EpicBet", True, ["Unibet"])]:
+                                  ("Veikkaus", False, ["Unibet"]), ("Coolbet", None, ["Unibet"]), ("Coolbet", True, ["Unibet"]),
+                                  ("EpicBet", None, ["Unibet"]), ("EpicBet", True, ["EpicBet"])]:
             kuvat = kerroinkuva()
             kuvat["NHL_1"][0].update(yhtio=yhtio, ja=ja)
             self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)],

@@ -1,3 +1,4 @@
+import glob
 import json
 import math
 import random
@@ -24,6 +25,7 @@ from pelaajatulokset import PERUS_SARAKKEET, osuiko, toteutuneet
 
 # ===== ASETUKSET =====
 SARJAT = {"Liiga": "pelaajavarjo.json", "NHL": "nhl_pelaajavarjo.json"}
+NHL_ARKISTO = "nhl_varjoarkisto_*.json"      # ratkaistujen pelien vanhat versiot (nhl_paivitys.arkistoi)
 TULOSTIEDOSTO = "mallien_seuranta.json"
 PAINOT = [0, 0.25, 0.5, 0.75, 0.9, 1]
 TAVAT = ["suhde", "tasan"]   # marginaalin poisto, ks. reilu_tn
@@ -265,10 +267,18 @@ def tulosta(sarja, tulos):
                            else "ei muutosta") + f" ({v['syy']})")
 
 
+def liita_arkisto(varjo):
+    for tiedosto in sorted(glob.glob(NHL_ARKISTO)):
+        for avain, versiot in lue(tiedosto, {}).items():
+            if avain in varjo:
+                varjo[avain]["versiot"] = versiot + varjo[avain].get("versiot", [])
+    return varjo
+
+
 def aja():
     kuvat = pelaajakertoimet.lue_kaikki_kuvat(
         [pelaajakertoimet.KUVAT, pelaajakertoimet.KUVAT_NHL, pelaajakertoimet.KUVAT_SELAIN])
-    tulos = {sarja: seuraa(lue(tiedosto, {}), kuvat) for sarja, tiedosto in SARJAT.items()}
+    tulos = {sarja: seuraa(liita_arkisto(lue(tiedosto, {})), kuvat) for sarja, tiedosto in SARJAT.items()}
     for sarja, t in tulos.items():
         tulosta(sarja, t)
     with open(TULOSTIEDOSTO, "w", encoding="utf-8") as tiedosto:

@@ -1,11 +1,17 @@
-/* Coolbet -> Vetovihje -kirjanmerkki.
-   Toimii vain osoitteessa www.coolbet.com: hakee Liigan otteluiden pelaajavetojen kertoimet samasta
-   osoitteesta (ei evästeitä eikä tokeneita), kopioi ne leikepöydälle JSON-muodossa ja näyttää
-   ilmoituksen. Tulos liitetään Vetovihjeen kohtaan "Liitä Coolbet-kertoimet".
+/* Kertoimet -> Vetovihje -kirjanmerkki.
+   www.coolbet.com: hakee Liigan ja NHL:n otteluiden pelaajavetojen kertoimet samasta osoitteesta (ei evästeitä
+   eikä tokeneita), kopioi ne leikepöydälle JSON-muodossa ja näyttää ilmoituksen. NHL:n kategorianumero
+   luetaan sivun omista hauista, kun NHL-sivu on avattu, ja muistetaan selaimessa (vain numero).
+   epicbet.com: kopioi vain sarjanumerot, joita avattu sivu on itse hakenut. Kertoimet Vetovihje hakee itse.
+   Tulos liitetään Vetovihjeen Kertoimet-osioon.
    Vetovihje-sivu rakentaa kirjanmerkkilinkin tästä tiedostosta. Vain kauttaviiva-tähti-kommentteja,
    koska selain voi poistaa rivinvaihdot kirjanmerkin koodista. */
 (async () => {
   const LIIGA = 18747;      /* Coolbetin kategoria: Liiga */
+  const NHL_AVAIN = "vetovihje_nhl";      /* selaimen muistissa: Coolbetin NHL-kategorian numero */
+  /* Joukkueet, joiden nimiä ei ole muissa sarjoissa (sama lista kuin pelaajat.js:ssä) */
+  const NHL_TUNNUSNIMET = /maple leafs|canadiens|oilers|golden knights|red wings|blackhawks|avalanche|kraken|sabres|flyers|capitals|predators|hurricanes|blue jackets|flames|sharks/;
+  const NHL_TUNNIT = 48;    /* NHL-otteluita on paljon: mukaan vain näin pian alkavat */
   const ERA = 100;          /* kertoimet enintään näin monelle markkinalle kerrallaan */
 
   const ilmoita = (teksti, virhe) => {
@@ -20,8 +26,29 @@
     setTimeout(() => laatikko.remove(), 6000);
   };
 
+  /* Numerot, joita avattu sivu on itse hakenut, uusin ensin */
+  const sivunNumerot = lauseke => [...new Set(performance.getEntriesByType("resource").map(haku => {
+    let osoite = haku.name;
+    try { osoite = decodeURIComponent(osoite); } catch (virhe) { /* osoite sellaisenaan */ }
+    return Number((osoite.match(lauseke) || [])[1]);
+  }).filter(Boolean).reverse())];
+
+  if (/(^|\.)epicbet\.com$/.test(location.hostname)) {
+    const sarjat = sivunNumerot(/"leagueCategoryId":\s*"?(\d+)/).slice(0, 5);
+    if (!sarjat.length) {
+      ilmoita("Sarjanumeroa ei löytynyt. Avaa NHL:n ottelulista, päivitä sivu (F5) ja paina kirjanmerkkiä uudelleen.", true);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(JSON.stringify({ yhtio: "EpicBet", sarjat }));
+      ilmoita("Sarjanumero kopioitu. Liitä se Vetovihjeen Kertoimet-osioon, kun sarjaksi on valittu NHL.");
+    } catch (virhe) {
+      ilmoita("Kopiointi epäonnistui: " + virhe.message, true);
+    }
+    return;
+  }
   if (location.hostname !== "www.coolbet.com") {
-    ilmoita("Avaa ensin www.coolbet.com ja paina kirjanmerkkiä siellä.", true);
+    ilmoita("Avaa ensin www.coolbet.com tai epicbet.com ja paina kirjanmerkkiä siellä.", true);
     return;
   }
 
@@ -32,17 +59,17 @@
 
   /* Markkinan nimi -> Vetovihjeen vetotyyppi. Koko nimen on täsmättävä, kun vedon oma pelaaja on poistettu
      alusta: muu sana (ylivoima, erä, varsinainen peliaika) tarkoittaa eri vetoa. Raja 0.5 = 1+, 1.5 = 2+.
-     Kokonaisluku voi palauttaa panoksen, joten se ohitetaan. */
+     Kokonaisluku voi palauttaa panoksen, joten se ohitetaan. Laukauksista kelpaa vain nimi, joka kertoo laukauksen
+     menneen maalia kohti. */
   const TYYPPI = { maalit: "maalit", syottopisteet: "syotot", pisteet: "pisteet" };
   const vetotyyppi = (markkina, pelaaja) => {
     let nimi = siisti(markkina);
     const alku = siisti(pelaaja) + " ";
     if (nimi.startsWith(alku)) nimi = nimi.slice(alku.length);
     if (nimi === "tekee ei tee maalia") return "maalit_1";
-    const osuma = nimi.match(/^(?:pelaajan )?(maalit|syottopisteet|pisteet) yli alle (\d+)\.5$/);
-    return osuma ? TYYPPI[osuma[1]] + "_" + (Number(osuma[2]) + 1) : null;
+    const osuma = nimi.match(/^(?:pelaajan )?(maalit|syottopisteet|pisteet|laukaukset (?:maalia (?:kohti|kohden)|kohti maalia|maaliin)) yli alle (\d+)\.5$/);
+    return osuma ? (TYYPPI[osuma[1]] || "laukaukset") + "_" + (Number(osuma[2]) + 1) : null;
   };
-  const TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"];
   /* Yli/kyllä-puoli vai alle/ei-puoli */
   const puoli = avain => /^(over|yes|kyll)/i.test(avain || "") ? "yli"
     : /^(under|no|ei)/i.test(avain || "") ? "alle" : null;
@@ -53,9 +80,30 @@
       if (!vastaus.ok) throw new Error(osoite.split("?")[0] + ": HTTP " + vastaus.status);
       return vastaus.json();
     };
-    const lista = await haku("/s/sbgate/sports/fo-category/?categoryId=" + LIIGA +
-      "&country=FI&isMobile=0&language=fi&layout=EUROPEAN&limit=6&matchTypeFilter=all");
-    const ottelut = (lista.categories && lista.categories[0] && lista.categories[0].matches) || [];
+    const haeOttelut = async (kategoria, raja) => {
+      const lista = await haku("/s/sbgate/sports/fo-category/?categoryId=" + kategoria +
+        "&country=FI&isMobile=0&language=fi&layout=EUROPEAN&limit=" + raja + "&matchTypeFilter=all");
+      return (lista.categories && lista.categories[0] && lista.categories[0].matches) || [];
+    };
+    const ottelut = await haeOttelut(LIIGA, 6);
+
+    /* NHL: aiemmin löydetty kategoria tai ne, joita avattu sivu on hakenut. Vain NHL-joukkueiden lista kelpaa. */
+    let nhl = null;
+    let muistettu = null;
+    try { muistettu = Number(localStorage.getItem(NHL_AVAIN)) || null; } catch (virhe) { /* muisti ei käytössä */ }
+    const ehdokkaat = [muistettu, ...sivunNumerot(/[?&]categoryId=(\d+)/)].filter(n => n && n !== LIIGA);
+    for (const kategoria of [...new Set(ehdokkaat)].slice(0, 5)) {
+      let lista = [];
+      for (const raja of [20, 6]) {
+        try { lista = await haeOttelut(kategoria, raja); break; } catch (virhe) { /* pienempi raja */ }
+      }
+      if (!lista.some(o => NHL_TUNNUSNIMET.test(siisti(o.home_team_name) + "|" + siisti(o.away_team_name)))) continue;
+      nhl = lista.filter(o => new Date(o.match_start) - Date.now() < NHL_TUNNIT * 3600000);
+      try { localStorage.setItem(NHL_AVAIN, String(kategoria)); } catch (virhe) { /* haetaan sivulta ensi kerralla */ }
+      break;
+    }
+    ottelut.push(...(nhl || []));
+
     const tulos = { yhtio: "Coolbet", haettu: new Date().toISOString(), ottelut: [] };
     const ohitetut = new Set();
     let pelaajia = 0;
@@ -71,7 +119,7 @@
           const markkinanNimi = markkina.market_type_name || ryhma.name || "";
           const tyyppi = vetotyyppi(markkinanNimi, nimi);
           if (!tyyppi) ohitetut.add(markkinanNimi);
-          if (!TYYPIT.includes(tyyppi)) continue;
+          if (!/^(maalit|syotot|pisteet)_[123]$|^laukaukset_[1-7]$/.test(tyyppi || "")) continue;
           for (const v of markkina.outcomes || []) {
             const p = puoli(v.result_key);
             if (p) vaihtoehdot.push({ markkina: markkina.id, vaihtoehto: String(v.id), nimi, tyyppi, puoli: p });
@@ -110,15 +158,18 @@
                            alkaa: ottelu.match_start, pelaajat });
     }
 
+    /* Tunnistamattomat nimet mukaan, jotta sivu voi näyttää ne */
+    tulos.ohitetut = [...ohitetut].slice(0, 40);
     await navigator.clipboard.writeText(JSON.stringify(tulos));
+    const nhlTieto = nhl ? "" : " NHL puuttuu: avaa Coolbetin NHL-sivu ja paina uudelleen.";
     /* Näkyviin, jotta tavallisen markkinan nimenmuutos huomataan */
     if (ohitetut.size) console.warn("Coolbetin ohitetut markkinat:", [...ohitetut].join("; "));
     ilmoita(pelaajia > 0
-      ? "Kopioitu " + pelaajia + " pelaajaa. Liitä Vetovihjeen kohtaan \"Liitä Coolbet-kertoimet\"." +
-        (ohitetut.size ? " Ohitettuja markkinoita " + ohitetut.size + " (nimet konsolissa)." : "")
+      ? "Kopioitu " + pelaajia + " pelaajaa. Liitä Vetovihjeen Kertoimet-osioon." +
+        (ohitetut.size ? " Ohitettuja markkinoita " + ohitetut.size + " (nimet konsolissa)." : "") + nhlTieto
       : ohitetut.size
         ? "Yhtään tuttua pelaajamarkkinaa ei löytynyt. Ohitetut: " + [...ohitetut].slice(0, 3).join("; ")
-        : "Liigan pelaajavetoja ei vielä ole (ne ilmestyvät ottelupäivänä).", pelaajia === 0);
+        : "Pelaajavetoja ei vielä ole (ne ilmestyvät ottelupäivänä)." + nhlTieto, pelaajia === 0);
   } catch (virhe) {
     ilmoita("Coolbet-kertoimien haku epäonnistui: " + virhe.message, true);
   }

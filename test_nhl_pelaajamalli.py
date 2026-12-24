@@ -121,7 +121,10 @@ class MalliTesti(unittest.TestCase):
         tn = nhl.todennakoisyydet({"m": 0.3, "s": 0.5, "l": 2.0})
         self.assertAlmostEqual(tn["maalit_1"], 1 - math.exp(-0.3))
         self.assertAlmostEqual(tn["pisteet_1"], 1 - math.exp(-0.8))
-        self.assertAlmostEqual(tn["laukaukset_2"], 1 - math.exp(-2) * 3)
+        # Laukaukset leveämmästä jakaumasta (versio 3), vanhat versiot Poisson-jakaumasta
+        self.assertAlmostEqual(nhl.todennakoisyydet({"m": 0.3, "s": 0.5, "l": 2.0}, None)["laukaukset_2"], 1 - math.exp(-2) * 3)
+        self.assertAlmostEqual(tn["laukaukset_1"], 1 - (nhl.LAUKAUS_HAJONTA / (nhl.LAUKAUS_HAJONTA + 2)) ** nhl.LAUKAUS_HAJONTA)
+        self.assertGreater(tn["laukaukset_6"], nhl.todennakoisyydet({"m": 0.3, "s": 0.5, "l": 2.0}, None)["laukaukset_6"])
         self.assertGreater(tn["maalit_1"], tn["maalit_2"])
         self.assertGreater(tn["maalit_2"], tn["maalit_3"])
 

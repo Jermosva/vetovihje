@@ -12,7 +12,7 @@ import nhl_pelaajamalli as nhl
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".nhl-esikatselu"
-STATIC = {"index.html", "tyyli.css", "sovellus.js", "pelaajat.js", "pelaajaennusteet.json",
+STATIC = {"index.html", "tyyli.css", "sovellus.js", "pelaajat.js", "coolbet_kirjanmerkki.js", "pelaajaennusteet.json",
           "pelaajavarjo.json", "pelaajavedot_tulokset.json", "pelaaja_analyysit.json"}
 TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json"}
 
