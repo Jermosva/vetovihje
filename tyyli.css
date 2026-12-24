@@ -1180,6 +1180,11 @@ details.ennakko-ottelu > summary::after {
   white-space: normal;
 }
 
+.varma-summa {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
 .varma-varoitus {
   margin: 0 0 12px;
   padding: 8px 12px;

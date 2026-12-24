@@ -5,7 +5,7 @@
   <!-- viewport: sivu skaalautuu oikein puhelimella -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vetovihje</title>
-  <link rel="stylesheet" href="tyyli.css?v=20">
+  <link rel="stylesheet" href="tyyli.css?v=21">
 </head>
 <body>
   <h1>Veto<span>vihje</span></h1>
@@ -83,6 +83,7 @@
   <div id="nakyma-varmat" hidden>
     <form id="varmat-asetukset" class="varma-asetukset" autocomplete="off">
       <label>Panos yhteensä (€)<input name="panos" inputmode="decimal" size="6"></label>
+      <label>Voitto vähintään (€)<input name="minVoitto" inputmode="decimal" size="6"></label>
       <label>Pyöristä panokset<select name="yksikko"><option value="1">1 sentti</option><option value="100">1 euro</option><option value="500">5 euroa</option></select></label>
       <label>Ottelut<select name="tunnit"><option value="24">24 tuntia</option><option value="72">3 päivää</option><option value="168">7 päivää</option><option value="">Kaikki</option></select></label>
       <label>Kambi-yhtiö<select name="kambi"><option value="paf">Paf</option><option value="ub">Unibet</option><option value="leo">LeoVegas</option></select></label>
@@ -165,6 +166,6 @@
 
   <script src="sovellus.js?v=13"></script>
   <script src="pelaajat.js?v=34"></script>
-  <script src="varmat.js?v=1"></script>
+  <script src="varmat.js?v=2"></script>
 </body>
 </html>

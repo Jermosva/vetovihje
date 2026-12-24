@@ -173,6 +173,18 @@ class VarmatTesti(unittest.TestCase):
         self.assertEqual(sorted(tulos[1]["varmat"]), ["Aa Aho", "Bears", "Kk Ko", "Mm Mo", "Oo Oo", "Tulane"])
         self.assertNotIn("Kk Ko", tulos[2]["varmat"])          # 1,50 on alle 2: samat panokset tuottaisivat tappion
 
+    def test_pienin_voitto_euroina(self):
+        # 24.12.2026 löytynyt kohde: 1,25 % eli 100 eurolla noin euro. 5 euroon tarvitaan noin 400 euroa.
+        koodi = """
+          const lista = VARMAT.lajittele(VARMAT.ryhmittele([rivi("Paf", "poytatennis", "Piotr Strus", "Dawid Kotwica", 2.7, 1.4),
+            rivi("Veikkaus", "poytatennis", "Piotr Strus", "Dawid Kotwica", 2.1, 1.62)]), { tunnit: null }, NYT).varmat;
+          console.log(JSON.stringify([[100, 5], [100, 0], [410, 5], [100, 1.06], [100, 1.07]].map(([panos, minVoitto]) => {
+            const j = VARMAT.jaaVoitonMukaan(lista, { panos, minVoitto, yksikko: 100, samatPanokset: false });
+            return [j.riittavat.length, j.pienet.length, [...j.riittavat, ...j.pienet][0].varma, [...j.riittavat, ...j.pienet][0].tarvittava]; })));"""
+        tulos = self.aja(koodi)
+        self.assertEqual(tulos[0], [0, 1, 1.06, 400])
+        self.assertEqual([t[:2] for t in tulos], [[0, 1], [1, 0], [1, 0], [1, 0], [0, 1]])
+
     def test_haku_kasaa_yhtiot_ja_kestaa_virheen(self):
         tulos = self.aja("""
           const osoitteet = [];

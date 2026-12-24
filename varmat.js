@@ -307,6 +307,20 @@ const VARMAT = (() => {
     return tulos;
   }
 
+  // Varmat voitot euroina: riittavat tuottavat vähintään asetetun voiton, pienet eivät. varma = voitto huonommassa
+  // tapauksessa pyöristetyillä panoksilla, tarvittava = kokonaispanos, jolla raja täyttyisi.
+  function jaaVoitonMukaan(varmat, asetukset) {
+    const raja = asetukset.minVoitto || 0;
+    const jako = { riittavat: [], pienet: [] };
+    for (const r of varmat) {
+      const p = panokset(r.parhaat.map(x => x.kerroin), asetukset.panos, asetukset.yksikko, asetukset.samatPanokset);
+      const varma = Math.min(...p.voitot);
+      const rivi = Object.assign({}, r, { jako: p, varma, tarvittava: Math.ceil(raja / r.tuotto - 1e-6) });
+      jako[varma >= raja ? "riittavat" : "pienet"].push(rivi);
+    }
+    return jako;
+  }
+
   // Kirjanmerkin teksti -> { yhtio, haettu, rivit, ohitetut, nayte }. Heittää virheen, jos teksti ei kelpaa.
   function lueLiitos(teksti, nyt) {
     let data;
@@ -329,7 +343,7 @@ const VARMAT = (() => {
   // ---------- Haku ----------
   const ASETUKSET_AVAIN = "varmat_asetukset_v1";
   const HAVAINNOT_AVAIN = "varmat_havainnot_v1";
-  const OLETUKSET = { panos: 100, yksikko: 100, tunnit: 168, kambi: "paf", samatPanokset: false, harvinaiset: false, auto: false };
+  const OLETUKSET = { panos: 100, minVoitto: 5, yksikko: 100, tunnit: 168, kambi: "paf", samatPanokset: false, harvinaiset: false, auto: false };
   const tila = { asetukset: Object.assign({}, OLETUKSET), rivit: [], liitetyt: [], omat: {}, kohteet: [], virheet: [], maarat: {},
                  haettu: null, piirretty: 0, haetaan: false, haku: "" };
 
@@ -447,8 +461,8 @@ const VARMAT = (() => {
   }
 
   function varmaKortti(r, epailyttava) {
-    const { panos, yksikko, samatPanokset } = tila.asetukset;
-    const p = panokset(r.parhaat.map(x => x.kerroin), panos, yksikko, samatPanokset);
+    const { panos, yksikko, samatPanokset, minVoitto } = tila.asetukset;
+    const p = r.jako || panokset(r.parhaat.map(x => x.kerroin), panos, yksikko, samatPanokset);
     const rivit = r.kohde.nimet.map((nimi, i) => `<tr>
         <td class="nimi">${suojaa(nimi)}</td><td>${suojaa(r.parhaat[i].yhtio)}</td><td><strong>${luku(r.parhaat[i].kerroin)}</strong></td>
         <td><strong>${luku(p.panokset[i])} €</strong></td><td class="${p.voitot[i] >= 0 ? "plus" : "miinus"}">${eurot(p.voitot[i])}</td></tr>`).join("");
@@ -463,7 +477,9 @@ const VARMAT = (() => {
           <div class="tiedot">${suojaa(r.laji.nimi)} · ${suojaa(r.kohde.sarja)} · ${alkuTeksti(r.kohde)}</div></div></div>
       <div class="taulukko-vieritys"><table class="varma-taulukko">
         <tr><th>Voittaja</th><th>Yhtiö</th><th>Kerroin</th><th>Panos</th><th>Voitto</th></tr>${rivit}</table></div>
-      <p class="selite">Yhteensä ${luku(p.yhteensa)} €. Kertoimet haettu klo ${kello(Math.min(...r.parhaat.map(x => x.haettu)))}.
+      <p class="varma-summa">Panokset yhteensä ${luku(p.yhteensa)} €, varma voitto vähintään <strong>${luku(Math.min(...p.voitot))} €</strong>.${
+        r.jako && r.varma < minVoitto ? ` ${luku(minVoitto)} € voittoon tarvitaan noin ${r.tarvittava} € panokset.` : ""}</p>
+      <p class="selite">Kertoimet haettu klo ${kello(Math.min(...r.parhaat.map(x => x.haettu)))}.
         ${huomiot.map(suojaa).join(" ")}</p></article>`;
   }
 
@@ -479,11 +495,15 @@ const VARMAT = (() => {
     tila.piirretty = nyt;
     kokoa(nyt);
     const lista = lajittele(tila.kohteet, tila.asetukset, nyt);
+    const jako = jaaVoitonMukaan(lista.varmat, tila.asetukset);
     const varoitus = tila.haettu && nyt - tila.haettu > VANHA_IKA ? `<p class="varma-varoitus">Kertoimet ovat yli ${VANHA_IKA / MIN} minuuttia vanhoja. Hae uudet ennen vetoa.</p>` : "";
     elementti("varmat-tulokset").innerHTML = !tila.haettu ? "" : `
-      <h2 class="osio-otsikko">Varmat voitot nyt: ${lista.varmat.length}</h2>${varoitus}
-      ${lista.varmat.map(r => varmaKortti(r, false)).join("") || `<div class="peli-kortti"><p class="varma-tyhja">Nyt ei löytynyt yhtään varmaa voittoa.
-        Se on tavallista: yhtiöt korjaavat hintaerot nopeasti. Alla näet, mitä kerrointa kannattaa etsiä muista yhtiöistä.</p></div>`}
+      <h2 class="osio-otsikko">Varmat voitot nyt: ${jako.riittavat.length}</h2>${varoitus}
+      ${jako.riittavat.map(r => varmaKortti(r, false)).join("") || `<div class="peli-kortti"><p class="varma-tyhja">${jako.pienet.length
+        ? `Nyt ei löytynyt varmaa voittoa, joka olisi vähintään ${luku(tila.asetukset.minVoitto)} €. Pienemmät ovat alla.`
+        : "Nyt ei löytynyt yhtään varmaa voittoa. Se on tavallista: yhtiöt korjaavat hintaerot nopeasti. Alla näet, mitä kerrointa kannattaa etsiä muista yhtiöistä."}</p></div>`}
+      ${jako.pienet.length ? `<details class="peli-kortti"><summary>Voitto alle ${luku(tila.asetukset.minVoitto)} €: ${jako.pienet.length}</summary>
+        <div class="varma-sisus">${jako.pienet.map(r => varmaKortti(r, false)).join("")}</div></details>` : ""}
       ${lista.epailyttavat.length ? `<details class="peli-kortti"><summary>Epäilyttävän suuret erot: ${lista.epailyttavat.length}</summary>
         <div class="varma-sisus">${lista.epailyttavat.map(r => varmaKortti(r, true)).join("")}</div></details>` : ""}
       <details class="peli-kortti" open><summary>Lähimpänä varmaa voittoa</summary>
@@ -593,7 +613,10 @@ const VARMAT = (() => {
       const { name, type, checked, value } = e.target;
       if (!(name in OLETUKSET)) return;
       const uusi = type === "checkbox" ? checked : name === "kambi" ? value : lueLuku(value);
-      if (name === "panos" && !(uusi > 0)) { e.target.value = String(tila.asetukset.panos).replace(".", ","); return; }
+      if ((name === "panos" && !(uusi > 0)) || (name === "minVoitto" && !(uusi !== null && uusi >= 0))) {
+        e.target.value = String(tila.asetukset[name]).replace(".", ",");
+        return;
+      }
       tila.asetukset[name] = uusi;
       kirjoitaMuisti(ASETUKSET_AVAIN, JSON.stringify(tila.asetukset));
       if (name === "kambi" || name === "tunnit") paivita(); else naytaTulokset();
@@ -660,5 +683,5 @@ const VARMAT = (() => {
     }, MIN);
   }
 
-  return { LAJIT, EPAILY_RAJA, kambiRivit, veikkausRivit, samaNimi, suunta, ryhmittele, analysoi, vaadittuKerroin, panokset, lajittele, lueLiitos, haeKaikki };
+  return { LAJIT, EPAILY_RAJA, kambiRivit, veikkausRivit, samaNimi, suunta, ryhmittele, analysoi, vaadittuKerroin, panokset, lajittele, jaaVoitonMukaan, lueLiitos, haeKaikki };
 })();
