@@ -40,6 +40,7 @@ KAUSIKERROIN = 0.5       # edellisen kauden pelien lisäpaino (1.0 = ei vaikutus
 ALKUKAUSI_KUUKAUDET = [9, 10]   # syys- ja lokakuu = "kauden alku" testissä
 # Testeissä löydetyt sarjakohtaiset asetukset
 SARJA_ASETUKSET = {
+    # Liigan maalivahtikorjausta (mv_*) käyttää vain pelaajamalli. Ottelumallia se ei parantanut (analyysi/README.md)
     "Liiga": {"kausikerroin": 0.5, "tasapelikerroin": 1.3,  "vasymys": 0.02, "xg_paino": 0.8,
               "mv_paino": 0.5, "mv_kutistus": 5},
     "SHL":   {"kausikerroin": 1.0, "tasapelikerroin": 1.15, "vasymys": 0.0,  "xg_paino": 0.0,
@@ -524,6 +525,7 @@ def keraa_ennusteet(pelit, puoliintuminen=PUOLIINTUMINEN, kutistus=KUTISTUS,
         if paiva != mallin_paiva:
             aiemmat = [q for q in pelit if q["paiva"].date() < paiva]
             malli = sovita(aiemmat, p["paiva"], puoliintuminen, kutistus, kausikerroin)
+            summat = maalivahtien_summat(aiemmat)      # vain aiemmat pelit: muuten testi näkisi tulevaisuuden
             mallin_paiva = paiva
             n = len(aiemmat)
             perus = {

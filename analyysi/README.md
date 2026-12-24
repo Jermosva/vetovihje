@@ -32,6 +32,16 @@ Aloittajan päästämät maalit, 1 374 peliä (Poisson log loss, pienempi = pare
 - Ei korjausta: 1,79078
 - Päätös: maalivahdin taso auttaa, mutta uusi mittari ei ole vanhaa parempi. Nykyinen menetelmä pidetään.
 
+**Maalivahti Liigan ottelumallissa (24.12.2026, `poisson_malli.py`, `TESTAA`)**
+Vanha testi laski maalivahtien tasot kaikista peleistä, myös arvioitavan pelin jälkeisistä. Siksi korjaus näytti
+hyödylliseltä. Korjattu testi, 767 peliä 1.9.2025 alkaen, log lossin muutos × 1000 (miinus = parempi, 95 %:n väli):
+- Paino 0,5 ja kutistus 5 (versiot 4–10), tulevat pelit mukana (virhe): 1X2 −5,7 (±5,1), voittaja −5,7 (±4,9)
+- Sama ilman tulevia pelejä, aloittaja tiedossa: 1X2 +5,3 (±6,6), voittaja +5,1 (±6,5), yli 5,5 +1,0 (±6,7)
+- Sama, aloittaja arvattu 10 viime pelistä: 1X2 +7,2 (±4,9), voittaja +6,5 (±4,8), yli 5,5 +3,2 (±5,0)
+- Suurempi kutistus (20, 60) pienentää haittaa, mutta hyötyä ei löytynyt millään asetuksella.
+- Päätös: ottelumalli ei käytä maalivahtia (`laske_value.py` versio 11). Yllä oleva `mv.py`-tulos koskee eri kysymystä:
+  siinä pelin oma xG on jo tiedossa. Pelaajamallin maalivahtikorjausta ei muutettu.
+
 **Pelaajamalli: peliaika ja xG (`testi1.py`, `testi3.py`)**
 27 190 pelaaja-peliä, log loss maali / syöttö / piste.
 - Perustaso (pelipaikan keskiarvo): 0,3770 / 0,5256 / 0,6172

@@ -92,35 +92,77 @@ class VanhentuminenTesti(unittest.TestCase):
         self.assertAlmostEqual(malli["vieras_ka"], 2)
         self.assertFalse(pm.malli_vanhentunut(malli, NYT))
 
-    def test_vanhentuneella_mallilla_ei_kirjata_vetoja(self):
-        # laske_value.py on skripti: se ajetaan omassa kansiossaan valmiilla kertoimilla
-        koti, vieras = "Toronto Maple Leafs", "Boston Bruins"
-        malli = {"koti_ka": 3.1, "vieras_ka": 2.9, "hyok": {koti: 1.0, vieras: 1.0}, "puol": {koti: 1.0, vieras: 1.0},
-                 "tasapelikerroin": 1.7, "vasymys": 0.04, "viimeisin_peli": {}, "mv_paino": 0.0, "mv_tasot": {}}
+    def aja_value(self, sarja, malli, koti, vieras, laskettu=None):
+        # laske_value.py on skripti: se ajetaan omassa kansiossaan valmiilla kertoimilla. Palauttaa kirjatut vedot,
+        # varjon ja tulosteen. Verkko on estetty: vetoja ei saa jäädä kirjaamatta puuttuvan haun takia.
         alkaa = (datetime.now(timezone.utc) + timedelta(hours=5)).isoformat(timespec="seconds").replace("+00:00", "Z")
 
         def yhtio(nimi, hinnat):
             return {"key": nimi, "title": nimi, "last_update": alkaa, "markets": [{"key": "h2h", "outcomes": [
                 {"name": koti, "price": hinnat[0]}, {"name": vieras, "price": hinnat[1]}]}]}
-        ottelu = {"id": "x", "sport_title": "NHL", "commence_time": alkaa, "home_team": koti, "away_team": vieras,
+        ottelu = {"id": "x", "sport_title": sarja, "commence_time": alkaa, "home_team": koti, "away_team": vieras,
                   "bookmakers": [yhtio("Pinnacle", (1.95, 1.95))] + [yhtio("Yhtio" + str(i), (1.93, 1.93)) for i in range(5)]
                   + [yhtio("Coolbet", (2.10, 1.80))]}
         juuri = os.path.dirname(os.path.abspath(__file__))
+        malli = dict(malli, laskettu=(laskettu or datetime.now(timezone.utc)).isoformat())
+        with tempfile.TemporaryDirectory() as kansio:
+            for tiedosto, sisalto in [("poisson.json", {sarja: malli}), ("ottelut.json", [ottelu]),
+                                      ("kirjanpito.json", []), ("varjo.json", [])]:
+                with open(os.path.join(kansio, tiedosto), "w", encoding="utf-8") as f:
+                    json.dump(sisalto, f)
+            ajo = subprocess.run([sys.executable, "-c", "import runpy, socket, sys\n"
+                                  "def esto(*a, **k): raise OSError('verkko on estetty testissä')\n"
+                                  "socket.socket.connect = socket.getaddrinfo = esto\n"
+                                  "runpy.run_path(sys.argv[1], run_name='__main__')", os.path.join(juuri, "laske_value.py")],
+                                 cwd=kansio, text=True, encoding="utf-8", capture_output=True,
+                                 env=dict(os.environ, PYTHONPATH=juuri, PYTHONUTF8="1"))
+            self.assertEqual(ajo.returncode, 0, ajo.stderr)
+            luetut = []
+            for tiedosto in ("kirjanpito.json", "varjo.json"):
+                with open(os.path.join(kansio, tiedosto), encoding="utf-8") as f:
+                    luetut.append(json.load(f))
+        return (*luetut, ajo.stdout)
+
+    def test_liigan_vedot_kirjataan_ilman_maalivahtitietoja(self):
+        # Versio 10 odotti kokoonpanoa, jota ei julkaista ennen ajoja: yhtään Liigan vetoa ei kirjattu 1.12.2026 jälkeen
+        malli = {"koti_ka": 2.8, "vieras_ka": 2.6, "hyok": {"K-Espoo": 1.0, "Ilves": 1.0}, "puol": {"K-Espoo": 1.0, "Ilves": 1.0},
+                 "tasapelikerroin": 1.3, "vasymys": 0.02, "viimeisin_peli": {}, "mv_paino": 0.5, "mv_tasot": {"1": 0.2}}
+        vedot, varjo, tuloste = self.aja_value("Liiga", malli, "Kiekko-Espoo", "Ilves")
+        self.assertEqual([(v["sarja"], v["versio"], v["odotetut"]) for v in vedot], [("Liiga", 11, [2.8, 2.6])])
+        self.assertTrue(varjo)
+        self.assertNotIn("::warning::", tuloste)
+
+    def test_varoitus_kun_malli_puuttuu_kaikilta(self):
+        malli = {"koti_ka": 2.8, "vieras_ka": 2.6, "hyok": {"Ilves": 1.0}, "puol": {"Ilves": 1.0},
+                 "tasapelikerroin": 1.3, "vasymys": 0.02, "viimeisin_peli": {}}
+        vedot, varjo, tuloste = self.aja_value("Liiga", malli, "Tuntematon", "Ilves")
+        self.assertEqual((vedot, {v["esto"] for v in varjo}), ([], {"malli_ei_tiedossa"}))
+        self.assertIn("::warning::Liiga", tuloste)
+
+    def test_vanhentuneella_mallilla_ei_kirjata_vetoja(self):
+        koti, vieras = "Toronto Maple Leafs", "Boston Bruins"
+        malli = {"koti_ka": 3.1, "vieras_ka": 2.9, "hyok": {koti: 1.0, vieras: 1.0}, "puol": {koti: 1.0, vieras: 1.0},
+                 "tasapelikerroin": 1.7, "vasymys": 0.04, "viimeisin_peli": {}, "mv_paino": 0.0, "mv_tasot": {}}
         maarat = {}
-        for nimi, laskettu in [("tuore", datetime.now(timezone.utc)), ("vanha", datetime.now(timezone.utc) - timedelta(days=60))]:
-            with tempfile.TemporaryDirectory() as kansio:
-                for tiedosto, sisalto in [("poisson.json", {"NHL": dict(malli, laskettu=laskettu.isoformat())}),
-                                          ("ottelut.json", [ottelu]), ("kirjanpito.json", []), ("varjo.json", [])]:
-                    with open(os.path.join(kansio, tiedosto), "w", encoding="utf-8") as f:
-                        json.dump(sisalto, f)
-                ajo = subprocess.run([sys.executable, os.path.join(juuri, "laske_value.py")], cwd=kansio, text=True, encoding="utf-8",
-                                     capture_output=True, env=dict(os.environ, PYTHONPATH=juuri, PYTHONUTF8="1"))
-                self.assertEqual(ajo.returncode, 0, ajo.stderr)
-                with open(os.path.join(kansio, "kirjanpito.json"), encoding="utf-8") as f:
-                    maarat[nimi] = len(json.load(f))
-                self.assertEqual("vanhentunut" in ajo.stdout, nimi == "vanha")
+        for nimi, laskettu in [("tuore", None), ("vanha", datetime.now(timezone.utc) - timedelta(days=60))]:
+            vedot, _, tuloste = self.aja_value("NHL", malli, koti, vieras, laskettu)
+            maarat[nimi] = len(vedot)
+            self.assertEqual("vanhentunut" in tuloste, nimi == "vanha")
         self.assertEqual(maarat["vanha"], 0, maarat)
         self.assertGreater(maarat["tuore"], 0, maarat)
+
+
+class TakautuvaTesti(unittest.TestCase):
+    def test_ennuste_ei_nae_tulevia_peleja(self):
+        # Maalivahtien tasot laskettiin aiemmin kaikista peleistä, myös arvioitavan pelin jälkeisistä
+        def peli(paivia, k60, kxg):
+            return {"koti": "A", "vieras": "B", "k60": k60, "v60": 2, "koti_voitti": k60 > 2, "jatkoaika": k60 == 2,
+                    "paiva": pm.ARVIOINTI_ALKAA + timedelta(days=paivia), "kausi": 2026, "kxg": kxg, "vxg": 2.0,
+                    "koti_mv": 1, "vieras_mv": 2, "koti_eilen": False, "vieras_eilen": False, "k_malli": k60, "v_malli": 2}
+        alku = [peli(-9, 3, 2.5), peli(-6, 1, 3.0), peli(-3, 4, 3.5), peli(0, 3, 3.0)]
+        ennusteet = [pm.keraa_ennusteet(alku + [peli(3, *tuleva)])[0] for tuleva in ((0, 6.0), (9, 1.0))]
+        self.assertEqual(ennusteet[0], ennusteet[1])
+        self.assertIsNotNone(ennusteet[0]["vieras_mv"])
 
 
 if __name__ == "__main__":
