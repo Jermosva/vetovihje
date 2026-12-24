@@ -15,7 +15,7 @@ from pelaajatulokset import (NHL_ETULIITE, PERUS_SARAKKEET, nhl_verkosta, tallen
                              tulosta_vertailu)
 from poisson_malli import NHL_NIMET, SARJA_ASETUKSET, malli_vanhentunut
 
-# NHL-pelaajamalli: todennäköisyys, että pelaaja tekee vähintään k maalia, syöttöä, pistettä tai
+# NHL-pelaajamalli: todennäköisyys, että pelaaja tekee vähintään k maalia, syöttöä, pistettä, ylivoimapistettä tai
 # laukausta (jatkoaika mukaan, voittolaukaukset ei). Sama ajatus kuin pelaajamalli.py:ssä, mutta
 # NHL:n rajapinta ei kerro ketjuja. Siksi roolin tilalla on peliaika:
 #
@@ -51,7 +51,8 @@ VARJO = "nhl_pelaajavarjo.json"
 VARJOARKISTO = "nhl_varjoarkisto_{}.json"    # ratkaistujen pelien vanhat versiot kuukausittain (nhl_paivitys.py)
 POISSON = "poisson.json"
 VERSIO = 3                   # 1 = koko peliaika yhtenä. 2 = ylivoima erikseen, laukaukset vastustajan mukaan.
-                             # 3 = kuten 2, mutta laukauksille leveämpi jakauma (LAUKAUS_HAJONTA)
+                             # 3 = kuten 2, mutta laukauksille leveämpi jakauma (LAUKAUS_HAJONTA) ja uutena vetona
+                             #     ylivoimapisteet. Muut todennäköisyydet eivät muuttuneet
 VERROKKI = 1                 # vanha malli lasketaan ja tallennetaan rinnalla, jotta versioita voi verrata
 
 DATA_ALKAA = "2024-10-01"    # kaudet 2024-25, 2025-26 ja 2026-27
@@ -74,7 +75,11 @@ ASETUKSET = {
     "taso": {"m": -0.012, "s": -0.019, "l": -0.0246},
     "yv_rooli": {"m": 0.110, "s": 0.091},
     "vastustajan_laukaukset": 1.077,
+    # Ylivoimapisteet x = ylivoiman osuus maali- ja syöttöodotuksesta: korjaus a + b·ln(x / 0,2) + c·(x − 0,2).
+    # Ilman sitä kärki on liian optimistinen (yli 40 %:n arvioista toteutui 33–37 %). analyysi/ylivoimapisteet.py
+    "yvpisteet": [0.051, 0.473, -2.285],
 }
+YVPISTEET_MAX = 0.64         # korjauskäyrän huippu: suurempi odotus ei saa pienentää todennäköisyyttä
 # Vastustajan päästämät laukaukset: puoliintuminen päivinä, kausikerroin ja kutistus peleinä
 LAUKAUSTASO = (120, 0.5, 15)
 # Laukausmäärä vaihtelee enemmän kuin Poisson-jakauma olettaa: 1+ oli liian todennäköinen ja 5+ tai enemmän liian
@@ -95,6 +100,9 @@ PELIAIKA_PELIT = 5           # versio 1: odotettu peliaika = näin monen viime p
 # Liigassa mitattu paino (pelaajamalli.py). NHL:n pelaajamarkkina on vähintään yhtä tarkka, joten
 # mallin osuutta ei kasvateta ennen omaa näyttöä (ks. vertailu varjokirjanpidosta).
 MARKKINA_PAINO = 0.9
+# Samat vihjesäännöt kuin sivulla (pelaajat.js): raja vetotyypeille, joita Liigalla ei ole, ja vedot ilman vihjettä
+MUUT_VARMA_RAJA = 0.35
+EI_VIHJEITA = ("laukaukset_1",)
 ENNAKKO_TUNNIT = 36          # ennusteet otteluille, jotka alkavat tämän ajan sisällä
 PELIAIKA_MUUTOS = 0.15       # 3 viime pelin peliaika poikkeaa 10 pelin tasosta: rooli on muuttunut
 
@@ -102,7 +110,8 @@ KAMBI_POLKU = "ice_hockey/nhl/all/all"
 VEIKKAUS_NHL = 944           # drilldownTagIds, ks. pelaajakertoimet.py
 
 # Laskettavat vedot: tyyppi -> rajat
-RAJAT = {"maalit": [1, 2, 3], "syotot": [1, 2, 3], "pisteet": [1, 2, 3], "laukaukset": [1, 2, 3, 4, 5, 6, 7]}
+RAJAT = {"maalit": [1, 2, 3], "syotot": [1, 2, 3], "pisteet": [1, 2, 3], "laukaukset": [1, 2, 3, 4, 5, 6, 7],
+         "yvpisteet": [1, 2]}
 # Varjokirjanpitoon kaikki lasketut vedot. Neljä ensimmäistä samassa järjestyksessä kuin Liigalla
 # (sivu lukee ne paikan mukaan)
 VARJO_SARAKKEET = PERUS_SARAKKEET + [t + "_" + str(k) for t, rajat in RAJAT.items() for k in rajat
@@ -319,8 +328,8 @@ def odotettu_aika(ajat, keskitaso, a):
 
 
 def pelaajan_odotus(historia, hetki, perus, kerroin=1.0, vastustajan_laukaukset=0.0, a=ASETUKSET):
-    # -> (odotukset {"m", "s", "l"}, tiedon määrä {"m", "s", "l"}). Tahti lasketaan erikseen ylivoimalle ("yv") ja
-    # muulle pelille ("tk"). Kutistus on sama kuin gamma-priori: tahdin suhteellinen hajonta on 1 / sqrt(tieto).
+    # -> (odotukset {"m", "s", "l", "yv"}, tiedon määrä samoin). Tahti lasketaan erikseen ylivoimalle ("yv") ja
+    # muulle pelille ("tk"), ja odotus "yv" on ylivoimapisteet. Kutistus on sama kuin gamma-priori: tahdin suhteellinen hajonta on 1 / sqrt(tieto).
     # vastustajan_laukaukset = laukaustasot(...)[vastustaja]
     summat = {osa: {"aika": 0.0, "m": 0.0, "s": 0.0, "l": 0.0} for osa in ("tk", "yv")}
     for paiva, kausi, m, s, l, toi, yv, yv_m, yv_s, yv_l in historia:
@@ -332,7 +341,7 @@ def pelaajan_odotus(historia, hetki, perus, kerroin=1.0, vastustajan_laukaukset=
     yv_aika = odotettu_aika([h[6] for h in historia], perus["yv_toi"], a)
     ajat = {"tk": max(aika - yv_aika, 0.0), "yv": yv_aika}
 
-    lam = {"m": 0.0, "s": 0.0, "l": 0.0}
+    lam = {"m": 0.0, "s": 0.0, "l": 0.0, "yv": 0.0}
     varianssi = dict(lam)
     for osa, summa in summat.items():
         tahti = {}
@@ -346,8 +355,9 @@ def pelaajan_odotus(historia, hetki, perus, kerroin=1.0, vastustajan_laukaukset=
             tahti["m"] = (1 - a["laukaus_paino"]) * tahti["m"] + a["laukaus_paino"] * laukauksista
         for avain in "msl":
             osuus = tahti[avain] * ajat[osa]
-            lam[avain] += osuus
-            varianssi[avain] += osuus ** 2 / tieto[avain] if tieto[avain] > 0 else osuus ** 2
+            for x in [avain, "yv"] if osa == "yv" and avain != "l" else [avain]:
+                lam[x] += osuus
+                varianssi[x] += osuus ** 2 / tieto[avain] if tieto[avain] > 0 else osuus ** 2
 
     # Ottelukerroin on laskettu maaleista, joten laukauksille käytetään vastustajan päästämiä laukauksia
     viime = [h[6] for h in historia[-5:]]
@@ -355,10 +365,20 @@ def pelaajan_odotus(historia, hetki, perus, kerroin=1.0, vastustajan_laukaukset=
     ok = kerroin ** a["ottelukerroin"]
     korjaus = {"m": ok * math.exp(a["taso"]["m"] + a["yv_rooli"]["m"] * yv_rooli),
                "s": ok * math.exp(a["taso"]["s"] + a["yv_rooli"]["s"] * yv_rooli),
-               "l": math.exp(a["taso"]["l"] + a["vastustajan_laukaukset"] * vastustajan_laukaukset)}
+               "l": math.exp(a["taso"]["l"] + a["vastustajan_laukaukset"] * vastustajan_laukaukset),
+               "yv": ok}
     # Tahdin suhteellinen hajonta ei riipu korjauksista
-    tieto = {x: lam[x] ** 2 / varianssi[x] if varianssi[x] > 0 else 0.0 for x in "msl"}
-    return {x: lam[x] * korjaus[x] for x in "msl"}, tieto
+    tieto = {x: lam[x] ** 2 / varianssi[x] if varianssi[x] > 0 else 0.0 for x in lam}
+    lam["yv"] = yvpisteiden_taso(lam["yv"], a)
+    return {x: lam[x] * korjaus[x] for x in lam}, tieto
+
+
+def yvpisteiden_taso(x, a=ASETUKSET):
+    if x <= 0:
+        return 0.0
+    x = min(x, YVPISTEET_MAX)
+    taso, koko, karki = a["yvpisteet"]
+    return x * math.exp(taso + koko * math.log(x / 0.2) + karki * (x - 0.2))
 
 
 def pelaajan_odotus_v1(historia, hetki, perus, kerroin=1.0, a=ASETUKSET_V1):
@@ -406,12 +426,14 @@ def laukauksia_vahintaan(odotus, k, hajonta=LAUKAUS_HAJONTA):
 
 
 def todennakoisyydet(lam, hajonta=LAUKAUS_HAJONTA):
-    # hajonta = None: laukaukset Poisson-jakaumasta kuten versioissa 1 ja 2
+    # hajonta = None: laukaukset Poisson-jakaumasta kuten versioissa 1 ja 2. Versio 1 ei laske ylivoimapisteitä
     odotukset = {"maalit": lam["m"], "syotot": lam["s"], "pisteet": lam["m"] + lam["s"],
                  "laukaukset": lam["l"]}
+    if "yv" in lam:
+        odotukset["yvpisteet"] = lam["yv"]
     tulos = {}
-    for tyyppi, rajat in RAJAT.items():
-        for k in rajat:
+    for tyyppi in odotukset:
+        for k in RAJAT[tyyppi]:
             tulos[tyyppi + "_" + str(k)] = laukauksia_vahintaan(odotukset[tyyppi], k, hajonta) \
                 if tyyppi == "laukaukset" else vahintaan(odotukset[tyyppi], k)
     return tulos
@@ -420,10 +442,11 @@ def todennakoisyydet(lam, hajonta=LAUKAUS_HAJONTA):
 def epavarmuusvalit(lam, tieto):
     # Todennäköisyyden 80 %:n väli, kun vain pelaajan tahti on epävarma. Ei sisällä kokoonpanon,
     # peliajan eikä maalivahdin epävarmuutta, joten todellinen epävarmuus on suurempi.
-    hajonnat = {x: lam[x] / math.sqrt(tieto[x]) if tieto[x] > 0 else lam[x] for x in "msl"}
+    hajonnat = {x: lam[x] / math.sqrt(tieto[x]) if tieto[x] > 0 else lam[x] for x in lam}
     pisteet = math.sqrt(hajonnat["m"] ** 2 + hajonnat["s"] ** 2)
     odotukset = {"maalit": (lam["m"], hajonnat["m"]), "syotot": (lam["s"], hajonnat["s"]),
-                 "pisteet": (lam["m"] + lam["s"], pisteet), "laukaukset": (lam["l"], hajonnat["l"])}
+                 "pisteet": (lam["m"] + lam["s"], pisteet), "laukaukset": (lam["l"], hajonnat["l"]),
+                 "yvpisteet": (lam["yv"], hajonnat["yv"])}
     return {tyyppi + "_" + str(k): [round((laukauksia_vahintaan if tyyppi == "laukaukset" else vahintaan)(
                                         max(x + suunta * 1.28 * sd, 0), k), 3) for suunta in (-1, 1)]
             for tyyppi, (x, sd) in odotukset.items() for k in RAJAT[tyyppi]}
@@ -491,7 +514,7 @@ def pelaajan_ennuste(r, nimi, joukkue, historia, hetki, perus, kerroin, vastusta
         "id": r["id"], "nimi": nimi, "joukkue": joukkue, "pp": r["pp"], "ketju": None,
         "kausi": summa_tilasto(kauden), "viime": summa_tilasto(historia[-15:]),
         "lambda": {"maalit": round(lam["m"], 3), "syotot": round(lam["s"], 3),
-                   "laukaukset": round(lam["l"], 3)},
+                   "laukaukset": round(lam["l"], 3), "yvpisteet": round(lam["yv"], 3)},
         "tn": {k: round(v, 4) for k, v in todennakoisyydet(lam).items()},
         "tn_verrokki": {k: round(v, 4) for k, v in todennakoisyydet(vanha, None).items()},  # versio 1, vain seurantaan
         "vali": epavarmuusvalit(lam, tieto),
@@ -622,11 +645,11 @@ def paivita_varjo(varjo, ennusteet, kambi, nyt, haettu=None):
             "ennusteet": [[p["id"]] + [round(p["tn"][t], 4) for t in VARJO_SARAKKEET]
                           for p in ottelu["pelaajat"]],
             "verrokki": {"versio": VERROKKI, "ennusteet": [
-                [p["id"]] + [round(p["tn_verrokki"][t], 4) for t in VARJO_SARAKKEET]
+                [p["id"]] + [round(p["tn_verrokki"][t], 4) if t in p["tn_verrokki"] else None for t in VARJO_SARAKKEET]
                 for p in ottelu["pelaajat"] if p.get("tn_verrokki")]},
             **kerrointiedot,
             "markkina_tn": markkina_tn,
-            "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet, markkina_tn),
+            "vihjeet": vihjepaatokset(ottelu["pelaajat"], kertoimet, markkina_tn, MUUT_VARMA_RAJA, EI_VIHJEITA),
             "poissaolot": poissaolot,
         })
 
@@ -639,7 +662,7 @@ def ratkaise_varjo(varjo, data, nyt):
         pelattu = data["pelit"].get(avain[len(NHL_ETULIITE):])
         if not pelattu:
             continue
-        tulokset = [[r[0], r[3], r[4], r[5]] for r in pelattu["pelaajat"]]
+        tulokset = [[r[0], r[3], r[4], r[5], r[7]] for r in pelattu["pelaajat"]]
         vanhat = peli["tulokset"]
         if vanhat is not None:
             if sorted(vanhat) == sorted(tulokset):
@@ -707,7 +730,8 @@ def keraa_testiin(pelit, alkaen, joukkuepelit, nimet):
                                           "perus": perus[r["pp"]], "kerroin": kertoimet[koti],
                                           "laukaustaso": paastetyt.get(vastustaja, 0.0),
                                           "pelasi": tulos is not None,
-                                          **{x: tulos[x] if tulos else None for x in "msl"}})
+                                          **{x: tulos[x] if tulos else None for x in "msl"},
+                                          "yv": tulos["yv"][1] + tulos["yv"][2] if tulos else None})
                 ennustamatta += len(set(toteutuneet) - ennustetut)
         for p in paivan:
             for joukkue in (p["koti"], p["vieras"]):
@@ -730,13 +754,14 @@ def pisteyta(ennusteet, malli=VERSIO):
         historia = e["historia"][:e["n"]]
         if malli == 0:
             lam = {x: e["perus"][x] * e["perus"]["toi"] for x in "msl"}
+            lam["yv"] = (e["perus"]["yv"]["m"] + e["perus"]["yv"]["s"]) * e["perus"]["yv_toi"]
         elif malli == 1:
             lam, _ = pelaajan_odotus_v1(historia, e["paiva"], e["perus"], e["kerroin"])
         else:
             lam, _ = pelaajan_odotus(historia, e["paiva"], e["perus"], e["kerroin"], e["laukaustaso"])
         tn = todennakoisyydet(lam, LAUKAUS_HAJONTA if malli >= 3 else None)
-        maarat = {"maalit": e["m"], "syotot": e["s"], "pisteet": e["m"] + e["s"], "laukaukset": e["l"]}
-        for v in TESTIVEDOT:
+        maarat = {"maalit": e["m"], "syotot": e["s"], "pisteet": e["m"] + e["s"], "laukaukset": e["l"], "yvpisteet": e["yv"]}
+        for v in tn:
             tyyppi, raja = v.split("_")
             osui = 1 if maarat[tyyppi] >= int(raja) else 0
             x = tn[v]
@@ -787,7 +812,7 @@ def testaa(pelit):
         tulokset = {malli: pisteyta(rivit, malli) for malli in nimet}
         for malli, t in tulokset.items():
             print(f"  {nimet[malli]:22} " + "  ".join(
-                f"{v} {t[v]['brier']:.4f}/{t[v]['logloss']:.4f}" for v in TESTIVEDOT))
+                f"{v} {t[v]['brier']:.4f}/{t[v]['logloss']:.4f}" for v in TESTIVEDOT if t[v]["n"]))
     print(f"Kalibraatio, varmistuskausi, versio {VERSIO} (väli, n, malli, toteutui):")
     for v in TESTIVEDOT:
         for lokero, (n, summa, osui) in sorted(tulokset[VERSIO][v]["lokerot"].items()):

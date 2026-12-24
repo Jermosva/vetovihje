@@ -58,16 +58,16 @@
     .replace(/(\d),(\d)/g, "$1.$2").replace(/\.(?!\d)/g, " ").replace(/[^a-z0-9.]+/g, " ").trim();
 
   /* Markkinan nimi -> Vetovihjeen vetotyyppi. Koko nimen on täsmättävä, kun vedon oma pelaaja on poistettu
-     alusta: muu sana (ylivoima, erä, varsinainen peliaika) tarkoittaa eri vetoa. Raja 0.5 = 1+, 1.5 = 2+.
+     alusta: muu sana (erä, varsinainen peliaika) tarkoittaa eri vetoa. Raja 0.5 = 1+, 1.5 = 2+.
      Kokonaisluku voi palauttaa panoksen, joten se ohitetaan. Laukauksista kelpaa vain nimi, joka kertoo laukauksen
      menneen maalia kohti. */
-  const TYYPPI = { maalit: "maalit", syottopisteet: "syotot", pisteet: "pisteet" };
+  const TYYPPI = { maalit: "maalit", syottopisteet: "syotot", pisteet: "pisteet", ylivoimapisteet: "yvpisteet" };
   const vetotyyppi = (markkina, pelaaja) => {
     let nimi = siisti(markkina);
     const alku = siisti(pelaaja) + " ";
     if (nimi.startsWith(alku)) nimi = nimi.slice(alku.length);
     if (nimi === "tekee ei tee maalia") return "maalit_1";
-    const osuma = nimi.match(/^(?:pelaajan )?(maalit|syottopisteet|pisteet|laukaukset (?:maalia (?:kohti|kohden)|kohti maalia|maaliin)) yli alle (\d+)\.5$/);
+    const osuma = nimi.match(/^(?:pelaajan )?(maalit|syottopisteet|pisteet|ylivoimapisteet|laukaukset (?:maalia (?:kohti|kohden)|kohti maalia|maaliin)) yli alle (\d+)\.5$/);
     return osuma ? (TYYPPI[osuma[1]] || "laukaukset") + "_" + (Number(osuma[2]) + 1) : null;
   };
   /* Yli/kyllä-puoli vai alle/ei-puoli */
@@ -119,7 +119,7 @@
           const markkinanNimi = markkina.market_type_name || ryhma.name || "";
           const tyyppi = vetotyyppi(markkinanNimi, nimi);
           if (!tyyppi) ohitetut.add(markkinanNimi);
-          if (!/^(maalit|syotot|pisteet)_[123]$|^laukaukset_[1-7]$/.test(tyyppi || "")) continue;
+          if (!/^(maalit|syotot|pisteet)_[123]$|^laukaukset_[1-7]$|^yvpisteet_[12]$/.test(tyyppi || "")) continue;
           for (const v of markkina.outcomes || []) {
             const p = puoli(v.result_key);
             if (p) vaihtoehdot.push({ markkina: markkina.id, vaihtoehto: String(v.id), nimi, tyyppi, puoli: p });

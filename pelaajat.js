@@ -61,7 +61,7 @@ const MUUT_YHTIOT = ["Veikkaus", "EpicBet", "Coolbet"];
 // Sisältääkö yhtiön pelaajaveto jatkoajan, kuten malli ja Kambi? true = vahvistettu, false = ei, null = ei tiedossa.
 // Muut kuin true eivät ole mukana EV-vertailussa, koska pelkän varsinaisen peliajan veto osuu harvemmin. Veikkaus kertoo
 // jatkoajan markkinan nimessä. EpicBetin maalit, syötöt ja pisteet: käyttäjä vahvisti säännön 24.12.2026. Laukauksilla
-// (vain NHL) on oma sääntönsä. Avoimet säännöt käyttäjä vahvistaa EpicBet value -osiossa, kun on lukenut ne yhtiön
+// ja ylivoimapisteillä (vain NHL) on oma sääntönsä (_laukaukset). Avoimet säännöt käyttäjä vahvistaa EpicBet value -osiossa, kun on lukenut ne yhtiön
 // sivulta. Valinta säilyy tässä selaimessa. Sama taulukko on pelaajakertoimet.py:ssä.
 const JATKOAIKA_MUKAAN = { Veikkaus: true, EpicBet: true, Coolbet: null, EpicBet_laukaukset: null, Coolbet_laukaukset: null };
 const JATKOAIKA_AVAIN = "jatkoaika_vahvistettu_v1";
@@ -115,16 +115,22 @@ const VETOTYYPIT = {
   "laukaukset_5": "Laukaus 5+",
   "laukaukset_6": "Laukaus 6+",
   "laukaukset_7": "Laukaus 7+",
+  "yvpisteet_1": "Ylivoimapiste 1+",
+  "yvpisteet_2": "Ylivoimapiste 2+",
 };
 const VAIN_NHL_TYYPIT = ["maalit_3", "syotot_3", "laukaukset_1", "laukaukset_2", "laukaukset_3", "laukaukset_4",
-                         "laukaukset_5", "laukaukset_6", "laukaukset_7"];
+                         "laukaukset_5", "laukaukset_6", "laukaukset_7", "yvpisteet_1", "yvpisteet_2"];
 // Malli antaa vähän laukoville pelaajille noin 2 %-yksikköä liian suuren todennäköisyyden (analyysi/README.md):
 // hinta näkyy vertailussa, mutta vedosta ei tehdä vihjettä
 const EI_VIHJEITA = ["laukaukset_1"];
 const OLETUS_VETOTYYPPI = "pisteet_1";
 
 // Tyypin nimi saldotaulukossa
-const TYYPPIEN_NIMET = { "maalit": "Maali", "syotot": "Syöttö", "pisteet": "Piste", "laukaukset": "Laukaus" };
+const TYYPPIEN_NIMET = { "maalit": "Maali", "syotot": "Syöttö", "pisteet": "Piste", "laukaukset": "Laukaus",
+                         "yvpisteet": "Ylivoimapiste" };
+// Varjon ennusterivin sarakkeet id:n jälkeen, kun pelillä ei ole omaa "sarakkeet"-kenttää (sama kuin pelaajatulokset.py)
+const PERUS_SARAKKEET = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"];
+const NHL_KALIBRAATIO = ["laukaukset_2", "laukaukset_3", "laukaukset_4", "yvpisteet_1"];
 
 const YHTIOT = ["Veikkaus", "Paf", "Unibet", "LeoVegas", "Expekt", "ComeOn",
                 "Betsson", "NordicBet", "Betsafe", "EpicBet", "Coolbet", "Muu"];
@@ -400,12 +406,12 @@ function yhdistaTulokset(vedot, tulokset) {
   });
 }
 
-// Saldo ryhmittäin: Maali, Syöttö, Piste, Laukaus, Yhteensä ja sarjat (vanhat vedot = Liiga).
+// Saldo ryhmittäin: vetotyypit, Yhteensä ja sarjat (vanhat vedot = Liiga).
 // Mitätöity veto palautetaan, joten se ei vaikuta osumiin eikä ROI:hin.
 function laskePelaajasaldo(yhdistetyt) {
   const ryhmat = {};
   const kambiRyhmat = ["Kerroin ≥ 5 % yli Kambin", "Kerroin alle 5 % yli Kambin", "Ei Kambin kerrointa"];
-  for (const nimi of ["Maali", "Syöttö", "Piste", "Laukaus", "Yhteensä", ...Object.keys(SARJAT), ...kambiRyhmat]) {
+  for (const nimi of [...Object.values(TYYPPIEN_NIMET), "Yhteensä", ...Object.keys(SARJAT), ...kambiRyhmat]) {
     ryhmat[nimi] = { vedot: 0, osumat: 0, saldo: 0, panokset: 0, avoimet: 0 };
   }
   for (const veto of yhdistetyt) {
@@ -512,10 +518,21 @@ function laskeLuokat(yhdistetyt) {
   });
 }
 
+// Toteutuiko veto varjon tulosrivillä [id, maalit, syötöt(, laukaukset, ylivoimapisteet)]. null = määrää ei ole tilastoitu
+function toteutuiko([, maalit, syotot, laukaukset, yvpisteet], avain) {
+  const [tyyppi, raja] = avain.split("_");
+  const maara = { maalit, syotot, pisteet: maalit + syotot, laukaukset, yvpisteet }[tyyppi];
+  return typeof maara === "number" ? maara >= Number(raja) : null;
+}
+
+function kalibraatioTyypit() {
+  return onNhl() ? [...PERUS_SARAKKEET, ...NHL_KALIBRAATIO] : PERUS_SARAKKEET;
+}
+
 // Kalibraatio: ennusteet 10 %:n väleihin ja kuinka usein ne toteutuivat.
 // Palauttaa { avain: [ {n, malli, osui}, ... 10 väliä ] } ja ratkaistujen pelien määrän.
 function laskeKalibraatio(varjo) {
-  const avaimet = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"];
+  const avaimet = kalibraatioTyypit();
   const valit = {};
   for (const avain of avaimet) {
     valit[avain] = [];
@@ -527,24 +544,15 @@ function laskeKalibraatio(varjo) {
     if (!peli || !Array.isArray(peli.tulokset)) continue;   // ratkaisematta
     pelit += 1;
 
-    // pelaaja_id -> [maalit, syotot]
-    const tulokset = {};
-    for (const [id, maalit, syotot] of peli.tulokset) {
-      tulokset[id] = [maalit, syotot];
-    }
+    const tulokset = Object.fromEntries(peli.tulokset.map(rivi => [rivi[0], rivi]));
+    const sarakkeet = peli.sarakkeet || PERUS_SARAKKEET;
 
-    for (const [id, m1, s1, p1, p2] of peli.ennusteet || []) {
-      if (!(id in tulokset)) continue;       // ei kokoonpanossa -> ei lasketa
-      const [maalit, syotot] = tulokset[id];
-      const pisteet = maalit + syotot;
-      const rivit = [
-        ["maalit_1", m1, maalit >= 1],
-        ["syotot_1", s1, syotot >= 1],
-        ["pisteet_1", p1, pisteet >= 1],
-        ["pisteet_2", p2, pisteet >= 2],
-      ];
-      for (const [avain, tn, osui] of rivit) {
-        if (typeof tn !== "number") continue;
+    for (const rivi of peli.ennusteet || []) {
+      if (!(rivi[0] in tulokset)) continue;       // ei kokoonpanossa -> ei lasketa
+      for (const [i, avain] of sarakkeet.entries()) {
+        const tn = rivi[i + 1];
+        const osui = avain in valit ? toteutuiko(tulokset[rivi[0]], avain) : null;
+        if (typeof tn !== "number" || osui === null) continue;
         // Pieni lisä estää liukulukuvirheen (0.3*10 = 2.9999...)
         const vali = Math.min(9, Math.max(0, Math.floor(tn * 10 + 1e-9)));
         const v = valit[avain][vali];
@@ -918,12 +926,13 @@ function samaJoukkue(liigaNimi, kambiNimi) {
 
 // Kambin markkina -> vetotyypin avain, esim. "Player to score at least 2 points -
 // Including Overtime" + raja 2 -> "pisteet_2". Koko nimen on täsmättävä: muut markkinat
-// (1. maalintekijä, ylivoimapisteet, ilman jatkoaikaa olevat ym.) ohitetaan.
+// (1. maalintekijä, ilman jatkoaikaa olevat ym.) ohitetaan.
 const KAMBI_KYLLA = ["OT_YES", "OT_OVER"];
 const KAMBI_EI = ["OT_NO", "OT_UNDER"];
 // Samat lausekkeet pelaajamalli.py:ssä. Nimi vertailunimi-muodossa
 const KAMBI_MARKKINAT = {
   laukaukset: /^total shots on goal( by the player)? including overtime$/,
+  yvpisteet: /^total power ?play points( by the player)? including overtime$/,
   maalit: /^to score( at least \d+)?( goals?)? including overtime$/,
   syotot: /^((player )?to (score|get|record|make|have) at least \d+|total) assists?( by the player)? including overtime$/,
   pisteet: /^((player )?to (score|get|record|make|have) at least \d+|total) points?( by the player)? including overtime$/,
@@ -932,7 +941,7 @@ const KAMBI_MARKKINAT = {
 function kambiVetotyyppi(markkina, raja) {
   const nimi = vertailunimi(markkina);
   const tyyppi = Object.keys(KAMBI_MARKKINAT).find(t => KAMBI_MARKKINAT[t].test(nimi));
-  if ((!onNhl() && tyyppi === "laukaukset") || raja === null || !tyyppi) return null;
+  if (raja === null || !tyyppi || (!onNhl() && ["laukaukset", "yvpisteet"].includes(tyyppi))) return null;
   const avain = tyyppi + "_" + raja;
   return avain in VETOTYYPIT ? avain : null;
 }
@@ -1445,7 +1454,7 @@ function vihjelistaKortti(luokka, otsikko, selite, vihjeet) {
 
 function nhlArviot() {
   const ottelut = (pelaajaData.ennusteet.ottelut || []).filter(vihjeOttelu);
-  const rivit = ["pisteet_1", "maalit_1", "syotot_1", "laukaukset_3"].map(avain => {
+  const rivit = ["pisteet_1", "maalit_1", "syotot_1", "laukaukset_3", "yvpisteet_1"].map(avain => {
     const ehdokkaat = ottelut.flatMap(o => (o.pelaajat || [])
       .filter(p => !onPoissaolo(p) && p.tn[avain] > 0 && p.tn[avain] <= 1)
       .map(p => ({ o, p, tn: p.tn[avain] })));
@@ -1751,13 +1760,14 @@ function epicbetOsoite(polku, syote) {
   return EPICBET_OSOITE + polku + "?input=" + encodeURIComponent(JSON.stringify(syote));
 }
 
-// Hyväksyttävät ryhmät vertailunimi-muodossa. Koko nimen on täsmättävä: ylimääräinen sana ("ylivoimalla",
-// "1. erä") tarkoittaa eri vetoa. Uusi nimi lisätään vasta, kun sen merkitys on tarkistettu sivustolta.
+// Hyväksyttävät ryhmät vertailunimi-muodossa. Koko nimen on täsmättävä: ylimääräinen sana ("1. erä") tarkoittaa eri
+// vetoa. Uusi nimi lisätään vasta, kun sen merkitys on tarkistettu sivustolta.
 // Laukauksista (vain NHL) kelpaa vain nimi, joka kertoo laukauksen menneen maalia kohti: pelkkä "laukaukset" voi
 // sisältää ohi menneet ja blokatut.
 const EPICBET_MARKKINAT = { "pelaajan maalit": "maalit", "pelaajan pisteet": "pisteet", "pelaajan syotot": "syotot",
   "pelaajan laukaukset maalia kohti": "laukaukset", "pelaajan laukaukset maalia kohden": "laukaukset",
-  "pelaajan laukaukset kohti maalia": "laukaukset", "pelaajan laukaukset maaliin": "laukaukset" };
+  "pelaajan laukaukset kohti maalia": "laukaukset", "pelaajan laukaukset maaliin": "laukaukset",
+  "pelaajan ylivoimapisteet": "yvpisteet" };
 
 function epicbetMarkkina(ryhma) {
   return EPICBET_MARKKINAT[vertailunimi(ryhma)] || null;
@@ -1947,11 +1957,15 @@ function vahvistaSaanto(yhtio, vahvistettu) {
   kirjoitaMuisti(JATKOAIKA_AVAIN, JSON.stringify(vahvistettu ? [...muut, yhtio] : muut));
 }
 
-// Laukauksilla on oma sääntönsä, jos yhtiöllä on se taulukossa. Itse syötetystä NHL-hinnasta käyttäjä vahvistaa
+// Laukauksilla ja ylivoimapisteillä on oma sääntönsä, jos yhtiöllä on se taulukossa. Itse syötetystä NHL-hinnasta käyttäjä vahvistaa
 // säännön jokaisen syötön yhteydessä (lisaaNhlHinta, k.oma)
+function omaJatkoaikasaanto(avain) {
+  return /^(laukaukset|yvpisteet)_/.test(avain || "");
+}
+
 function jatkoaikaVahvistettu(yhtio, avain) {
-  const laukaukset = yhtio + "_laukaukset";
-  const saanto = (avain || "").startsWith("laukaukset") && laukaukset in JATKOAIKA_MUKAAN ? laukaukset : yhtio;
+  const oma = yhtio + "_laukaukset";
+  const saanto = omaJatkoaikasaanto(avain) && oma in JATKOAIKA_MUKAAN ? oma : yhtio;
   return !(saanto in JATKOAIKA_MUKAAN) || saantoVahvistettu(saanto);
 }
 
@@ -2032,11 +2046,11 @@ function haunTila(nimi, y, maara) {
   if (y.tila === "vanha" || (y.haettu && !tuoreHinta(y.haettu))) return `${nimi}: kertoimet vanhentuneet`;
   const ja = maara > 0 && !jatkoaikaVahvistettu(nimi)
     ? " · jatkoaikasääntöä ei ole vahvistettu: hinnat näkyvät suluissa eivätkä ole mukana vertailussa" : "";
-  // Laukausten sääntö on erillään: kerrotaan, jos haettuja laukaushintoja jää pois vertailusta
-  const laukauksia = Object.values(y.kertoimet || {}).some(o => Object.entries(o || {}).some(([n, k]) =>
-    !n.startsWith("id:") && Object.keys(k).some(a => a.startsWith("laukaukset"))));
-  const lja = !ja && laukauksia && !jatkoaikaVahvistettu(nimi, "laukaukset_1")
-    ? " · laukausten jatkoaikasääntöä ei ole vahvistettu: ne eivät ole mukana vertailussa" : "";
+  // Laukausten ja ylivoimapisteiden sääntö on erillään: kerrotaan, jos haettuja hintoja jää pois vertailusta
+  const erillisia = Object.values(y.kertoimet || {}).some(o => Object.entries(o || {}).some(([n, k]) =>
+    !n.startsWith("id:") && Object.keys(k).some(omaJatkoaikasaanto)));
+  const lja = !ja && erillisia && !jatkoaikaVahvistettu(nimi, "laukaukset_1")
+    ? " · laukausten ja ylivoimapisteiden jatkoaikasääntöä ei ole vahvistettu: ne eivät ole mukana vertailussa" : "";
   return `${nimi}: ${maara} kerrointa${y.haettu ? ", haettu " + kelloSuomeksi(y.haettu) : ""}${ja}${lja}`;
 }
 
@@ -2130,7 +2144,7 @@ async function naytaKirjanmerkki() {
   if (!kohde) return;
   let linkki = `<p class="selite">Kirjanmerkin lataus epäonnistui.</p>`;
   try {
-    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=3", { cache: "no-store" });
+    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=4", { cache: "no-store" });
     if (vastaus.ok) {
       const koodi = await vastaus.text();
       linkki = `<a class="kirjanmerkki" href="javascript:${encodeURIComponent(koodi)}"
@@ -3024,7 +3038,8 @@ function naytaEnnakko() {
       <p class="ennakko-varoitus">⚠ ${onNhl() ? NHL_VAROITUS : ENNAKKO_VAROITUS}</p>
       ${onNhl() ? ohje(`Ennuste = pelaajan maali-, syöttö- ja laukaustahti erikseen ylivoimalla ja muussa pelissä ×
         odotettu peliaika (3 ja 20 viime peliä) × vastustajan puolustus, koti/vieras ja väsymys (pelasiko joukkue
-        eilen). Laukauksissa vastustaja huomioidaan sen päästämien laukausten mukaan. Kokoonpanoksi on
+        eilen). Laukauksissa vastustaja huomioidaan sen päästämien laukausten mukaan. Ylivoimapiste = maali tai syöttö
+        joukkueen ylivoimalla. Kokoonpanoksi on
         oletettu joukkueen edellisen pelin pelaajat, jotka ovat yhä joukkueessa. Todennäköisyydestä
         ${Math.round(markkinaPaino() * 100)} % tulee Kambin reilusta todennäköisyydestä, kun se on saatavilla.
         <b>Mallin väli</b> = pelkän matemaattisen mallin 80 %:n väli, kun vain pelaajan tahti on epävarma: todellinen epävarmuus on suurempi.
@@ -3795,7 +3810,6 @@ function vanhaVihje(avain, tn, kerroin) {
 }
 
 function laskeSeuranta(varjo) {
-  const sarakkeet = { "maalit_1": 1, "syotot_1": 2, "pisteet_1": 3, "pisteet_2": 4 };  // paikka ennusteissa
   const ryhmat = {};
   const lisaa = (nimi, osui, kerroin) => {
     const r = ryhmat[nimi] || (ryhmat[nimi] = { n: 0, osui: 0, voitto: 0 });
@@ -3806,20 +3820,19 @@ function laskeSeuranta(varjo) {
 
   for (const peli of Object.values(varjo || {})) {
     if (!peli || !Array.isArray(peli.tulokset) || !peli.kertoimet) continue;
-    const tulokset = {};
-    for (const [id, maalit, syotot] of peli.tulokset) tulokset[id] = [maalit, syotot];
+    const tulokset = Object.fromEntries(peli.tulokset.map(rivi => [rivi[0], rivi]));
+    // Vanhojen rivien kiinteät säännöt tuntevat vain perusvedot
+    const sarakkeet = (peli.vihjeet && peli.sarakkeet) || PERUS_SARAKKEET;
 
     for (const rivi of peli.ennusteet || []) {
       const id = rivi[0];
       const kertoimetPelaaja = peli.kertoimet[String(id)];
       if (!kertoimetPelaaja || !(id in tulokset)) continue;     // ei kokoonpanossa = mitätöity
-      const [maalit, syotot] = tulokset[id];
-      const toteuma = { maalit_1: maalit >= 1, syotot_1: syotot >= 1,
-                        pisteet_1: maalit + syotot >= 1, pisteet_2: maalit + syotot >= 2 };
-      for (const avain in sarakkeet) {
-        const malliTn = rivi[sarakkeet[avain]];
+      for (const [i, avain] of sarakkeet.entries()) {
+        const malliTn = rivi[i + 1];
         const kerroinTieto = kertoimetPelaaja[avain];
-        if (typeof malliTn !== "number" || !kerroinTieto) continue;
+        const osui = toteutuiko(tulokset[id], avain);
+        if (typeof malliTn !== "number" || !kerroinTieto || osui === null) continue;
         const [kerroin, markkina] = kerroinTieto;
         if (!peli.vihjeet) {
           // Vanha rivi. Nykyinen markkinapaino ei saa muuttaa historiaa: jos yhdistettyä arviota ei
@@ -3828,16 +3841,16 @@ function laskeSeuranta(varjo) {
           const tn = typeof tallennettu === "number" ? tallennettu : malliTn;
           if (!vanhaVihje(avain, tn, kerroin)) continue;
           const vainMalli = !peli.markkina_tn || (typeof tallennettu !== "number" && typeof markkina === "number");
-          lisaa(vainMalli ? VANHAT_VIHJEET : JALKIKATEEN_VIHJEET, toteuma[avain], kerroin);
+          lisaa(vainMalli ? VANHAT_VIHJEET : JALKIKATEEN_VIHJEET, osui, kerroin);
           continue;
         }
         const paatos = (peli.vihjeet[String(id)] || {})[avain];
         if (!paatos) continue;                                          // ei ollut vihje
         const [luokka, ristiriita] = paatos;
-        lisaa(luokka === "varma" ? "Varmat value" : "Isot value", toteuma[avain], kerroin);
-        lisaa(VETOTYYPIT[avain], toteuma[avain], kerroin);
-        lisaa("Kaikki vihjeet", toteuma[avain], kerroin);
-        lisaa(ristiriita ? "Vain ⚠-vihjeet" : "Ilman ⚠-vihjeitä", toteuma[avain], kerroin);
+        lisaa(luokka === "varma" ? "Varmat value" : "Isot value", osui, kerroin);
+        lisaa(VETOTYYPIT[avain], osui, kerroin);
+        lisaa("Kaikki vihjeet", osui, kerroin);
+        lisaa(ristiriita ? "Vain ⚠-vihjeet" : "Ilman ⚠-vihjeitä", osui, kerroin);
       }
     }
   }
@@ -3847,7 +3860,7 @@ function laskeSeuranta(varjo) {
 function seurantaKortti(varjo) {
   const ryhmat = laskeSeuranta(varjo);
   const jarjestys = ["Kaikki vihjeet", "Varmat value", "Isot value", "Ilman ⚠-vihjeitä", "Vain ⚠-vihjeet",
-                     "Maali 1+", "Syöttö 1+", "Piste 1+", "Piste 2+", JALKIKATEEN_VIHJEET, VANHAT_VIHJEET];
+                     ...Object.values(VETOTYYPIT), JALKIKATEEN_VIHJEET, VANHAT_VIHJEET];
   let rivit = "";
   for (const nimi of jarjestys) {
     const r = ryhmat[nimi];
@@ -3899,9 +3912,8 @@ function naytaKalibraatio(varjoTulos) {
     return;
   }
 
-  const nimet = { "maalit_1": "Maali 1+", "syotot_1": "Syöttö 1+", "pisteet_1": "Piste 1+", "pisteet_2": "Piste 2+" };
   let kortit = "";
-  for (const avain in nimet) {
+  for (const avain of kalibraatioTyypit()) {
     let rivit = "";
     valit[avain].forEach((v, i) => {
       if (v.n === 0) return;                      // tyhjiä välejä ei näytetä
@@ -3917,7 +3929,7 @@ function naytaKalibraatio(varjoTulos) {
     });
     kortit += `
       <div class="erittely-kortti">
-        <h2>${nimet[avain]}</h2>
+        <h2>${VETOTYYPIT[avain]}</h2>
         <table>
           <thead><tr><th>Mallin arvio</th><th>Ennusteita</th><th>Malli sanoi</th><th>Toteutui</th></tr></thead>
           <tbody>${rivit}</tbody>

@@ -965,10 +965,11 @@ def lisaa_versio(varjo, avain, uusi):
         vanha.setdefault("versiot", []).append(uusi)
 
 
-def vihjepaatokset(pelaajat, kertoimet, markkina_tn):
+def vihjepaatokset(pelaajat, kertoimet, markkina_tn, muut_raja=None, ei_vihjeita=()):
     # Mitkä vedot ovat vihjeitä Kambin kertoimella nyt voimassa olevilla säännöillä:
     # {"pelaaja_id": {vetotyyppi: ["varma" tai "iso", malli selvästi markkinaa korkeammalla]}}.
     # Lasketaan varjoon tallennettavista (pyöristetyistä) luvuista, jotta päätös on toistettavissa.
+    # muut_raja = "varma"-raja vetotyypeille, joita VARMA_RAJA ei tunne (None: niistä ei tehdä vihjeitä).
     # Pelaaja, jolla on voimassa oleva poissaolomerkintä (NHL), ei ole vihje: sama sääntö kuin onPoissaolo (pelaajat.js).
     tulos = {}
     for p in pelaajat:
@@ -976,11 +977,12 @@ def vihjepaatokset(pelaajat, kertoimet, markkina_tn):
             continue
         pid = str(p["id"])
         for avain, (kerroin, reilu) in kertoimet.get(pid, {}).items():
-            if avain not in VARMA_RAJA or avain not in p["tn"]:
+            raja = VARMA_RAJA.get(avain, muut_raja)
+            if raja is None or avain in ei_vihjeita or avain not in p["tn"]:
                 continue
             malli = round(p["tn"][avain], 4)
             tn = markkina_tn.get(pid, {}).get(avain, malli)
-            varma = tn >= VARMA_RAJA[avain]
+            varma = tn >= raja
             if not varma and tn < ISO_MIN_TN:
                 continue
             if tn * kerroin < 1 + (VARMA_MIN_VALUE if varma else ISO_MIN_VALUE):

@@ -35,7 +35,7 @@ const assert = require("node:assert/strict");
         continue;
       }
       await page.waitForSelector("#ennakko-ottelu");
-      assert.equal(await page.locator("#ennakko-tyyppi option").count(), 16);
+      assert.equal(await page.locator("#ennakko-tyyppi option").count(), 18);
       await page.selectOption("#ennakko-ottelu", {index:1});
       await page.selectOption("#ennakko-tyyppi", "laukaukset_3");
       assert.equal(await page.locator(".ennakko-ottelu").count(), 1);

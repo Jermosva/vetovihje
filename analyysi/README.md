@@ -131,6 +131,22 @@ laukausmäärä on sama kuin versiossa 2. Hajonta valittiin kaudella 2025–26 (
   vedosta ei tehdä vihjettä (`EI_VIHJEITA`, pelaajat.js).
 - 3+ syöttöä: ennuste 0,6 % ja toteuma 0,6 % säätökaudella. Yli 10 %:n ennusteita on vain 29, joten kärki on todentamatta.
 
+## NHL:n ylivoimapisteet (`ylivoimapisteet.py`, 24.12.2026)
+
+Uusi vetotyyppi (1+ ja 2+). Odotus on ylivoiman osuus samasta laskusta, josta maalit ja syötöt tulevat, joten muiden vetojen
+todennäköisyydet eivät muuttuneet. Tasokorjaus sovitettiin kaudella 2025–26 ja tarkistettiin kaudella 2026–27:
+
+| 1+ ylivoimapiste, log loss | Kaikille sama arvio | Ilman korjausta | Käytössä |
+|---|---|---|---|
+| Säätökausi (44 263 riviä) | 0,3065 | 0,2441 | 0,2430 |
+| Varmistuskausi (20 163 riviä) | 0,3179 | 0,2489 | 0,2480 |
+
+- Ilman korjausta kärki oli liian optimistinen. Kutistuksen lisääminen (2–10 h) huononsi tulosta molemmilla kausilla.
+- Varmistuskauden kalibraatio 1+: 12,3 % → 12,4 %, 17,6 % → 17,9 %, 22,4 % → 21,0 %, 27,4 % → 29,8 % ja 32,3 % → 37,0 %.
+  Kärjessä arvio on siis varovainen. Suurin mahdollinen arvio on noin 35 %.
+- 2+ on harvinainen (noin 1 %). Yli 5 %:n arvioita on varmistuskaudella vain 864.
+- Yhtiöiden jatkoaikasääntö on tarkistamatta, joten hinta tulee vertailuun vasta käyttäjän vahvistuksen jälkeen.
+
 ## Liigan haastaja, versio 8 (`liiga_*.py`, 23.12.2026)
 
 `liiga_aineisto.py` ja `liiga_testi.py`. Mukana `liiga_pelitilastot.json`:n peliaika, laukaukset, xG ja Corsi. Muuttujat ja

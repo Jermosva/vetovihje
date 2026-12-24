@@ -17,7 +17,9 @@ PELAAJAVEDOT = "pelaajavedot.json"           # sivu kirjoittaa, täällä vain l
 TULOKSET = "pelaajavedot_tulokset.json"      # vain tämä tiedosto kirjoittaa
 VARJO = "pelaajavarjo.json"
 PELAAJADATA = "liiga_pelaajat.json"          # jo haetut pelit (hae_maalivahdit.py)
-TYYPIT = ["maalit", "syotot", "pisteet", "laukaukset"]     # laukaukset vain NHL:stä
+TYYPIT = ["maalit", "syotot", "pisteet", "laukaukset", "yvpisteet"]
+VAIN_NHL = ("laukaukset", "yvpisteet")
+NHL_PELAAJADATA = "nhl_pelaajat.json"        # ylivoimapisteet: ottelupöytäkirjassa ei ole ylivoimasyöttöjä
 NHL_ETULIITE = "NHL_"                        # NHL-ottelun avain: "NHL_2026020500"
 # Varjon ennusterivin sarakkeet id:n jälkeen, kun pelillä ei ole omaa "sarakkeet"-kenttää (vanhat rivit)
 PERUS_SARAKKEET = ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2"]
@@ -106,6 +108,14 @@ def nhl_verkosta(avain):
         return None
 
 
+def nhl_ylivoimapisteet(avain, pelaaja_id):
+    # None = peliä ei ole vielä haettu (nhl_paivitys.py). Pelaajarivin kentät: nhl_pelaajamalli.lisaa_pelit
+    if NHL_PELAAJADATA not in valimuisti:
+        valimuisti[NHL_PELAAJADATA] = lue(NHL_PELAAJADATA, {"pelit": {}})["pelit"]
+    peli = valimuisti[NHL_PELAAJADATA].get(avain[len(NHL_ETULIITE):])
+    return next((r[7] for r in peli["pelaajat"] if r[0] == pelaaja_id), None) if peli else None
+
+
 def pelin_tilasto(avain):
     # None = peli ei ole päättynyt (tai tietoja ei saatu).
     # Muuten {pelaaja_id: (maalit, syötöt)} kaikille kokoonpanon kenttäpelaajille
@@ -172,8 +182,8 @@ def ratkaise_vedot(*, vain_nhl=False):
             continue
 
         pelaaja_id = int(veto["pelaaja_id"])
-        if veto["tyyppi"] == "laukaukset" and not veto["avain"].startswith(NHL_ETULIITE):
-            print("VAROITUS: laukausvetoa ei voi ratkaista tästä sarjasta:", veto["id"])
+        if veto["tyyppi"] in VAIN_NHL and not veto["avain"].startswith(NHL_ETULIITE):
+            print("VAROITUS: vetotyyppiä", veto["tyyppi"], "ei voi ratkaista tästä sarjasta:", veto["id"])
             continue
         if pelaaja_id not in tilasto:
             # Pelaaja ei ollut kokoonpanossa: veto mitätöidään
@@ -188,6 +198,10 @@ def ratkaise_vedot(*, vain_nhl=False):
                 toteuma = syotot
             elif veto["tyyppi"] == "laukaukset":
                 toteuma = tilasto[pelaaja_id][2]
+            elif veto["tyyppi"] == "yvpisteet":
+                toteuma = nhl_ylivoimapisteet(veto["avain"], pelaaja_id)
+                if toteuma is None:
+                    continue             # jää avoimeksi seuraavaan ajoon
             else:
                 toteuma = maalit + syotot
 
@@ -244,12 +258,11 @@ def ratkaise_vedot(*, vain_nhl=False):
 
 
 def toteutuneet(tulokset):
-    # Varjon tulosrivit [id, maalit, syötöt(, laukaukset)] -> {id: {tyyppi: määrä}}
+    # Varjon tulosrivit [id, maalit, syötöt(, laukaukset, ylivoimapisteet)] -> {id: {tyyppi: määrä}}
     maarat = {}
     for rivi in tulokset:
         maarat[rivi[0]] = {"maalit": rivi[1], "syotot": rivi[2], "pisteet": rivi[1] + rivi[2]}
-        if len(rivi) > 3:
-            maarat[rivi[0]]["laukaukset"] = rivi[3]
+        maarat[rivi[0]].update(zip(VAIN_NHL, rivi[3:]))
     return maarat
 
 

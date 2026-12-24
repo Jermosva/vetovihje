@@ -147,6 +147,7 @@ epäonnistuu vanhalla koodilla.
 24.12.2026 (testit 221/221 OK, Chrome-testi 1440 ja 390 px OK): NHL sai saman Kertoimet-osion kuin Liiga: EpicBet haetaan selaimessa ja Coolbet liitetään kirjanmerkillä. EpicBetin jatkoaikasääntö maaleille, syötöille ja pisteille on vahvistettu käyttäjältä, laukauksilla on oma sääntönsä. NHL-mallin versio 3: laukauksille leveämpi jakauma, uudet rajat 1+, 6+, 7+ ja 3+ syöttöä (`analyysi/README.md`). Veikkauksen NHL-hinnat hylättiin, jos yhtiö ilmoitti alun 5 minuuttia myöhemmin (3 ottelua 11:stä): alkuaika saa nyt erota alle kolme tuntia. NHL:n varjo ja hintahistoria eivät enää kasva joka ajossa.
 24.12.2026 (testit 221/221 OK, haku kokeiltu oikealla rajapinnalla ilman kulutusta): `hae_kertoimet.py` hakee vain seuraavan 24 tunnin ottelut, koska muita ei käytetä, ja säästää Liigan hakuja, jos kiintiö ei riitä kuun loppuun. Ajo varoittaa GitHubissa, jos kertoimia puuttuu. Tausta: 22.12. iltaajo ei saanut kertoimia mutta näytti onnistuneelta.
 24.12.2026 (testit 228/228 OK, ajoketju ajettu oikeilla rajapinnoilla ilman Odds APIa): Liiga-, SHL- ja NHL-hauilla on aikaraja ja kolme yritystä (`verkko.py`). Yhden sarjan katkos ei enää pysäytä muita. Jos yksikin kausi puuttuu, ottelumallia ei lasketa vajaasta aineistosta, ja vanhentunut joukkuemalli estää myös Liigan pelaajaennusteet. Avoimesta vedosta varoitetaan, kun tulos on puuttunut yli kolme päivää.
+24.12.2026 (testit 230/230 OK, Chrome-testi 1440 ja 390 px OK): NHL:n ylivoimapisteet 1+ ja 2+ (`analyysi/ylivoimapisteet.py`). Vihjepäätös tallentuu varjoon nyt kaikista NHL-vedoista, joista sivu tekee vihjeen. Aiemmin tallentuivat vain neljä perusvetoa, joten laukausvihjeiden tulosta ei olisi voinut mitata. Sivun vihjeseuranta ja kalibraatio näyttävät myös laukaukset ja ylivoimapisteet.
 
 ## Käyttöönotto
 
@@ -176,8 +177,7 @@ Rajapintojen vastauksia ei päästy kokeilemaan, joten nämä ovat vahvistamatta
    puuttui markkinan reilu todennäköisyys (value vain mallista). Katso näiden ROI kohdasta "Mistä tulos tulee?".
 3. EpicBetin NHL-sarjanumero: käyttäjä saa sen kirjanmerkillä. Lisää se kohtaan `SARJAT.NHL.epicbet` (pelaajat.js), niin
    kirjanmerkkiä ei tarvita uudella laitteella. Pinnaclen pelaajakertoimet: etsi luotettava lähde.
-   NHL:n ylivoimapisteet, blokkaukset, taklaukset ja torjunnat: mallia ei ole. Ylivoimapisteille data on jo olemassa, muille
-   pitäisi hakea lisää tilastoja NHL:stä.
+   NHL:n blokkaukset, taklaukset ja torjunnat: mallia ei ole, ja niitä varten pitäisi hakea lisää tilastoja NHL:stä.
 4. Aloittava maalivahti: etsi luotettava maksuton lähde. Liigan poissaolot: selvitä, täyttääkö liiga.fi tulevan
    ottelun `injured`- ja `suspended`-kentät ennen kokoonpanon julkaisua.
 5. Uutiset ja tekoäly (`kohdeanalyysi.py`): kokeiltu Ylen syötteellä ja yhdellä oikealla tekoälykutsulla, oletuksena pois

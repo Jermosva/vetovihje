@@ -132,11 +132,26 @@ class MalliTesti(unittest.TestCase):
         self.assertAlmostEqual(nhl.vahintaan_nb(2.0, 3, 1e6), pelaajamalli.vahintaan(2.0, 3), places=4)
         self.assertLess(nhl.vahintaan_nb(2.0, 1, 3), pelaajamalli.vahintaan(2.0, 1))
 
+    def test_ylivoimapisteet(self):
+        perus = dict(PERUS, yv={"m": 0.0015, "s": 0.0025, "l": 0.006})
+        kentalla = historia(*[(1, 1, 3, 1000, 200, 1, 1, 1)] * 20)
+        lam = nhl.pelaajan_odotus(kentalla, HETKI, perus)[0]
+        self.assertTrue(0 < lam["yv"] < lam["m"] + lam["s"])
+        sivussa = [h[:6] + (0, 0, 0, 0) for h in kentalla]
+        self.assertLess(nhl.pelaajan_odotus(sivussa, HETKI, perus)[0]["yv"], 0.1 * lam["yv"])
+        self.assertAlmostEqual(nhl.todennakoisyydet(lam)["yvpisteet_1"], 1 - math.exp(-lam["yv"]))
+        self.assertNotIn("yvpisteet_1", nhl.todennakoisyydet(nhl.pelaajan_odotus_v1(kentalla, HETKI, perus)[0], None))
+        # Suurempi odotus ei koskaan pienennä arviota, ja kärki kutistuu
+        taso = [nhl.yvpisteiden_taso(x / 100) for x in range(0, 200)]
+        self.assertEqual(taso, sorted(taso))
+        self.assertEqual(taso[0], 0)
+        self.assertLess(taso[60], 0.5)
+
     def test_vali_sisaltaa_ennusteen_ja_kapenee_datan_myota(self):
-        lam = {"m": 0.3, "s": 0.5, "l": 2.0}
+        lam = {"m": 0.3, "s": 0.5, "l": 2.0, "yv": 0.2}
         tn = nhl.todennakoisyydet(lam)
-        leveat = nhl.epavarmuusvalit(lam, {"m": 5, "s": 5, "l": 5})
-        kapeat = nhl.epavarmuusvalit(lam, {"m": 50, "s": 50, "l": 50})
+        leveat = nhl.epavarmuusvalit(lam, dict.fromkeys(lam, 5))
+        kapeat = nhl.epavarmuusvalit(lam, dict.fromkeys(lam, 50))
         for avain, (ala, yla) in leveat.items():
             self.assertLess(ala, tn[avain])
             self.assertGreater(yla, tn[avain])
@@ -343,7 +358,7 @@ class EnnusteTesti(unittest.TestCase):
         self.assertFalse(ottelut[0]["kokoonpano"])
         for pelaaja in ottelut[0]["pelaajat"]:
             for tyyppi, tn in pelaaja["tn"].items():
-                self.assertTrue(0 < tn < 1, tyyppi)
+                self.assertTrue(0 < tn < 1 or tyyppi.startswith("yvpisteet"), tyyppi)      # aineistossa ei ole ylivoimaa
 
     def test_haun_virhe_ei_tuota_ennusteita(self):
         with mock.patch.object(nhl, "hae", return_value=None):
@@ -363,10 +378,11 @@ class EnnusteTesti(unittest.TestCase):
     def test_vihjepaatos_tallentuu_ennen_pelia(self):
         ennusteet = self.ennusteet()
         varjo = {}
-        kambi = {"NHL_2026020500": {"1": {"pisteet_1": [9.0, 0.5], "laukaukset_2": [9.0, None]}, "3": {"pisteet_1": [1.01, 0.5]}}}
+        kambi = {"NHL_2026020500": {"1": {"pisteet_1": [9.0, 0.5], "laukaukset_2": [9.0, None],
+                                             "laukaukset_1": [9.0, None]}, "3": {"pisteet_1": [1.01, 0.5]}}}
         nhl.paivita_varjo(varjo, ennusteet, kambi, self.NYT)
         vihjeet = varjo["NHL_2026020500"]["vihjeet"]
-        self.assertEqual({pid: list(v) for pid, v in vihjeet.items()}, {"1": ["pisteet_1"]})     # laukauksia ei ole mitattu
+        self.assertEqual({pid: list(v) for pid, v in vihjeet.items()}, {"1": ["pisteet_1", "laukaukset_2"]})     # EI_VIHJEITA
         self.assertEqual(vihjeet["1"]["pisteet_1"][0], "varma")
         # Säännöt muuttuvat ja peli alkaa: kirjattu päätös ei muutu
         ennen = copy.deepcopy(varjo)
@@ -536,7 +552,7 @@ class EnnusteTesti(unittest.TestCase):
     def test_varjo_ratkaistaan_datasta(self):
         varjo = {"NHL_1": {"tulokset": None}, "NHL_99": {"tulokset": None}}
         self.assertEqual(nhl.ratkaise_varjo(varjo, testidata(["2026-12-20"]), self.NYT), 1)
-        self.assertEqual(varjo["NHL_1"]["tulokset"][0], [1, 1, 1, 2])
+        self.assertEqual(varjo["NHL_1"]["tulokset"][0], [1, 1, 1, 2, 0])
         self.assertIsNone(varjo["NHL_99"]["tulokset"])
 
     def test_korjattu_tilasto_paivittyy_varjoon(self):
@@ -552,7 +568,7 @@ class EnnusteTesti(unittest.TestCase):
         korjattu = testidata(["2026-12-20"], viimeisen_maalit=2)
         self.assertEqual(nhl.ratkaise_varjo(varjo, korjattu, self.NYT), 1)
         peli = varjo["NHL_1"]
-        self.assertEqual(peli["tulokset"][0], [1, 2, 1, 2])
+        self.assertEqual(peli["tulokset"][0], [1, 2, 1, 2, 0])
         self.assertEqual(peli["tuloshistoria"], [{"korvattu": "2026-12-23T12:00:00+00:00", "tulokset": alkuperainen}])
         self.assertEqual((peli["ennusteet"], peli["vihjeet"]), ([[1, 0.3]], {}))
         self.assertEqual(nhl.ratkaise_varjo(varjo, korjattu, self.NYT), 0)
@@ -582,18 +598,21 @@ class TulosTesti(unittest.TestCase):
             return {"id": tunnus, "pvm": "2026-01-01", "avain": "NHL_1", "ottelu": "A - B", "pelaaja": "P",
                     "pelaaja_id": pelaaja_id, "tyyppi": tyyppi, "raja": raja, "kerroin": 2.0, "panos": 10}
         vedot = [veto("a", 1, "laukaukset", 4), veto("b", 1, "laukaukset", 5), veto("c", 1, "pisteet", 1),
-                 veto("d", 2, "maalit", 1)]
+                 veto("d", 2, "maalit", 1), veto("e", 1, "yvpisteet", 1), veto("f", 3, "yvpisteet", 1)]
+        data = {"pelit": {"1": {"pelaajat": [[1, "K", "H", 1, 0, 4, 1000, 1, 100, 1, 0, 1]]}}}     # pelaaja 3: ei vielä haettu
         with tempfile.TemporaryDirectory() as kansio:
             polut = [os.path.join(kansio, nimi) for nimi in ("vedot.json", "tulokset.json")]
             with open(polut[0], "w", encoding="utf-8") as tiedosto:
                 json.dump(vedot, tiedosto)
             with mock.patch.object(pelaajatulokset, "PELAAJAVEDOT", polut[0]), \
                     mock.patch.object(pelaajatulokset, "TULOKSET", polut[1]), \
-                    mock.patch.object(pelaajatulokset, "pelin_tilasto", return_value={1: (1, 0, 4)}):
+                    mock.patch.object(pelaajatulokset, "valimuisti", {pelaajatulokset.NHL_PELAAJADATA: data["pelit"]}), \
+                    mock.patch.object(pelaajatulokset, "pelin_tilasto", return_value={1: (1, 0, 4), 3: (1, 0, 4)}):
                 pelaajatulokset.ratkaise_vedot()
             with open(polut[1], encoding="utf-8") as tiedosto:
                 tulokset = json.load(tiedosto)
-        self.assertEqual([tulokset[x]["tila"] for x in "abcd"], ["osui", "ei osunut", "osui", "mitätöity"])
+        self.assertEqual([tulokset[x]["tila"] for x in "abcde"], ["osui", "ei osunut", "osui", "mitätöity", "osui"])
+        self.assertNotIn("f", tulokset)
 
     def test_mallien_vertailu_samoilla_vedoilla(self):
         varjo = {

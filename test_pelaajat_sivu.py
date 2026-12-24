@@ -9,8 +9,10 @@ from unittest import mock
 from urllib.parse import quote
 
 import kohdeanalyysi
+import nhl_pelaajamalli
 import pelaajakertoimet
 import pelaajamalli
+import pelaajatulokset
 
 # Sivun laskennan (pelaajat.js) testit ajetaan Nodella. Ilman Nodea ne ohitetaan. Ei verkkoa.
 
@@ -51,11 +53,11 @@ class SivuTesti(unittest.TestCase):
             const tee = (label=nimi,participant="Meikalainen Matti",status="OPEN",line=1500) =>
               ({criterion:{englishLabel:label},outcomes:[{participant,status,line,type:"OT_OVER",odds:1950}]});
             const tulos = [[], [tee()], [tee(nimi,"M Meikäläinen")], [tee(nimi,undefined,"CLOSED")],
-              [tee(nimi+" and Penalty Shootout")], [tee("Total Power Play Points - Including Overtime")],
-              [tee(nimi,undefined,"OPEN",2000)]].map(a=>nhlKambiRaportti(a,[pelaaja]).raportti.tila);
+              [tee(nimi+" and Penalty Shootout")], [tee("Power Play Goals - Including Overtime")],
+              [tee(nimi,undefined,"OPEN",2000)], [tee("Total Power Play Points by the Player - Including Overtime")]].map(a=>nhlKambiRaportti(a,[pelaaja]).raportti.tila);
         """)
         self.assertEqual(tulos, ["Pelaajakertoimia ei ole julkaistu", "Hintoja saatavilla",
-            "Pelaajien nimet eivät täsmää", "Markkina suljettu"] + ["Markkinoita ei tunnisteta"]*3)
+            "Pelaajien nimet eivät täsmää", "Markkina suljettu"] + ["Markkinoita ei tunnisteta"]*3 + ["Hintoja saatavilla"])
 
     def test_epic_vertailu_molemmat_sarjat(self):
         tulos = self.aja("""
@@ -158,8 +160,8 @@ class SivuTesti(unittest.TestCase):
             }
             tulos.push(laskeVihjeet().length, vihjeLuokka("laukaukset_4", .15));
         """)
-        # 16 vetotyyppiä, joista laukaus 1+ ei kelpaa vihjeeksi (EI_VIHJEITA)
-        self.assertEqual(tulos, [True, False, False, 15, "iso"])
+        # 18 vetotyyppiä, joista laukaus 1+ ei kelpaa vihjeeksi (EI_VIHJEITA)
+        self.assertEqual(tulos, [True, False, False, 17, "iso"])
 
     def test_value_tulee_hinnasta(self):
         a = self.aja('const tulos = analyysi(2.1, "Veikkaus");')
@@ -401,15 +403,35 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual({nimi: (r["n"], r["osui"]) for nimi, r in vanha.items()}, {"Vanhat (malli ja markkina)": (2, 1)})
 
     def test_vihjepaatos_on_sama_kuin_pythonissa(self):
-        vedot = [[avain, tn, kerroin] for avain in pelaajamalli.VARMA_RAJA
+        nhl_vedot = [t for t in nhl_pelaajamalli.VARJO_SARAKKEET if t not in pelaajamalli.VARMA_RAJA]
+        vedot = [[avain, tn, kerroin] for avain in [*pelaajamalli.VARMA_RAJA, *nhl_vedot]
                  for tn in (0.05, 0.08, 0.15, 0.2, 0.25, 0.3, 0.35, 0.6) for kerroin in (1.7, 2.9, 3.5, 4.5, 6.0, 14.0, 25.0)]
-        sivu = self.aja("const tulos = " + json.dumps(vedot) + """.map(([avain, tn, kerroin]) =>
+        sivu = self.aja("pelaajaValinnat.sarja = 'NHL'; const tulos = " + json.dumps(vedot) + """.map(([avain, tn, kerroin]) =>
             tn * kerroin < 1 + vaadittuValue(avain, tn) ? null : vihjeLuokka(avain, tn));""")
         for (avain, tn, kerroin), luokka in zip(vedot, sivu):
-            paatos = pelaajamalli.vihjepaatokset([{"id": 1, "tn": {avain: tn}}], {"1": {avain: [kerroin, None]}}, {})
+            nhl = (nhl_pelaajamalli.MUUT_VARMA_RAJA, nhl_pelaajamalli.EI_VIHJEITA) if avain in nhl_vedot else ()
+            paatos = pelaajamalli.vihjepaatokset([{"id": 1, "tn": {avain: tn}}], {"1": {avain: [kerroin, None]}}, {}, *nhl)
             self.assertEqual(paatos, {"1": {avain: [luokka, False]}} if luokka else {}, (avain, tn, kerroin))
         self.assertEqual({"varma", "iso", None}, set(sivu))
         self.assertEqual(self.aja("const tulos = VIHJE_RISTIRIITA;"), pelaajamalli.VIHJE_RISTIRIITA)
+
+    def test_nhl_laukaukset_ja_ylivoimapisteet_mukana_seurannassa(self):
+        ryhmat, valit, liiga = self.aja("""
+            pelaajaValinnat.sarja = "NHL";
+            const peli = { tulokset: [[1, 0, 0, 3, 0]], sarakkeet: ["maalit_1", "syotot_1", "pisteet_1", "pisteet_2", "laukaukset_3", "yvpisteet_1"],
+                           ennusteet: [[1, 0.1, 0.1, 0.2, 0.05, 0.6, 0.35]],
+                           kertoimet: { 1: { laukaukset_3: [2.0, null], yvpisteet_1: [4.0, null], pisteet_1: [2.0, null] } },
+                           vihjeet: { 1: { laukaukset_3: ["varma", false], yvpisteet_1: ["varma", false] } } };
+            const n = o => Object.fromEntries(Object.entries(o).map(([k, r]) => [k, [r.n, r.osui]]));
+            const lokerot = v => Object.fromEntries(Object.entries(v.valit).map(([k, l]) => [k, l.reduce((s, x) => s + x.osui, 0)]));
+            const nhl = lokerot(laskeKalibraatio({ a: peli }));
+            pelaajaValinnat.sarja = "Liiga";
+            const tulos = [n(laskeSeuranta({ a: peli })), nhl, Object.keys(laskeKalibraatio({}).valit)];""")
+        self.assertEqual(ryhmat, {"Varmat value": [2, 1], "Laukaus 3+": [1, 1], "Ylivoimapiste 1+": [1, 0], "Kaikki vihjeet": [2, 1],
+                                  "Ilman ⚠-vihjeitä": [2, 1]})
+        self.assertEqual({k: v for k, v in valit.items() if v}, {"laukaukset_3": 1})
+        self.assertEqual(liiga, pelaajatulokset.PERUS_SARAKKEET)
+        self.assertEqual(self.aja("const tulos = EI_VIHJEITA;"), list(nhl_pelaajamalli.EI_VIHJEITA))
 
     def test_nhl_kertoimia_ei_haeta_ilman_kayttoonottoa(self):
         # Haut jäävät kesken (lupaus ei täyty): vain osoitteet kiinnostavat
@@ -866,8 +888,9 @@ class KirjanmerkkiTesti(unittest.TestCase):
                   ("Maalit Yli/Alle 0.5", "C", "maalit_1"), ("Tekee / Ei tee maalia", "D", "maalit_1"),
                   ("Matti Meikäläinen Pisteet Yli/Alle 1.5", "Matti Meikäläinen", "pisteet_2"),
                   ("Pelaajan pisteet yli/alle 0.5", "F", "pisteet_1"),
-                  ("Laukaukset maalia kohti Yli/Alle 2.5", "G", "laukaukset_3")]
-        vaarat = ["Ylivoimapisteet Yli/Alle 0.5", "Pisteet ylivoimalla Yli/Alle 0.5", "1. erän Pisteet Yli/Alle 0.5",
+                  ("Laukaukset maalia kohti Yli/Alle 2.5", "G", "laukaukset_3"),
+                  ("Ylivoimapisteet Yli/Alle 0.5", "H", "yvpisteet_1")]
+        vaarat = ["Ylivoimamaalit Yli/Alle 0.5", "Pisteet ylivoimalla Yli/Alle 0.5", "1. erän Pisteet Yli/Alle 0.5",
                   "Pisteet Yli/Alle 0.5 (varsinainen peliaika)", "Maalit ja syöttöpisteet Yli/Alle 0.5",
                   "Joukkueen Maalit Yli/Alle 0.5", "Tekee / Ei tee maalia 1. erässä", "Tekee / Ei tee maalia ylivoimalla",
                   "Pisteet Yli/Alle 1", "Pisteet", "Toinen Pelaaja Pisteet Yli/Alle 0.5", "Laukaukset Yli/Alle 2.5",
