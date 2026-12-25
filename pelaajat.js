@@ -682,6 +682,7 @@ async function lataaPelaajadata() {
     haeTiedosto("pelaajavedot_tulokset.json"),
     haeTiedosto(SARJAT[sarja].varjo),
     haeTiedosto("pelaaja_analyysit.json"),      // puuttuu, jos kohdeanalyysi.py:tä ei ajeta
+    lataaAi(),
   ]);
   if (sarja !== pelaajaValinnat.sarja) return;      // sarja vaihdettiin latauksen aikana
 
@@ -1430,6 +1431,67 @@ function miksiTeksti(tn, kerroin) {
 const perustelulista = (nimi, rivit) => rivit.length
   ? `<p class="miksi-otsikko">${nimi}</p><ul class="miksi-lista">${rivit.map(r => `<li>${suojaa(r)}</li>`).join("")}</ul>` : "";
 
+// ---------- Tekoälyn arviot (ai_arviot.py) ----------
+
+// Tekoäly lukee uutiset ja kertoo, tukeeko vai varoittaako tieto. Arvio on sanallinen: se ei muuta osumaa eikä valueta.
+const AI_KANNAT = { "tukee": ["plus", "tukee"], "varoittaa": ["miinus", "varoittaa"], "ei kantaa": ["", "ei uutta"] };
+let aiData = null;            // ai_arviot.json
+let aiLataus = null;
+
+function lataaAi() {          // haetaan kerran, vaikka sen pyytää usea sivu
+  aiLataus = aiLataus || haeTiedosto("ai_arviot.json").then(t => { aiData = t.data; });
+  return aiLataus;
+}
+
+const pelaajavedonTunnus = (ottelu, pelaaja, avain) => `${ottelu.avain}|${pelaaja.id}|${avain}`;
+
+// Vedon arvio. Jos juuri tätä vetotyyppiä ei ole arvioitu, saman pelaajan arvio samasta pelistä kelpaa: uutiset ovat samat
+function aiArvio(tunnus) {
+  const vedot = (aiData && aiData.vedot) || {};
+  if (Object.hasOwn(vedot, tunnus)) return vedot[tunnus];
+  const alku = tunnus.slice(0, tunnus.lastIndexOf("|") + 1);
+  const muu = tunnus.startsWith("joukkue|") ? null : Object.keys(vedot).find(t => t.startsWith(alku));
+  return muu ? { ...vedot[muu], muuVeto: true } : null;
+}
+
+function aiMerkki(tunnus) {
+  const a = aiArvio(tunnus);
+  const kanta = a && AI_KANNAT[a.arvio];
+  return kanta ? `<span class="ai-merkki ${kanta[0]}">🤖 ${kanta[1]}</span>` : "";
+}
+
+function aiLaatikko(tunnus) {
+  const a = aiArvio(tunnus);
+  const kanta = a && AI_KANNAT[a.arvio];
+  if (!kanta) return `<p class="tiedot">🤖 Tekoäly ei ole lukenut uutisia tästä vedosta.</p>`;
+  const lahteet = (a.uutiset || []).filter(u => /^https:\/\//.test(u.osoite)).map(u => `<li><a href="${suojaa(u.osoite)}" target="_blank" rel="noopener noreferrer">${
+    suojaa(u.otsikko)}</a>${u.pvm ? ` (${suojaa(paivaSuomeksi(u.pvm))})` : ""}</li>`).join("");
+  return `<div class="ai-arvio"><p class="miksi-otsikko">🤖 Tekoäly luki uutiset: <span class="${kanta[0]}">${kanta[1]}</span></p>
+    <ul class="miksi-lista">${(a.miksi || []).map(m => `<li>${suojaa(m)}</li>`).join("")}</ul>
+    ${a.malli ? `<p class="ai-malli"><b>Mallin heikko kohta:</b> ${suojaa(a.malli)}</p>` : ""}
+    ${lahteet ? `<p class="miksi-otsikko">Lähteet</p><ul class="miksi-lista">${lahteet}</ul>` : ""}
+    <p class="tiedot">${suojaa(aiData.tekija || "Tekoäly")}, ${suojaa(aikaTekstina(a.aika))}, kerroin ${desimaali(a.kerroin, 2)}${a.muuVeto ? `, veto ${suojaa(a.veto || "")}` : ""}.
+      Varmuus: ${suojaa(a.varmuus)}. Arvio ei muuta lukuja.</p></div>`;
+}
+
+// Yhdistelmän arvio pelaajien arvioista: yksikin varoitus koskee koko lappua
+function aiYhteenveto(osat) {
+  const arviot = osat.map(o => [o.pelaaja.nimi, aiArvio(pelaajavedonTunnus(o.ottelu, o.pelaaja, o.avain))]);
+  const nimet = kanta => arviot.filter(([, a]) => a && a.arvio === kanta).map(([nimi]) => suojaa(nimi)).join(", ");
+  if (nimet("varoittaa")) return `<p class="ai-rivi miinus">🤖 Tekoäly varoittaa: ${nimet("varoittaa")}. Avaa perustelut ennen vetoa.</p>`;
+  if (nimet("tukee")) return `<p class="ai-rivi">🤖 Tekoäly löysi tukea: ${nimet("tukee")}.</p>`;
+  return arviot.every(([, a]) => a) ? `<p class="ai-rivi">🤖 Tekoäly ei löytänyt uutisista estettä.</p>` : "";
+}
+
+// Tulokset-sivu: tekoälyn arvio malleista niiden omien tulosten perusteella
+function aiMalliHtml() {
+  const m = aiData && aiData.malli;
+  if (!m) return "";
+  return avattavaKortti("🤖 Tekoälyn arvio malleista", (m.neuvo || []).slice(0, 1).map(suojaa).join(""),
+    `<div class="vk-miksi">${perustelulista("Hyvää", m.hyvaa || [])}${perustelulista("Heikkoa", m.heikkoa || [])}${perustelulista("Muista tämä", m.neuvo || [])}
+      <p class="tiedot">${suojaa(aiData.tekija || "Tekoäly")}, ${suojaa(aikaTekstina(m.aika))}. Perustuu vain alla oleviin tuloksiin.</p></div>`);
+}
+
 // Yksi veto korttina: osuma, pelaaja, kerroin ja value. Painallus avaa perustelut
 function vihjeRivi(v) {
   const vastus = v.pelaaja.joukkue === v.ottelu.koti ? v.ottelu.vieras : v.ottelu.koti;
@@ -1444,11 +1506,12 @@ function vihjeRivi(v) {
           ${rengas(v.tn, v.sidottu ? "" : "malli")}
           <span class="vk-keski"><b>${suojaa(v.pelaaja.nimi)}${nousija}${ristiriita}</b><span>${VETOTYYPIT[v.avain]}</span>
             <small>${suojaa(v.pelaaja.joukkue)}, vastassa ${suojaa(vastus)}<br>${suojaa(aikaTekstina(v.ottelu.alkaa))}${v.ottelu.kokoonpano ? "" : " · kokoonpano arvattu"}</small></span>
-          <span class="vk-oikea"><b>${desimaali(v.kerroin, 2)}</b><small>${suojaa(v.lahde)}</small><span class="vihje-value plus">${prosenttina(v.value)}</span></span>
+          <span class="vk-oikea"><b>${desimaali(v.kerroin, 2)}</b><small>${suojaa(v.lahde)}</small><span class="vihje-value plus">${prosenttina(v.value)}</span>${aiMerkki(pelaajavedonTunnus(v.ottelu, v.pelaaja, v.avain))}</span>
         </summary>
         <div class="vk-miksi">
           ${miksiTeksti(v.tn, v.kerroin)}
           ${perustelulista("Hyvää", a.plussat)}${perustelulista("Voi mennä pieleen", a.riskit)}
+          ${aiLaatikko(pelaajavedonTunnus(v.ottelu, v.pelaaja, v.avain))}
           <p class="tiedot">Malli ${tnTekstina(v.malli)}${v.markkina === null ? ", markkinan arviota ei ole" : ` · markkina ${tnTekstina(v.markkina)}`} · pelaa, jos kerroin on yli ${rajakerroinTekstina(v.tn)}</p>
           <button type="button" class="pieni-nappi vihjerivi" data-avain="${suojaa(v.ottelu.avain)}" data-id="${suojaa(v.pelaaja.id)}" data-tyyppi="${v.avain}">Näytä taulukossa ja tallenna veto</button>
         </div>
@@ -3288,6 +3351,7 @@ function uutisanalyysiHtml(ottelu, pelaaja, avain) {
   const versiot = ((peli || {}).kohteet || {})[pelaaja.id + "|" + avain] || [];
   const kohde = versiot[versiot.length - 1];
   const ennuste = "<p><b>Päivitetty ennuste:</b> ei ole.";
+  if (!kohde && aiArvio(pelaajavedonTunnus(ottelu, pelaaja, avain))) return aiLaatikko(pelaajavedonTunnus(ottelu, pelaaja, avain));
   if (!kohde) return ennuste + " Uutisia ei ole tarkistettu eikä tekoälyarviota tehty tälle kohteelle.</p>";
 
   const aika = a => paivaSuomeksi(a) + " klo " + kelloSuomeksi(a);

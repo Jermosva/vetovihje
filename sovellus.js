@@ -134,6 +134,7 @@ function vedonNimi(veto) {
 
 // Avoin veto korttina kuten pelaajavedot (rengas, miksiTeksti ja suojaa: pelaajat.js)
 function avoinKortti(veto) {
+  const tunnus = ["joukkue", veto.id, veto.tyyppi, veto.valinta].join("|");       // sama kuin ai_arviot.py: hae_joukkuevedot
   const tn = (1 + veto.value / 100) / veto.kerroin;          // osuma-arvio, jolla value on laskettu
   const pros = luku => Math.round(luku * 100) + " %";
   const aika = veto.alkaa ? new Date(veto.alkaa).toLocaleString("fi-FI",
@@ -146,10 +147,11 @@ function avoinKortti(veto) {
         <summary>
           ${rengas(tn)}
           <span class="vk-keski"><b>${suojaa(vedonNimi(veto))}</b><span>${suojaa(veto.ottelu)}</span><small>${suojaa(veto.sarja || "")} · ${suojaa(aika)}</small></span>
-          <span class="vk-oikea"><b>${veto.kerroin.toFixed(2).replace(".", ",")}</b><small>${suojaa(veto.yhtio)}</small><span class="vihje-value plus">${prosentti(veto.value)}</span></span>
+          <span class="vk-oikea"><b>${veto.kerroin.toFixed(2).replace(".", ",")}</b><small>${suojaa(veto.yhtio)}</small><span class="vihje-value plus">${prosentti(veto.value)}</span>${aiMerkki(tunnus)}</span>
         </summary>
         <div class="vk-miksi">
           ${miksiTeksti(tn, veto.kerroin)}
+          ${aiLaatikko(tunnus)}
           <p class="tiedot">${lahde}${veto.malli_tn ? ` Malli ${pros(veto.malli_tn)}` : ""}${veto.markkina_tn ? ` · muut yhtiöt ${pros(veto.markkina_tn)}` : ""}${veto.odotetut
             ? ` · maaliodotus ${veto.odotetut.map(m => m.toFixed(1).replace(".", ",")).join(" – ")}` : ""}</p>
         </div>
@@ -418,7 +420,9 @@ function naytaClv(vedot) {
 
 // async = funktio, joka voi odottaa (await) esim. verkkohakua
 async function lataa() {
+  lataaAi().then(() => { document.getElementById("ai-malli").innerHTML = aiMalliHtml(); });
   try {
+    await lataaAi();
     // ?t=... estää selainta näyttämästä vanhaa välimuistiin tallennettua versiota
     const vastaus = await fetch(OSOITE + "?t=" + Date.now());
     const vedot = await vastaus.json();

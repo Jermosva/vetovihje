@@ -374,7 +374,8 @@ const YHDISTELMAT = (() => {
         ${rivi("Oma maalivahti", vahtiTeksti(oma))}
         ${rivi("Arviot", `malli ${pros(osa.malli)}${osa.markkina === null ? ", markkinan arviota ei ole" : `, markkina ${pros(osa.markkina)}`}${osa.varovainen === null ? "" : `, varovainen ${pros(osa.varovainen)}`}`)}
       </dl>
-      ${perustelulista("Hyvää", a.plussat)}${perustelulista("Voi mennä pieleen", a.riskit)}</div>`;
+      ${perustelulista("Hyvää", a.plussat)}${perustelulista("Voi mennä pieleen", a.riskit)}
+      ${aiLaatikko(pelaajavedonTunnus(osa.ottelu, osa.pelaaja, osa.avain))}</div>`;
   }
 
   function osaRivi(osa) {
@@ -404,7 +405,7 @@ const YHDISTELMAT = (() => {
           <p>10 € → <b>${desimaali(y.kerroin * 10, 2)} €</b>, jos ${y.osat.length === 2 ? "molemmat" : "kaikki kolme"} osuvat</p></div>
         <span class="vihje-value plus">${prosenttina(y.value)}</span></div>
       ${y.osat.map(osaRivi).join("")}
-      ${vortti(y)}
+      ${vortti(y)}${aiYhteenveto(y.osat)}
       <p class="tiedot">${y.varovainen === null ? "⚠ Vertailuhinta puuttuu: value on ainakin osin vain mallin arvio."
         : `Varovainen arvio: osuu ${pros(y.varovainen)}, value ${prosenttina(y.varovainenValue)}.`} Pelaa, jos kerroin on yli ${desimaali(1 / y.tn, 2)}.${
         parempi ? ` <b>${suojaa(parempi.yhtio)} maksaa enemmän: ${desimaali(parempi.kerroin, 2)}.</b>`
@@ -446,7 +447,7 @@ const YHDISTELMAT = (() => {
     return `<article class="yhd-kortti">
       <div class="yhd-vertailu">${luvut("Yksin", r.yksin, !pari)}${pari ? `<span class="yhd-nuoli">→</span>${luvut("Tuplana", r.tupla, true)}` : ""}</div>
       ${osaRivi(r.yksin)}${pari ? osaRivi(pari) : ""}
-      <p class="yhd-vortti ${pari ? "hyva" : ""}">${tulos}</p>
+      <p class="yhd-vortti ${pari ? "hyva" : ""}">${tulos}</p>${aiYhteenveto(pari ? [r.yksin, pari] : [r.yksin])}
       ${(r.tupla || r.yksin).varovainen === null ? `<p class="tiedot">⚠ Vertailuhinta puuttuu: value on ainakin osin vain mallin arvio.</p>` : ""}
       ${pari ? `<button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lisää lappuun</button>` : ""}
     </article>`;
@@ -695,7 +696,7 @@ const YHDISTELMAT = (() => {
       const uudet = Object.fromEntries(SARJANIMET.map(s => [s, luoMoottori(tila.koodi, s)]));
       tila.virheet = {};
       const tausta = uudet.Liiga.haeTiedosto("yhdistelmatiedot.json").then(tiedot => { tila.tiedot = tiedot.data || tila.tiedot; });
-      await Promise.all([tausta, ...SARJANIMET.map(sarja => lataaSarja(uudet[sarja], () => { tila.moottorit[sarja] = uudet[sarja]; piirra(); })
+      await Promise.all([tausta, lataaAi(), ...SARJANIMET.map(sarja => lataaSarja(uudet[sarja], () => { tila.moottorit[sarja] = uudet[sarja]; piirra(); })
         .catch(virhe => { tila.virheet[sarja] = virhe.message; }))]);
       if (!tila.vedot && tila.moottorit.Liiga) await lataaVedot();
     } catch (virhe) {

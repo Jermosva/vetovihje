@@ -222,6 +222,22 @@ riitä. Otsikon suunta (paluu / poissa) päätellään
 sanalistasta, joten se voi olla väärä. Uutislähteet voivat sisältää terveystietoja: sama päätös kuin
 poissaololistasta. Arvio ei muuta ennustetta.
 
+### Tekoälyn arviot sivulla (`ai_arviot.py`)
+
+Claude lukee verkosta uutisia sivun parhaista vedoista ja kertoo, tukeeko vai varoittaako tieto. Arvio näkyy vetokorteissa,
+yhdistelmissä ja avoimissa joukkuevedoissa. Tulokset-sivulla on arvio malleista niiden omien tulosten perusteella.
+
+- Ajo omalla koneella: `python ai_arviot.py`, sitten `ai_arviot.json` ja `ai_arviot_historia.json` mainiin.
+- Arvio on sanallinen. Se ei muuta osumaa, kerrointa eikä valueta, eikä vastauksessa ole kenttää niille.
+- Linkki näytetään vain, jos Claude sai sen hakutuloksista tai luki sivun. Lause poistetaan, jos siinä on luku, jota ei ole
+  aineistossa eikä lähteissä. Muuten väitteitä ei tarkisteta ohjelmallisesti, joten lue lähde ennen vetoa.
+- Claudella on vain verkkohaku ja sivun luku. Se ei näe tiedostoja eikä avaimia.
+- Ajo käyttää omaa Claude-tilausta. Se pysähtyy, kun viiden tunnin kiintiöstä on käytetty 80 % tai viikon kiintiöstä 90 %.
+- `ai_arviot_historia.json` säilyttää jokaisen vedon ensimmäisen arvion. Kun vetoja on ratkennut tarpeeksi, siitä näkee,
+  onko varoituksista hyötyä. Vielä tätä ei tiedetä.
+
+Arviot eivät päivity itsestään: ajo käynnistetään käsin. ChatGPT ei ole mukana.
+
 ## 6. Mallien seuranta (`mallien_seuranta.py`)
 
 Käynnistyy itsestään tulosten tarkistuksen lopuksi (`tarkista_tulokset.py`) ja tulostaa ajon lokiin malliversioittain:
