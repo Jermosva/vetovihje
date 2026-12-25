@@ -1,0 +1,4248 @@
+{
+ "paivitetty": "2026-12-25T01:50:34+00:00",
+ "maalivahdit": {
+  "Liiga": {
+   "61073543": {
+    "nimi": "Jesper Myrenberg",
+    "joukkue": "Jukurit",
+    "pelit": 28,
+    "aloitukset": 28,
+    "torjunta": 0.9152,
+    "torjunta_viime": 0.8921,
+    "paastetyt_60": 2.04,
+    "viimeksi": "2026-12-18"
+   },
+   "40107053": {
+    "nimi": "Kim Saarinen",
+    "joukkue": "HPK",
+    "pelit": 24,
+    "aloitukset": 23,
+    "torjunta": 0.911,
+    "torjunta_viime": 0.9358,
+    "paastetyt_60": 2.28,
+    "viimeksi": "2026-12-19"
+   },
+   "40176719": {
+    "nimi": "Petteri Rimpinen",
+    "joukkue": "K-Espoo",
+    "pelit": 26,
+    "aloitukset": 26,
+    "torjunta": 0.9099,
+    "torjunta_viime": 0.915,
+    "paastetyt_60": 2.42,
+    "viimeksi": "2026-12-17"
+   },
+   "60760868": {
+    "nimi": "Stefanos Lekkas",
+    "joukkue": "KalPa",
+    "pelit": 20,
+    "aloitukset": 20,
+    "torjunta": 0.8902,
+    "torjunta_viime": 0.9237,
+    "paastetyt_60": 2.81,
+    "viimeksi": "2026-12-18"
+   },
+   "60660609": {
+    "nimi": "Niklas Rubin",
+    "joukkue": "Kärpät",
+    "pelit": 29,
+    "aloitukset": 29,
+    "torjunta": 0.9011,
+    "torjunta_viime": 0.9402,
+    "paastetyt_60": 2.57,
+    "viimeksi": "2026-12-21"
+   },
+   "60960744": {
+    "nimi": "Jan Bednar",
+    "joukkue": "Ässät",
+    "pelit": 25,
+    "aloitukset": 25,
+    "torjunta": 0.8934,
+    "torjunta_viime": 0.8839,
+    "paastetyt_60": 2.48,
+    "viimeksi": "2026-12-12"
+   },
+   "40050277": {
+    "nimi": "Daniel Salonen",
+    "joukkue": "Lukko",
+    "pelit": 25,
+    "aloitukset": 24,
+    "torjunta": 0.9136,
+    "torjunta_viime": 0.8974,
+    "paastetyt_60": 2.0,
+    "viimeksi": "2026-12-19"
+   },
+   "61011727": {
+    "nimi": "Mantas Armalis",
+    "joukkue": "Ilves",
+    "pelit": 26,
+    "aloitukset": 26,
+    "torjunta": 0.9364,
+    "torjunta_viime": 0.9,
+    "paastetyt_60": 1.53,
+    "viimeksi": "2026-12-19"
+   },
+   "33502782": {
+    "nimi": "Kari Piiroinen",
+    "joukkue": "SaiPa",
+    "pelit": 20,
+    "aloitukset": 20,
+    "torjunta": 0.9133,
+    "torjunta_viime": 0.8879,
+    "paastetyt_60": 2.22,
+    "viimeksi": "2026-12-20"
+   },
+   "21589720": {
+    "nimi": "Christian Heljanko",
+    "joukkue": "Tappara",
+    "pelit": 23,
+    "aloitukset": 21,
+    "torjunta": 0.9181,
+    "torjunta_viime": 0.9173,
+    "paastetyt_60": 2.02,
+    "viimeksi": "2026-12-21"
+   },
+   "30117507": {
+    "nimi": "Eetu Mäkiniemi",
+    "joukkue": "TPS",
+    "pelit": 19,
+    "aloitukset": 18,
+    "torjunta": 0.8815,
+    "torjunta_viime": 0.8556,
+    "paastetyt_60": 2.28,
+    "viimeksi": "2026-12-21"
+   },
+   "27843800": {
+    "nimi": "Niclas Westerholm",
+    "joukkue": "KooKoo",
+    "pelit": 1,
+    "aloitukset": 1,
+    "torjunta": 0.8621,
+    "torjunta_viime": 0.8621,
+    "paastetyt_60": 4.11,
+    "viimeksi": "2026-09-01"
+   },
+   "23786437": {
+    "nimi": "Joni Ortio",
+    "joukkue": "Sport",
+    "pelit": 10,
+    "aloitukset": 7,
+    "torjunta": 0.864,
+    "torjunta_viime": 0.8716,
+    "paastetyt_60": 3.92,
+    "viimeksi": "2026-12-19"
+   },
+   "29924154": {
+    "nimi": "Veini Vehviläinen",
+    "joukkue": "Jokerit",
+    "pelit": 3,
+    "aloitukset": 3,
+    "torjunta": 0.8276,
+    "torjunta_viime": 0.8276,
+    "paastetyt_60": 4.32,
+    "viimeksi": "2026-09-17"
+   },
+   "24158200": {
+    "nimi": "Jussi Olkinuora",
+    "joukkue": "Pelicans",
+    "pelit": 18,
+    "aloitukset": 18,
+    "torjunta": 0.8815,
+    "torjunta_viime": 0.8969,
+    "paastetyt_60": 2.41,
+    "viimeksi": "2026-12-19"
+   },
+   "40056206": {
+    "nimi": "Masi Härkönen",
+    "joukkue": "Sport",
+    "pelit": 26,
+    "aloitukset": 26,
+    "torjunta": 0.9243,
+    "torjunta_viime": 0.9448,
+    "paastetyt_60": 2.07,
+    "viimeksi": "2026-12-21"
+   },
+   "61073605": {
+    "nimi": "Christoffer Rifalk",
+    "joukkue": "Ilves",
+    "pelit": 10,
+    "aloitukset": 9,
+    "torjunta": 0.8756,
+    "torjunta_viime": 0.8835,
+    "paastetyt_60": 2.95,
+    "viimeksi": "2026-12-15"
+   },
+   "61072734": {
+    "nimi": "Tim Juel",
+    "joukkue": "HIFK",
+    "pelit": 7,
+    "aloitukset": 7,
+    "torjunta": 0.9118,
+    "torjunta_viime": 0.9182,
+    "paastetyt_60": 2.62,
+    "viimeksi": "2026-12-04"
+   },
+   "61073586": {
+    "nimi": "Jacob Crespin",
+    "joukkue": "HPK",
+    "pelit": 12,
+    "aloitukset": 11,
+    "torjunta": 0.9067,
+    "torjunta_viime": 0.8908,
+    "paastetyt_60": 2.56,
+    "viimeksi": "2026-12-18"
+   },
+   "22993098": {
+    "nimi": "Sami Rajaniemi",
+    "joukkue": "K-Espoo",
+    "pelit": 11,
+    "aloitukset": 9,
+    "torjunta": 0.9185,
+    "torjunta_viime": 0.9423,
+    "paastetyt_60": 2.0,
+    "viimeksi": "2026-12-19"
+   },
+   "23249408": {
+    "nimi": "Oskari Setänen",
+    "joukkue": "JYP",
+    "pelit": 19,
+    "aloitukset": 19,
+    "torjunta": 0.9075,
+    "torjunta_viime": 0.938,
+    "paastetyt_60": 2.21,
+    "viimeksi": "2026-12-18"
+   },
+   "61074401": {
+    "nimi": "Olle Eriksson Ek",
+    "joukkue": "Jokerit",
+    "pelit": 9,
+    "aloitukset": 5,
+    "torjunta": 0.8848,
+    "torjunta_viime": 0.9101,
+    "paastetyt_60": 3.08,
+    "viimeksi": "2026-12-18"
+   },
+   "61009805": {
+    "nimi": "Hugo Alnefelt",
+    "joukkue": "HIFK",
+    "pelit": 20,
+    "aloitukset": 18,
+    "torjunta": 0.9101,
+    "torjunta_viime": 0.9179,
+    "paastetyt_60": 2.31,
+    "viimeksi": "2026-12-19"
+   },
+   "40405138": {
+    "nimi": "Samuel Heikkinen",
+    "joukkue": "KooKoo",
+    "pelit": 1,
+    "aloitukset": 1,
+    "torjunta": 0.8,
+    "torjunta_viime": 0.8,
+    "paastetyt_60": 6.0,
+    "viimeksi": "2026-09-09"
+   },
+   "25113956": {
+    "nimi": "Antti Raanta",
+    "joukkue": "Lukko",
+    "pelit": 10,
+    "aloitukset": 10,
+    "torjunta": 0.9123,
+    "torjunta_viime": 0.9106,
+    "paastetyt_60": 2.06,
+    "viimeksi": "2026-12-18"
+   },
+   "32581335": {
+    "nimi": "Rasmus Korhonen",
+    "joukkue": "KalPa",
+    "pelit": 15,
+    "aloitukset": 14,
+    "torjunta": 0.9085,
+    "torjunta_viime": 0.8824,
+    "paastetyt_60": 1.96,
+    "viimeksi": "2026-12-19"
+   },
+   "31267715": {
+    "nimi": "Eetu Randelin",
+    "joukkue": "KooKoo",
+    "pelit": 26,
+    "aloitukset": 23,
+    "torjunta": 0.8746,
+    "torjunta_viime": 0.9091,
+    "paastetyt_60": 3.34,
+    "viimeksi": "2026-12-19"
+   },
+   "31635062": {
+    "nimi": "Oskari Salminen",
+    "joukkue": "JYP",
+    "pelit": 14,
+    "aloitukset": 13,
+    "torjunta": 0.8939,
+    "torjunta_viime": 0.9027,
+    "paastetyt_60": 2.51,
+    "viimeksi": "2026-12-16"
+   },
+   "40130882": {
+    "nimi": "Matthieu Herpin",
+    "joukkue": "Jukurit",
+    "pelit": 8,
+    "aloitukset": 7,
+    "torjunta": 0.882,
+    "torjunta_viime": 0.8932,
+    "paastetyt_60": 2.66,
+    "viimeksi": "2026-12-18"
+   },
+   "22558763": {
+    "nimi": "Juha Metsola",
+    "joukkue": "Tappara",
+    "pelit": 12,
+    "aloitukset": 12,
+    "torjunta": 0.8884,
+    "torjunta_viime": 0.8673,
+    "paastetyt_60": 2.47,
+    "viimeksi": "2026-11-20"
+   },
+   "29933802": {
+    "nimi": "Jasper Patrikainen",
+    "joukkue": "KooKoo",
+    "pelit": 9,
+    "aloitukset": 9,
+    "torjunta": 0.8624,
+    "torjunta_viime": 0.8605,
+    "paastetyt_60": 3.8,
+    "viimeksi": "2026-11-28"
+   },
+   "60897658": {
+    "nimi": "Gustavs Grigals",
+    "joukkue": "SaiPa",
+    "pelit": 13,
+    "aloitukset": 11,
+    "torjunta": 0.9091,
+    "torjunta_viime": 0.8889,
+    "paastetyt_60": 1.87,
+    "viimeksi": "2026-12-18"
+   },
+   "21919594": {
+    "nimi": "Tomi Karhunen",
+    "joukkue": "Jokerit",
+    "pelit": 26,
+    "aloitukset": 26,
+    "torjunta": 0.8791,
+    "torjunta_viime": 0.8682,
+    "paastetyt_60": 2.89,
+    "viimeksi": "2026-12-20"
+   },
+   "60862726": {
+    "nimi": "Frantisek Poletin",
+    "joukkue": "Pelicans",
+    "pelit": 6,
+    "aloitukset": 6,
+    "torjunta": 0.876,
+    "torjunta_viime": 0.8899,
+    "paastetyt_60": 2.48,
+    "viimeksi": "2026-12-11"
+   },
+   "40115271": {
+    "nimi": "Visa Vedenpää",
+    "joukkue": "Kärpät",
+    "pelit": 8,
+    "aloitukset": 6,
+    "torjunta": 0.8599,
+    "torjunta_viime": 0.8367,
+    "paastetyt_60": 3.27,
+    "viimeksi": "2026-12-04"
+   },
+   "31915960": {
+    "nimi": "Roope Taponen",
+    "joukkue": "Ässät",
+    "pelit": 12,
+    "aloitukset": 10,
+    "torjunta": 0.9149,
+    "torjunta_viime": 0.9068,
+    "paastetyt_60": 2.28,
+    "viimeksi": "2026-12-19"
+   },
+   "60462059": {
+    "nimi": "Patrik Bartosak",
+    "joukkue": "Pelicans",
+    "pelit": 9,
+    "aloitukset": 9,
+    "torjunta": 0.9167,
+    "torjunta_viime": 0.9271,
+    "paastetyt_60": 1.57,
+    "viimeksi": "2026-12-18"
+   },
+   "40103808": {
+    "nimi": "Noa Vali",
+    "joukkue": "TPS",
+    "pelit": 6,
+    "aloitukset": 4,
+    "torjunta": 0.8023,
+    "torjunta_viime": 0.7761,
+    "paastetyt_60": 3.84,
+    "viimeksi": "2026-12-09"
+   },
+   "40311150": {
+    "nimi": "Vili Varonen",
+    "joukkue": "HIFK",
+    "pelit": 4,
+    "aloitukset": 4,
+    "torjunta": 0.9048,
+    "torjunta_viime": 0.9048,
+    "paastetyt_60": 2.32,
+    "viimeksi": "2026-12-12"
+   },
+   "61115105": {
+    "nimi": "Olof Glifford",
+    "joukkue": "HIFK",
+    "pelit": 3,
+    "aloitukset": 3,
+    "torjunta": 0.8481,
+    "torjunta_viime": 0.8481,
+    "paastetyt_60": 3.79,
+    "viimeksi": "2026-10-20"
+   },
+   "29857823": {
+    "nimi": "Markus Ruusu",
+    "joukkue": "TPS",
+    "pelit": 13,
+    "aloitukset": 12,
+    "torjunta": 0.8833,
+    "torjunta_viime": 0.8938,
+    "paastetyt_60": 2.59,
+    "viimeksi": "2026-12-11"
+   },
+   "25655472": {
+    "nimi": "Henri Kiviaho",
+    "joukkue": "Tappara",
+    "pelit": 1,
+    "aloitukset": 0,
+    "torjunta": 0.6667,
+    "torjunta_viime": 0.6667,
+    "paastetyt_60": 7.56,
+    "viimeksi": "2026-11-14"
+   },
+   "31584650": {
+    "nimi": null,
+    "joukkue": "HIFK",
+    "pelit": 1,
+    "aloitukset": 0,
+    "torjunta": 1.0,
+    "torjunta_viime": 1.0,
+    "paastetyt_60": 0.0,
+    "viimeksi": "2026-12-09"
+   },
+   "33560782": {
+    "nimi": "Max Väyrynen",
+    "joukkue": "HIFK",
+    "pelit": 2,
+    "aloitukset": 1,
+    "torjunta": 0.8947,
+    "torjunta_viime": 0.8947,
+    "paastetyt_60": 3.9,
+    "viimeksi": "2026-12-18"
+   }
+  },
+  "NHL": {
+   "haettu": "2026-12-25T01:50:34+00:00",
+   "joukkueet": {
+    "Florida Panthers": {
+     "vahdit": [
+      {
+       "nimi": "Jacob Markstrom",
+       "joukkue": "Florida Panthers",
+       "pelit": 23,
+       "aloitukset": 23,
+       "torjunta": 0.9007,
+       "torjunta_viime": 0.9057,
+       "paastetyt_60": 2.63,
+       "viimeksi": "2026-12-21",
+       "id": 8474593
+      },
+      {
+       "nimi": "Akira Schmid",
+       "joukkue": "Florida Panthers",
+       "pelit": 14,
+       "aloitukset": 13,
+       "torjunta": 0.8851,
+       "torjunta_viime": 0.8824,
+       "paastetyt_60": 2.92,
+       "viimeksi": "2026-12-14",
+       "id": 8481033
+      },
+      {
+       "nimi": "Cooper Black",
+       "joukkue": "Florida Panthers",
+       "pelit": 1,
+       "aloitukset": 1,
+       "torjunta": 0.8571,
+       "torjunta_viime": 0.8571,
+       "paastetyt_60": 3.15,
+       "viimeksi": "2026-10-22",
+       "id": 8484900
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-08",
+       8474593
+      ],
+      [
+       "2026-11-10",
+       8474593
+      ],
+      [
+       "2026-11-12",
+       8481033
+      ],
+      [
+       "2026-11-14",
+       8474593
+      ],
+      [
+       "2026-11-15",
+       8481033
+      ],
+      [
+       "2026-11-17",
+       8474593
+      ],
+      [
+       "2026-11-21",
+       8474593
+      ],
+      [
+       "2026-11-25",
+       8474593
+      ],
+      [
+       "2026-11-27",
+       8474593
+      ],
+      [
+       "2026-11-28",
+       8481033
+      ],
+      [
+       "2026-12-01",
+       8474593
+      ],
+      [
+       "2026-12-03",
+       8474593
+      ],
+      [
+       "2026-12-05",
+       8481033
+      ],
+      [
+       "2026-12-08",
+       8474593
+      ],
+      [
+       "2026-12-10",
+       8474593
+      ],
+      [
+       "2026-12-12",
+       8474593
+      ],
+      [
+       "2026-12-14",
+       8481033
+      ],
+      [
+       "2026-12-15",
+       8474593
+      ],
+      [
+       "2026-12-19",
+       8474593
+      ],
+      [
+       "2026-12-21",
+       8474593
+      ]
+     ]
+    },
+    "Carolina Hurricanes": {
+     "vahdit": [
+      {
+       "nimi": "Pyotr Kochetkov",
+       "joukkue": "Carolina Hurricanes",
+       "pelit": 21,
+       "aloitukset": 21,
+       "torjunta": 0.913,
+       "torjunta_viime": 0.9182,
+       "paastetyt_60": 1.81,
+       "viimeksi": "2026-12-18",
+       "id": 8481611
+      },
+      {
+       "nimi": "Brandon Bussi",
+       "joukkue": "Carolina Hurricanes",
+       "pelit": 15,
+       "aloitukset": 15,
+       "torjunta": 0.9072,
+       "torjunta_viime": 0.9357,
+       "paastetyt_60": 2.39,
+       "viimeksi": "2026-12-21",
+       "id": 8483548
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-03",
+       8481611
+      ],
+      [
+       "2026-11-05",
+       8483548
+      ],
+      [
+       "2026-11-07",
+       8481611
+      ],
+      [
+       "2026-11-12",
+       8483548
+      ],
+      [
+       "2026-11-14",
+       8481611
+      ],
+      [
+       "2026-11-19",
+       8481611
+      ],
+      [
+       "2026-11-21",
+       8481611
+      ],
+      [
+       "2026-11-22",
+       8483548
+      ],
+      [
+       "2026-11-25",
+       8483548
+      ],
+      [
+       "2026-11-28",
+       8481611
+      ],
+      [
+       "2026-11-30",
+       8483548
+      ],
+      [
+       "2026-12-03",
+       8481611
+      ],
+      [
+       "2026-12-05",
+       8483548
+      ],
+      [
+       "2026-12-08",
+       8481611
+      ],
+      [
+       "2026-12-11",
+       8483548
+      ],
+      [
+       "2026-12-13",
+       8481611
+      ],
+      [
+       "2026-12-15",
+       8481611
+      ],
+      [
+       "2026-12-17",
+       8483548
+      ],
+      [
+       "2026-12-18",
+       8481611
+      ],
+      [
+       "2026-12-21",
+       8483548
+      ]
+     ]
+    },
+    "Toronto Maple Leafs": {
+     "vahdit": [
+      {
+       "nimi": "Sergei Bobrovsky",
+       "joukkue": "Toronto Maple Leafs",
+       "pelit": 20,
+       "aloitukset": 20,
+       "torjunta": 0.8807,
+       "torjunta_viime": 0.8873,
+       "paastetyt_60": 3.51,
+       "viimeksi": "2026-12-22",
+       "id": 8475683
+      },
+      {
+       "nimi": "Anthony Stolarz",
+       "joukkue": "Toronto Maple Leafs",
+       "pelit": 19,
+       "aloitukset": 19,
+       "torjunta": 0.9068,
+       "torjunta_viime": 0.9059,
+       "paastetyt_60": 2.73,
+       "viimeksi": "2026-12-19",
+       "id": 8476932
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-10",
+       8475683
+      ],
+      [
+       "2026-11-12",
+       8476932
+      ],
+      [
+       "2026-11-14",
+       8476932
+      ],
+      [
+       "2026-11-17",
+       8475683
+      ],
+      [
+       "2026-11-19",
+       8476932
+      ],
+      [
+       "2026-11-21",
+       8476932
+      ],
+      [
+       "2026-11-23",
+       8476932
+      ],
+      [
+       "2026-11-27",
+       8476932
+      ],
+      [
+       "2026-11-28",
+       8475683
+      ],
+      [
+       "2026-11-30",
+       8476932
+      ],
+      [
+       "2026-12-03",
+       8475683
+      ],
+      [
+       "2026-12-05",
+       8476932
+      ],
+      [
+       "2026-12-09",
+       8475683
+      ],
+      [
+       "2026-12-12",
+       8476932
+      ],
+      [
+       "2026-12-13",
+       8475683
+      ],
+      [
+       "2026-12-15",
+       8476932
+      ],
+      [
+       "2026-12-17",
+       8476932
+      ],
+      [
+       "2026-12-19",
+       8476932
+      ],
+      [
+       "2026-12-21",
+       8475683
+      ],
+      [
+       "2026-12-22",
+       8475683
+      ]
+     ]
+    },
+    "Montréal Canadiens": {
+     "vahdit": [
+      {
+       "nimi": "Jacob Fowler",
+       "joukkue": "Montréal Canadiens",
+       "pelit": 23,
+       "aloitukset": 23,
+       "torjunta": 0.9067,
+       "torjunta_viime": 0.8874,
+       "paastetyt_60": 2.63,
+       "viimeksi": "2026-12-22",
+       "id": 8484170
+      },
+      {
+       "nimi": "Jakub Dobes",
+       "joukkue": "Montréal Canadiens",
+       "pelit": 15,
+       "aloitukset": 15,
+       "torjunta": 0.8727,
+       "torjunta_viime": 0.8824,
+       "paastetyt_60": 3.24,
+       "viimeksi": "2026-12-18",
+       "id": 8482487
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-12",
+       8484170
+      ],
+      [
+       "2026-11-14",
+       8482487
+      ],
+      [
+       "2026-11-16",
+       8484170
+      ],
+      [
+       "2026-11-18",
+       8484170
+      ],
+      [
+       "2026-11-19",
+       8482487
+      ],
+      [
+       "2026-11-21",
+       8484170
+      ],
+      [
+       "2026-11-23",
+       8482487
+      ],
+      [
+       "2026-11-25",
+       8484170
+      ],
+      [
+       "2026-11-28",
+       8482487
+      ],
+      [
+       "2026-11-30",
+       8484170
+      ],
+      [
+       "2026-12-02",
+       8484170
+      ],
+      [
+       "2026-12-05",
+       8484170
+      ],
+      [
+       "2026-12-06",
+       8482487
+      ],
+      [
+       "2026-12-08",
+       8484170
+      ],
+      [
+       "2026-12-10",
+       8484170
+      ],
+      [
+       "2026-12-12",
+       8482487
+      ],
+      [
+       "2026-12-14",
+       8482487
+      ],
+      [
+       "2026-12-18",
+       8482487
+      ],
+      [
+       "2026-12-19",
+       8484170
+      ],
+      [
+       "2026-12-22",
+       8484170
+      ]
+     ]
+    },
+    "New York Rangers": {
+     "vahdit": [
+      {
+       "nimi": "Dylan Garand",
+       "joukkue": "New York Rangers",
+       "pelit": 23,
+       "aloitukset": 20,
+       "torjunta": 0.8991,
+       "torjunta_viime": 0.8806,
+       "paastetyt_60": 2.75,
+       "viimeksi": "2026-12-20",
+       "id": 8482193
+      },
+      {
+       "nimi": "Joonas Korpisalo",
+       "joukkue": "New York Rangers",
+       "pelit": 12,
+       "aloitukset": 12,
+       "torjunta": 0.8902,
+       "torjunta_viime": 0.8538,
+       "paastetyt_60": 3.25,
+       "viimeksi": "2026-12-22",
+       "id": 8476914
+      },
+      {
+       "nimi": "Igor Shesterkin",
+       "joukkue": "New York Rangers",
+       "pelit": 5,
+       "aloitukset": 5,
+       "torjunta": 0.9266,
+       "torjunta_viime": 0.9266,
+       "paastetyt_60": 1.79,
+       "viimeksi": "2026-10-09",
+       "id": 8478048
+      },
+      {
+       "nimi": "James Reimer",
+       "joukkue": "New York Rangers",
+       "pelit": 1,
+       "aloitukset": 1,
+       "torjunta": 0.625,
+       "torjunta_viime": 0.625,
+       "paastetyt_60": 9.0,
+       "viimeksi": "2026-10-26",
+       "id": 8473503
+      },
+      {
+       "nimi": "Spencer Martin",
+       "joukkue": "New York Rangers",
+       "pelit": 1,
+       "aloitukset": 0,
+       "torjunta": 0.8333,
+       "torjunta_viime": 0.8333,
+       "paastetyt_60": 5.09,
+       "viimeksi": "2026-10-15",
+       "id": 8477484
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-09",
+       8482193
+      ],
+      [
+       "2026-11-11",
+       8476914
+      ],
+      [
+       "2026-11-13",
+       8482193
+      ],
+      [
+       "2026-11-16",
+       8476914
+      ],
+      [
+       "2026-11-22",
+       8482193
+      ],
+      [
+       "2026-11-25",
+       8476914
+      ],
+      [
+       "2026-11-27",
+       8482193
+      ],
+      [
+       "2026-11-28",
+       8476914
+      ],
+      [
+       "2026-11-30",
+       8476914
+      ],
+      [
+       "2026-12-03",
+       8482193
+      ],
+      [
+       "2026-12-05",
+       8476914
+      ],
+      [
+       "2026-12-07",
+       8476914
+      ],
+      [
+       "2026-12-08",
+       8482193
+      ],
+      [
+       "2026-12-11",
+       8476914
+      ],
+      [
+       "2026-12-13",
+       8482193
+      ],
+      [
+       "2026-12-15",
+       8476914
+      ],
+      [
+       "2026-12-16",
+       8482193
+      ],
+      [
+       "2026-12-18",
+       8476914
+      ],
+      [
+       "2026-12-20",
+       8482193
+      ],
+      [
+       "2026-12-22",
+       8476914
+      ]
+     ]
+    },
+    "Boston Bruins": {
+     "vahdit": [
+      {
+       "nimi": "Jeremy Swayman",
+       "joukkue": "Boston Bruins",
+       "pelit": 27,
+       "aloitukset": 27,
+       "torjunta": 0.8828,
+       "torjunta_viime": 0.8279,
+       "paastetyt_60": 3.26,
+       "viimeksi": "2026-12-22",
+       "id": 8480280
+      },
+      {
+       "nimi": "Michael DiPietro",
+       "joukkue": "Boston Bruins",
+       "pelit": 12,
+       "aloitukset": 10,
+       "torjunta": 0.92,
+       "torjunta_viime": 0.9167,
+       "paastetyt_60": 2.37,
+       "viimeksi": "2026-12-19",
+       "id": 8480022
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-08",
+       8480280
+      ],
+      [
+       "2026-11-12",
+       8480280
+      ],
+      [
+       "2026-11-14",
+       8480280
+      ],
+      [
+       "2026-11-17",
+       8480022
+      ],
+      [
+       "2026-11-18",
+       8480280
+      ],
+      [
+       "2026-11-21",
+       8480280
+      ],
+      [
+       "2026-11-25",
+       8480280
+      ],
+      [
+       "2026-11-27",
+       8480280
+      ],
+      [
+       "2026-11-29",
+       8480022
+      ],
+      [
+       "2026-12-01",
+       8480280
+      ],
+      [
+       "2026-12-05",
+       8480280
+      ],
+      [
+       "2026-12-08",
+       8480280
+      ],
+      [
+       "2026-12-10",
+       8480022
+      ],
+      [
+       "2026-12-12",
+       8480280
+      ],
+      [
+       "2026-12-13",
+       8480022
+      ],
+      [
+       "2026-12-15",
+       8480280
+      ],
+      [
+       "2026-12-17",
+       8480280
+      ],
+      [
+       "2026-12-19",
+       8480022
+      ],
+      [
+       "2026-12-20",
+       8480280
+      ],
+      [
+       "2026-12-22",
+       8480280
+      ]
+     ]
+    },
+    "Edmonton Oilers": {
+     "vahdit": [
+      {
+       "nimi": "Devon Levi",
+       "joukkue": "Edmonton Oilers",
+       "pelit": 23,
+       "aloitukset": 23,
+       "torjunta": 0.9058,
+       "torjunta_viime": 0.9339,
+       "paastetyt_60": 2.47,
+       "viimeksi": "2026-12-20",
+       "id": 8482221
+      },
+      {
+       "nimi": "Tristan Jarry",
+       "joukkue": "Edmonton Oilers",
+       "pelit": 14,
+       "aloitukset": 14,
+       "torjunta": 0.9074,
+       "torjunta_viime": 0.9143,
+       "paastetyt_60": 2.46,
+       "viimeksi": "2026-12-19",
+       "id": 8477465
+      },
+      {
+       "nimi": "Matt Tomkins",
+       "joukkue": "Edmonton Oilers",
+       "pelit": 2,
+       "aloitukset": 2,
+       "torjunta": 0.88,
+       "torjunta_viime": 0.88,
+       "paastetyt_60": 3.09,
+       "viimeksi": "2026-11-05",
+       "id": 8477035
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-11",
+       8477465
+      ],
+      [
+       "2026-11-14",
+       8482221
+      ],
+      [
+       "2026-11-15",
+       8477465
+      ],
+      [
+       "2026-11-17",
+       8482221
+      ],
+      [
+       "2026-11-19",
+       8482221
+      ],
+      [
+       "2026-11-21",
+       8482221
+      ],
+      [
+       "2026-11-22",
+       8477465
+      ],
+      [
+       "2026-11-24",
+       8482221
+      ],
+      [
+       "2026-11-27",
+       8477465
+      ],
+      [
+       "2026-11-28",
+       8482221
+      ],
+      [
+       "2026-12-01",
+       8482221
+      ],
+      [
+       "2026-12-03",
+       8482221
+      ],
+      [
+       "2026-12-06",
+       8482221
+      ],
+      [
+       "2026-12-08",
+       8482221
+      ],
+      [
+       "2026-12-10",
+       8477465
+      ],
+      [
+       "2026-12-12",
+       8482221
+      ],
+      [
+       "2026-12-14",
+       8482221
+      ],
+      [
+       "2026-12-17",
+       8482221
+      ],
+      [
+       "2026-12-19",
+       8477465
+      ],
+      [
+       "2026-12-20",
+       8482221
+      ]
+     ]
+    },
+    "Vancouver Canucks": {
+     "vahdit": [
+      {
+       "nimi": "Leevi Merilainen",
+       "joukkue": "Vancouver Canucks",
+       "pelit": 27,
+       "aloitukset": 25,
+       "torjunta": 0.881,
+       "torjunta_viime": 0.8879,
+       "paastetyt_60": 3.58,
+       "viimeksi": "2026-12-21",
+       "id": 8482447
+      },
+      {
+       "nimi": "Kevin Lankinen",
+       "joukkue": "Vancouver Canucks",
+       "pelit": 15,
+       "aloitukset": 12,
+       "torjunta": 0.8343,
+       "torjunta_viime": 0.8839,
+       "paastetyt_60": 4.63,
+       "viimeksi": "2026-12-14",
+       "id": 8480947
+      },
+      {
+       "nimi": "Nikita Tolopilo",
+       "joukkue": "Vancouver Canucks",
+       "pelit": 2,
+       "aloitukset": 2,
+       "torjunta": 0.875,
+       "torjunta_viime": 0.875,
+       "paastetyt_60": 4.95,
+       "viimeksi": "2026-11-22",
+       "id": 8484268
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-09",
+       8482447
+      ],
+      [
+       "2026-11-13",
+       8482447
+      ],
+      [
+       "2026-11-15",
+       8482447
+      ],
+      [
+       "2026-11-16",
+       8484268
+      ],
+      [
+       "2026-11-19",
+       8482447
+      ],
+      [
+       "2026-11-21",
+       8482447
+      ],
+      [
+       "2026-11-22",
+       8484268
+      ],
+      [
+       "2026-11-25",
+       8482447
+      ],
+      [
+       "2026-11-27",
+       8482447
+      ],
+      [
+       "2026-11-29",
+       8482447
+      ],
+      [
+       "2026-12-01",
+       8480947
+      ],
+      [
+       "2026-12-04",
+       8482447
+      ],
+      [
+       "2026-12-05",
+       8480947
+      ],
+      [
+       "2026-12-07",
+       8482447
+      ],
+      [
+       "2026-12-10",
+       8482447
+      ],
+      [
+       "2026-12-12",
+       8480947
+      ],
+      [
+       "2026-12-14",
+       8480947
+      ],
+      [
+       "2026-12-16",
+       8482447
+      ],
+      [
+       "2026-12-19",
+       8482447
+      ],
+      [
+       "2026-12-21",
+       8482447
+      ]
+     ]
+    },
+    "Vegas Golden Knights": {
+     "vahdit": [
+      {
+       "nimi": "Carter Hart",
+       "joukkue": "Vegas Golden Knights",
+       "pelit": 20,
+       "aloitukset": 20,
+       "torjunta": 0.8869,
+       "torjunta_viime": 0.8871,
+       "paastetyt_60": 2.83,
+       "viimeksi": "2026-12-22",
+       "id": 8479394
+      },
+      {
+       "nimi": "Adin Hill",
+       "joukkue": "Vegas Golden Knights",
+       "pelit": 19,
+       "aloitukset": 18,
+       "torjunta": 0.9038,
+       "torjunta_viime": 0.9137,
+       "paastetyt_60": 2.5,
+       "viimeksi": "2026-12-21",
+       "id": 8478499
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-08",
+       8478499
+      ],
+      [
+       "2026-11-11",
+       8479394
+      ],
+      [
+       "2026-11-13",
+       8478499
+      ],
+      [
+       "2026-11-15",
+       8479394
+      ],
+      [
+       "2026-11-17",
+       8478499
+      ],
+      [
+       "2026-11-19",
+       8478499
+      ],
+      [
+       "2026-11-21",
+       8479394
+      ],
+      [
+       "2026-11-24",
+       8479394
+      ],
+      [
+       "2026-11-27",
+       8479394
+      ],
+      [
+       "2026-11-28",
+       8478499
+      ],
+      [
+       "2026-12-01",
+       8479394
+      ],
+      [
+       "2026-12-03",
+       8478499
+      ],
+      [
+       "2026-12-05",
+       8479394
+      ],
+      [
+       "2026-12-08",
+       8478499
+      ],
+      [
+       "2026-12-10",
+       8479394
+      ],
+      [
+       "2026-12-12",
+       8478499
+      ],
+      [
+       "2026-12-16",
+       8478499
+      ],
+      [
+       "2026-12-18",
+       8479394
+      ],
+      [
+       "2026-12-21",
+       8478499
+      ],
+      [
+       "2026-12-22",
+       8479394
+      ]
+     ]
+    },
+    "Chicago Blackhawks": {
+     "vahdit": [
+      {
+       "nimi": "Spencer Knight",
+       "joukkue": "Chicago Blackhawks",
+       "pelit": 26,
+       "aloitukset": 26,
+       "torjunta": 0.8839,
+       "torjunta_viime": 0.8198,
+       "paastetyt_60": 3.54,
+       "viimeksi": "2026-12-12",
+       "id": 8481519
+      },
+      {
+       "nimi": "Drew Commesso",
+       "joukkue": "Chicago Blackhawks",
+       "pelit": 8,
+       "aloitukset": 6,
+       "torjunta": 0.9077,
+       "torjunta_viime": 0.9055,
+       "paastetyt_60": 2.54,
+       "viimeksi": "2026-12-20",
+       "id": 8482123
+      },
+      {
+       "nimi": "Arvid Soderblom",
+       "joukkue": "Chicago Blackhawks",
+       "pelit": 5,
+       "aloitukset": 4,
+       "torjunta": 0.8421,
+       "torjunta_viime": 0.8421,
+       "paastetyt_60": 4.67,
+       "viimeksi": "2026-11-07",
+       "id": 8482821
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-05",
+       8482821
+      ],
+      [
+       "2026-11-07",
+       8481519
+      ],
+      [
+       "2026-11-12",
+       8481519
+      ],
+      [
+       "2026-11-14",
+       8481519
+      ],
+      [
+       "2026-11-17",
+       8481519
+      ],
+      [
+       "2026-11-19",
+       8481519
+      ],
+      [
+       "2026-11-21",
+       8481519
+      ],
+      [
+       "2026-11-22",
+       8482123
+      ],
+      [
+       "2026-11-25",
+       8481519
+      ],
+      [
+       "2026-11-27",
+       8481519
+      ],
+      [
+       "2026-11-29",
+       8481519
+      ],
+      [
+       "2026-11-30",
+       8482123
+      ],
+      [
+       "2026-12-03",
+       8481519
+      ],
+      [
+       "2026-12-04",
+       8482123
+      ],
+      [
+       "2026-12-06",
+       8481519
+      ],
+      [
+       "2026-12-08",
+       8481519
+      ],
+      [
+       "2026-12-10",
+       8482123
+      ],
+      [
+       "2026-12-12",
+       8481519
+      ],
+      [
+       "2026-12-18",
+       8482123
+      ],
+      [
+       "2026-12-20",
+       8482123
+      ]
+     ]
+    },
+    "Philadelphia Flyers": {
+     "vahdit": [
+      {
+       "nimi": "Joseph Woll",
+       "joukkue": "Philadelphia Flyers",
+       "pelit": 23,
+       "aloitukset": 23,
+       "torjunta": 0.8947,
+       "torjunta_viime": 0.9272,
+       "paastetyt_60": 2.96,
+       "viimeksi": "2026-12-21",
+       "id": 8479361
+      },
+      {
+       "nimi": "Dan Vladar",
+       "joukkue": "Philadelphia Flyers",
+       "pelit": 15,
+       "aloitukset": 15,
+       "torjunta": 0.8772,
+       "torjunta_viime": 0.8718,
+       "paastetyt_60": 3.19,
+       "viimeksi": "2026-11-30",
+       "id": 8478435
+      },
+      {
+       "nimi": "Aleksei Kolosov",
+       "joukkue": "Philadelphia Flyers",
+       "pelit": 1,
+       "aloitukset": 1,
+       "torjunta": 0.9583,
+       "torjunta_viime": 0.9583,
+       "paastetyt_60": 1.0,
+       "viimeksi": "2026-12-20",
+       "id": 8482783
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-09",
+       8479361
+      ],
+      [
+       "2026-11-11",
+       8478435
+      ],
+      [
+       "2026-11-14",
+       8479361
+      ],
+      [
+       "2026-11-15",
+       8478435
+      ],
+      [
+       "2026-11-17",
+       8479361
+      ],
+      [
+       "2026-11-19",
+       8479361
+      ],
+      [
+       "2026-11-21",
+       8478435
+      ],
+      [
+       "2026-11-25",
+       8479361
+      ],
+      [
+       "2026-11-27",
+       8478435
+      ],
+      [
+       "2026-11-28",
+       8479361
+      ],
+      [
+       "2026-11-30",
+       8478435
+      ],
+      [
+       "2026-12-03",
+       8479361
+      ],
+      [
+       "2026-12-05",
+       8479361
+      ],
+      [
+       "2026-12-08",
+       8479361
+      ],
+      [
+       "2026-12-11",
+       8479361
+      ],
+      [
+       "2026-12-14",
+       8479361
+      ],
+      [
+       "2026-12-16",
+       8479361
+      ],
+      [
+       "2026-12-18",
+       8479361
+      ],
+      [
+       "2026-12-20",
+       8482783
+      ],
+      [
+       "2026-12-21",
+       8479361
+      ]
+     ]
+    },
+    "Pittsburgh Penguins": {
+     "vahdit": [
+      {
+       "nimi": "Arturs Silovs",
+       "joukkue": "Pittsburgh Penguins",
+       "pelit": 21,
+       "aloitukset": 21,
+       "torjunta": 0.8802,
+       "torjunta_viime": 0.8993,
+       "paastetyt_60": 3.17,
+       "viimeksi": "2026-12-18",
+       "id": 8481668
+      },
+      {
+       "nimi": "Sergei Murashov",
+       "joukkue": "Pittsburgh Penguins",
+       "pelit": 16,
+       "aloitukset": 16,
+       "torjunta": 0.8932,
+       "torjunta_viime": 0.9078,
+       "paastetyt_60": 3.11,
+       "viimeksi": "2026-12-22",
+       "id": 8483703
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-08",
+       8481668
+      ],
+      [
+       "2026-11-11",
+       8483703
+      ],
+      [
+       "2026-11-14",
+       8483703
+      ],
+      [
+       "2026-11-19",
+       8481668
+      ],
+      [
+       "2026-11-21",
+       8483703
+      ],
+      [
+       "2026-11-22",
+       8481668
+      ],
+      [
+       "2026-11-25",
+       8481668
+      ],
+      [
+       "2026-11-27",
+       8483703
+      ],
+      [
+       "2026-11-28",
+       8481668
+      ],
+      [
+       "2026-11-30",
+       8483703
+      ],
+      [
+       "2026-12-02",
+       8481668
+      ],
+      [
+       "2026-12-05",
+       8481668
+      ],
+      [
+       "2026-12-06",
+       8483703
+      ],
+      [
+       "2026-12-08",
+       8483703
+      ],
+      [
+       "2026-12-10",
+       8481668
+      ],
+      [
+       "2026-12-12",
+       8483703
+      ],
+      [
+       "2026-12-15",
+       8481668
+      ],
+      [
+       "2026-12-17",
+       8483703
+      ],
+      [
+       "2026-12-18",
+       8481668
+      ],
+      [
+       "2026-12-22",
+       8483703
+      ]
+     ]
+    },
+    "Los Angeles Kings": {
+     "vahdit": [
+      {
+       "nimi": "Darcy Kuemper",
+       "joukkue": "Los Angeles Kings",
+       "pelit": 21,
+       "aloitukset": 21,
+       "torjunta": 0.8879,
+       "torjunta_viime": 0.8788,
+       "paastetyt_60": 3.17,
+       "viimeksi": "2026-12-17",
+       "id": 8475311
+      },
+      {
+       "nimi": "Anton Forsberg",
+       "joukkue": "Los Angeles Kings",
+       "pelit": 15,
+       "aloitukset": 13,
+       "torjunta": 0.9005,
+       "torjunta_viime": 0.9032,
+       "paastetyt_60": 2.69,
+       "viimeksi": "2026-12-22",
+       "id": 8476341
+      },
+      {
+       "nimi": "Carter George",
+       "joukkue": "Los Angeles Kings",
+       "pelit": 1,
+       "aloitukset": 1,
+       "torjunta": 0.8966,
+       "torjunta_viime": 0.8966,
+       "paastetyt_60": 3.06,
+       "viimeksi": "2026-12-20",
+       "id": 8484857
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-10",
+       8476341
+      ],
+      [
+       "2026-11-12",
+       8475311
+      ],
+      [
+       "2026-11-14",
+       8476341
+      ],
+      [
+       "2026-11-17",
+       8475311
+      ],
+      [
+       "2026-11-19",
+       8475311
+      ],
+      [
+       "2026-11-21",
+       8476341
+      ],
+      [
+       "2026-11-23",
+       8475311
+      ],
+      [
+       "2026-11-27",
+       8475311
+      ],
+      [
+       "2026-11-28",
+       8476341
+      ],
+      [
+       "2026-12-01",
+       8475311
+      ],
+      [
+       "2026-12-03",
+       8475311
+      ],
+      [
+       "2026-12-05",
+       8476341
+      ],
+      [
+       "2026-12-09",
+       8475311
+      ],
+      [
+       "2026-12-11",
+       8475311
+      ],
+      [
+       "2026-12-12",
+       8476341
+      ],
+      [
+       "2026-12-15",
+       8475311
+      ],
+      [
+       "2026-12-17",
+       8475311
+      ],
+      [
+       "2026-12-19",
+       8476341
+      ],
+      [
+       "2026-12-20",
+       8484857
+      ],
+      [
+       "2026-12-22",
+       8476341
+      ]
+     ]
+    },
+    "Colorado Avalanche": {
+     "vahdit": [
+      {
+       "nimi": "Mackenzie Blackwood",
+       "joukkue": "Colorado Avalanche",
+       "pelit": 20,
+       "aloitukset": 19,
+       "torjunta": 0.9062,
+       "torjunta_viime": 0.9219,
+       "paastetyt_60": 2.47,
+       "viimeksi": "2026-12-01",
+       "id": 8478406
+      },
+      {
+       "nimi": "Scott Wedgewood",
+       "joukkue": "Colorado Avalanche",
+       "pelit": 12,
+       "aloitukset": 12,
+       "torjunta": 0.8906,
+       "torjunta_viime": 0.9015,
+       "paastetyt_60": 3.01,
+       "viimeksi": "2026-12-18",
+       "id": 8475809
+      },
+      {
+       "nimi": "Ilya Nabokov",
+       "joukkue": "Colorado Avalanche",
+       "pelit": 5,
+       "aloitukset": 5,
+       "torjunta": 0.8978,
+       "torjunta_viime": 0.8978,
+       "paastetyt_60": 2.8,
+       "viimeksi": "2026-12-20",
+       "id": 8484996
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-05",
+       8478406
+      ],
+      [
+       "2026-11-07",
+       8478406
+      ],
+      [
+       "2026-11-10",
+       8478406
+      ],
+      [
+       "2026-11-12",
+       8475809
+      ],
+      [
+       "2026-11-14",
+       8478406
+      ],
+      [
+       "2026-11-18",
+       8478406
+      ],
+      [
+       "2026-11-19",
+       8475809
+      ],
+      [
+       "2026-11-25",
+       8478406
+      ],
+      [
+       "2026-11-27",
+       8478406
+      ],
+      [
+       "2026-11-28",
+       8475809
+      ],
+      [
+       "2026-12-01",
+       8478406
+      ],
+      [
+       "2026-12-03",
+       8475809
+      ],
+      [
+       "2026-12-05",
+       8475809
+      ],
+      [
+       "2026-12-07",
+       8484996
+      ],
+      [
+       "2026-12-08",
+       8484996
+      ],
+      [
+       "2026-12-12",
+       8484996
+      ],
+      [
+       "2026-12-14",
+       8475809
+      ],
+      [
+       "2026-12-16",
+       8484996
+      ],
+      [
+       "2026-12-18",
+       8475809
+      ],
+      [
+       "2026-12-20",
+       8484996
+      ]
+     ]
+    },
+    "New York Islanders": {
+     "vahdit": [
+      {
+       "nimi": "Ilya Sorokin",
+       "joukkue": "New York Islanders",
+       "pelit": 26,
+       "aloitukset": 25,
+       "torjunta": 0.9184,
+       "torjunta_viime": 0.9194,
+       "paastetyt_60": 2.41,
+       "viimeksi": "2026-12-20",
+       "id": 8478009
+      },
+      {
+       "nimi": "Semyon Varlamov",
+       "joukkue": "New York Islanders",
+       "pelit": 14,
+       "aloitukset": 12,
+       "torjunta": 0.895,
+       "torjunta_viime": 0.8983,
+       "paastetyt_60": 2.89,
+       "viimeksi": "2026-12-22",
+       "id": 8473575
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-12",
+       8478009
+      ],
+      [
+       "2026-11-14",
+       8473575
+      ],
+      [
+       "2026-11-17",
+       8478009
+      ],
+      [
+       "2026-11-19",
+       8473575
+      ],
+      [
+       "2026-11-21",
+       8478009
+      ],
+      [
+       "2026-11-23",
+       8478009
+      ],
+      [
+       "2026-11-25",
+       8478009
+      ],
+      [
+       "2026-11-27",
+       8473575
+      ],
+      [
+       "2026-11-28",
+       8478009
+      ],
+      [
+       "2026-12-01",
+       8478009
+      ],
+      [
+       "2026-12-03",
+       8478009
+      ],
+      [
+       "2026-12-04",
+       8473575
+      ],
+      [
+       "2026-12-07",
+       8478009
+      ],
+      [
+       "2026-12-10",
+       8478009
+      ],
+      [
+       "2026-12-11",
+       8473575
+      ],
+      [
+       "2026-12-15",
+       8478009
+      ],
+      [
+       "2026-12-16",
+       8473575
+      ],
+      [
+       "2026-12-18",
+       8478009
+      ],
+      [
+       "2026-12-20",
+       8478009
+      ],
+      [
+       "2026-12-22",
+       8473575
+      ]
+     ]
+    },
+    "New Jersey Devils": {
+     "vahdit": [
+      {
+       "nimi": "Connor Hellebuyck",
+       "joukkue": "New Jersey Devils",
+       "pelit": 21,
+       "aloitukset": 21,
+       "torjunta": 0.9093,
+       "torjunta_viime": 0.8926,
+       "paastetyt_60": 2.33,
+       "viimeksi": "2026-12-22",
+       "id": 8476945
+      },
+      {
+       "nimi": "Jake Allen",
+       "joukkue": "New Jersey Devils",
+       "pelit": 14,
+       "aloitukset": 13,
+       "torjunta": 0.88,
+       "torjunta_viime": 0.8779,
+       "paastetyt_60": 3.24,
+       "viimeksi": "2026-12-19",
+       "id": 8474596
+      },
+      {
+       "nimi": "Nico Daws",
+       "joukkue": "New Jersey Devils",
+       "pelit": 4,
+       "aloitukset": 4,
+       "torjunta": 0.8721,
+       "torjunta_viime": 0.8721,
+       "paastetyt_60": 2.78,
+       "viimeksi": "2026-10-22",
+       "id": 8482076
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-10",
+       8474596
+      ],
+      [
+       "2026-11-12",
+       8476945
+      ],
+      [
+       "2026-11-14",
+       8476945
+      ],
+      [
+       "2026-11-18",
+       8476945
+      ],
+      [
+       "2026-11-21",
+       8476945
+      ],
+      [
+       "2026-11-23",
+       8476945
+      ],
+      [
+       "2026-11-25",
+       8476945
+      ],
+      [
+       "2026-11-27",
+       8474596
+      ],
+      [
+       "2026-11-28",
+       8476945
+      ],
+      [
+       "2026-12-01",
+       8476945
+      ],
+      [
+       "2026-12-03",
+       8476945
+      ],
+      [
+       "2026-12-05",
+       8474596
+      ],
+      [
+       "2026-12-07",
+       8476945
+      ],
+      [
+       "2026-12-09",
+       8476945
+      ],
+      [
+       "2026-12-12",
+       8476945
+      ],
+      [
+       "2026-12-15",
+       8476945
+      ],
+      [
+       "2026-12-17",
+       8476945
+      ],
+      [
+       "2026-12-19",
+       8474596
+      ],
+      [
+       "2026-12-20",
+       8476945
+      ],
+      [
+       "2026-12-22",
+       8476945
+      ]
+     ]
+    },
+    "Tampa Bay Lightning": {
+     "vahdit": [
+      {
+       "nimi": "Andrei Vasilevskiy",
+       "joukkue": "Tampa Bay Lightning",
+       "pelit": 26,
+       "aloitukset": 26,
+       "torjunta": 0.9005,
+       "torjunta_viime": 0.9099,
+       "paastetyt_60": 2.39,
+       "viimeksi": "2026-12-22",
+       "id": 8476883
+      },
+      {
+       "nimi": "Dennis Hildeby",
+       "joukkue": "Tampa Bay Lightning",
+       "pelit": 11,
+       "aloitukset": 10,
+       "torjunta": 0.8828,
+       "torjunta_viime": 0.8803,
+       "paastetyt_60": 2.98,
+       "viimeksi": "2026-12-19",
+       "id": 8483710
+      },
+      {
+       "nimi": "Mads Sogaard",
+       "joukkue": "Tampa Bay Lightning",
+       "pelit": 1,
+       "aloitukset": 1,
+       "torjunta": 0.8889,
+       "torjunta_viime": 0.8889,
+       "paastetyt_60": 3.1,
+       "viimeksi": "2026-12-20",
+       "id": 8481544
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-11",
+       8476883
+      ],
+      [
+       "2026-11-12",
+       8483710
+      ],
+      [
+       "2026-11-14",
+       8476883
+      ],
+      [
+       "2026-11-17",
+       8476883
+      ],
+      [
+       "2026-11-19",
+       8476883
+      ],
+      [
+       "2026-11-22",
+       8483710
+      ],
+      [
+       "2026-11-25",
+       8476883
+      ],
+      [
+       "2026-11-27",
+       8483710
+      ],
+      [
+       "2026-11-28",
+       8476883
+      ],
+      [
+       "2026-12-02",
+       8476883
+      ],
+      [
+       "2026-12-05",
+       8476883
+      ],
+      [
+       "2026-12-07",
+       8476883
+      ],
+      [
+       "2026-12-10",
+       8476883
+      ],
+      [
+       "2026-12-12",
+       8476883
+      ],
+      [
+       "2026-12-13",
+       8483710
+      ],
+      [
+       "2026-12-15",
+       8476883
+      ],
+      [
+       "2026-12-17",
+       8483710
+      ],
+      [
+       "2026-12-19",
+       8483710
+      ],
+      [
+       "2026-12-20",
+       8481544
+      ],
+      [
+       "2026-12-22",
+       8476883
+      ]
+     ]
+    },
+    "Buffalo Sabres": {
+     "vahdit": [
+      {
+       "nimi": "Ukko-Pekka Luukkonen",
+       "joukkue": "Buffalo Sabres",
+       "pelit": 21,
+       "aloitukset": 20,
+       "torjunta": 0.8883,
+       "torjunta_viime": 0.9197,
+       "paastetyt_60": 3.08,
+       "viimeksi": "2026-12-20",
+       "id": 8480045
+      },
+      {
+       "nimi": "Colten Ellis",
+       "joukkue": "Buffalo Sabres",
+       "pelit": 14,
+       "aloitukset": 13,
+       "torjunta": 0.8794,
+       "torjunta_viime": 0.8832,
+       "paastetyt_60": 3.2,
+       "viimeksi": "2026-12-22",
+       "id": 8481551
+      },
+      {
+       "nimi": "Alex Lyon",
+       "joukkue": "Buffalo Sabres",
+       "pelit": 5,
+       "aloitukset": 4,
+       "torjunta": 0.8971,
+       "torjunta_viime": 0.8971,
+       "paastetyt_60": 3.1,
+       "viimeksi": "2026-11-27",
+       "id": 8479312
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-11",
+       8480045
+      ],
+      [
+       "2026-11-12",
+       8479312
+      ],
+      [
+       "2026-11-14",
+       8479312
+      ],
+      [
+       "2026-11-17",
+       8479312
+      ],
+      [
+       "2026-11-19",
+       8480045
+      ],
+      [
+       "2026-11-21",
+       8479312
+      ],
+      [
+       "2026-11-22",
+       8480045
+      ],
+      [
+       "2026-11-25",
+       8480045
+      ],
+      [
+       "2026-11-27",
+       8480045
+      ],
+      [
+       "2026-12-01",
+       8481551
+      ],
+      [
+       "2026-12-03",
+       8480045
+      ],
+      [
+       "2026-12-04",
+       8481551
+      ],
+      [
+       "2026-12-06",
+       8480045
+      ],
+      [
+       "2026-12-10",
+       8481551
+      ],
+      [
+       "2026-12-12",
+       8480045
+      ],
+      [
+       "2026-12-14",
+       8481551
+      ],
+      [
+       "2026-12-15",
+       8480045
+      ],
+      [
+       "2026-12-18",
+       8481551
+      ],
+      [
+       "2026-12-20",
+       8480045
+      ],
+      [
+       "2026-12-22",
+       8481551
+      ]
+     ]
+    },
+    "Columbus Blue Jackets": {
+     "vahdit": [
+      {
+       "nimi": "Jet Greaves",
+       "joukkue": "Columbus Blue Jackets",
+       "pelit": 19,
+       "aloitukset": 18,
+       "torjunta": 0.8867,
+       "torjunta_viime": 0.8705,
+       "paastetyt_60": 3.33,
+       "viimeksi": "2026-12-22",
+       "id": 8482982
+      },
+      {
+       "nimi": "Cam Talbot",
+       "joukkue": "Columbus Blue Jackets",
+       "pelit": 20,
+       "aloitukset": 18,
+       "torjunta": 0.8959,
+       "torjunta_viime": 0.8585,
+       "paastetyt_60": 2.77,
+       "viimeksi": "2026-12-21",
+       "id": 8475660
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-12",
+       8482982
+      ],
+      [
+       "2026-11-14",
+       8482982
+      ],
+      [
+       "2026-11-17",
+       8475660
+      ],
+      [
+       "2026-11-19",
+       8475660
+      ],
+      [
+       "2026-11-21",
+       8475660
+      ],
+      [
+       "2026-11-23",
+       8475660
+      ],
+      [
+       "2026-11-25",
+       8475660
+      ],
+      [
+       "2026-11-27",
+       8482982
+      ],
+      [
+       "2026-11-30",
+       8475660
+      ],
+      [
+       "2026-12-03",
+       8482982
+      ],
+      [
+       "2026-12-05",
+       8475660
+      ],
+      [
+       "2026-12-07",
+       8482982
+      ],
+      [
+       "2026-12-10",
+       8482982
+      ],
+      [
+       "2026-12-12",
+       8475660
+      ],
+      [
+       "2026-12-13",
+       8482982
+      ],
+      [
+       "2026-12-15",
+       8482982
+      ],
+      [
+       "2026-12-17",
+       8475660
+      ],
+      [
+       "2026-12-19",
+       8482982
+      ],
+      [
+       "2026-12-21",
+       8475660
+      ],
+      [
+       "2026-12-22",
+       8482982
+      ]
+     ]
+    },
+    "Nashville Predators": {
+     "vahdit": [
+      {
+       "nimi": "Juuse Saros",
+       "joukkue": "Nashville Predators",
+       "pelit": 28,
+       "aloitukset": 27,
+       "torjunta": 0.9097,
+       "torjunta_viime": 0.9065,
+       "paastetyt_60": 2.59,
+       "viimeksi": "2026-12-22",
+       "id": 8477424
+      },
+      {
+       "nimi": "Justus Annunen",
+       "joukkue": "Nashville Predators",
+       "pelit": 11,
+       "aloitukset": 9,
+       "torjunta": 0.8715,
+       "torjunta_viime": 0.8876,
+       "paastetyt_60": 3.68,
+       "viimeksi": "2026-12-20",
+       "id": 8481020
+      },
+      {
+       "nimi": "Matt Murray",
+       "joukkue": "Nashville Predators",
+       "pelit": 1,
+       "aloitukset": 1,
+       "torjunta": 0.9,
+       "torjunta_viime": 0.9,
+       "paastetyt_60": 1.85,
+       "viimeksi": "2026-10-10",
+       "id": 8483575
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-10",
+       8477424
+      ],
+      [
+       "2026-11-11",
+       8481020
+      ],
+      [
+       "2026-11-13",
+       8477424
+      ],
+      [
+       "2026-11-15",
+       8477424
+      ],
+      [
+       "2026-11-17",
+       8481020
+      ],
+      [
+       "2026-11-21",
+       8477424
+      ],
+      [
+       "2026-11-25",
+       8477424
+      ],
+      [
+       "2026-11-27",
+       8477424
+      ],
+      [
+       "2026-11-28",
+       8481020
+      ],
+      [
+       "2026-11-30",
+       8477424
+      ],
+      [
+       "2026-12-03",
+       8477424
+      ],
+      [
+       "2026-12-05",
+       8477424
+      ],
+      [
+       "2026-12-06",
+       8481020
+      ],
+      [
+       "2026-12-08",
+       8477424
+      ],
+      [
+       "2026-12-10",
+       8477424
+      ],
+      [
+       "2026-12-12",
+       8477424
+      ],
+      [
+       "2026-12-15",
+       8477424
+      ],
+      [
+       "2026-12-18",
+       8477424
+      ],
+      [
+       "2026-12-20",
+       8481020
+      ],
+      [
+       "2026-12-22",
+       8477424
+      ]
+     ]
+    },
+    "Minnesota Wild": {
+     "vahdit": [
+      {
+       "nimi": "Jesper Wallstedt",
+       "joukkue": "Minnesota Wild",
+       "pelit": 32,
+       "aloitukset": 31,
+       "torjunta": 0.9042,
+       "torjunta_viime": 0.8415,
+       "paastetyt_60": 2.41,
+       "viimeksi": "2026-12-22",
+       "id": 8482661
+      },
+      {
+       "nimi": "Filip Gustavsson",
+       "joukkue": "Minnesota Wild",
+       "pelit": 6,
+       "aloitukset": 5,
+       "torjunta": 0.8381,
+       "torjunta_viime": 0.8148,
+       "paastetyt_60": 3.58,
+       "viimeksi": "2026-12-22",
+       "id": 8479406
+      },
+      {
+       "nimi": "Calvin Pickard",
+       "joukkue": "Minnesota Wild",
+       "pelit": 3,
+       "aloitukset": 3,
+       "torjunta": 0.8553,
+       "torjunta_viime": 0.8553,
+       "paastetyt_60": 3.6,
+       "viimeksi": "2026-11-07",
+       "id": 8475717
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-10",
+       8482661
+      ],
+      [
+       "2026-11-12",
+       8482661
+      ],
+      [
+       "2026-11-14",
+       8482661
+      ],
+      [
+       "2026-11-17",
+       8482661
+      ],
+      [
+       "2026-11-19",
+       8482661
+      ],
+      [
+       "2026-11-21",
+       8482661
+      ],
+      [
+       "2026-11-23",
+       8479406
+      ],
+      [
+       "2026-11-25",
+       8482661
+      ],
+      [
+       "2026-11-27",
+       8482661
+      ],
+      [
+       "2026-11-29",
+       8479406
+      ],
+      [
+       "2026-12-01",
+       8482661
+      ],
+      [
+       "2026-12-03",
+       8482661
+      ],
+      [
+       "2026-12-05",
+       8479406
+      ],
+      [
+       "2026-12-08",
+       8482661
+      ],
+      [
+       "2026-12-10",
+       8479406
+      ],
+      [
+       "2026-12-12",
+       8482661
+      ],
+      [
+       "2026-12-15",
+       8482661
+      ],
+      [
+       "2026-12-18",
+       8479406
+      ],
+      [
+       "2026-12-19",
+       8482661
+      ],
+      [
+       "2026-12-22",
+       8482661
+      ]
+     ]
+    },
+    "Utah Mammoth": {
+     "vahdit": [
+      {
+       "nimi": "Karel Vejmelka",
+       "joukkue": "Utah Mammoth",
+       "pelit": 27,
+       "aloitukset": 26,
+       "torjunta": 0.8836,
+       "torjunta_viime": 0.9115,
+       "paastetyt_60": 2.9,
+       "viimeksi": "2026-12-21",
+       "id": 8478872
+      },
+      {
+       "nimi": "Sebastian Cossa",
+       "joukkue": "Utah Mammoth",
+       "pelit": 15,
+       "aloitukset": 13,
+       "torjunta": 0.8713,
+       "torjunta_viime": 0.8381,
+       "paastetyt_60": 3.4,
+       "viimeksi": "2026-12-21",
+       "id": 8482657
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-12",
+       8478872
+      ],
+      [
+       "2026-11-14",
+       8478872
+      ],
+      [
+       "2026-11-16",
+       8478872
+      ],
+      [
+       "2026-11-18",
+       8482657
+      ],
+      [
+       "2026-11-21",
+       8482657
+      ],
+      [
+       "2026-11-23",
+       8482657
+      ],
+      [
+       "2026-11-25",
+       8478872
+      ],
+      [
+       "2026-11-27",
+       8478872
+      ],
+      [
+       "2026-11-28",
+       8482657
+      ],
+      [
+       "2026-11-30",
+       8478872
+      ],
+      [
+       "2026-12-02",
+       8478872
+      ],
+      [
+       "2026-12-03",
+       8482657
+      ],
+      [
+       "2026-12-05",
+       8478872
+      ],
+      [
+       "2026-12-10",
+       8478872
+      ],
+      [
+       "2026-12-12",
+       8478872
+      ],
+      [
+       "2026-12-14",
+       8478872
+      ],
+      [
+       "2026-12-15",
+       8482657
+      ],
+      [
+       "2026-12-17",
+       8478872
+      ],
+      [
+       "2026-12-19",
+       8478872
+      ],
+      [
+       "2026-12-21",
+       8478872
+      ]
+     ]
+    },
+    "Seattle Kraken": {
+     "vahdit": [
+      {
+       "nimi": "Philipp Grubauer",
+       "joukkue": "Seattle Kraken",
+       "pelit": 20,
+       "aloitukset": 17,
+       "torjunta": 0.8914,
+       "torjunta_viime": 0.8861,
+       "paastetyt_60": 3.17,
+       "viimeksi": "2026-12-22",
+       "id": 8475831
+      },
+      {
+       "nimi": "Joey Daccord",
+       "joukkue": "Seattle Kraken",
+       "pelit": 19,
+       "aloitukset": 16,
+       "torjunta": 0.8739,
+       "torjunta_viime": 0.854,
+       "paastetyt_60": 3.95,
+       "viimeksi": "2026-12-18",
+       "id": 8478916
+      },
+      {
+       "nimi": "Nikke Kokko",
+       "joukkue": "Seattle Kraken",
+       "pelit": 4,
+       "aloitukset": 3,
+       "torjunta": 0.8868,
+       "torjunta_viime": 0.8868,
+       "paastetyt_60": 3.75,
+       "viimeksi": "2026-12-10",
+       "id": 8483668
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-12",
+       8475831
+      ],
+      [
+       "2026-11-14",
+       8478916
+      ],
+      [
+       "2026-11-19",
+       8475831
+      ],
+      [
+       "2026-11-21",
+       8475831
+      ],
+      [
+       "2026-11-23",
+       8478916
+      ],
+      [
+       "2026-11-25",
+       8478916
+      ],
+      [
+       "2026-11-27",
+       8475831
+      ],
+      [
+       "2026-11-28",
+       8478916
+      ],
+      [
+       "2026-12-01",
+       8478916
+      ],
+      [
+       "2026-12-03",
+       8483668
+      ],
+      [
+       "2026-12-04",
+       8478916
+      ],
+      [
+       "2026-12-06",
+       8483668
+      ],
+      [
+       "2026-12-08",
+       8483668
+      ],
+      [
+       "2026-12-10",
+       8478916
+      ],
+      [
+       "2026-12-12",
+       8475831
+      ],
+      [
+       "2026-12-15",
+       8475831
+      ],
+      [
+       "2026-12-17",
+       8475831
+      ],
+      [
+       "2026-12-18",
+       8478916
+      ],
+      [
+       "2026-12-20",
+       8475831
+      ],
+      [
+       "2026-12-22",
+       8475831
+      ]
+     ]
+    },
+    "Calgary Flames": {
+     "vahdit": [
+      {
+       "nimi": "Dustin Wolf",
+       "joukkue": "Calgary Flames",
+       "pelit": 23,
+       "aloitukset": 20,
+       "torjunta": 0.8804,
+       "torjunta_viime": 0.903,
+       "paastetyt_60": 3.49,
+       "viimeksi": "2026-12-22",
+       "id": 8481692
+      },
+      {
+       "nimi": "Devin Cooley",
+       "joukkue": "Calgary Flames",
+       "pelit": 17,
+       "aloitukset": 17,
+       "torjunta": 0.8938,
+       "torjunta_viime": 0.8571,
+       "paastetyt_60": 3.37,
+       "viimeksi": "2026-12-19",
+       "id": 8482445
+      },
+      {
+       "nimi": "Arsenii Sergeev",
+       "joukkue": "Calgary Flames",
+       "pelit": 1,
+       "aloitukset": 1,
+       "torjunta": 0.8529,
+       "torjunta_viime": 0.8529,
+       "paastetyt_60": 5.0,
+       "viimeksi": "2026-10-31",
+       "id": 8482949
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-11",
+       8482445
+      ],
+      [
+       "2026-11-14",
+       8481692
+      ],
+      [
+       "2026-11-15",
+       8482445
+      ],
+      [
+       "2026-11-17",
+       8481692
+      ],
+      [
+       "2026-11-19",
+       8481692
+      ],
+      [
+       "2026-11-21",
+       8481692
+      ],
+      [
+       "2026-11-23",
+       8482445
+      ],
+      [
+       "2026-11-25",
+       8481692
+      ],
+      [
+       "2026-11-27",
+       8482445
+      ],
+      [
+       "2026-11-28",
+       8481692
+      ],
+      [
+       "2026-12-01",
+       8482445
+      ],
+      [
+       "2026-12-03",
+       8481692
+      ],
+      [
+       "2026-12-05",
+       8482445
+      ],
+      [
+       "2026-12-08",
+       8482445
+      ],
+      [
+       "2026-12-10",
+       8481692
+      ],
+      [
+       "2026-12-11",
+       8482445
+      ],
+      [
+       "2026-12-15",
+       8481692
+      ],
+      [
+       "2026-12-17",
+       8481692
+      ],
+      [
+       "2026-12-19",
+       8482445
+      ],
+      [
+       "2026-12-22",
+       8481692
+      ]
+     ]
+    },
+    "San Jose Sharks": {
+     "vahdit": [
+      {
+       "nimi": "Yaroslav Askarov",
+       "joukkue": "San Jose Sharks",
+       "pelit": 27,
+       "aloitukset": 26,
+       "torjunta": 0.8868,
+       "torjunta_viime": 0.8586,
+       "paastetyt_60": 3.35,
+       "viimeksi": "2026-12-19",
+       "id": 8482137
+      },
+      {
+       "nimi": "Alex Nedeljkovic",
+       "joukkue": "San Jose Sharks",
+       "pelit": 16,
+       "aloitukset": 14,
+       "torjunta": 0.8858,
+       "torjunta_viime": 0.8934,
+       "paastetyt_60": 3.41,
+       "viimeksi": "2026-12-22",
+       "id": 8477968
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-11",
+       8482137
+      ],
+      [
+       "2026-11-14",
+       8482137
+      ],
+      [
+       "2026-11-15",
+       8477968
+      ],
+      [
+       "2026-11-17",
+       8482137
+      ],
+      [
+       "2026-11-21",
+       8477968
+      ],
+      [
+       "2026-11-23",
+       8482137
+      ],
+      [
+       "2026-11-25",
+       8477968
+      ],
+      [
+       "2026-11-27",
+       8482137
+      ],
+      [
+       "2026-11-28",
+       8477968
+      ],
+      [
+       "2026-12-01",
+       8482137
+      ],
+      [
+       "2026-12-03",
+       8477968
+      ],
+      [
+       "2026-12-04",
+       8482137
+      ],
+      [
+       "2026-12-06",
+       8482137
+      ],
+      [
+       "2026-12-08",
+       8482137
+      ],
+      [
+       "2026-12-09",
+       8482137
+      ],
+      [
+       "2026-12-11",
+       8477968
+      ],
+      [
+       "2026-12-14",
+       8482137
+      ],
+      [
+       "2026-12-16",
+       8482137
+      ],
+      [
+       "2026-12-19",
+       8482137
+      ],
+      [
+       "2026-12-22",
+       8477968
+      ]
+     ]
+    },
+    "Detroit Red Wings": {
+     "vahdit": [
+      {
+       "nimi": "John Gibson",
+       "joukkue": "Detroit Red Wings",
+       "pelit": 19,
+       "aloitukset": 18,
+       "torjunta": 0.8561,
+       "torjunta_viime": 0.8352,
+       "paastetyt_60": 3.49,
+       "viimeksi": "2026-12-18",
+       "id": 8476434
+      },
+      {
+       "nimi": "Daniil Tarasov",
+       "joukkue": "Detroit Red Wings",
+       "pelit": 16,
+       "aloitukset": 14,
+       "torjunta": 0.8937,
+       "torjunta_viime": 0.7872,
+       "paastetyt_60": 2.74,
+       "viimeksi": "2026-12-12",
+       "id": 8480193
+      },
+      {
+       "nimi": "Michal Postava",
+       "joukkue": "Detroit Red Wings",
+       "pelit": 7,
+       "aloitukset": 5,
+       "torjunta": 0.9357,
+       "torjunta_viime": 0.9524,
+       "paastetyt_60": 1.57,
+       "viimeksi": "2026-12-22",
+       "id": 8485545
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-07",
+       8480193
+      ],
+      [
+       "2026-11-10",
+       8476434
+      ],
+      [
+       "2026-11-12",
+       8476434
+      ],
+      [
+       "2026-11-14",
+       8480193
+      ],
+      [
+       "2026-11-18",
+       8480193
+      ],
+      [
+       "2026-11-21",
+       8476434
+      ],
+      [
+       "2026-11-25",
+       8480193
+      ],
+      [
+       "2026-11-27",
+       8476434
+      ],
+      [
+       "2026-11-28",
+       8476434
+      ],
+      [
+       "2026-12-01",
+       8480193
+      ],
+      [
+       "2026-12-03",
+       8480193
+      ],
+      [
+       "2026-12-05",
+       8476434
+      ],
+      [
+       "2026-12-09",
+       8480193
+      ],
+      [
+       "2026-12-11",
+       8480193
+      ],
+      [
+       "2026-12-12",
+       8480193
+      ],
+      [
+       "2026-12-15",
+       8485545
+      ],
+      [
+       "2026-12-17",
+       8485545
+      ],
+      [
+       "2026-12-18",
+       8476434
+      ],
+      [
+       "2026-12-20",
+       8485545
+      ],
+      [
+       "2026-12-22",
+       8485545
+      ]
+     ]
+    },
+    "Washington Capitals": {
+     "vahdit": [
+      {
+       "nimi": "Logan Thompson",
+       "joukkue": "Washington Capitals",
+       "pelit": 27,
+       "aloitukset": 27,
+       "torjunta": 0.8931,
+       "torjunta_viime": 0.9402,
+       "paastetyt_60": 2.76,
+       "viimeksi": "2026-12-21",
+       "id": 8480313
+      },
+      {
+       "nimi": "Charlie Lindgren",
+       "joukkue": "Washington Capitals",
+       "pelit": 8,
+       "aloitukset": 6,
+       "torjunta": 0.8486,
+       "torjunta_viime": 0.8208,
+       "paastetyt_60": 3.84,
+       "viimeksi": "2026-11-21",
+       "id": 8479292
+      },
+      {
+       "nimi": "Clay Stevenson",
+       "joukkue": "Washington Capitals",
+       "pelit": 1,
+       "aloitukset": 1,
+       "torjunta": 0.9375,
+       "torjunta_viime": 0.9375,
+       "paastetyt_60": 1.0,
+       "viimeksi": "2026-11-28",
+       "id": 8483532
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-07",
+       8480313
+      ],
+      [
+       "2026-11-10",
+       8480313
+      ],
+      [
+       "2026-11-12",
+       8480313
+      ],
+      [
+       "2026-11-14",
+       8479292
+      ],
+      [
+       "2026-11-17",
+       8480313
+      ],
+      [
+       "2026-11-19",
+       8480313
+      ],
+      [
+       "2026-11-21",
+       8479292
+      ],
+      [
+       "2026-11-25",
+       8480313
+      ],
+      [
+       "2026-11-27",
+       8480313
+      ],
+      [
+       "2026-11-28",
+       8483532
+      ],
+      [
+       "2026-12-01",
+       8480313
+      ],
+      [
+       "2026-12-03",
+       8480313
+      ],
+      [
+       "2026-12-05",
+       8480313
+      ],
+      [
+       "2026-12-07",
+       8480313
+      ],
+      [
+       "2026-12-10",
+       8480313
+      ],
+      [
+       "2026-12-12",
+       8480313
+      ],
+      [
+       "2026-12-15",
+       8480313
+      ],
+      [
+       "2026-12-17",
+       8480313
+      ],
+      [
+       "2026-12-19",
+       8480313
+      ],
+      [
+       "2026-12-21",
+       8480313
+      ]
+     ]
+    },
+    "Winnipeg Jets": {
+     "vahdit": [
+      {
+       "nimi": "Stuart Skinner",
+       "joukkue": "Winnipeg Jets",
+       "pelit": 26,
+       "aloitukset": 26,
+       "torjunta": 0.8947,
+       "torjunta_viime": 0.92,
+       "paastetyt_60": 3.06,
+       "viimeksi": "2026-12-22",
+       "id": 8479973
+      },
+      {
+       "nimi": "Nico Daws",
+       "joukkue": "Winnipeg Jets",
+       "pelit": 12,
+       "aloitukset": 9,
+       "torjunta": 0.9156,
+       "torjunta_viime": 0.9195,
+       "paastetyt_60": 2.53,
+       "viimeksi": "2026-12-19",
+       "id": 8482076
+      },
+      {
+       "nimi": "Clay Stevenson",
+       "joukkue": "Winnipeg Jets",
+       "pelit": 5,
+       "aloitukset": 4,
+       "torjunta": 0.8699,
+       "torjunta_viime": 0.8699,
+       "paastetyt_60": 3.61,
+       "viimeksi": "2026-11-01",
+       "id": 8483532
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-12",
+       8479973
+      ],
+      [
+       "2026-11-14",
+       8479973
+      ],
+      [
+       "2026-11-17",
+       8479973
+      ],
+      [
+       "2026-11-19",
+       8482076
+      ],
+      [
+       "2026-11-21",
+       8479973
+      ],
+      [
+       "2026-11-23",
+       8479973
+      ],
+      [
+       "2026-11-25",
+       8482076
+      ],
+      [
+       "2026-11-27",
+       8479973
+      ],
+      [
+       "2026-11-28",
+       8482076
+      ],
+      [
+       "2026-11-30",
+       8479973
+      ],
+      [
+       "2026-12-02",
+       8479973
+      ],
+      [
+       "2026-12-05",
+       8482076
+      ],
+      [
+       "2026-12-06",
+       8479973
+      ],
+      [
+       "2026-12-08",
+       8482076
+      ],
+      [
+       "2026-12-10",
+       8482076
+      ],
+      [
+       "2026-12-12",
+       8482076
+      ],
+      [
+       "2026-12-15",
+       8479973
+      ],
+      [
+       "2026-12-19",
+       8479973
+      ],
+      [
+       "2026-12-20",
+       8479973
+      ],
+      [
+       "2026-12-22",
+       8479973
+      ]
+     ]
+    },
+    "Dallas Stars": {
+     "vahdit": [
+      {
+       "nimi": "Jake Oettinger",
+       "joukkue": "Dallas Stars",
+       "pelit": 28,
+       "aloitukset": 27,
+       "torjunta": 0.9078,
+       "torjunta_viime": 0.9055,
+       "paastetyt_60": 2.16,
+       "viimeksi": "2026-12-22",
+       "id": 8479979
+      },
+      {
+       "nimi": "Casey DeSmith",
+       "joukkue": "Dallas Stars",
+       "pelit": 10,
+       "aloitukset": 9,
+       "torjunta": 0.8727,
+       "torjunta_viime": 0.8505,
+       "paastetyt_60": 3.16,
+       "viimeksi": "2026-12-20",
+       "id": 8479193
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-07",
+       8479979
+      ],
+      [
+       "2026-11-12",
+       8479979
+      ],
+      [
+       "2026-11-14",
+       8479979
+      ],
+      [
+       "2026-11-15",
+       8479193
+      ],
+      [
+       "2026-11-17",
+       8479979
+      ],
+      [
+       "2026-11-19",
+       8479979
+      ],
+      [
+       "2026-11-22",
+       8479979
+      ],
+      [
+       "2026-11-25",
+       8479979
+      ],
+      [
+       "2026-11-27",
+       8479193
+      ],
+      [
+       "2026-11-28",
+       8479979
+      ],
+      [
+       "2026-12-01",
+       8479979
+      ],
+      [
+       "2026-12-03",
+       8479193
+      ],
+      [
+       "2026-12-05",
+       8479979
+      ],
+      [
+       "2026-12-09",
+       8479979
+      ],
+      [
+       "2026-12-12",
+       8479979
+      ],
+      [
+       "2026-12-15",
+       8479979
+      ],
+      [
+       "2026-12-17",
+       8479193
+      ],
+      [
+       "2026-12-19",
+       8479979
+      ],
+      [
+       "2026-12-20",
+       8479193
+      ],
+      [
+       "2026-12-22",
+       8479979
+      ]
+     ]
+    },
+    "St. Louis Blues": {
+     "vahdit": [
+      {
+       "nimi": "Joel Hofer",
+       "joukkue": "St. Louis Blues",
+       "pelit": 28,
+       "aloitukset": 28,
+       "torjunta": 0.92,
+       "torjunta_viime": 0.9108,
+       "paastetyt_60": 2.35,
+       "viimeksi": "2026-12-22",
+       "id": 8480981
+      },
+      {
+       "nimi": "Jordan Binnington",
+       "joukkue": "St. Louis Blues",
+       "pelit": 12,
+       "aloitukset": 11,
+       "torjunta": 0.8475,
+       "torjunta_viime": 0.8489,
+       "paastetyt_60": 4.87,
+       "viimeksi": "2026-12-21",
+       "id": 8476412
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-14",
+       8480981
+      ],
+      [
+       "2026-11-17",
+       8476412
+      ],
+      [
+       "2026-11-19",
+       8480981
+      ],
+      [
+       "2026-11-21",
+       8476412
+      ],
+      [
+       "2026-11-22",
+       8480981
+      ],
+      [
+       "2026-11-25",
+       8480981
+      ],
+      [
+       "2026-11-27",
+       8480981
+      ],
+      [
+       "2026-11-28",
+       8476412
+      ],
+      [
+       "2026-12-02",
+       8480981
+      ],
+      [
+       "2026-12-04",
+       8480981
+      ],
+      [
+       "2026-12-06",
+       8476412
+      ],
+      [
+       "2026-12-08",
+       8480981
+      ],
+      [
+       "2026-12-10",
+       8480981
+      ],
+      [
+       "2026-12-12",
+       8480981
+      ],
+      [
+       "2026-12-13",
+       8476412
+      ],
+      [
+       "2026-12-15",
+       8480981
+      ],
+      [
+       "2026-12-17",
+       8480981
+      ],
+      [
+       "2026-12-19",
+       8480981
+      ],
+      [
+       "2026-12-21",
+       8476412
+      ],
+      [
+       "2026-12-22",
+       8480981
+      ]
+     ]
+    },
+    "Anaheim Ducks": {
+     "vahdit": [
+      {
+       "nimi": "Lukas Dostal",
+       "joukkue": "Anaheim Ducks",
+       "pelit": 19,
+       "aloitukset": 18,
+       "torjunta": 0.8484,
+       "torjunta_viime": 0.823,
+       "paastetyt_60": 4.0,
+       "viimeksi": "2026-12-20",
+       "id": 8480843
+      },
+      {
+       "nimi": "Ville Husso",
+       "joukkue": "Anaheim Ducks",
+       "pelit": 16,
+       "aloitukset": 13,
+       "torjunta": 0.8746,
+       "torjunta_viime": 0.9032,
+       "paastetyt_60": 3.08,
+       "viimeksi": "2026-12-22",
+       "id": 8478024
+      },
+      {
+       "nimi": "Laurent Brossoit",
+       "joukkue": "Anaheim Ducks",
+       "pelit": 8,
+       "aloitukset": 8,
+       "torjunta": 0.87,
+       "torjunta_viime": 0.8819,
+       "paastetyt_60": 3.28,
+       "viimeksi": "2026-12-01",
+       "id": 8476316
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-14",
+       8480843
+      ],
+      [
+       "2026-11-15",
+       8478024
+      ],
+      [
+       "2026-11-17",
+       8478024
+      ],
+      [
+       "2026-11-19",
+       8480843
+      ],
+      [
+       "2026-11-21",
+       8478024
+      ],
+      [
+       "2026-11-23",
+       8480843
+      ],
+      [
+       "2026-11-25",
+       8476316
+      ],
+      [
+       "2026-11-27",
+       8476316
+      ],
+      [
+       "2026-11-28",
+       8480843
+      ],
+      [
+       "2026-12-01",
+       8476316
+      ],
+      [
+       "2026-12-04",
+       8480843
+      ],
+      [
+       "2026-12-06",
+       8480843
+      ],
+      [
+       "2026-12-08",
+       8480843
+      ],
+      [
+       "2026-12-10",
+       8478024
+      ],
+      [
+       "2026-12-12",
+       8478024
+      ],
+      [
+       "2026-12-13",
+       8478024
+      ],
+      [
+       "2026-12-16",
+       8478024
+      ],
+      [
+       "2026-12-18",
+       8478024
+      ],
+      [
+       "2026-12-20",
+       8480843
+      ],
+      [
+       "2026-12-22",
+       8478024
+      ]
+     ]
+    },
+    "Ottawa Senators": {
+     "vahdit": [
+      {
+       "nimi": "Linus Ullmark",
+       "joukkue": "Ottawa Senators",
+       "pelit": 23,
+       "aloitukset": 23,
+       "torjunta": 0.9281,
+       "torjunta_viime": 0.9187,
+       "paastetyt_60": 1.78,
+       "viimeksi": "2026-12-20",
+       "id": 8476999
+      },
+      {
+       "nimi": "Samuel Ersson",
+       "joukkue": "Ottawa Senators",
+       "pelit": 14,
+       "aloitukset": 11,
+       "torjunta": 0.8807,
+       "torjunta_viime": 0.8661,
+       "paastetyt_60": 3.24,
+       "viimeksi": "2026-12-14",
+       "id": 8481035
+      },
+      {
+       "nimi": "Jonas Johansson",
+       "joukkue": "Ottawa Senators",
+       "pelit": 4,
+       "aloitukset": 4,
+       "torjunta": 0.8476,
+       "torjunta_viime": 0.8476,
+       "paastetyt_60": 4.6,
+       "viimeksi": "2026-11-01",
+       "id": 8477992
+      }
+     ],
+     "aloitukset": [
+      [
+       "2026-11-10",
+       8481035
+      ],
+      [
+       "2026-11-12",
+       8476999
+      ],
+      [
+       "2026-11-14",
+       8476999
+      ],
+      [
+       "2026-11-17",
+       8476999
+      ],
+      [
+       "2026-11-19",
+       8481035
+      ],
+      [
+       "2026-11-21",
+       8476999
+      ],
+      [
+       "2026-11-23",
+       8476999
+      ],
+      [
+       "2026-11-25",
+       8476999
+      ],
+      [
+       "2026-11-27",
+       8476999
+      ],
+      [
+       "2026-11-28",
+       8481035
+      ],
+      [
+       "2026-11-30",
+       8476999
+      ],
+      [
+       "2026-12-03",
+       8476999
+      ],
+      [
+       "2026-12-05",
+       8476999
+      ],
+      [
+       "2026-12-06",
+       8481035
+      ],
+      [
+       "2026-12-08",
+       8476999
+      ],
+      [
+       "2026-12-10",
+       8476999
+      ],
+      [
+       "2026-12-12",
+       8476999
+      ],
+      [
+       "2026-12-14",
+       8481035
+      ],
+      [
+       "2026-12-18",
+       8476999
+      ],
+      [
+       "2026-12-20",
+       8476999
+      ]
+     ]
+    }
+   },
+   "aloittajat": {
+    "NHL_2026020601": [
+     8474593,
+     8476883
+    ],
+    "NHL_2026020602": [
+     8480280,
+     8478009
+    ],
+    "NHL_2026020603": [
+     8480045,
+     8476945
+    ],
+    "NHL_2026020604": [
+     8484170,
+     8476932
+    ],
+    "NHL_2026020606": [
+     8481611,
+     8481668
+    ],
+    "NHL_2026020607": [
+     8477424,
+     8480193
+    ],
+    "NHL_2026020608": [
+     8482661,
+     8479973
+    ],
+    "NHL_2026020605": [
+     8480313,
+     8482982
+    ],
+    "NHL_2026020609": [
+     8481692,
+     8482447
+    ],
+    "NHL_2026020610": [
+     8475311,
+     8478872
+    ],
+    "NHL_2026020611": [
+     8482137,
+     8478499
+    ],
+    "NHL_2026020612": [
+     8481519,
+     8479361
+    ],
+    "NHL_2026020614": [
+     8480981,
+     8476914
+    ],
+    "NHL_2026020613": [
+     8475660,
+     8482221
+    ],
+    "NHL_2026020615": [
+     8482487,
+     8479979
+    ],
+    "NHL_2026020616": [
+     8474596,
+     8480022
+    ],
+    "NHL_2026020617": [
+     8478009,
+     8476999
+    ],
+    "NHL_2026020618": [
+     8478024,
+     8478406
+    ],
+    "NHL_2026020619": [
+     8482661,
+     8478499
+    ],
+    "NHL_2026020620": [
+     8480045,
+     8480193
+    ],
+    "NHL_2026020621": [
+     8474593,
+     8477424
+    ],
+    "NHL_2026020622": [
+     8480313,
+     8477465
+    ],
+    "NHL_2026020623": [
+     8481611,
+     8476883
+    ],
+    "NHL_2026020624": [
+     8479973,
+     8482137
+    ]
+   }
+  }
+ }
+}

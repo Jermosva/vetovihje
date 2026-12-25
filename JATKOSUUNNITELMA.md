@@ -184,6 +184,8 @@ Rajapintojen vastauksia ei päästy kokeilemaan, joten nämä ovat vahvistamatta
    Varmat-välilehti: EpicBetin ja Coolbetin ottelulistojen todellinen muoto selviää käyttäjän ensimmäisestä liitoksesta. Jos
    kirjanmerkki ei tunnista voittajavetoa, se kopioi näytteen, jonka perusteella tuki korjataan. Yhtiöiden luovutussääntöjä
    ei ole vahvistettu.
+   Yhdistelmä pelaajat -välilehti: vertaa tallennettujen lappujen osumia arvioon, kun niitä on vähintään 50. Tarkista EpicBetin säännöt
+   pelaajavetojen yhdistämisestä ja aja `analyysi/yhdistelmat.py` uudelleen kauden lopussa.
 4. Aloittava maalivahti: etsi luotettava maksuton lähde. Liigan poissaolot: selvitä, täyttääkö liiga.fi tulevan
    ottelun `injured`- ja `suspended`-kentät ennen kokoonpanon julkaisua.
 5. Uutiset ja tekoäly (`kohdeanalyysi.py`): kokeiltu Ylen syötteellä ja yhdellä oikealla tekoälykutsulla, oletuksena pois

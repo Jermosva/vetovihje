@@ -140,6 +140,22 @@ etsii parit, joissa 1/kerroin A + 1/kerroin B on alle 1. GitHub Actions ei tarvi
   selaimen muistissa. Kiintiö on sama kuin ottelukertoimilla, jos avain on sama.
 - Yhtiöiden säännöt luovutuksesta ja perutusta ottelusta voivat erota. Sivu muistuttaa siitä yksilölajeissa.
 
+### Yhdistelmä pelaajat -välilehti
+
+`yhdistelmat.js` kokoaa tupla- ja triplavetoja Liigan ja NHL:n pelaajavedoista. Laskennan perusteet: `analyysi/README.md`, "Yhdistelmävedot".
+
+- Todennäköisyydet ja hinnat tulevat `pelaajat.js`:n funktioista. Koodi ladataan kaksi kertaa omiin muuttujiinsa (`luoMoottori`),
+  koska se käsittelee yhtä sarjaa kerrallaan. Jos muutat `VIENTI`-listassa olevan funktion nimeä, muuta myös lista.
+- Oletus "EpicBet ensin": muut yhtiöt näkyvät ehdotuksissa vain, jos EpicBetiltä ei ole yhtään hintaa.
+- Alle 20 %:n osuma on mukana vain, jos value on yli 40 % ja vedoille on markkinan arvio (`kelpaa`). Pelkän mallin
+  varassa poikkeus päästi läpi 2–5 %:n osumia, joiden value oli yli 150 %.
+- Kertoimet voi hakea kolmen minuutin välein (`PAIVITA_MIN`). Älä pienennä rajaa: yhtiöt estävät tiheät haut.
+- Tallennetut laput ovat tiedostossa `yhdistelmavedot.json`, jonka vain sivu kirjoittaa. NHL-työnkulku ajaa `yhdistelmatiedot.py`:n, joka
+  ratkaisee ne (`yhdistelmavedot_tulokset.json`) ja päivittää maalivahtien tilastot (`yhdistelmatiedot.json`). Muut työnkulut eivät
+  saa kirjoittaa näitä, jotta commitit eivät törmää.
+- Jos pelaaja ei pelannut, vedon kerroin on 1,00. Samasta ottelusta kootussa lapussa tulos on "tarkista yhtiöltä", koska säännöt vaihtelevat.
+- Vahvistamatta: EpicBetin, Unibetin ja Veikkauksen säännöt pelaajavetojen yhdistämisestä.
+
 ## 4. Uutislähteet (`kohdeanalyysi.py`, `UUTISLAHTEET`)
 
 Valmis lähde Liigalle (ehdot luettu ja syöte kokeiltu 23.12.2026):

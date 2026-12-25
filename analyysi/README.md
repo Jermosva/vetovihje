@@ -170,3 +170,41 @@ tasokorjaus auttoi kaudella 2026–27 mutta heikensi säätökausia, joten sitä
 
 Pelkkään markkinaan verrattuna (marginaali tasan) version 8 ja markkinan yhdistelmä oli parempi painoilla 0,5–0,9.
 Paras paino oli 0,25–0,5, mutta näyttö on samoista 74 pelistä kuin yllä, eikä painoa vaihdettu.
+
+## Yhdistelmävedot (`yhdistelmat.py`, 25.12.2026)
+
+Mitattiin, miten kahden pelaajan vedot riippuvat toisistaan ja pitääkö kertolasku paikkansa eri otteluissa. Aineisto on 29 614
+Liigan ja 64 426 NHL:n pelaaja-ottelua. Riippuvuus laskettiin kaudesta 2025–26 ja tarkistettiin kaudella 2026–27.
+`python yhdistelmat.py kokoa` kirjoittaa tulokset tiedostoon `yhdistelma_malli.json`, jota sivu käyttää.
+
+| Sama ottelu | Korrelaatio | Osuu yhdessä / kertolasku |
+|---|---|---|
+| Liiga, sama ketju: piste + piste | 0,50 | 1,43 |
+| Liiga, sama ketju: maali + syöttö | 0,47 | 1,88 |
+| Liiga, sama joukkue, eri ketju | 0,04–0,17 | – |
+| NHL, molemmilla paljon ylivoimaa: piste + piste | 0,25 | 1,10 |
+| NHL, molemmilla paljon ylivoimaa: yv-piste + yv-piste | 0,53 | 2,03 |
+| Vastustajat | noin 0 | – |
+
+| Eri ottelut, kausi 2026–27 | Laskettu → toteutunut |
+|---|---|
+| NHL, tuplat | 15,2 → 15,2 %, 24,1 → 24,4 %, 34,0 → 35,0 %, 43,9 → 46,6 % |
+| NHL, triplat | 13,3 → 13,8 %, 23,3 → 25,8 % |
+| Liiga, tuplat | 14,4 → 13,2 %, 23,0 → 19,8 % |
+| Liiga, triplat | 5,8 → 5,3 %, 11,6 → 9,9 % |
+
+Taulukossa on pelkkä malli ilman markkinaa. Liigan yliarvio on sama kärkipelaajien yliarvio kuin versiossa 8 yllä.
+
+**Oikeat hinnat:** EpicBetin tallennetuissa valuevedoissa (n 83) odotettu tuotto oli nykyisellä laskutavalla +9,9 %, varovaisella
+(marginaali tasan) −2,6 % ja toteutunut −8,4 %. Tuplia, joiden osuma on vähintään 20 %, kertyi vain 19 kahdelta päivältä.
+Tuplien kannattavuudesta ei siis voi päätellä mitään.
+
+**Päätökset:**
+- Jokaisen vedon on oltava kannattava yksinään. "Parhaat tuplat" vaatii sen myös varovaisella arviolla, muut ovat "Epävarmat".
+- Eri ottelut kerrotaan. Samassa ottelussa käytetään mitattua riippuvuutta ja näytetään pienin kannattava kerroin, koska
+  yhtiö laskee yhteiskertoimen itse. Kolmen vedon riippuvuutta samassa ottelussa ei ole mitattu, joten sitä ei ehdoteta.
+- Järjestys on Kelly-kasvu varovaisella arviolla: se painottaa sekä osumaa että valueta.
+- NHL:n aloittava maalivahti arvataan viime peleistä. Arvaus osui 64 %:ssa peleistä (n 880), joten se vain näytetään.
+
+Taustaa: [yhdistelmävetojen osien valinta](https://arxiv.org/abs/2603.26620), [saman ketjun riippuvuus](https://arxiv.org/pdf/1604.01455),
+[yhdistelmävetojen marginaali](https://www.karlwhelan.com/Papers/Parlays.pdf).

@@ -854,9 +854,10 @@ function laskePelaajanEnnuste(malli, pelaaja, joukkue, kerroin, tasot) {
 // kokoonpanoa ei ole vielä julkaistu.
 function laskeOttelunPelaajat(malli, ottelu, data) {
   const kentalla = lista => (lista || []).filter(p => p.line != null && p.role !== "GOALIE");
+  const vahti = lista => (lista || []).find(p => p.role === "GOALIE" && p.line === 1);
   const aloittaja = lista => {
-    const vahti = (lista || []).find(p => p.role === "GOALIE" && p.line === 1);
-    return vahti ? String(vahti.id) : null;
+    const v = vahti(lista);
+    return v ? String(v.id) : null;
   };
   const koti = kentalla(data.homeTeamPlayers);
   const vieras = kentalla(data.awayTeamPlayers);
@@ -879,6 +880,11 @@ function laskeOttelunPelaajat(malli, ottelu, data) {
   rivit.sort((a, b) => b.tn.pisteet_1 - a.tn.pisteet_1);
   ottelu.pelaajat = rivit;
   ottelu.kokoonpano = true;
+  // Näytetään yhdistelmien perusteluissa (yhdistelmat.js)
+  ottelu.aloittavat_vahdit = [data.homeTeamPlayers, data.awayTeamPlayers].map(lista => {
+    const v = vahti(lista);
+    return v ? { id: v.id, nimi: v.firstName + " " + v.lastName } : null;
+  });
   ottelu.ennakko = false;            // oikea kokoonpano julkaistu: ennakkoennusteita ei enää näytetä
   return true;
 }
@@ -4015,9 +4021,9 @@ function kytkeAsetukset() {
 
 // #pelaajat osoitteen lopussa = Pelaajavedot auki (toimii myös kirjanmerkkinä)
 function naytaValilehti() {
-  // #pelaajat, #varmat, #statsit tai muuten Vedot
-  const valittu = ["#pelaajat", "#varmat", "#statsit"].includes(location.hash) ? location.hash.slice(1) : "vedot";
-  for (const nimi of ["vedot", "pelaajat", "varmat", "statsit"]) {
+  // #pelaajat, #yhdistelmat, #varmat, #statsit tai muuten Vedot
+  const valittu = ["#pelaajat", "#yhdistelmat", "#varmat", "#statsit"].includes(location.hash) ? location.hash.slice(1) : "vedot";
+  for (const nimi of ["vedot", "pelaajat", "yhdistelmat", "varmat", "statsit"]) {
     document.getElementById("nakyma-" + nimi).hidden = nimi !== valittu;
     document.getElementById("valilehti-" + nimi).classList.toggle("aktiivinen", nimi === valittu);
   }

@@ -5,7 +5,7 @@
   <!-- viewport: sivu skaalautuu oikein puhelimella -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vetovihje</title>
-  <link rel="stylesheet" href="tyyli.css?v=22">
+  <link rel="stylesheet" href="tyyli.css?v=23">
 </head>
 <body>
   <h1>Veto<span>vihje</span></h1>
@@ -14,6 +14,7 @@
   <nav class="valilehdet">
     <a href="#vedot" id="valilehti-vedot" class="valilehti aktiivinen">Vedot</a>
     <a href="#pelaajat" id="valilehti-pelaajat" class="valilehti">Pelaajavedot</a>
+    <a href="#yhdistelmat" id="valilehti-yhdistelmat" class="valilehti">Yhdistelmä pelaajat</a>
     <a href="#varmat" id="valilehti-varmat" class="valilehti">Varmat</a>
     <a href="#statsit" id="valilehti-statsit" class="valilehti">Statsit</a>
   </nav>
@@ -77,6 +78,68 @@
     <section id="pelaaja-vetolista"></section>
     <!-- Coolbet-kirjanmerkin asennus -->
     <section id="pelaaja-kirjanmerkki"></section>
+  </div>
+
+  <!-- Yhdistelmä pelaajat -välilehti: tupla- ja triplavedot Liigan ja NHL:n pelaajavedoista. yhdistelmat.js täyttää -->
+  <div id="nakyma-yhdistelmat" hidden>
+    <form id="yhd-asetukset" class="varma-asetukset" autocomplete="off">
+      <label>Yhtiö<select name="yhtio"><option value="epic">EpicBet ensin</option><option value="kaikki">Paras kaikista</option><option value="EpicBet">Vain EpicBet</option><option value="Unibet">Vain Unibet</option><option value="Veikkaus">Vain Veikkaus</option><option value="Coolbet">Vain Coolbet</option></select></label>
+      <label>Sarja<select name="sarja"><option value="">Liiga ja NHL</option><option value="Liiga">Liiga</option><option value="NHL">NHL</option></select></label>
+      <label>Osuma vähintään<select name="minOsuma"><option value="0.2">20 %</option><option value="0.25">25 %</option><option value="0.3">30 %</option><option value="0.4">40 %</option></select></label>
+      <label>Value vähintään<select name="minValue"><option value="0">0 %</option><option value="5">5 %</option><option value="10">10 %</option><option value="15">15 %</option></select></label>
+      <label>Ottelut<select name="tunnit"><option value="24">24 tuntia</option><option value="48">2 päivää</option><option value="0">Kaikki</option></select></label>
+      <label>Osuma saa laskea<select name="pudotus"><option value="10">10 %-yks.</option><option value="15">15 %-yks.</option><option value="20">20 %-yks.</option><option value="25">25 %-yks.</option></select></label>
+      <button type="submit" id="yhd-hae" class="pieni-nappi">Hae kertoimet</button>
+      <label class="valintaruutu"><input type="checkbox" name="vahvistetut"> Vain vahvistetut kokoonpanot</label>
+      <p class="selite" id="yhd-tila" role="status"></p>
+    </form>
+    <section id="yhd-listat"></section>
+
+    <!-- Lappu: oma yhdistelmä, laskuri ja tallennus -->
+    <section id="yhd-lappu" class="peli-kortti yhd-sisus">
+      <h2>Oma lappu</h2>
+      <p class="selite">Kokoa yhdistelmä ja kirjoita kertoimet yhtiön sivulta. Luvut päivittyvät heti.</p>
+      <div id="yhd-lappu-rivit"></div>
+      <div class="yhd-valikot">
+        <label>Ottelu<select id="yhd-ottelu"></select></label>
+        <label>Pelaaja<select id="yhd-pelaaja"></select></label>
+        <label>Veto<select id="yhd-tyyppi"></select></label>
+        <button type="button" id="yhd-lisaa" class="pieni-nappi">Lisää lappuun</button>
+      </div>
+      <div id="yhd-lappu-tulos"></div>
+      <div class="yhd-valikot">
+        <label>Yhteiskerroin<input id="yhd-lappu-kerroin" inputmode="decimal" size="6" placeholder="lasketaan"></label>
+        <label>Panos (€)<input id="yhd-lappu-panos" inputmode="decimal" size="6"></label>
+        <label>Yhtiö<select id="yhd-lappu-yhtio"><option>EpicBet</option><option>Unibet</option><option>Paf</option><option>LeoVegas</option><option>Veikkaus</option><option>Coolbet</option></select></label>
+        <button type="button" id="yhd-tallenna" class="pieni-nappi">Tallenna veto</button>
+        <button type="button" id="yhd-tyhjenna" class="pieni-nappi">Tyhjennä</button>
+      </div>
+      <p id="yhd-lappu-viesti" role="status"></p>
+    </section>
+
+    <details class="peli-kortti" open>
+      <summary>Tallennetut yhdistelmät</summary>
+      <div class="yhd-sisus" id="yhd-vedot"></div>
+    </details>
+    <section class="peli-kortti yhtiokortti">
+      <h2>Kertoimet</h2>
+      <div class="yhtio-tilat" id="yhd-yhtiolista"></div>
+      <details class="ohje">
+        <summary>ⓘ Mitä tämä tarkoittaa?</summary>
+        <div>Hinnat ja ennusteet ovat samat kuin Pelaajavedot-välilehdellä. Coolbetin hinnat, EpicBetin NHL-numero ja jatkoaikasäännöt lisätään siellä, ja ne näkyvät myös täällä. Yhtiöt estävät liian tiheät haut, joten kertoimet voi hakea uudelleen kolmen minuutin välein.</div>
+      </details>
+    </section>
+    <details class="peli-kortti">
+      <summary>Näin yhdistelmät lasketaan</summary>
+      <div class="yhd-sisus">
+        <p><b>Jokaisen vedon pitää olla kannattava yksinään.</b> Yhdistelmä kertoo valuen, mutta myös yhtiön marginaalin. Yksi huono veto pilaa muuten hyvän lapun.</p>
+        <p><b>Eri ottelut:</b> todennäköisyydet kerrotaan keskenään. Tarkistus kaudelta 2026–27: kun laskelma lupasi NHL-tuplalle 34 %, se osui 35 %. Liigassa laskelma on ollut tällä kaudella liian korkea: 23 %:n tuplat osuivat 20 %. Siksi mukana on myös varovainen arvio.</p>
+        <p><b>Sama ottelu:</b> riippuvuus on mitattu 94 000 pelaaja-ottelusta. Liigan saman ketjun kaksi pistevetoa osuu yhdessä noin 1,4 kertaa niin usein kuin kertolasku antaisi. Eri joukkueiden pelaajilla hyötyä ei ole.</p>
+        <p><b>Mukana arviossa:</b> pelaajan kausi ja vire, ketju tai peliaika, koti- tai vieraspeli, vastustaja, peräkkäiset pelipäivät ja Liigassa vastustajan aloittava maalivahti. NHL:n maalivahti näkyy perusteluissa, mutta se ei parantanut ennustetta testissä.</p>
+        <p><b>Voittoa ei ole vielä todistettu.</b> Tallennettuja oikeita kertoimia on liian vähän, jotta tuplien tuoton voisi laskea. Tallenna pelaamasi laput, niin näet, pitääkö arvio.</p>
+        <p><b>Jos pelaaja ei pelaa,</b> yhtiö yleensä poistaa vedon ja laskee loput. Saman ottelun yhdistelmissä koko lappu voi mitätöityä. Tarkista yhtiön säännöt.</p>
+      </div>
+    </details>
   </div>
 
   <!-- Varmat-välilehti: kahden yhtiön hintaerot, joista jää voitolle tuloksesta riippumatta. varmat.js täyttää -->
@@ -191,7 +254,8 @@
   </div>
 
   <script src="sovellus.js?v=13"></script>
-  <script src="pelaajat.js?v=34"></script>
+  <script src="pelaajat.js?v=35"></script>
   <script src="varmat.js?v=4"></script>
+  <script src="yhdistelmat.js?v=1"></script>
 </body>
 </html>

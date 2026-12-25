@@ -1261,3 +1261,178 @@ details.ennakko-ottelu > summary::after {
     padding: 6px 4px;
   }
 }
+
+/* ---------- Yhdistelmä pelaajat ---------- */
+#nakyma-yhdistelmat > section,
+#nakyma-yhdistelmat > .peli-kortti {
+  margin-bottom: 16px;
+}
+
+#nakyma-yhdistelmat > details.peli-kortti {
+  padding: 0;
+}
+
+.yhd-sisus {
+  padding: 0 16px 16px;
+}
+
+/* Välilehtipalkki pysyy ruudun yläreunassa: lappu ei saa vieriä sen alle */
+#yhd-lappu {
+  scroll-margin-top: 110px;
+}
+
+.yhd-lista + .yhd-lista {
+  margin-top: 16px;
+}
+
+section.yhd-sisus {
+  padding-top: 12px;
+}
+
+#nakyma-yhdistelmat label {
+  font-size: 13px;
+  color: var(--heikko);
+}
+
+/* Lomakekentät 16 px: iPhone ei zoomaa kenttää valittaessa */
+#nakyma-yhdistelmat select,
+#nakyma-yhdistelmat input:not([type="checkbox"]) {
+  font: inherit;
+  font-size: 16px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 1px solid var(--viiva);
+  border-radius: 6px;
+  background: white;
+  color: var(--teksti);
+}
+
+#yhd-hae,
+#yhd-tallenna {
+  padding: 8px 16px;
+  border-color: var(--vihrea);
+  background: var(--vihrea);
+  color: white;
+  font-weight: 600;
+}
+
+.yhd-kortti,
+.yhd-veto {
+  padding: 12px 0;
+  border-top: 1px solid var(--viiva);
+}
+
+.yhd-ylarivi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.yhd-ylarivi strong {
+  font-size: 17px;
+}
+
+.yhd-osuma {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+/* Yksi veto: nimi ja kerroin, alla ottelu ja osuma */
+.yhd-osa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  margin: 6px 0;
+}
+
+.yhd-luku {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.yhd-kortti .pieni-nappi {
+  margin-top: 8px;
+}
+
+.yhd-perustelu + .yhd-perustelu {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--viiva);
+}
+
+.yhd-vertailu {
+  display: grid;
+  max-width: 420px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.yhd-vertailu b:first-of-type {
+  display: block;
+  font-size: 17px;
+}
+
+.yhd-nuoli {
+  color: var(--heikko);
+  font-size: 20px;
+}
+
+.yhd-valikot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: flex-end;
+  margin: 12px 0;
+}
+
+.yhd-valikot label {
+  min-width: 0;
+}
+
+.yhd-valikot select,
+.yhd-valikot input {
+  display: block;
+}
+
+.yhd-lappurivi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--viiva);
+}
+
+.yhd-lappurivi > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.yhd-luvut {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.yhd-luvut > div > * {
+  display: block;
+}
+
+/* Viisi välilehteä ei mahdu puhelimessa yhdelle riville */
+@media (max-width: 640px) {
+  .valilehdet {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .valilehti {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+}
