@@ -2417,5 +2417,28 @@
     "tila": "ei osunut",
     "versio": 10,
     "voitto": -10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "f391f734af5534f13ca4297328261bc7",
+    "alkaa": "2026-12-26T15:00:00Z",
+    "ottelu": "TPS - Ässät",
+    "tyyppi": "Yli/alle 4.5",
+    "valinta": "Under",
+    "kerroin": 2.5,
+    "yhtio": "888sport",
+    "value": 9.7,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.4387,
+    "malli_tn": 0.4519,
+    "esto": null,
+    "odotetut": [
+      2.75,
+      2.24
+    ],
+    "pvm": "2026-12-25",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
   }
 ]
