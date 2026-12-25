@@ -23,7 +23,6 @@ def lue(nimi):
 ALKU = """
 const Y = YHDISTELMAT, fs = require("fs");
 const koodi = fs.readFileSync(process.argv[2] + "/pelaajat.js", "utf8");
-const MALLI = JSON.parse(fs.readFileSync(process.argv[2] + "/yhdistelma_malli.json", "utf8"));
 const NYT = Date.now(), alkaa = new Date(NYT + 6 * 36e5).toISOString();
 const A = Object.assign({}, Y.OLETUKSET);
 const js = x => console.log(JSON.stringify(x));
@@ -57,52 +56,45 @@ class SivunTesti(unittest.TestCase):
         self.assertEqual(ajo.returncode, 0, ajo.stderr)
         return json.loads(ajo.stdout)
 
-    def test_yhteistodennakoisyys(self):
-        tulos = self.aja("""js([Y.kaanteis(0.975), Y.kaanteis(0.01), Y.yhdessa(0.4, 0.5, 0), Y.yhdessa(0.5, 0.5, 0.5),
-          Y.yhdessa(0.5, 0.5, -0.5), Y.yhdessa(0.3, 0.6, 0.4), Y.yhdessa(0.6, 0.3, 0.4)]);""")
-        self.assertAlmostEqual(tulos[0], 1.959964, 5)
-        self.assertAlmostEqual(tulos[1], -2.326348, 5)
-        self.assertAlmostEqual(tulos[2], 0.2)
-        # Tunnettu tulos: P = 1/4 + asin(rho) / (2 pi)
-        self.assertAlmostEqual(tulos[3], 0.25 + math.asin(0.5) / (2 * math.pi), 6)
-        self.assertAlmostEqual(tulos[4], 0.25 - math.asin(0.5) / (2 * math.pi), 6)
-        self.assertAlmostEqual(tulos[5], tulos[6], 9)
-        self.assertTrue(0.18 < tulos[5] < 0.3)
-
-    def test_mitattu_riippuvuus_vain_samassa_ottelussa(self):
+    def test_yhdesta_pelista_vain_yksi_pelaaja(self):
+        # Käyttäjän sääntö 25.12.2026: ei kahta pelaajaa samasta pelistä, ei myöskään vastakkaisista joukkueista
         tulos = self.aja("""
-          const a = osa("1", 1, 0.5, 2.2), b = osa("1", 2, 0.4, 2.8), c = osa("2", 3, 0.4, 2.8);
-          const maali = { ...a, avain: "maalit_1" }, syotto = { ...b, avain: "syotot_1" };
-          const puolustaja = { ...b, avain: "maalit_1", pelaaja: { ...b.pelaaja, pp: "P" } };
-          const vastus = { ...b, pelaaja: { ...b.pelaaja, joukkue: "Ilves" } };
-          const nhl = (id, yv5) => ({ ...osa("9", id, 0.5, 2.2), sarja: "NHL", pelaaja: { id, joukkue: "X", pp: "H", ketju: null, tausta: { yv5 } } });
-          js([Y.riippuvuus(a, b, MALLI), Y.riippuvuus(maali, syotto, MALLI), Y.riippuvuus(syotto, maali, MALLI), Y.riippuvuus(a, vastus, MALLI),
-            Y.riippuvuus(puolustaja, { ...a, avain: "syotot_1" }, MALLI), Y.riippuvuus({ ...a, avain: "syotot_1" }, puolustaja, MALLI),
-            Y.riippuvuus(nhl(1, 200), nhl(2, 200), MALLI), Y.riippuvuus(nhl(1, 200), nhl(2, 20), MALLI),
-            Y.riippuvuus(a, c, MALLI), Y.yhteisTn([a, c], MALLI), Y.yhteisTn([a, b], MALLI), Y.yhteisTn([a, a], MALLI),
-            Y.yhteisTn([a, b, osa("1", 5, 0.5, 2)], MALLI), Y.yhteisTn([a, b, c], MALLI)]);""")
-        malli = json.loads(lue("yhdistelma_malli.json"))["sarjat"]
-        liiga, nhl = malli["Liiga"]["riippuvuudet"], malli["NHL"]["riippuvuudet"]
-        self.assertEqual(tulos[:9], [liiga["sama_ketju|pisteet|pisteet"], liiga["sama_ketju|maalit|syotot"], liiga["sama_ketju|maalit|syotot"],
-                                     liiga["vastustajat|pisteet|pisteet"], liiga["oma_HP|syotot|maalit"], liiga["oma_HP|syotot|maalit"],
-                                     nhl["oma_HH_yv|pisteet|pisteet"], nhl["oma_HH|pisteet|pisteet"], 0])
-        self.assertAlmostEqual(tulos[9], 0.2)
-        self.assertGreater(tulos[10], 0.25)
-        self.assertEqual(tulos[11:13], [None, None])
-        self.assertAlmostEqual(tulos[13], tulos[10] * 0.4)
+          const a = osa("1", 1, 0.5, 2.2), oma = osa("1", 2, 0.5, 2.2), vastus = osa("1", 3, 0.5, 2.2, 0.5, { pelaaja: { id: 3, nimi: "V", joukkue: "Ilves" } });
+          const toinen = osa("2", 4, 0.5, 2.2), nhl = osa("1", 1, 0.5, 2.2, 0.5, { sarja: "NHL" }), sama = osa("3", 1, 0.5, 2.2);
+          js([[a, oma], [a, vastus], [a, sama], [a, toinen], [a, nhl], [a, toinen, nhl], [a, toinen, vastus]].map(o => [Y.sopivat(o), Y.laskeLappu(o, null) !== null]));""")
+        self.assertEqual(tulos, [[x, x] for x in (False, False, False, True, True, True, False)])
+
+    def test_liigan_ja_nhln_pelaaja_samalle_lapulle(self):
+        tulos = self.aja("""
+          const l = osa("1", 1, 0.57, 2.0), n = osa("9", 7, 0.45, 2.9, 0.45, { sarja: "NHL" });
+          js(Y.rakenna([l, n], A).lista.map(y => [y.osat.map(o => o.sarja).sort(), y.tn, y.value, y.luokka]));""")
+        self.assertEqual([tulos[0][0], tulos[0][3]], [["Liiga", "NHL"], "paras"])
+        self.assertAlmostEqual(tulos[0][1], 0.57 * 0.45)
+        self.assertAlmostEqual(tulos[0][2], (0.57 * 2.0 * 0.45 * 2.9 - 1) * 100)
+
+    def test_melkein_valueinen_lasketaan_mutta_ei_ehdoteta(self):
+        # Käyttäjän esimerkki: 57 % ja value -5 %, toinen 45 % ja value 30 %. Lappu on plussalla, mutta toinen on yksin parempi
+        tulos = self.aja("""
+          const a = osa("1", 1, 0.57, 0.95 / 0.57), b = osa("2", 2, 0.45, 1.3 / 0.45), kaukana = osa("3", 3, 0.57, 0.9 / 0.57);
+          const y = Y.laske([a, b]), v = Y.vertaaYksin(y), r = Y.rakenna([a, b, kaukana], A), t = Y.tuplausvertailu([a, b, kaukana], A);
+          js([y.tn, y.value, v.kylla, v.syy, v.paras.pelaaja.id, v.heikko.pelaaja.id, r.lista.length, r.laskettu,
+              t.map(x => [x.yksin.pelaaja.id, x.tupla, x.lahin.osat[1].pelaaja.id, x.kokeiltu])]);""")
+        self.assertAlmostEqual(tulos[0], 0.2565)
+        self.assertAlmostEqual(tulos[1], 23.5)
+        self.assertEqual(tulos[2:], [False, "heikko", 2, 1, 0, 1, [[2, None, 1, 1]]])
 
     def test_kayttajan_osumaraja(self):
         self.assertEqual(self.aja("js([[0.2, 5, null], [0.19, 40, 0.19], [0.19, 41, 0.18], [0.19, 200, null], [0.5, 1, null]].map(([tn, value, varovainen]) => Y.kelpaa({ tn, value, varovainen })));"),
                          [True, False, True, False, True])
         tulos = self.aja("""
-          const pieni = Y.rakenna([osa("1", 1, 0.35, 3.2), osa("2", 2, 0.35, 3.2)], A, MALLI);      // 12 %, value 25 %
-          const arvokas = Y.rakenna([osa("1", 1, 0.35, 3.6), osa("2", 2, 0.35, 3.6)], A, MALLI);    // 12 %, value 59 %
+          const pieni = Y.rakenna([osa("1", 1, 0.35, 3.2), osa("2", 2, 0.35, 3.2)], A).lista;      // 12 %, value 25 %
+          const arvokas = Y.rakenna([osa("1", 1, 0.35, 3.6), osa("2", 2, 0.35, 3.6)], A).lista;    // 12 %, value 59 %
           js([pieni.length, arvokas.length, arvokas[0].luokka]);""")
         self.assertEqual(tulos, [0, 1, "paras"])
 
     def test_jokainen_veto_kannattava_ja_eri_ottelusta(self):
         tulos = self.aja("""
-          const lista = Y.rakenna([osa("1", 1, 0.6, 1.8), osa("1", 2, 0.6, 1.8), osa("2", 3, 0.6, 1.9), osa("3", 4, 0.6, 1.85), osa("4", 5, 0.6, 1.6)], A, MALLI);
+          const lista = Y.rakenna([osa("1", 1, 0.6, 1.8), osa("1", 2, 0.6, 1.8), osa("2", 3, 0.6, 1.9), osa("3", 4, 0.6, 1.85), osa("4", 5, 0.6, 1.6)], A).lista;
           js(lista.map(y => [y.osat.map(o => o.pelaaja.id).sort(), y.kerroin, y.tn, y.value, y.luokka]));""")
         idt = [r[0] for r in tulos]
         self.assertFalse(any(5 in i or {1, 2} <= set(i) for i in idt))
@@ -114,7 +106,7 @@ class SivunTesti(unittest.TestCase):
 
     def test_varovainen_arvio_erottaa_epavarmat(self):
         self.assertEqual(self.aja("""js([[0.6, 0.6], [0.6, 0.5], [0.6, null]].map(([v1, v2]) =>
-          Y.rakenna([osa("1", 1, 0.6, 1.8, v1), osa("2", 2, 0.6, 1.8, v2)], A, MALLI)[0].luokka));"""), ["paras", "epavarma", "epavarma"])
+          Y.rakenna([osa("1", 1, 0.6, 1.8, v1), osa("2", 2, 0.6, 1.8, v2)], A).lista[0].luokka));"""), ["paras", "epavarma", "epavarma"])
         # Marginaali tasan molemmille puolille: 1/2,0 + 1/1,8 -> 47,2 %
         reilu = (1 / 2.0) / (1 / 2.0 + 1 / 1.8)
         self.assertAlmostEqual(self.aja(f"js(Y.tasanReilu(2.0, {reilu}));"), 0.5 - (0.5 + 1 / 1.8 - 1) / 2)
@@ -122,8 +114,8 @@ class SivunTesti(unittest.TestCase):
     def test_tuplausvertailu(self):
         tulos = self.aja("""
           const osat = [osa("1", 1, 0.6, 1.8), osa("2", 2, 0.8, 1.35), osa("3", 3, 0.5, 2.4), osa("1", 4, 0.9, 1.3)];
-          const r = Y.tuplausvertailu(osat, A, MALLI).find(x => x.yksin.pelaaja.id === 1);
-          const heikko = Y.tuplausvertailu([osat[0], osa("2", 2, 0.8, 1.35, 0.7)], A, MALLI).find(x => x.yksin.pelaaja.id === 1);
+          const r = Y.tuplausvertailu(osat, A).find(x => x.yksin.pelaaja.id === 1);
+          const heikko = Y.tuplausvertailu([osat[0], osa("2", 2, 0.8, 1.35, 0.7)], A).find(x => x.yksin.pelaaja.id === 1);
           js([r.tupla.osat[1].pelaaja.id, r.yksin.tn - r.tupla.tn, r.tupla.value > r.yksin.value, heikko.tupla]);""")
         # Vedon 3 pari laskisi osumaa 30 %-yksikköä, vedon 4 on samasta ottelusta
         self.assertEqual(tulos[0], 2)
@@ -136,8 +128,8 @@ class SivunTesti(unittest.TestCase):
           const unibet = { "1": { "aku ankka": [1.7, 0.56] }, "2": { "iines ankka": [1.7, 0.56] } };
           const kaikki = liiga(ottelut, { Unibet: unibet, EpicBet: { "1": { "aku ankka": [2.0] }, "2": { "iines ankka": [2.0] } }, Veikkaus: { "1": { "aku ankka": [2.2] } } });
           const ilman = liiga(ottelut, { Unibet: unibet, Veikkaus: { "1": { "aku ankka": [2.1] }, "2": { "iines ankka": [2.1] } } });
-          const a = Y.ehdotukset({ Liiga: kaikki }, A, MALLI, NYT), b = Y.ehdotukset({ Liiga: ilman }, A, MALLI, NYT);
-          const c = Y.ehdotukset({ Liiga: kaikki }, { ...A, yhtio: "Veikkaus" }, MALLI, NYT);
+          const a = Y.ehdotukset({ Liiga: kaikki }, A, NYT), b = Y.ehdotukset({ Liiga: ilman }, A, NYT);
+          const c = Y.ehdotukset({ Liiga: kaikki }, { ...A, yhtio: "Veikkaus" }, NYT);
           js([a.yhtiot, a.tuplat.map(y => [y.yhtio, y.kerroin, y.tn]), Y.muutHinnat(a.tuplat[0], a.osat).map(h => h.yhtio), b.yhtiot, b.tuplat.map(y => y.yhtio), c.tuplat.length,
               a.osat[0].tn, a.osat[0].varovainen]);""")
         self.assertEqual(tulos[0], ["EpicBet"])
@@ -153,7 +145,7 @@ class SivunTesti(unittest.TestCase):
     def test_pitka_kerroin_saa_pienemman_varovaisen_arvion(self):
         tulos = self.aja("""
           const m = liiga([peli("1", "Tappara", "Ilves", [pelaaja(1, "Aku Ankka", 0.2)])], { Unibet: { "1": { "aku ankka": [4.5, 0.21] } }, EpicBet: { "1": { "aku ankka": [5.0] } } });
-          const o = Y.ehdotukset({ Liiga: m }, A, MALLI, NYT).osat[0]; js([o.tn, o.varovainen]);""")
+          const o = Y.ehdotukset({ Liiga: m }, A, NYT).osat[0]; js([o.tn, o.varovainen]);""")
         self.assertLess(tulos[1], tulos[0] - 0.005)
 
     def test_ajat_kokoonpanot_ja_poissaolot(self):
@@ -162,7 +154,7 @@ class SivunTesti(unittest.TestCase):
           const p = (i, lisa) => ({ ...peli(String(i), "Tappara", "Ilves", [pelaaja(1, "Aku Ankka", 0.6)]), ...lisa });
           const m = liiga([p(1), p(2, { alkaa: new Date(NYT - 6e4).toISOString() }), p(3, { alkaa: new Date(NYT + 60 * 36e5).toISOString() }),
             p(4, { kokoonpano: false, ennakko: true }), p(5, { paattynyt: true }), p(6, { pelaajat: [pelaaja(1, "Aku Ankka", 0.6, "Tappara", { poissaolo: { tyyppi: "loukkaantunut" } })] })], hinnat);
-          const pelit = a => Y.ehdotukset({ Liiga: m }, { ...A, ...a }, MALLI, NYT).osat.map(o => o.ottelu.avain);
+          const pelit = a => Y.ehdotukset({ Liiga: m }, { ...A, ...a }, NYT).osat.map(o => o.ottelu.avain);
           js([pelit({}), pelit({ vahvistetut: true }), pelit({ tunnit: 0 }), pelit({ sarja: "NHL" })]);""")
         self.assertEqual(tulos, [["1", "4"], ["1"], ["1", "3", "4"], []])
 
@@ -170,31 +162,22 @@ class SivunTesti(unittest.TestCase):
         # Laskennan aikainen hakumuisti ei saa jäädä päälle
         self.assertEqual(self.aja("""
           const hinnat = { EpicBet: { "1": { "aku ankka": [2.0] } } }, m = liiga([peli("1", "Tappara", "Ilves", [pelaaja(1, "Aku Ankka", 0.6)])], hinnat);
-          const kerroin = () => Y.ehdotukset({ Liiga: m }, A, MALLI, NYT).osat[0].kerroin, a = kerroin();
+          const kerroin = () => Y.ehdotukset({ Liiga: m }, A, NYT).osat[0].kerroin, a = kerroin();
           m.data.muut.EpicBet.kertoimet["1"]["aku ankka"].pisteet_1.kerroin = 2.4;
           const b = kerroin(); m.data.muut.EpicBet.kertoimet["1"] = { "ankka aku": { pisteet_1: { kerroin: 2.6 } } };
           js([a, b, kerroin(), m.kaikkiKertoimet(m.data.ennusteet.ottelut[0], m.data.ennusteet.ottelut[0].pelaajat[0], "pisteet_1")[0].kerroin]);"""), [2.0, 2.4, 2.6, 2.6])
 
-    def test_saman_ottelun_parit(self):
-        tulos = self.aja("""
-          const m = liiga([peli("1", "Tappara", "Ilves", [pelaaja(1, "A A", 0.6), pelaaja(2, "B B", 0.55), pelaaja(3, "C C", 0.5, "Ilves")])], {});
-          const [y, ...muut] = Y.ehdotukset({ Liiga: m }, A, MALLI, NYT).parit;
-          js([muut.length, y.osat.map(o => o.pelaaja.id), y.tn, y.tulo, y.kerroin, y.value]);""")
-        self.assertEqual(tulos[:2], [0, [1, 2]])
-        self.assertGreater(tulos[2], tulos[3] * 1.08)
-        self.assertEqual(tulos[4:], [None, None])
-
     def test_lappu(self):
         tulos = self.aja("""
-          const a = osa("1", 1, 0.5, 2.2), b = osa("2", 2, 0.5, 2.2), c = osa("1", 3, 0.5, 2.2);
-          const y = [Y.laskeLappu([a, b], null, MALLI), Y.laskeLappu([a, b], 5, MALLI), Y.laskeLappu([a, c], null, MALLI), Y.laskeLappu([a, c], 4, MALLI)];
+          const a = osa("1", 1, 0.5, 2.2), b = osa("2", 2, 0.5, 2.2), ilman = { ...b, kerroin: null, value: null };
+          const y = [Y.laskeLappu([a, b], null), Y.laskeLappu([a, b], 5), Y.laskeLappu([a, ilman], null), Y.laskeLappu([a, ilman], 4)];
           const v = Y.rakennaVeto([a, b], y[0], "EpicBet", 10, NYT);
-          js([y.map(x => x.kerroin), y[2].samaOttelu, y[3].value > 0, v]);""")
+          js([y.map(x => x.kerroin), Y.vertaaYksin(y[0]).kylla, Y.vertaaYksin(y[2]).syy, v]);""")
         self.assertAlmostEqual(tulos[0][0], 4.84)
         self.assertEqual(tulos[0][1:], [5, None, 4])
-        self.assertEqual(tulos[1:3], [True, True])
+        self.assertEqual(tulos[1:3], [True, "hinta puuttuu"])
         veto = tulos[3]
-        self.assertEqual((veto["kerroin"], veto["panos"], veto["tn"], veto["value"], veto["sama_ottelu"]), (4.84, 10, 0.25, 21, False))
+        self.assertEqual((veto["kerroin"], veto["panos"], veto["tn"], veto["value"]), (4.84, 10, 0.25, 21))
         self.assertEqual((veto["osat"][0]["tyyppi"], veto["osat"][0]["raja"], veto["osat"][0]["avain"]), ("pisteet", 1, "1"))
 
     def test_moottorit_erillaan_ja_tallennus_omaan_tiedostoon(self):

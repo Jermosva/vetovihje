@@ -153,7 +153,9 @@ etsii parit, joissa 1/kerroin A + 1/kerroin B on alle 1. GitHub Actions ei tarvi
 - Tallennetut laput ovat tiedostossa `yhdistelmavedot.json`, jonka vain sivu kirjoittaa. NHL-työnkulku ajaa `yhdistelmatiedot.py`:n, joka
   ratkaisee ne (`yhdistelmavedot_tulokset.json`) ja päivittää maalivahtien tilastot (`yhdistelmatiedot.json`). Muut työnkulut eivät
   saa kirjoittaa näitä, jotta commitit eivät törmää.
-- Jos pelaaja ei pelannut, vedon kerroin on 1,00. Samasta ottelusta kootussa lapussa tulos on "tarkista yhtiöltä", koska säännöt vaihtelevat.
+- Yhdestä pelistä vain yksi pelaaja, ja sama pelaaja vain kerran (`sopivat`). Ehdotus vaatii, että lappu on parempi kuin sen paras veto
+  yksin (`vertaaYksin`). Mukaan lasketaan vedot, joiden value on vähintään −5 % (`LAHES_VALUE`).
+- Jos pelaaja ei pelannut, vedon kerroin on 1,00.
 - Vahvistamatta: EpicBetin, Unibetin ja Veikkauksen säännöt pelaajavetojen yhdistämisestä.
 
 ## 4. Uutislähteet (`kohdeanalyysi.py`, `UUTISLAHTEET`)

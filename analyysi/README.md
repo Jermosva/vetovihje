@@ -175,7 +175,8 @@ Paras paino oli 0,25–0,5, mutta näyttö on samoista 74 pelistä kuin yllä, e
 
 Mitattiin, miten kahden pelaajan vedot riippuvat toisistaan ja pitääkö kertolasku paikkansa eri otteluissa. Aineisto on 29 614
 Liigan ja 64 426 NHL:n pelaaja-ottelua. Riippuvuus laskettiin kaudesta 2025–26 ja tarkistettiin kaudella 2026–27.
-`python yhdistelmat.py kokoa` kirjoittaa tulokset tiedostoon `yhdistelma_malli.json`, jota sivu käyttää.
+`python yhdistelmat.py kokoa` kirjoittaa tulokset tiedostoon `data/yhdistelma_malli.json`. Sivu ei käytä sitä: käyttäjän mukaan
+yhtiöt hyväksyvät yhdestä pelistä vain yhden pelaajan samalle lapulle (25.12.2026).
 
 | Sama ottelu | Korrelaatio | Osuu yhdessä / kertolasku |
 |---|---|---|
@@ -201,8 +202,9 @@ Tuplien kannattavuudesta ei siis voi päätellä mitään.
 
 **Päätökset:**
 - Jokaisen vedon on oltava kannattava yksinään. "Parhaat tuplat" vaatii sen myös varovaisella arviolla, muut ovat "Epävarmat".
-- Eri ottelut kerrotaan. Samassa ottelussa käytetään mitattua riippuvuutta ja näytetään pienin kannattava kerroin, koska
-  yhtiö laskee yhteiskertoimen itse. Kolmen vedon riippuvuutta samassa ottelussa ei ole mitattu, joten sitä ei ehdoteta.
+- Yhdestä pelistä vain yksi pelaaja, joten todennäköisyydet kerrotaan. Saman pelin parit poistettiin sivulta.
+- Vedot, joiden value on vähintään −5 %, lasketaan mukaan. Miinusvalueinen veto ei silti voi parantaa lappua: yhdistelmän
+  value on (1 + a)(1 + b) − 1, joten se jää aina paremman vedon oman valuen alle. Sivu näyttää tämän vertailun.
 - Järjestys on Kelly-kasvu varovaisella arviolla: se painottaa sekä osumaa että valueta.
 - NHL:n aloittava maalivahti arvataan viime peleistä. Arvaus osui 64 %:ssa peleistä (n 880), joten se vain näytetään.
 

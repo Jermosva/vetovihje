@@ -2,7 +2,7 @@
 
 python analyysi/yhdistelmat.py Liiga     (noin minuutti, vaatii numpyn ja scipyn)
 python analyysi/yhdistelmat.py NHL       (noin kaksi minuuttia, hakee joukkuepelien tulokset kuten --testaa)
-python analyysi/yhdistelmat.py kokoa     (kirjoittaa ../yhdistelma_malli.json, jota sivu käyttää)
+python analyysi/yhdistelmat.py kokoa     (kirjoittaa data/yhdistelma_malli.json)
 
 Jokainen todennäköisyys on laskettu vain aiempien pelien datasta (samat walk-forward-testit kuin malleissa). Riippuvuus on
 Gaussin kopulan korrelaatio: 0 = vedot osuvat toisistaan riippumatta. Se sovitetaan kaudella 2025–26 ja tarkistetaan
@@ -201,7 +201,7 @@ def kokoa():
         ulos["sarjat"][sarja] = {"riippuvuudet": {k: r["rho"] for k, r in t["riippuvuudet"].items()
                                                   if r["pareja"] >= MIN_PAREJA},
                                  "eri_ottelut": t["eri_ottelut"], "pelaajapeleja": t["pelaajapeleja"]}
-    (JUURI / "yhdistelma_malli.json").write_text(json.dumps(ulos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (JUURI / "analyysi/data/yhdistelma_malli.json").write_text(json.dumps(ulos, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

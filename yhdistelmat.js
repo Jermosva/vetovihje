@@ -6,9 +6,10 @@
 //
 // Säännöt (perustelut: analyysi/README.md, "Yhdistelmävedot"):
 //  - Kaikki vedot ovat samalta yhtiöltä, koska yhdistelmä pelataan yhtenä lappuna.
-//  - Jokaisen vedon on oltava kannattava myös yksinään. Muuten sama raha tuottaa enemmän ilman sitä.
-//  - Eri otteluiden vedot osuvat toisistaan riippumatta: todennäköisyydet kerrotaan keskenään.
-//  - Saman ottelun vedot riippuvat toisistaan: mitattu korrelaatio on tiedostossa yhdistelma_malli.json.
+//  - Yhdestä pelistä vain yksi pelaaja ja sama pelaaja vain kerran (käyttäjän sääntö 25.12.2026: yhtiöt eivät hyväksy muuta).
+//    Sarjat saa yhdistää. Eri pelien vedot osuvat toisistaan riippumatta, joten todennäköisyydet kerrotaan keskenään.
+//  - Mukaan lasketaan kaikki vedot, joiden value on vähintään LAHES_VALUE. Yhdistelmää ehdotetaan vain, jos se on parempi kuin
+//    mikään sen vedoista yksin. Siksi miinusvalueinen veto ei koskaan jää ehdotukseen: se laskee aina toisen valueta.
 //  - Pois jäävät yhdistelmät, joiden osuma on alle 20 % eikä value ole yli 40 % (käyttäjän sääntö 25.12.2026, funktio kelpaa).
 
 const YHDISTELMAT = (() => {
@@ -16,13 +17,12 @@ const YHDISTELMAT = (() => {
   const MIN_OSUMA = 0.20;            // tätä harvemmin osuva yhdistelmä vaatii valueta yli POIKKEUS_VALUE
   const POIKKEUS_VALUE = 40;         // prosenttia
   const MIN_OSAN_TN = 0.08;          // sama raja kuin pelaajavetojen vihjeissä (ISO_MIN_TN)
-  const TAVOITE_VALUE = 0.08;        // "pelaa, jos kerroin on vähintään": sama raja kuin varmoissa vihjeissä
   const NAKYVISSA = 5;
   const ENINTAAN = 30;
   const SAMA_VETO_ENINTAAN = 2;      // sama pelaajaveto enintään näin monessa ehdotuksessa ennen Näytä kaikki -nappia
-  const TUPLAN_EHDOKKAAT = 150;      // lasketaan vain parhaista vedoista, jotta puhelin ei hidastu
-  const TRIPLAN_EHDOKKAAT = 45;
-  const PARIN_MIN_RIIPPUVUUS = 0.04; // pienempi ei voi antaa 8 %:n etua, kun kumpikin veto osuu vähintään 20 %
+  const LAHES_VALUE = -5 - 1e-9;     // "melkein valueta": prosenttia. 1e-9 = pyöristysvirhe
+  const TUPLAN_EHDOKKAAT = 400;      // lasketaan vain parhaista vedoista, jotta puhelin ei hidastu
+  const TRIPLAN_EHDOKKAAT = 60;
   const PAIVITA_MIN = 3;             // yhtiöt estävät liian tiheät haut
   const ASETUS_AVAIN = "yhdistelmat_asetukset_v1";
   const LAPPU_AVAIN = "yhdistelmat_lappu_v1";
@@ -34,79 +34,13 @@ const YHDISTELMAT = (() => {
 
   // ---------- Todennäköisyyslaskenta ----------
 
-  // Standardinormaalijakauman kertymäfunktion käänteisfunktio (Acklam, virhe alle 1e-9 suhteessa)
-  function kaanteis(p) {
-    const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
-    const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
-    const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
-    const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
-    const hanta = q => (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
-      ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
-    if (p < 0.02425) return hanta(Math.sqrt(-2 * Math.log(p)));
-    if (p > 0.97575) return -hanta(Math.sqrt(-2 * Math.log(1 - p)));
-    const q = p - 0.5;
-    const r = q * q;
-    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
-      (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
-  }
+  const samaPeli = (a, b) => a.sarja === b.sarja && a.ottelu.avain === b.ottelu.avain;
+  const samaPelaaja = (a, b) => a.sarja === b.sarja && String(a.pelaaja.id) === String(b.pelaaja.id);
+  // Voiko vedot pelata samalla lapulla
+  const sopivat = osat => osat.every((a, i) => osat.slice(i + 1).every(b => !samaPeli(a, b) && !samaPelaaja(a, b)));
 
-  const SOLMUT = [0.1252334085114689, 0.3678314989981802, 0.5873179542866175, 0.7699026741943047, 0.9041172563704749, 0.9815606342467192];
-  const SOLMUPAINOT = [0.2491470458134028, 0.2334925365383548, 0.2031674267230659, 0.1600783285433462, 0.1069393259953184, 0.04717533638651183];
-
-  // P(molemmat osuvat), kun vetojen taustalla on kaksi normaalijakaumaa korrelaatiolla rho. rho 0 = tavallinen kertolasku.
-  // Sama kaava kuin analyysi/yhdistelmat.py:ssä (yhdessa), testi vertaa niitä.
-  function yhdessa(p1, p2, rho) {
-    if (!rho) return p1 * p2;
-    const rajaa = p => Math.min(Math.max(p, 1e-4), 0.9999);
-    const a = kaanteis(rajaa(p1));
-    const b = kaanteis(rajaa(p2));
-    let summa = 0;
-    SOLMUT.forEach((s, i) => {
-      for (const x of [(1 - s) / 2 * rho, (1 + s) / 2 * rho]) {
-        summa += SOLMUPAINOT[i] / 2 * rho * Math.exp(-(a * a - 2 * x * a * b + b * b) / (2 * (1 - x * x))) /
-          (2 * Math.PI * Math.sqrt(1 - x * x));
-      }
-    });
-    return Math.min(Math.max(p1 * p2 + summa, Math.max(0, p1 + p2 - 1)), p1, p2);
-  }
-
-  // Saman ottelun kahden pelaajan ryhmä, sama jako kuin analyysi/yhdistelmat.py:ssä (ryhma). Hyökkääjä on ensin.
-  function parinRyhma(a, b, yvRaja) {
-    if (a.joukkue !== b.joukkue) return "vastustajat";
-    if (a.pp === "H" && b.pp === "H" && a.ketju && a.ketju === b.ketju && a.ketju <= 4) return "sama_ketju";
-    const yv = p => (p.tausta && p.tausta.yv5) || 0;
-    return "oma_" + a.pp + b.pp + (Math.min(yv(a), yv(b)) >= yvRaja ? "_yv" : "");
-  }
-
-  function riippuvuus(x, y, malli) {
-    const taulu = ((malli && malli.sarjat[x.sarja]) || {}).riippuvuudet;
-    if (!taulu || x.ottelu.avain !== y.ottelu.avain) return 0;
-    if (x.pelaaja.pp > y.pelaaja.pp) [x, y] = [y, x];
-    const ryhma = parinRyhma(x.pelaaja, y.pelaaja, malli.yv_raja);
-    const [t1, t2] = [x.avain, y.avain].map(avain => avain.split("_")[0]);
-    for (const nimi of [ryhma, ryhma.replace("_yv", "")]) {
-      const rho = taulu[nimi + "|" + t1 + "|" + t2] ?? (nimi.startsWith("oma_HP") ? undefined : taulu[nimi + "|" + t2 + "|" + t1]);
-      if (rho !== undefined) return rho;
-    }
-    return 0;
-  }
-
-  // Todennäköisyys, että kaikki osat osuvat. kentta = "tn" tai "varovainen". null = arviota ei ole tai samasta ottelusta on
-  // yli kaksi vetoa tai sama pelaaja kahdesti (riippuvuutta ei ole mitattu).
-  function yhteisTn(osat, malli, kentta = "tn") {
-    const pelit = new Map();
-    for (const osa of osat) {
-      if (typeof osa[kentta] !== "number") return null;
-      const avain = osa.sarja + osa.ottelu.avain;
-      pelit.set(avain, [...(pelit.get(avain) || []), osa]);
-    }
-    let tn = 1;
-    for (const peli of pelit.values()) {
-      if (peli.length > 2 || (peli.length === 2 && peli[0].pelaaja.id === peli[1].pelaaja.id)) return null;
-      tn *= peli.length === 1 ? peli[0][kentta] : yhdessa(peli[0][kentta], peli[1][kentta], riippuvuus(peli[0], peli[1], malli));
-    }
-    return tn;
-  }
+  // Todennäköisyys, että kaikki osuvat. kentta = "tn" tai "varovainen". null = arvio puuttuu joltakin vedolta
+  const yhteisTn = (osat, kentta = "tn") => osat.reduce((tulo, o) => tulo === null || typeof o[kentta] !== "number" ? null : tulo * o[kentta], 1);
 
   // Yhtiön arvio, kun marginaali jaetaan tasan molemmille vaihtoehdoille (sama kuin mallien_seuranta.py: reilu_tn "tasan").
   // Nykyinen tapa ottaa marginaalin pois suhteessa hintaan ja jättää pitkät kertoimet liian todennäköisiksi: mitattu ero
@@ -179,49 +113,53 @@ const YHDISTELMAT = (() => {
   }
 
   const osanTunnus = o => o.sarja + "|" + o.ottelu.avain + "|" + o.pelaaja.id + "|" + o.avain;
-  const samaPeli = (a, b) => a.sarja === b.sarja && a.ottelu.avain === b.ottelu.avain;
 
-  function laske(osat, malli, kerroin) {
+  function laske(osat, kerroin) {
     const hinta = kerroin === undefined ? osat.reduce((tulo, o) => tulo * o.kerroin, 1) : kerroin;
-    const tn = yhteisTn(osat, malli);
-    const varovainen = yhteisTn(osat, malli, "varovainen");
+    const tn = yhteisTn(osat);
+    const varovainen = yhteisTn(osat, "varovainen");
     return { osat, yhtio: osat[0].yhtio, kerroin: hinta, tn, varovainen,
              value: hinta && tn !== null ? value(tn, hinta) : null,
              varovainenValue: hinta && varovainen !== null ? value(varovainen, hinta) : null,
              kasvu: hinta && tn !== null ? kasvu(varovainen ?? tn, hinta) : 0 };
   }
 
+  // Onko yhdistelmä parempi kuin sen paras veto yksin? -> { kylla, paras, syy }. paras = arvokkain veto yksin
+  function vertaaYksin(y) {
+    const hinnoitellut = y.osat.filter(o => o.value !== null);
+    const paras = hinnoitellut.sort((a, b) => b.value - a.value)[0] || null;
+    const heikko = hinnoitellut.find(o => o.value <= 0);
+    const syy = y.value === null || !paras ? "hinta puuttuu" : y.value <= 0 ? "miinus" : heikko ? "heikko" : !kelpaa(y) ? "osuma" : null;
+    return { kylla: syy === null, paras, heikko, syy };
+  }
+
   // "paras": jokainen veto on kannattava myös varovaisella arviolla. "epavarma": value on vain mallin varassa tai katoaa
   // varovaisella arviolla. null = ei näytetä.
   function luokka(y, asetukset) {
-    if (!kelpaa(y) || y.value < asetukset.minValue) return null;
+    if (y.value < asetukset.minValue || !vertaaYksin(y).kylla) return null;
     if (y.tn < asetukset.minOsuma && y.value <= POIKKEUS_VALUE) return null;
     return y.osat.every(o => o.varovainen !== null && o.varovainen * o.kerroin > 1) ? "paras" : "epavarma";
   }
 
-  // Yhden yhtiön tuplat ja triplat eri otteluista. osat = tämän yhtiön vedot, joiden value on vähintään 0
-  function rakenna(osat, asetukset, malli) {
+  // Yhden yhtiön tuplat ja triplat. osat = tämän yhtiön vedot. -> { lista, laskettu }
+  function rakenna(osat, asetukset) {
     const etu = o => kasvu(o.varovainen ?? o.tn, o.kerroin);
-    const plussat = osat.filter(o => o.value > 0).sort((a, b) => etu(b) - etu(a) || b.value - a.value).slice(0, TUPLAN_EHDOKKAAT);
-    const tulos = [];
-    const lisaa = lista => {
-      const y = laske(lista, malli);
+    const ehdokkaat = osat.filter(o => o.value >= LAHES_VALUE).sort((a, b) => etu(b) - etu(a) || b.value - a.value).slice(0, TUPLAN_EHDOKKAAT);
+    const lista = [];
+    let laskettu = 0;
+    const lisaa = valitut => {
+      if (!sopivat(valitut)) return;
+      laskettu++;
+      const y = laske(valitut);
       y.luokka = luokka(y, asetukset);
-      if (y.luokka) tulos.push(y);
+      if (y.luokka) lista.push(y);
     };
-    for (let i = 0; i < plussat.length; i++) {
-      for (let j = i + 1; j < plussat.length; j++) if (!samaPeli(plussat[i], plussat[j])) lisaa([plussat[i], plussat[j]]);
-    }
-    const parhaat = plussat.slice(0, TRIPLAN_EHDOKKAAT);
-    for (let i = 0; i < parhaat.length; i++) {
-      for (let j = i + 1; j < parhaat.length; j++) {
-        if (samaPeli(parhaat[i], parhaat[j])) continue;
-        for (let k = j + 1; k < parhaat.length; k++) {
-          if (!samaPeli(parhaat[i], parhaat[k]) && !samaPeli(parhaat[j], parhaat[k])) lisaa([parhaat[i], parhaat[j], parhaat[k]]);
-        }
-      }
-    }
-    return tulos.sort((a, b) => b.kasvu - a.kasvu);
+    ehdokkaat.forEach((a, i) => ehdokkaat.slice(i + 1).forEach(b => lisaa([a, b])));
+    const parhaat = ehdokkaat.slice(0, TRIPLAN_EHDOKKAAT);
+    parhaat.forEach((a, i) => parhaat.slice(i + 1).forEach((b, j) => {
+      if (sopivat([a, b])) parhaat.slice(i + j + 2).forEach(c => lisaa([a, b, c]));
+    }));
+    return { lista: lista.sort((a, b) => b.kasvu - a.kasvu), laskettu };
   }
 
   // Sama hyvä veto olisi muuten jokaisessa ehdotuksessa. Listan alkuun tulevat vaihtelevat yhdistelmät.
@@ -239,57 +177,30 @@ const YHDISTELMAT = (() => {
     return [...alku, ...loput].slice(0, ENINTAAN);
   }
 
-  // Olisiko yksittäinen veto parempi tuplana? Parina eri ottelun veto, joka nostaa valueta eikä laske osumaa yli
-  // asetukset.pudotus %-yksikköä.
-  function tuplausvertailu(osat, asetukset, malli) {
-    const plussat = osat.filter(o => o.value > 0);
+  // Olisiko yksittäinen veto parempi tuplana? tupla = paras pari, joka nostaa valueta eikä laske osumaa yli asetukset.pudotus
+  // %-yksikköä. Jos sellaista ei ole, lahin = paras kokeiltu pari, jotta käyttäjä näkee, miksi yksin on parempi.
+  function tuplausvertailu(osat, asetukset) {
+    const ehdokkaat = osat.filter(o => o.value >= LAHES_VALUE);
     const rivit = [];
-    for (const yksin of plussat) {
-      if (!kelpaa(yksin)) continue;
-      let paras = null;
-      for (const pari of plussat) {
-        if (samaPeli(yksin, pari)) continue;
-        const y = laske([yksin, pari], malli);
-        if (!kelpaa(y) || (yksin.tn - y.tn) * 100 > asetukset.pudotus) continue;
+    for (const yksin of ehdokkaat) {
+      if (yksin.value <= 0 || !kelpaa(yksin)) continue;
+      let tupla = null;
+      let lahin = null;
+      let kokeiltu = 0;
+      for (const pari of ehdokkaat) {
+        if (!sopivat([yksin, pari])) continue;
+        kokeiltu++;
+        const y = laske([yksin, pari]);
+        if (!lahin || y.kasvu > lahin.kasvu) lahin = y;
+        if (!(y.value > yksin.value) || !kelpaa(y) || (yksin.tn - y.tn) * 100 > asetukset.pudotus) continue;
         // Varovainen arvio ei saa heiketä: muuten lisävalue on vain laskutavan harhaa
         if (yksin.varovainen !== null && !(pari.varovainen !== null && pari.varovainen * pari.kerroin > 1)) continue;
-        if (y.value > yksin.value && (!paras || y.value > paras.value)) paras = y;
+        if (!tupla || y.value > tupla.value) tupla = y;
       }
-      rivit.push({ yksin, tupla: paras, kasvuYksin: kasvu(yksin.varovainen ?? yksin.tn, yksin.kerroin) });
+      rivit.push({ yksin, tupla, lahin, kokeiltu, kasvuYksin: kasvu(yksin.varovainen ?? yksin.tn, yksin.kerroin) });
     }
     return rivit.sort((a, b) => (b.yksin.varovainen !== null) - (a.yksin.varovainen !== null) || (b.tupla ? 1 : 0) - (a.tupla ? 1 : 0) ||
       b.kasvuYksin - a.kasvuYksin);
-  }
-
-  // Saman ottelun parit, joissa vedot tukevat toisiaan. Yhtiö ei hinnoittele näitä kertomalla, joten tulos on pienin
-  // kannattava kerroin. Toimii myös ennen kuin yhtiöt ovat julkaisseet hintoja.
-  function samanOttelunParit(moottorit, asetukset, malli, nyt) {
-    const tulos = [];
-    for (const [sarja, m] of Object.entries(moottorit)) {
-      if (!m.data.ennusteet || (asetukset.sarja && asetukset.sarja !== sarja)) continue;
-      for (const ottelu of tulevatOttelut(m, asetukset, nyt)) {
-        const osat = (ottelu.pelaajat || []).filter(p => !m.onPoissaolo(p)).flatMap(p => sallitutTyypit(m, sarja)
-          .map(avain => teeOsa(m, sarja, ottelu, p, avain, null)).filter(o => o && o.tn >= MIN_OSUMA));
-        const parit = [];
-        for (let i = 0; i < osat.length; i++) {
-          for (let j = i + 1; j < osat.length; j++) {
-            if (osat[i].pelaaja.id === osat[j].pelaaja.id || riippuvuus(osat[i], osat[j], malli) < PARIN_MIN_RIIPPUVUUS) continue;
-            const y = laske([osat[i], osat[j]], malli, null);
-            y.tulo = osat[i].tn * osat[j].tn;
-            y.etu = y.tn / y.tulo - 1;
-            if (y.tn >= Math.max(MIN_OSUMA, asetukset.minOsuma) && y.etu >= 0.08) parit.push(y);
-          }
-        }
-        // Yksi pari / pelaaja, enintään kaksi / ottelu
-        const kaytetyt = new Set();
-        for (const y of parit.sort((a, b) => b.tn * b.etu - a.tn * a.etu)) {
-          if (kaytetyt.size >= 4 || y.osat.some(o => kaytetyt.has(o.pelaaja.id))) continue;
-          y.osat.forEach(o => kaytetyt.add(o.pelaaja.id));
-          tulos.push(y);
-        }
-      }
-    }
-    return tulos.sort((a, b) => b.tn * b.etu - a.tn * a.etu).slice(0, ENINTAAN);
   }
 
   // Minkä yhtiön vedoista ehdotukset tehdään. EpicBet ensin: muut vain, jos EpicBetiltä ei ole yhtään hintaa.
@@ -309,25 +220,28 @@ const YHDISTELMAT = (() => {
   }
 
   // Kaikki listat kerralla. moottorit = { Liiga: moottori, NHL: moottori }
-  function ehdotukset(moottorit, asetukset, malli, nyt) {
+  function ehdotukset(moottorit, asetukset, nyt) {
     const muisti = paalla => Object.values(moottorit).forEach(m => m.hakumuisti(paalla));
     muisti(true);
     try {
-      return laskeEhdotukset(moottorit, asetukset, malli, nyt);
+      return laskeEhdotukset(moottorit, asetukset, nyt);
     } finally {
       muisti(false);
     }
   }
 
-  function laskeEhdotukset(moottorit, asetukset, malli, nyt) {
+  function laskeEhdotukset(moottorit, asetukset, nyt) {
     const osat = keraaOsat(moottorit, asetukset, nyt);
     const yhtiot = valitseYhtiot(osat, asetukset.yhtio);
     let kaikki = [];
     let vertailu = [];
+    let laskettu = 0;
     for (const yhtio of yhtiot) {
       const omat = osat.filter(o => o.yhtio === yhtio);
-      kaikki = kaikki.concat(rakenna(omat, asetukset, malli));
-      vertailu = vertailu.concat(tuplausvertailu(omat, asetukset, malli));
+      const tulos = rakenna(omat, asetukset);
+      kaikki = kaikki.concat(tulos.lista);
+      laskettu += tulos.laskettu;
+      vertailu = vertailu.concat(tuplausvertailu(omat, asetukset));
     }
     // Sama yhdistelmä usealta yhtiöltä: vain paras hinta
     const nahdyt = new Set();
@@ -337,8 +251,7 @@ const YHDISTELMAT = (() => {
     });
     const lista = (osia, luokka) => kaikki.filter(y => y.osat.length === osia && y.luokka === luokka);
     return { osat, yhtiot, tuplat: lista(2, "paras"), triplat: lista(3, "paras"),
-             epavarmat: kaikki.filter(y => y.luokka === "epavarma"), vertailu,
-             parit: samanOttelunParit(moottorit, asetukset, malli, nyt) };
+             epavarmat: kaikki.filter(y => y.luokka === "epavarma"), vertailu, laskettu };
   }
 
   // ---------- Maalivahdit ----------
@@ -419,7 +332,7 @@ const YHDISTELMAT = (() => {
 
   // ---------- Näkymä ----------
 
-  const tila = { moottorit: {}, tallentaja: null, malli: null, tiedot: null, virheet: {}, haettu: 0, haetaan: false, asetukset: { ...OLETUKSET },
+  const tila = { moottorit: {}, tallentaja: null, tiedot: null, virheet: {}, haettu: 0, haetaan: false, asetukset: { ...OLETUKSET },
                  kaikki: new Set(), lista: null, lappu: { osat: [], kerroin: "", panos: "10", yhtio: "EpicBet" }, vedot: null, tulokset: {}, viesti: "" };
   const el = id => document.getElementById(id);
   const pros = tn => desimaali(tn * 100, tn < 0.1 ? 1 : 0) + " %";
@@ -490,6 +403,7 @@ const YHDISTELMAT = (() => {
         : `Varovainen arvio: osuu ${pros(y.varovainen)}, value ${prosenttina(y.varovainenValue)}.`} Kannattaa vielä kertoimella ${desimaali(1 / y.tn, 2)}.${
         parempi ? ` <b>${suojaa(parempi.yhtio)} maksaa enemmän: ${desimaali(parempi.kerroin, 2)}.</b>`
           : muut[0] ? ` ${suojaa(muut[0].yhtio)}: ${desimaali(muut[0].kerroin, 2)}.` : ""}</div>
+      ${vortti(y)}
       <button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lappuun</button>
       ${perustelut(y.osat)}
     </article>`;
@@ -504,27 +418,34 @@ const YHDISTELMAT = (() => {
       ${lista.length > NAKYVISSA ? `<button type="button" class="pieni-nappi" data-kaikki="${avain}">${auki ? "Näytä vain parhaat" : `Näytä kaikki (${lista.length})`}</button>` : ""}</div>`;
   }
 
+  const kymppi = v => euroina(v / 10);          // keskimääräinen voitto 10 euron panoksella
+
+  // Yhden lauseen vastaus: kannattaako pelaajat laittaa samalle lapulle
+  function vortti(y) {
+    const v = vertaaYksin(y);
+    const yksin = v.paras ? `${suojaa(v.paras.pelaaja.nimi)} yksin` : "";
+    if (v.syy === "hinta puuttuu") return "";
+    if (v.kylla) {
+      return `<p class="yhd-vortti plus">✔ Kannattaa yhdistää: 10 € tuo keskimäärin ${kymppi(y.value)}, ${yksin} ${kymppi(v.paras.value)}. Osuma laskee ${pros(v.paras.tn)} → ${pros(y.tn)}.</p>`;
+    }
+    const syy = v.syy === "miinus" ? "lapun value on miinuksella."
+      : v.syy === "heikko" ? `${suojaa(v.heikko.pelaaja.nimi)} laskee lapun valueta. ${yksin}: value ${prosenttina(v.paras.value)}, osuu ${pros(v.paras.tn)}.`
+        : "osuma on alle 20 %, eikä value ole yli 40 % tai se on vain mallin varassa.";
+    return `<p class="yhd-vortti miinus">✘ Ei kannata yhdistää: ${syy}</p>`;
+  }
+
   function vertailuRivi(r, lahde, i) {
     const pari = r.tupla ? r.tupla.osat[1] : null;
     return `<article class="yhd-kortti">
       <div class="yhd-vertailu"><div><span class="tiedot">Yksin</span><b>${desimaali(r.yksin.kerroin, 2)}</b>osuu ${pros(r.yksin.tn)}<br>${merkki(r.yksin.value)}</div>
         ${pari ? `<div class="yhd-nuoli">→</div><div><span class="tiedot">Tuplana</span><b>${desimaali(r.tupla.kerroin, 2)}</b>osuu ${pros(r.tupla.tn)}<br>${merkki(r.tupla.value)}</div>`
-          : `<div class="yhd-nuoli"></div><div class="tiedot">Ei sopivaa paria: mikään tupla ei nosta valueta näin pienellä osuman laskulla.</div>`}</div>
+          : `<div class="yhd-nuoli"></div><div class="tiedot">${r.lahin ? `Parempi yksin. Kokeiltiin ${r.kokeiltu} paria. Paras oli ${suojaa(r.lahin.osat[1].pelaaja.nimi)} (${VETOTYYPIT[r.lahin.osat[1].avain]}):
+            osuma ${pros(r.lahin.tn)}, value ${prosenttina(r.lahin.value)}.` : "Muista peleistä ei löytynyt vetoa, jonka value on vähintään −5 %."}</div>`}</div>
       ${osaRivi(r.yksin)}${pari ? osaRivi(pari) : ""}
       ${(r.tupla || r.yksin).varovainen === null ? `<div class="tiedot">⚠ Value on ainakin osin vain mallin varassa: markkinan arviota ei ole vielä.</div>` : ""}
       ${pari ? `<div class="tiedot">Osuma laskee ${desimaali((r.yksin.tn - r.tupla.tn) * 100, 0)} %-yksikköä ja value nousee ${desimaali(r.tupla.value - r.yksin.value, 1)} %-yksikköä.${
         r.tupla.varovainenValue === null ? "" : ` Varovainen value tuplana ${prosenttina(r.tupla.varovainenValue)}.`}</div>
         <button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lappuun</button>` : ""}
-    </article>`;
-  }
-
-  function pariKortti(y, lahde, i) {
-    return `<article class="yhd-kortti">
-      <div class="yhd-ylarivi"><strong>Kerroin vähintään ${desimaali((1 + TAVOITE_VALUE) / y.tn, 2)}</strong><span class="yhd-osuma">osuu ${pros(y.tn)}</span></div>
-      ${y.osat.map(osaRivi).join("")}
-      <div class="tiedot">Vedot tukevat toisiaan: pelkkä kertolasku antaisi ${pros(y.tulo)}. Nollatulos kertoimella ${desimaali(1 / y.tn, 2)}.</div>
-      <button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lappuun</button>
-      ${perustelut(y.osat)}
     </article>`;
   }
 
@@ -536,7 +457,7 @@ const YHDISTELMAT = (() => {
       return;
     }
     const auki = new Set([...kohde.querySelectorAll("details[open]")].map(d => d.dataset.tunnus));
-    const l = tila.lista = ehdotukset(tila.moottorit, tila.asetukset, tila.malli, Date.now());
+    const l = tila.lista = ehdotukset(tila.moottorit, tila.asetukset, Date.now());
     l.tuplat = vaihtele(l.tuplat);
     l.triplat = vaihtele(l.triplat);
     l.epavarmat = vaihtele(l.epavarmat);
@@ -550,17 +471,15 @@ const YHDISTELMAT = (() => {
       : l.osat.every(o => o.varovainen === null)
         ? "Unibetin vertailuhintoja ei ole vielä, joten yhtään yhdistelmää ei voi vahvistaa. Hinnat tulevat yleensä 1–2 päivää ennen Liigan peliä ja NHL:n pelipäivänä."
         : "Ei rajat täyttäviä yhdistelmiä juuri nyt. Jokaisen vedon pitää olla kannattava myös yksinään.";
-    const yhteinen = `Kaikki vedot ovat samalta yhtiöltä ja eri otteluista. Osuma on todennäköisyys, että jokainen veto osuu. Value kertoo, kuinka paljon
+    const yhteinen = `Yhdestä pelistä on vain yksi pelaaja, ja Liigan ja NHL:n pelaajat voivat olla samalla lapulla. Kaikki vedot ovat samalta yhtiöltä. Osuma on todennäköisyys, että jokainen veto osuu. Value kertoo, kuinka paljon
       vedosta jäisi keskimäärin voittoa, jos arvio on oikea. Alle 20 %:n osumat ovat mukana vain, jos value on yli 40 % ja sille on myös markkinan arvio. Järjestys painottaa sekä osumaa että
       valueta. Varovainen arvio poistaa yhtiön marginaalin tarkemmin: yksittäisen vedon pieni virhe kertautuu yhdistelmässä.`;
-    kohde.innerHTML = varalla +
+    const maara = hintoja ? `<p class="selite valkoinen">Laskettu ${hintoja.toLocaleString("fi-FI")} vetoa ja ${l.laskettu.toLocaleString("fi-FI")} yhdistelmää. Mukana ovat myös vedot, joista valueta puuttuu enintään 5 %.</p>` : "";
+    kohde.innerHTML = varalla + maara +
       listakortti("tuplat", "✅ Parhaat tuplat", yhteinen + " Tässä listassa jokainen veto on kannattava myös varovaisella arviolla.", l.tuplat, yhdistelmaKortti, tyhja) +
       listakortti("vertailu", "Yksin vai tuplana?", `Jokaiselle kannattavalle vedolle etsitään pari, joka nostaa valueta, mutta laskee osumaa enintään ${a.pudotus} %-yksikköä.
         Osuman lasku tarkoittaa pidempiä tappioputkia, joten pidä tuplan panos pienempänä kuin yksittäisen vedon.`, l.vertailu, vertailuRivi, hintoja ? "Ei yhtään vetoa, joka olisi kannattava yksinään." : tyhja) +
       listakortti("triplat", "🎯 Triplat", yhteinen + " Tripla osuu harvemmin, joten näitä on vähän.", l.triplat, yhdistelmaKortti, tyhja) +
-      listakortti("parit", "Samasta ottelusta", `Esimerkiksi saman ketjun pelaajat saavat usein pisteen samasta maalista, joten vedot osuvat yhdessä useammin kuin kertolasku antaisi.
-        Riippuvuus on mitattu ${tila.malli ? tila.malli.sarjat.Liiga.pelaajapeleja + tila.malli.sarjat.NHL.pelaajapeleja : ""} pelaaja-ottelusta. Yhtiö laskee näille oman yhteiskertoimen (vetorakentaja, bet builder),
-        eikä sitä voi hakea automaattisesti. Katso kerroin yhtiön sivulta: pelaa vain, jos se on vähintään tässä näkyvä raja (value vähintään 8 %).`, l.parit, pariKortti, "Ei sopivia pareja.") +
       listakortti("epavarmat", "⚠ Epävarmat", `Näissä value on vain mallin varassa, koska markkinan arviota ei ole, tai value katoaa varovaisella arviolla.
         Aiemmissa yksittäisissä vedoissa pelkän mallin löytämä value ei ole toteutunut. Tarkista kokoonpano ja uutiset ja pidä panos pienenä.`, l.epavarmat, yhdistelmaKortti, hintoja ? "Ei epävarmoja yhdistelmiä." : tyhja);
     kohde.querySelectorAll("details").forEach((d, i) => { d.dataset.tunnus = String(i); if (auki.has(String(i))) d.open = true; });
@@ -600,12 +519,10 @@ const YHDISTELMAT = (() => {
     return Number.isFinite(luku) && luku > 1 ? luku : null;
   }
 
-  // Lapun luvut. Eri otteluissa yhteiskerroin on tulo, ellei käyttäjä kirjoita omaa. Samassa ottelussa se on kirjoitettava.
-  function laskeLappu(osat, yhteiskerroin, malli) {
-    const samaOttelu = osat.some((o, i) => osat.slice(i + 1).some(p => samaPeli(o, p)));
-    const tulo = osat.length && osat.every(o => o.kerroin) ? osat.reduce((t, o) => t * o.kerroin, 1) : null;
-    const y = laske(osat, malli, yhteiskerroin || (samaOttelu ? null : tulo));
-    return { ...y, samaOttelu, tulo };
+  // Lapun luvut. Yhteiskerroin on tulo, ellei käyttäjä kirjoita omaa. null = vedot eivät sovi samalle lapulle
+  function laskeLappu(osat, yhteiskerroin) {
+    if (!sopivat(osat)) return null;
+    return laske(osat, yhteiskerroin || (osat.every(o => o.kerroin) ? undefined : null));
   }
 
   function tallennaLappu() {
@@ -626,17 +543,13 @@ const YHDISTELMAT = (() => {
   function lappuTulos() {
     const osat = tila.lappu.osat.map(etsiOsa).filter(Boolean);
     if (osat.length < 2) return `<p class="selite">Lisää vähintään kaksi vetoa. Lappuun-nappi täyttää lapun ehdotuksesta.</p>`;
-    const y = laskeLappu(osat, lueLuku(tila.lappu.kerroin), tila.malli);
-    if (y.tn === null) return `<p class="miinus">Samasta ottelusta voi olla enintään kaksi vetoa, ja niiden on oltava eri pelaajista. Muille yhdistelmille riippuvuutta ei ole mitattu.</p>`;
+    const y = laskeLappu(osat, lueLuku(tila.lappu.kerroin));
+    if (!y) return `<p class="miinus">Yhtiöt hyväksyvät yhdestä pelistä vain yhden pelaajan, ja sama pelaaja voi olla lapulla vain kerran. Poista toinen.</p>`;
     const kohta = (nimi, arvo) => `<div><span class="tiedot">${nimi}</span><b>${arvo}</b></div>`;
-    // Saman ottelun vedot tukevat toisiaan, joten niitä ei arvioida yksin
-    const heikot = osat.filter(o => o.value !== null && o.value <= 0 && !osat.some(p => p !== o && samaPeli(o, p)));
     return `<div class="yhd-luvut">${kohta("Osuu", pros(y.tn))}${kohta("Kerroin", y.kerroin ? desimaali(y.kerroin, 2) : "–")}${
       kohta("Value", merkki(y.value))}${kohta("Nollaraja", desimaali(1 / y.tn, 2))}</div>
       ${y.varovainen === null ? "" : `<p class="selite">Varovainen arvio: osuu ${pros(y.varovainen)}${y.varovainenValue === null ? "" : `, value ${prosenttina(y.varovainenValue)}`}.</p>`}
-      ${y.samaOttelu && !y.kerroin ? `<p class="selite">Mukana on kaksi vetoa samasta ottelusta. Kirjoita yhtiön näyttämä yhteiskerroin. Pelaa vasta, kun se on vähintään ${desimaali((1 + TAVOITE_VALUE) / y.tn, 2)}.</p>` : ""}
-      ${heikot.length ? `<p class="selite miinus">${heikot.map(o => suojaa(o.pelaaja.nimi)).join(", ")}: veto ei ole yksinään kannattava. Yhdistelmä on parempi ilman sitä.</p>` : ""}
-      ${y.value !== null && !kelpaa(y) ? `<p class="selite miinus">Osuma on alle 20 %, eikä value ole yli 40 % tai se on vain mallin varassa. Tällaista ei ehdoteta.</p>` : ""}`;
+      ${vortti(y)}`;
   }
 
   function piirraLappu() {
@@ -679,7 +592,7 @@ const YHDISTELMAT = (() => {
     const pyorista4 = x => typeof x === "number" ? Math.round(x * 10000) / 10000 : null;
     return { id: "yhd-" + new Date(nyt).toISOString().slice(0, 16).replace(/\D/g, "") + "-" + satunnainenTunniste(),
       kirjattu: new Date(nyt).toISOString(), yhtio, panos, kerroin: Math.round(y.kerroin * 1000) / 1000,
-      tn: pyorista4(y.tn), varovainen_tn: pyorista4(y.varovainen), value: Math.round(y.value * 10) / 10, sama_ottelu: y.samaOttelu,
+      tn: pyorista4(y.tn), varovainen_tn: pyorista4(y.varovainen), value: Math.round(y.value * 10) / 10,
       osat: osat.map(o => ({ sarja: o.sarja, avain: o.ottelu.avain, alkaa: o.ottelu.alkaa, ottelu: o.ottelu.koti + " - " + o.ottelu.vieras,
         pelaaja_id: o.pelaaja.id, pelaaja: o.pelaaja.nimi, joukkue: o.pelaaja.joukkue, tyyppi: o.avain.split("_")[0], raja: Number(o.avain.split("_")[1]),
         kerroin: o.kerroin, tn: pyorista4(o.tn), malli_tn: pyorista4(o.malli), vahvistettu: Boolean(o.ottelu.kokoonpano) })) };
@@ -690,8 +603,8 @@ const YHDISTELMAT = (() => {
     const osat = tila.lappu.osat.map(etsiOsa);
     if (osat.length < 2 || osat.includes(null)) return viesti("Lapussa pitää olla vähintään kaksi vetoa otteluista, jotka eivät ole alkaneet.");
     if (osat.some(o => !o.kerroin)) return viesti("Kirjoita kerroin jokaiselle vedolle.");
-    const y = laskeLappu(osat, lueLuku(tila.lappu.kerroin), tila.malli);
-    if (!y.kerroin || y.tn === null) return viesti("Kirjoita yhtiön näyttämä yhteiskerroin.");
+    const y = laskeLappu(osat, lueLuku(tila.lappu.kerroin));
+    if (!y) return viesti("Ota yhdestä pelistä vain yksi pelaaja.");
     const panos = Number(String(tila.lappu.panos).replace(",", "."));
     if (!(panos > 0)) return viesti("Kirjoita panos euroina.");
     if (!tila.tallentaja || !tila.tallentaja.lueToken()) return viesti("Tallennus vaatii GitHub-tokenin. Lisää se Pelaajavedot-välilehden Asetukset-kohdassa.");
@@ -781,8 +694,7 @@ const YHDISTELMAT = (() => {
       // Uudet moottorit joka haulla: vanhat hinnat näkyvät, kunnes uudet ennusteet on ladattu
       const uudet = Object.fromEntries(SARJANIMET.map(s => [s, luoMoottori(tila.koodi, s)]));
       tila.virheet = {};
-      const tausta = Promise.all([uudet.Liiga.haeTiedosto("yhdistelma_malli.json"), uudet.Liiga.haeTiedosto("yhdistelmatiedot.json")])
-        .then(([malli, tiedot]) => { tila.malli = malli.data || tila.malli; tila.tiedot = tiedot.data || tila.tiedot; });
+      const tausta = uudet.Liiga.haeTiedosto("yhdistelmatiedot.json").then(tiedot => { tila.tiedot = tiedot.data || tila.tiedot; });
       await Promise.all([tausta, ...SARJANIMET.map(sarja => lataaSarja(uudet[sarja], () => { tila.moottorit[sarja] = uudet[sarja]; piirra(); })
         .catch(virhe => { tila.virheet[sarja] = virhe.message; }))]);
       if (!tila.vedot && tila.moottorit.Liiga) await lataaVedot();
@@ -856,6 +768,10 @@ const YHDISTELMAT = (() => {
       else if (id === "yhd-lisaa") {
         const [sarja, ottelu] = el("yhd-ottelu").value.split("|");
         if (!ottelu || !el("yhd-pelaaja").value) return;
+        if (tila.lappu.osat.some(r => r.sarja === sarja && r.ottelu === ottelu)) {
+          el("yhd-lappu-viesti").textContent = "Tästä pelistä on jo pelaaja lapulla. Valitse toinen peli.";
+          return;
+        }
         const uusi = { sarja, ottelu, pelaaja: el("yhd-pelaaja").value, avain: el("yhd-tyyppi").value, kerroin: "" };
         const hinta = tila.lista && tila.lista.osat.find(o => o.yhtio === tila.lappu.yhtio && osanTunnus(o) === [sarja, ottelu, uusi.pelaaja, uusi.avain].join("|"));
         if (hinta) uusi.kerroin = desimaali(hinta.kerroin, 2);
@@ -893,7 +809,6 @@ const YHDISTELMAT = (() => {
     avaa();
   }
 
-  return { kaanteis, yhdessa, parinRyhma, riippuvuus, yhteisTn, tasanReilu, kasvu, kelpaa, luokka, rakenna, vaihtele, tuplausvertailu,
-           samanOttelunParit, valitseYhtiot, muutHinnat, ehdotukset, ottelunVahdit, luoMoottori, luoTallentaja, teeOsa, laske, laskeLappu,
-           rakennaVeto, laskeSaldo, OLETUKSET };
+  return { yhteisTn, sopivat, tasanReilu, kasvu, kelpaa, vertaaYksin, luokka, rakenna, vaihtele, tuplausvertailu, valitseYhtiot, muutHinnat, ehdotukset,
+           ottelunVahdit, luoMoottori, luoTallentaja, teeOsa, laske, laskeLappu, rakennaVeto, laskeSaldo, OLETUKSET };
 })();
