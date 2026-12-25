@@ -166,6 +166,15 @@ class SivunTesti(unittest.TestCase):
           js([pelit({}), pelit({ vahvistetut: true }), pelit({ tunnit: 0 }), pelit({ sarja: "NHL" })]);""")
         self.assertEqual(tulos, [["1", "4"], ["1"], ["1", "3", "4"], []])
 
+    def test_uusi_hinta_nakyy_heti(self):
+        # Laskennan aikainen hakumuisti ei saa jäädä päälle
+        self.assertEqual(self.aja("""
+          const hinnat = { EpicBet: { "1": { "aku ankka": [2.0] } } }, m = liiga([peli("1", "Tappara", "Ilves", [pelaaja(1, "Aku Ankka", 0.6)])], hinnat);
+          const kerroin = () => Y.ehdotukset({ Liiga: m }, A, MALLI, NYT).osat[0].kerroin, a = kerroin();
+          m.data.muut.EpicBet.kertoimet["1"]["aku ankka"].pisteet_1.kerroin = 2.4;
+          const b = kerroin(); m.data.muut.EpicBet.kertoimet["1"] = { "ankka aku": { pisteet_1: { kerroin: 2.6 } } };
+          js([a, b, kerroin(), m.kaikkiKertoimet(m.data.ennusteet.ottelut[0], m.data.ennusteet.ottelut[0].pelaajat[0], "pisteet_1")[0].kerroin]);"""), [2.0, 2.4, 2.6, 2.6])
+
     def test_saman_ottelun_parit(self):
         tulos = self.aja("""
           const m = liiga([peli("1", "Tappara", "Ilves", [pelaaja(1, "A A", 0.6), pelaaja(2, "B B", 0.55), pelaaja(3, "C C", 0.5, "Ilves")])], {});

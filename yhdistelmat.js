@@ -22,6 +22,7 @@ const YHDISTELMAT = (() => {
   const SAMA_VETO_ENINTAAN = 2;      // sama pelaajaveto enintään näin monessa ehdotuksessa ennen Näytä kaikki -nappia
   const TUPLAN_EHDOKKAAT = 150;      // lasketaan vain parhaista vedoista, jotta puhelin ei hidastu
   const TRIPLAN_EHDOKKAAT = 45;
+  const PARIN_MIN_RIIPPUVUUS = 0.04; // pienempi ei voi antaa 8 %:n etua, kun kumpikin veto osuu vähintään 20 %
   const PAIVITA_MIN = 3;             // yhtiöt estävät liian tiheät haut
   const ASETUS_AVAIN = "yhdistelmat_asetukset_v1";
   const LAPPU_AVAIN = "yhdistelmat_lappu_v1";
@@ -272,7 +273,7 @@ const YHDISTELMAT = (() => {
         const parit = [];
         for (let i = 0; i < osat.length; i++) {
           for (let j = i + 1; j < osat.length; j++) {
-            if (osat[i].pelaaja.id === osat[j].pelaaja.id) continue;
+            if (osat[i].pelaaja.id === osat[j].pelaaja.id || riippuvuus(osat[i], osat[j], malli) < PARIN_MIN_RIIPPUVUUS) continue;
             const y = laske([osat[i], osat[j]], malli, null);
             y.tulo = osat[i].tn * osat[j].tn;
             y.etu = y.tn / y.tulo - 1;
@@ -309,6 +310,16 @@ const YHDISTELMAT = (() => {
 
   // Kaikki listat kerralla. moottorit = { Liiga: moottori, NHL: moottori }
   function ehdotukset(moottorit, asetukset, malli, nyt) {
+    const muisti = paalla => Object.values(moottorit).forEach(m => m.hakumuisti(paalla));
+    muisti(true);
+    try {
+      return laskeEhdotukset(moottorit, asetukset, malli, nyt);
+    } finally {
+      muisti(false);
+    }
+  }
+
+  function laskeEhdotukset(moottorit, asetukset, malli, nyt) {
     const osat = keraaOsat(moottorit, asetukset, nyt);
     const yhtiot = valitseYhtiot(osat, asetukset.yhtio);
     let kaikki = [];
@@ -362,10 +373,22 @@ const YHDISTELMAT = (() => {
 
   const VIENTI = `
     naytaYhtiot = naytaOttelut = naytaPelaajaOtsikko = naytaKirjanmerkki = lataaSeuranta = kirjaaHinnat = () => {};
+    // Sama pelaaja etsitään yhtiön listasta kerran jokaista vetotyyppiä kohti. Muisti on päällä vain yhden laskennan ajan
+    // (ehdotukset), joten uudet hinnat ja kokoonpanot eivät jää sen taakse.
+    let loydetyt = null;
+    const etsi = etsiPelaajanKertoimet;
+    etsiPelaajanKertoimet = (kertoimet, ottelu, pelaaja, yhtio) => {
+      if (!loydetyt || !kertoimet) return etsi(kertoimet, ottelu, pelaaja, yhtio);
+      if (!loydetyt.has(kertoimet)) loydetyt.set(kertoimet, new Map());
+      const omat = loydetyt.get(kertoimet);
+      const avain = pelaaja.id + "|" + yhtio;
+      if (!omat.has(avain)) omat.set(avain, etsi(kertoimet, ottelu, pelaaja, yhtio));
+      return omat.get(avain);
+    };
     return { data: pelaajaData, valinnat: pelaajaValinnat, SARJAT, EI_VIHJEITA, VIHJE_TYYPIT, VETOTYYPIT, KAMBI_YHTIO, MUUT_YHTIOT,
       tyhjatMuut, haeTiedosto, lueNhlHinnat, paivitaKokoonpanot, paivitaKambi, paivitaMuut, kaikkiKertoimet, pelaajanTn, sidoMarkkinaan,
       markkinaPaino, onEnnakko, onPoissaolo, sarjanVetotyypit, analysoiKohde, yhtionTila, kertoimiaYhteensa, haeVedotApista,
-      muokkaaVetoja, lueToken, ottelunNimi };`;
+      muokkaaVetoja, lueToken, ottelunNimi, hakumuisti: paalla => { loydetyt = paalla ? new Map() : null; } };`;
 
   function luoMoottori(koodi, sarja) {
     // document ja module puuttuvat, joten pelaajat.js lataa vain funktionsa eikä koske sivuun (sama kuin Node-testeissä)
@@ -551,7 +574,7 @@ const YHDISTELMAT = (() => {
       const kambi = { tila: m.data.kambiTila, haettu: m.data.kambiHaettu };
       const yhtiot = [m.yhtionTila(m.KAMBI_YHTIO, kambi, m.kertoimiaYhteensa(m.data.kambi))]
         .concat(m.MUUT_YHTIOT.map(n => m.yhtionTila(n, m.data.muut[n], m.kertoimiaYhteensa(m.data.muut[n].kertoimet))));
-      return `<div><b>${sarja}</b> (ennusteet ${m.data.ennusteet.paivitetty ? aika(m.data.ennusteet.paivitetty) : "–"})</div>` + yhtiot.map(t => `<div>${t}</div>`).join("");
+      return `<div><b>${sarja}</b> (ennusteet ${m.data.ennusteet.paivitetty ? aika(m.data.ennusteet.paivitetty) : "–"})</div>` + yhtiot.map(t => `<div>${t.replace("(ohje alla)", "(ohje Pelaajavedot-välilehdellä)")}</div>`).join("");
     });
     el("yhd-yhtiolista").innerHTML = rivit.join("");
     const nappi = el("yhd-hae");
@@ -606,7 +629,8 @@ const YHDISTELMAT = (() => {
     const y = laskeLappu(osat, lueLuku(tila.lappu.kerroin), tila.malli);
     if (y.tn === null) return `<p class="miinus">Samasta ottelusta voi olla enintään kaksi vetoa, ja niiden on oltava eri pelaajista. Muille yhdistelmille riippuvuutta ei ole mitattu.</p>`;
     const kohta = (nimi, arvo) => `<div><span class="tiedot">${nimi}</span><b>${arvo}</b></div>`;
-    const heikot = osat.filter(o => o.value !== null && o.value <= 0);
+    // Saman ottelun vedot tukevat toisiaan, joten niitä ei arvioida yksin
+    const heikot = osat.filter(o => o.value !== null && o.value <= 0 && !osat.some(p => p !== o && samaPeli(o, p)));
     return `<div class="yhd-luvut">${kohta("Osuu", pros(y.tn))}${kohta("Kerroin", y.kerroin ? desimaali(y.kerroin, 2) : "–")}${
       kohta("Value", merkki(y.value))}${kohta("Nollaraja", desimaali(1 / y.tn, 2))}</div>
       ${y.varovainen === null ? "" : `<p class="selite">Varovainen arvio: osuu ${pros(y.varovainen)}${y.varovainenValue === null ? "" : `, value ${prosenttina(y.varovainenValue)}`}.</p>`}
