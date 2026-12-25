@@ -3,43 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <!-- viewport: sivu skaalautuu oikein puhelimella -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b120f">
   <title>Vetovihje</title>
-  <link rel="stylesheet" href="tyyli.css?v=23">
+  <link rel="stylesheet" href="tyyli.css?v=24">
 </head>
 <body>
-  <h1>Veto<span>vihje</span></h1>
-
-  <!-- Välilehdet: #pelaajat tai #statsit osoitteen lopussa avaa välilehden suoraan -->
-  <nav class="valilehdet">
-    <a href="#vedot" id="valilehti-vedot" class="valilehti aktiivinen">Vedot</a>
-    <a href="#pelaajat" id="valilehti-pelaajat" class="valilehti">Pelaajavedot</a>
-    <a href="#yhdistelmat" id="valilehti-yhdistelmat" class="valilehti">Yhdistelmä pelaajat</a>
-    <a href="#varmat" id="valilehti-varmat" class="valilehti">Varmat</a>
-    <a href="#statsit" id="valilehti-statsit" class="valilehti">Statsit</a>
-  </nav>
-
-  <!-- Vedot-välilehti: yhteenveto ja vedot päivittäin (tilastot Statsit-välilehdellä) -->
-  <div id="nakyma-vedot">
-    <!-- Nämä ovat tyhjiä "laatikoita", jotka JavaScript täyttää -->
-    <section id="yhteenveto"></section>
-    <section id="odottaa"></section>
-    <section id="paivat">Ladataan...</section>
+  <div class="ylapalkki">
+    <h1>Veto<span>vihje</span></h1>
+    <button type="button" id="apua-nappi" class="pieni-nappi">? Apua</button>
   </div>
 
-  <!-- Pelaajavedot-välilehti, pelaajat.js täyttää -->
+  <!-- Välilehdet: esimerkiksi #pelaajat osoitteen lopussa avaa sivun suoraan. Puhelimella palkki on ruudun alareunassa -->
+  <nav class="valilehdet">
+    <a href="#vedot" id="valilehti-vedot" class="valilehti aktiivinen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M10 17h4v3h-4z"/></svg><span>Ottelut</span></a>
+    <a href="#pelaajat" id="valilehti-pelaajat" class="valilehti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg><span>Pelaajat</span></a>
+    <a href="#yhdistelmat" id="valilehti-yhdistelmat" class="valilehti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span>Yhdistelmät</span></a>
+    <a href="#varmat" id="valilehti-varmat" class="valilehti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Varmat</span></a>
+    <a href="#statsit" id="valilehti-statsit" class="valilehti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Tulokset</span></a>
+  </nav>
+
+  <!-- Jokaisella sivulla on alavalikko (.osiot). ulkoasu.js näyttää kerrallaan vain ne osat, joiden data-osiossa on valittu -->
+
+  <!-- Ottelut: joukkuevedot, sovellus.js täyttää -->
+  <div id="nakyma-vedot">
+    <header class="sivun-alku">
+      <h2>Ottelut</h2>
+      <p>Ohjelma etsii joukkuevetoja, joissa yhtiö maksaa enemmän kuin pitäisi.</p>
+    </header>
+    <div class="osiot" role="tablist"><button type="button" role="tab" data-osio="odottaa" class="valittu">Tulossa</button><button type="button" role="tab" data-osio="ratkaistut">Pelatut</button></div>
+    <section id="yhteenveto"></section>
+    <section id="odottaa" data-osiossa="odottaa"></section>
+    <section id="paivat" data-osiossa="ratkaistut">Ladataan...</section>
+  </div>
+
+  <!-- Pelaajat: pelaajavedot, pelaajat.js täyttää -->
   <div id="nakyma-pelaajat" hidden>
+    <header class="sivun-alku">
+      <h2>Pelaajat</h2>
+      <p>Kuka tekee maalin, syötön tai pisteen? Parhaat vedot ovat ylimpänä.</p>
+    </header>
     <div class="pelaaja-ylapalkki">
-      <select id="valitse-sarja" aria-label="Sarja">
+      <div class="vipu" data-valinta="valitse-sarja"><button type="button" data-arvo="Liiga">Liiga</button><button type="button" data-arvo="NHL">NHL</button></div>
+      <select id="valitse-sarja" aria-label="Sarja" hidden>
         <option>Liiga</option>
         <option>NHL</option>
       </select>
       <div id="pelaaja-otsikko"></div>
-      <button type="button" id="asetukset-nappi" class="pieni-nappi">Asetukset</button>
     </div>
-    <section id="pelaaja-asetukset" class="erittely-kortti" hidden></section>
-    <details class="peli-kortti" id="epic-vertailu">
-      <summary>EpicBet value · vertaa yhtiöitä</summary>
+    <div class="osiot" role="tablist"><button type="button" role="tab" data-osio="vihjeet" class="valittu">Parhaat</button><button type="button" role="tab" data-osio="kaikki">Kaikki pelaajat</button><button type="button" role="tab" data-osio="omat">Omat vedot</button><button type="button" role="tab" data-osio="hinnat">Kertoimet</button><button type="button" role="tab" data-osio="asetukset">Asetukset</button></div>
+    <!-- Parhaat vedot kortteina -->
+    <section id="pelaaja-vihjeet" data-osiossa="vihjeet"></section>
+    <!-- Pelaajat, joiden kerroin kannattaa katsoa muilta yhtiöiltä -->
+    <section id="pelaaja-tarkistettavat" data-osiossa="vihjeet"></section>
+    <!-- Tulevat ottelut ennen kokoonpanon julkaisua (oletettu kokoonpano) -->
+    <section id="pelaaja-ennakko" data-osiossa="kaikki"></section>
+    <section id="pelaaja-suodattimet" data-osiossa="kaikki"></section>
+    <section id="pelaaja-ottelut" data-osiossa="kaikki">Ladataan...</section>
+    <!-- Pelatut pelaajavedot (tilastot Tulokset-sivulla) -->
+    <section id="pelaaja-vetolista" data-osiossa="omat"></section>
+    <!-- Yhtiöiden kertoimien tila, Coolbet-liitos ja kerroinkuva -->
+    <section id="pelaaja-yhtiot" data-osiossa="hinnat"></section>
+    <details class="peli-kortti" id="epic-vertailu" data-osiossa="hinnat">
+      <summary>Vertaa yhtiöiden kertoimia</summary>
       <div class="ennakko-valinnat">
         <label><input id="ev-vain" type="checkbox" checked> Vain EpicBet</label>
         <label><input id="ev-parempi" type="checkbox"> EpicBet parempi kuin Unibet</label>
@@ -58,47 +84,45 @@
       <p class="selite" id="ev-ohje"></p>
       <div id="ev-rivit"></div>
     </details>
-    <details class="peli-kortti" id="hintaseuranta">
-      <summary>Kerroinhistoria ja CLV</summary>
+    <details class="peli-kortti" id="hintaseuranta" data-osiossa="hinnat">
+      <summary>Miten kertoimet ovat muuttuneet (CLV)</summary>
       <p class="selite">Vertailussa ovat saman pelaajan, yhtiön ja rajan ennakkohinnat. CLV = ensimmäinen havaittu kerroin jaettuna viimeisellä − 1. Näytetään pelin alettua vain, jos viimeinen havainto on enintään kolme tuntia ennen alkua ja havaintoja on vähintään kaksi. Viimeinen havainto voi poiketa yhtiön sulkemishinnasta.</p>
       <label>Hae pelaajaa, joukkuetta tai yhtiötä <input type="search" id="hintahaku"></label>
       <div id="hintarivit"></div>
     </details>
-    <!-- Ennakko value pelaajat: tulevat ottelut ennen kokoonpanon julkaisua (oletettu kokoonpano) -->
-    <section id="pelaaja-ennakko"></section>
-    <!-- Vihjelista: ylikertoimet Unibetin/Pafin/LeoVegasin kertoimilla -->
-    <section id="pelaaja-vihjeet"></section>
-    <!-- Tarkista nämä: pelaajat, joiden kerroin kannattaa katsoa muilta yhtiöiltä -->
-    <section id="pelaaja-tarkistettavat"></section>
-    <!-- Yhtiöiden kertoimien tila, Coolbet-liitos ja kerroinkuva -->
-    <section id="pelaaja-yhtiot"></section>
-    <section id="pelaaja-suodattimet"></section>
-    <section id="pelaaja-ottelut">Ladataan...</section>
-    <!-- Pelatut pelaajavedot (saldo ja tilastot Statsit-välilehdellä) -->
-    <section id="pelaaja-vetolista"></section>
-    <!-- Coolbet-kirjanmerkin asennus -->
-    <section id="pelaaja-kirjanmerkki"></section>
+    <section id="pelaaja-asetukset" class="erittely-kortti" data-osiossa="asetukset"></section>
+    <!-- Coolbet- ja EpicBet-kirjanmerkin asennus -->
+    <section id="pelaaja-kirjanmerkki" data-osiossa="asetukset"></section>
   </div>
 
-  <!-- Yhdistelmä pelaajat -välilehti: tupla- ja triplavedot Liigan ja NHL:n pelaajavedoista. yhdistelmat.js täyttää -->
+  <!-- Yhdistelmä pelaajat: tupla- ja triplavedot Liigan ja NHL:n pelaajavedoista. yhdistelmat.js täyttää -->
   <div id="nakyma-yhdistelmat" hidden>
-    <form id="yhd-asetukset" class="varma-asetukset" autocomplete="off">
-      <label>Yhtiö<select name="yhtio"><option value="epic">EpicBet ensin</option><option value="kaikki">Paras kaikista</option><option value="EpicBet">Vain EpicBet</option><option value="Unibet">Vain Unibet</option><option value="Veikkaus">Vain Veikkaus</option><option value="Coolbet">Vain Coolbet</option></select></label>
-      <label>Sarja<select name="sarja"><option value="">Liiga ja NHL</option><option value="Liiga">Liiga</option><option value="NHL">NHL</option></select></label>
-      <label>Osuma vähintään<select name="minOsuma"><option value="0.2">20 %</option><option value="0.25">25 %</option><option value="0.3">30 %</option><option value="0.4">40 %</option></select></label>
-      <label>Value vähintään<select name="minValue"><option value="0">0 %</option><option value="5">5 %</option><option value="10">10 %</option><option value="15">15 %</option></select></label>
-      <label>Ottelut<select name="tunnit"><option value="24">24 tuntia</option><option value="48">2 päivää</option><option value="0">Kaikki</option></select></label>
-      <label>Osuma saa laskea<select name="pudotus"><option value="10">10 %-yks.</option><option value="15">15 %-yks.</option><option value="20">20 %-yks.</option><option value="25">25 %-yks.</option></select></label>
-      <button type="submit" id="yhd-hae" class="pieni-nappi">Hae kertoimet</button>
-      <label class="valintaruutu"><input type="checkbox" name="vahvistetut"> Vain vahvistetut kokoonpanot</label>
-      <p class="selite" id="yhd-tila" role="status"></p>
+    <header class="sivun-alku">
+      <h2>Yhdistelmä pelaajat</h2>
+      <p>Kaksi tai kolme pelaajaa samalle lapulle. Voitat, jos kaikki osuvat. Jokainen pelaaja on eri pelistä.</p>
+    </header>
+    <div class="osiot" role="tablist"><button type="button" role="tab" data-osio="ehdotukset" class="valittu">Ehdotukset</button><button type="button" role="tab" data-osio="vertailu">Yksin vai tuplana?</button><button type="button" role="tab" data-osio="lappu">Oma lappu</button><button type="button" role="tab" data-osio="pelatut">Pelatut</button><button type="button" role="tab" data-osio="laskenta">Näin lasketaan</button></div>
+    <form id="yhd-asetukset" autocomplete="off" data-osiossa="ehdotukset vertailu">
+      <div class="hakurivi"><button type="submit" id="yhd-hae" class="paanappi">Hae kertoimet</button><span class="selite" id="yhd-tila" role="status"></span></div>
+      <details class="rajaus">
+        <summary>Rajaa ehdotuksia</summary>
+        <div class="kentat">
+          <label>Yhtiö<select name="yhtio"><option value="epic">EpicBet ensin</option><option value="kaikki">Paras kaikista</option><option value="EpicBet">Vain EpicBet</option><option value="Unibet">Vain Unibet</option><option value="Veikkaus">Vain Veikkaus</option><option value="Coolbet">Vain Coolbet</option></select></label>
+          <label>Sarja<select name="sarja"><option value="">Liiga ja NHL</option><option value="Liiga">Liiga</option><option value="NHL">NHL</option></select></label>
+          <label>Osuma vähintään<select name="minOsuma"><option value="0.2">20 %</option><option value="0.25">25 %</option><option value="0.3">30 %</option><option value="0.4">40 %</option></select></label>
+          <label>Value vähintään<select name="minValue"><option value="0">0 %</option><option value="5">5 %</option><option value="10">10 %</option><option value="15">15 %</option></select></label>
+          <label>Pelit<select name="tunnit"><option value="24">24 tuntia</option><option value="48">2 päivää</option><option value="0">Kaikki</option></select></label>
+          <label>Tupla saa laskea osumaa<select name="pudotus"><option value="10">10 %-yks.</option><option value="15">15 %-yks.</option><option value="20">20 %-yks.</option><option value="25">25 %-yks.</option></select></label>
+          <label class="valintaruutu"><input type="checkbox" name="vahvistetut"> Vain vahvistetut kokoonpanot</label>
+        </div>
+      </details>
     </form>
-    <section id="yhd-listat"></section>
+    <section id="yhd-listat" data-osiossa="ehdotukset"></section>
+    <section id="yhd-vertailu" data-osiossa="vertailu"></section>
 
     <!-- Lappu: oma yhdistelmä, laskuri ja tallennus -->
-    <section id="yhd-lappu" class="peli-kortti yhd-sisus">
-      <h2>Oma lappu</h2>
-      <p class="selite">Kokoa yhdistelmä ja kirjoita kertoimet yhtiön sivulta. Luvut päivittyvät heti.</p>
+    <section id="yhd-lappu" class="peli-kortti" data-osiossa="lappu">
+      <p class="selite">Kokoa oma lappu ja kirjoita kertoimet yhtiön sivulta. Näet heti, kannattaako se.</p>
       <div id="yhd-lappu-rivit"></div>
       <div class="yhd-valikot">
         <label>Ottelu<select id="yhd-ottelu"></select></label>
@@ -116,22 +140,8 @@
       </div>
       <p id="yhd-lappu-viesti" role="status"></p>
     </section>
-
-    <details class="peli-kortti" open>
-      <summary>Tallennetut yhdistelmät</summary>
-      <div class="yhd-sisus" id="yhd-vedot"></div>
-    </details>
-    <section class="peli-kortti yhtiokortti">
-      <h2>Kertoimet</h2>
-      <div class="yhtio-tilat" id="yhd-yhtiolista"></div>
-      <details class="ohje">
-        <summary>ⓘ Mitä tämä tarkoittaa?</summary>
-        <div>Hinnat ja ennusteet ovat samat kuin Pelaajavedot-välilehdellä. Coolbetin hinnat, EpicBetin NHL-numero ja jatkoaikasäännöt lisätään siellä, ja ne näkyvät myös täällä. Yhtiöt estävät liian tiheät haut, joten kertoimet voi hakea uudelleen kolmen minuutin välein.</div>
-      </details>
-    </section>
-    <details class="peli-kortti">
-      <summary>Näin yhdistelmät lasketaan</summary>
-      <div class="yhd-sisus">
+    <section class="peli-kortti" data-osiossa="pelatut" id="yhd-vedot"></section>
+    <section class="peli-kortti selostus" data-osiossa="laskenta">
         <p><b>Yhdestä pelistä vain yksi pelaaja.</b> Yhtiöt eivät hyväksy samalle lapulle kahta pelaajaa samasta pelistä, eivät myöskään vastakkaisista joukkueista. Liigan ja NHL:n pelaajat voi yhdistää.</p>
         <p><b>Kaikki lasketaan läpi.</b> Mukana ovat vedot, joilla on valueta tai joista sitä puuttuu enintään 5 %. Osumat kerrotaan keskenään: 57 % × 45 % = 26 %. Samoin kertoimet.</p>
         <p><b>Lappua ehdotetaan vain, jos se on parempi kuin paras pelaaja yksin.</b> Jos toisen value on −5 % ja toisen +30 %, lapun value on +24 %. Silloin +30 %:n pelaaja kannattaa pelata yksin.</p>
@@ -139,27 +149,61 @@
         <p><b>Mukana arviossa:</b> pelaajan kausi ja vire, ketju tai peliaika, koti- tai vieraspeli, vastustaja, peräkkäiset pelipäivät ja Liigassa vastustajan aloittava maalivahti. NHL:n maalivahti näkyy perusteluissa, mutta se ei parantanut ennustetta testissä.</p>
         <p><b>Voittoa ei ole vielä todistettu.</b> Tallennettuja oikeita kertoimia on liian vähän, jotta tuplien tuoton voisi laskea. Tallenna pelaamasi laput, niin näet, pitääkö arvio.</p>
         <p><b>Jos pelaaja ei pelaa,</b> yhtiö yleensä poistaa vedon ja laskee loput. Tarkista yhtiön säännöt.</p>
-      </div>
-    </details>
+    </section>
+    <section class="peli-kortti" data-osiossa="laskenta">
+      <h3>Mistä kertoimet tulevat</h3>
+      <div class="yhtio-tilat" id="yhd-yhtiolista"></div>
+      <p class="selite">Hinnat ovat samat kuin Pelaajat-sivulla. Coolbetin hinnat ja EpicBetin NHL-numero lisätään siellä. Kertoimet voi hakea uudelleen kolmen minuutin välein, koska yhtiöt estävät liian tiheät haut.</p>
+    </section>
   </div>
 
-  <!-- Varmat-välilehti: kahden yhtiön hintaerot, joista jää voitolle tuloksesta riippumatta. varmat.js täyttää -->
+  <!-- Varmat: kahden yhtiön hintaerot, joista jää voitolle tuloksesta riippumatta. varmat.js täyttää -->
   <div id="nakyma-varmat" hidden>
-    <form id="varmat-asetukset" class="varma-asetukset" autocomplete="off">
-      <label>Panos yhteensä (€)<input name="panos" inputmode="decimal" size="6"></label>
-      <label>Voitto vähintään (€)<input name="minVoitto" inputmode="decimal" size="6"></label>
-      <label>Molemmat kertoimet vähintään<input name="minKerroin" inputmode="decimal" size="6"></label>
-      <label>Pyöristä panokset<select name="yksikko"><option value="1">1 sentti</option><option value="100">1 euro</option><option value="500">5 euroa</option></select></label>
-      <label>Ottelut<select name="tunnit"><option value="24">24 tuntia</option><option value="72">3 päivää</option><option value="168">7 päivää</option><option value="">Kaikki</option></select></label>
-      <button type="submit" id="varmat-hae" class="pieni-nappi">Hae kertoimet</button>
-      <label class="valintaruutu"><input type="checkbox" name="samatPanokset"> Samat panokset molemmille (kertoimet yli 2,00)</label>
-      <label class="valintaruutu"><input type="checkbox" name="harvinaiset"> Myös lajit, joissa tasapeli on harvinainen</label>
-      <label class="valintaruutu"><input type="checkbox" name="auto"> Päivitä 5 minuutin välein</label>
+    <header class="sivun-alku">
+      <h2>Varmat voitot</h2>
+      <p>Pelaa molempia joukkueita eri yhtiöissä. Joskus jäät voitolle, voitti kumpi tahansa.</p>
+    </header>
+    <div class="osiot" role="tablist"><button type="button" role="tab" data-osio="loydot" class="valittu">Löydöt</button><button type="button" role="tab" data-osio="laskuri">Kokeile itse</button><button type="button" role="tab" data-osio="yhtiot">Yhtiöt</button><button type="button" role="tab" data-osio="ohje">Näin se toimii</button></div>
+    <form id="varmat-asetukset" autocomplete="off" data-osiossa="loydot">
+      <div class="kentat">
+        <label>Paljonko pelaat yhteensä (€)<input name="panos" inputmode="decimal" size="6"></label>
+        <label>Voitto vähintään (€)<input name="minVoitto" inputmode="decimal" size="6"></label>
+        <button type="submit" id="varmat-hae" class="paanappi">Hae kertoimet</button>
+      </div>
       <p class="selite" id="varmat-tila" role="status"></p>
+      <details class="rajaus">
+        <summary>Lisää valintoja</summary>
+        <div class="kentat">
+          <label>Molemmat kertoimet vähintään<input name="minKerroin" inputmode="decimal" size="6"></label>
+          <label>Pyöristä panokset<select name="yksikko"><option value="1">1 sentti</option><option value="100">1 euro</option><option value="500">5 euroa</option></select></label>
+          <label>Ottelut<select name="tunnit"><option value="24">24 tuntia</option><option value="72">3 päivää</option><option value="168">7 päivää</option><option value="">Kaikki</option></select></label>
+          <label class="valintaruutu"><input type="checkbox" name="samatPanokset"> Samat panokset molemmille (kertoimet yli 2,00)</label>
+          <label class="valintaruutu"><input type="checkbox" name="harvinaiset"> Myös lajit, joissa tasapeli on harvinainen</label>
+          <label class="valintaruutu"><input type="checkbox" name="auto"> Päivitä 5 minuutin välein</label>
+        </div>
+      </details>
     </form>
-    <!-- Yhtiöiden tila ja lisäyhtiöt, sama malli kuin Liigan pelaajavetojen Kertoimet-osiossa -->
-    <section id="varmat-yhtiot" class="peli-kortti yhtiokortti">
-      <h2>Kertoimet</h2>
+    <section id="varmat-tulokset" data-osiossa="loydot"></section>
+
+    <section class="peli-kortti" data-osiossa="laskuri">
+      <h3>Kokeile toisen yhtiön kerrointa</h3>
+      <p class="selite">Etsi ottelu ja kirjoita kerroin, jonka näet muualla, esimerkiksi EpicBetissä. Sivu laskee heti, onko voitto varma. Kerroin on mukana 30 minuuttia.</p>
+      <label>Pelaaja, joukkue tai sarja<input type="search" id="varmat-haku"></label>
+      <div id="varmat-hakutulos"></div>
+    </section>
+    <section class="peli-kortti" data-osiossa="laskuri">
+      <h3>Laskuri</h3>
+      <div class="kentat">
+        <label>Kerroin 1<input id="varmat-l1" inputmode="decimal" size="5" value="1,50"></label>
+        <label>Kerroin 2<input id="varmat-l2" inputmode="decimal" size="5" value="3,20"></label>
+        <label>Panos yhteensä (€)<input id="varmat-l3" inputmode="decimal" size="6" value="400"></label>
+      </div>
+      <p id="varmat-laskuritulos"></p>
+    </section>
+
+    <!-- Yhtiöiden tila ja lisäyhtiöt -->
+    <section id="varmat-yhtiot" class="peli-kortti" data-osiossa="yhtiot">
+      <h3>Mistä kertoimet haetaan</h3>
       <div id="varmat-yhtiolista"></div>
       <details class="ohje">
         <summary>Liitä EpicBetin tai Coolbetin kertoimet</summary>
@@ -197,31 +241,9 @@
         <div>Sivu hakee Pafin, Unibetin, LeoVegasin, Veikkauksen, TonyBetin ja EpicBetin kertoimet itse. Poista rasti yhtiöltä, jossa et voi tai halua pelata: silloin sitä ei ehdoteta. Tarkista erityisesti ulkomaisista yhtiöistä, hyväksyvätkö ne pelaajia Suomesta. Paf, Unibet ja LeoVegas saavat hintansa samasta lähteestä. Niiden hinnat eroavat käytännössä vain jääkiekossa ja amerikkalaisessa jalkapallossa, joten muut lajit haetaan vain yhdeltä niistä.</div>
       </details>
     </section>
-    <section id="varmat-tulokset"></section>
+    <section id="varmat-havainnot" data-osiossa="loydot"></section>
 
-    <details class="peli-kortti" open>
-      <summary>Kokeile toisen yhtiön kerrointa</summary>
-      <div class="varma-sisus">
-        <p class="selite">Etsi ottelu ja kirjoita kerroin, jonka näet muualla, esimerkiksi EpicBetissä. Sivu laskee heti, onko voitto varma. Kerroin on mukana 30 minuuttia.</p>
-        <label>Pelaaja, joukkue tai sarja<input type="search" id="varmat-haku"></label>
-        <div id="varmat-hakutulos"></div>
-      </div>
-    </details>
-    <details class="peli-kortti">
-      <summary>Laskuri</summary>
-      <div class="varma-sisus">
-        <div class="varma-kentat">
-          <label>Kerroin 1<input id="varmat-l1" inputmode="decimal" size="5" value="1,50"></label>
-          <label>Kerroin 2<input id="varmat-l2" inputmode="decimal" size="5" value="3,20"></label>
-          <label>Panos yhteensä (€)<input id="varmat-l3" inputmode="decimal" size="6" value="400"></label>
-        </div>
-        <p id="varmat-laskuritulos"></p>
-      </div>
-    </details>
-    <section id="varmat-havainnot"></section>
-    <details class="peli-kortti">
-      <summary>Näin varma voitto toimii ja mikä voi mennä vikaan</summary>
-      <div class="varma-sisus">
+    <section class="peli-kortti selostus" data-osiossa="ohje">
         <p>Pelaat ottelun molempia puolia eri yhtiöissä. Voitto on varma, kun 1/kerroin 1 + 1/kerroin 2 on alle 1. Pienemmälle kertoimelle laitetaan suurempi panos, jolloin saat saman summan takaisin voittajasta riippumatta. Samansuuruiset panokset toimivat vain, jos molemmat kertoimet ovat yli 2,00.</p>
         <ul class="varma-riskit">
           <li><div><strong>Kerroin ehtii muuttua.</strong> Avaa molemmat yhtiöt ja tarkista kertoimet ennen ensimmäistä vetoa. Pelaa ensin se, jonka kerroin on poikkeavampi.</div></li>
@@ -229,34 +251,62 @@
           <li><div><strong>Panosraja.</strong> Yhtiö voi hyväksyä vain osan panoksesta tai rajoittaa pelaajaa, joka pelaa usein hintaeroja.</div></li>
           <li><div><strong>Väärä ottelu.</strong> Tarkista nimet, päivä ja että veto on koko ottelun voittaja, jatkoaika mukana.</div></li>
         </ul>
-      </div>
-    </details>
-    <details class="peli-kortti">
-      <summary>Mukana olevat lajit</summary>
-      <p class="selite varma-sisus">Mukana ovat vain vedot, joissa on kaksi vaihtoehtoa ja jatkoaika kuuluu vetoon. Jalkapallo, käsipallo, salibandy, jääpallo, rugby, kriketti ja shakki puuttuvat, koska niissä voi tulla tasapeli.</p>
+    </section>
+    <section class="peli-kortti" data-osiossa="ohje">
+      <h3>Mukana olevat lajit</h3>
+      <p class="selite">Mukana ovat vain vedot, joissa on kaksi vaihtoehtoa ja jatkoaika kuuluu vetoon. Jalkapallo, käsipallo, salibandy, jääpallo, rugby, kriketti ja shakki puuttuvat, koska niissä voi tulla tasapeli.</p>
       <ul id="varmat-lajit"></ul>
-    </details>
+    </section>
   </div>
 
-  <!-- Statsit-välilehti: molempien puolten tilastot -->
+  <!-- Tulokset: molempien puolten tilastot -->
   <div id="nakyma-statsit" hidden>
-    <h2 class="osio-otsikko">Ottelukerroinvedot</h2>
-    <details class="ohje valkoinen">
-      <summary>ⓘ Mitä tämä tarkoittaa?</summary>
+    <header class="sivun-alku">
+      <h2>Tulokset</h2>
+      <p>Näin vedot ovat oikeasti osuneet. Vihreä on voittoa ja punainen tappiota.</p>
+    </header>
+    <div class="osiot" role="tablist"><button type="button" role="tab" data-osio="ottelut" class="valittu">Ottelut</button><button type="button" role="tab" data-osio="pelaajat">Pelaajat</button></div>
+    <details class="ohje" data-osiossa="ottelut">
+      <summary>ⓘ Mitä luvut tarkoittavat?</summary>
       <div>Osumat = osuneet / ratkaistut vedot. Saldo on leikkirahaa, 10 € panoksella per veto.
         ROI = saldo suhteessa panoksiin yhteensä (+10 % = jokainen pelattu euro on tuottanut keskimäärin 10 senttiä voittoa).</div>
     </details>
-    <section id="erittely"></section>
-    <section id="clv"></section>
-
-    <h2 class="osio-otsikko">Pelaajavedot</h2>
-    <section id="pelaaja-saldo"></section>
-    <section id="pelaaja-kalibraatio"></section>
+    <section id="erittely" data-osiossa="ottelut"></section>
+    <section id="clv" data-osiossa="ottelut"></section>
+    <section id="pelaaja-saldo" data-osiossa="pelaajat"></section>
+    <section id="pelaaja-kalibraatio" data-osiossa="pelaajat"></section>
   </div>
 
-  <script src="sovellus.js?v=13"></script>
-  <script src="pelaajat.js?v=35"></script>
-  <script src="varmat.js?v=4"></script>
-  <script src="yhdistelmat.js?v=3"></script>
+  <footer class="alaviite">Luvut ovat arvioita, eivät lupauksia. Pelaa vain rahalla, jonka voit hävitä. K-18.</footer>
+
+  <dialog id="apua" aria-labelledby="apua-otsikko">
+    <h2 id="apua-otsikko" tabindex="-1" autofocus>Näin käytät sivua</h2>
+    <ol class="askeleet">
+      <li><b>Valitse sivu.</b> Ottelut, Pelaajat, Yhdistelmät tai Varmat.</li>
+      <li><b>Katso ylintä korttia.</b> Paras veto on aina ensimmäisenä.</li>
+      <li><b>Paina korttia.</b> Se kertoo, miksi veto on listalla ja mikä voi mennä pieleen.</li>
+      <li><b>Tarkista kerroin yhtiön sivulta.</b> Jos se on laskenut, veto ei ehkä enää kannata.</li>
+    </ol>
+    <h3>Sanat</h3>
+    <dl>
+      <dt><span class="rengas malli" style="--osuma:57"><b>57 %</b></span> Osuma</dt>
+      <dd>Näin usein veto osuu. 57 % tarkoittaa, että sadasta tällaisesta vedosta osuu noin 57.</dd>
+      <dt><b>2,05</b> Kerroin</dt>
+      <dd>Näin paljon saat takaisin. 10 € kertoimella 2,05 on 20,50 €, jos veto osuu.</dd>
+      <dt><span class="vihje-value plus">+17 %</span> Value</dt>
+      <dd>Näin paljon yhtiö maksaa liikaa. +17 % tarkoittaa, että 10 € tuo keskimäärin 1,70 € voittoa, kun vetoja on paljon. Yksi veto voi silti hävitä.</dd>
+      <dt>Kokoonpano arvattu</dt>
+      <dd>Joukkue ei ole vielä kertonut, ketkä pelaavat. Ohjelma käyttää edellisen pelin pelaajia.</dd>
+      <dt>Vain malli</dt>
+      <dd>Vertailuhintaa ei ole vielä. Arvio on epävarmempi, joten ole varovainen.</dd>
+    </dl>
+    <form method="dialog"><button class="paanappi">Selvä</button></form>
+  </dialog>
+
+  <script src="sovellus.js?v=14"></script>
+  <script src="pelaajat.js?v=36"></script>
+  <script src="varmat.js?v=5"></script>
+  <script src="yhdistelmat.js?v=4"></script>
+  <script src="ulkoasu.js?v=1"></script>
 </body>
 </html>

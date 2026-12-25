@@ -44,7 +44,7 @@ function avattavaKortti(otsikko, info, sisalto, auki) {
 const PAIVIA_NAKYVISSA = 14;   // Vedot-välilehdellä uusimmat päivät, vanhemmat napin takana
 let kaikkiPaivat = false;      // true = näytetään myös vanhemmat päivät
 let naytetytVedot = [];        // muistissa, jotta lista voidaan piirtää uudelleen napista
-let ratkaistutAuki = false;    // Ratkaistut vedot -osio on oletuksena kiinni
+let ratkaistutAuki = true;     // Ratkaistut vedot ovat omassa osassaan, joten lista on oletuksena auki
 
 // Muuttaa luvun euroiksi: 11.6 -> "+11,60 €"
 function euro(luku) {
@@ -86,20 +86,23 @@ function naytaYhteenveto(vedot) {
     <div class="laatikko">
       <span>Saldo</span>
       <strong class="${saldonLuokka}">${euro(saldo)}</strong>
+      <small>10 € per veto</small>
     </div>
     <div class="laatikko">
       <span>Osumat</span>
-      <strong>${osuneet}/${ratkaistut} (${osumaprosentti} %)</strong>
+      <strong>${osumaprosentti} %</strong>
+      <small>${osuneet} / ${ratkaistut} vetoa</small>
     </div>
     <div class="laatikko">
       <span>Odottaa</span>
       <strong>${odottaa}</strong>
+      <small>vetoa auki</small>
     </div>
   `;
 }
 
-// Yksi veto listan rivinä (sama ilme odottavissa ja ratkaistuissa)
-function vetoRivi(veto, alkamisaika) {
+// Yksi ratkaistu veto listan rivinä
+function vetoRivi(veto) {
   const sarja = veto.sarja ? "[" + veto.sarja + "] " : "";
   const voitto = "voitto" in veto ? euro(veto.voitto) : "";
   const clv = "clv" in veto ? " · CLV " + prosentti(veto.clv) : "";
@@ -107,22 +110,50 @@ function vetoRivi(veto, alkamisaika) {
   const odotetut = veto.odotetut
     ? `<div class="tiedot">Odotetut maalit (60 min) ${veto.odotetut[0].toFixed(2).replace(".", ",")} – ${veto.odotetut[1].toFixed(2).replace(".", ",")}</div>`
     : "";
-  // Odottavissa vedoissa alkamisaika, esim. "pe 5.12. klo 18.30"
-  const aika = alkamisaika && veto.alkaa
-    ? `<div class="tiedot alkaa">${new Date(veto.alkaa).toLocaleString("fi-FI",
-        { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</div>`
-    : "";
 
   return `
     <li>
       <span class="merkki">${MERKIT[veto.tila] || ""}</span>
       <div>
         <div class="ottelu">${sarja}${veto.ottelu}</div>
-        ${aika}
-        <div class="tiedot">${veto.tyyppi} ${veto.valinta} @ ${veto.kerroin} (${veto.yhtio}) · value ${veto.value} %${clv}</div>
+        <div class="tiedot">${vedonNimi(veto)} · kerroin ${String(veto.kerroin).replace(".", ",")} (${veto.yhtio}) · value ${prosentti(veto.value)}${clv}</div>
         ${odotetut}
       </div>
       <span class="voitto">${voitto}</span>
+    </li>`;
+}
+
+// Veto tavallisella kielellä: "Yli/alle 6.5" + "Under" -> "Alle 6,5 maalia"
+function vedonNimi(veto) {
+  const raja = String(veto.tyyppi).split(" ").pop().replace(".", ",");
+  if (veto.tyyppi.startsWith("Yli/alle")) return `${veto.valinta === "Over" ? "Yli" : "Alle"} ${raja} maalia`;
+  if (veto.tyyppi === "1X2") return veto.valinta === "Draw" ? "Tasapeli 60 minuutin jälkeen" : `${veto.valinta} voittaa 60 minuutissa`;
+  if (veto.tyyppi === "Voittaja") return `${veto.valinta} voittaa (jatkoaika mukana)`;
+  return `${veto.valinta}, ${veto.tyyppi.toLowerCase().replace(".", ",")}`;
+}
+
+// Avoin veto korttina kuten pelaajavedot (rengas, miksiTeksti ja suojaa: pelaajat.js)
+function avoinKortti(veto) {
+  const tn = (1 + veto.value / 100) / veto.kerroin;          // osuma-arvio, jolla value on laskettu
+  const pros = luku => Math.round(luku * 100) + " %";
+  const aika = veto.alkaa ? new Date(veto.alkaa).toLocaleString("fi-FI",
+    { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : veto.pvm;
+  const lahde = veto.lahde === "Poisson-malli" ? "Oma malli laskee maaliodotuksen joukkueiden peleistä ja vertaa sitä yhtiöiden kertoimiin."
+    : "Osuma-arvio tulee muiden yhtiöiden kertoimista. Tämä yhtiö maksaa enemmän kuin muut.";
+  return `
+    <li class="vetokortti">
+      <details>
+        <summary>
+          ${rengas(tn)}
+          <span class="vk-keski"><b>${suojaa(vedonNimi(veto))}</b><span>${suojaa(veto.ottelu)}</span><small>${suojaa(veto.sarja || "")} · ${suojaa(aika)}</small></span>
+          <span class="vk-oikea"><b>${veto.kerroin.toFixed(2).replace(".", ",")}</b><small>${suojaa(veto.yhtio)}</small><span class="vihje-value plus">${prosentti(veto.value)}</span></span>
+        </summary>
+        <div class="vk-miksi">
+          ${miksiTeksti(tn, veto.kerroin)}
+          <p class="tiedot">${lahde}${veto.malli_tn ? ` Malli ${pros(veto.malli_tn)}` : ""}${veto.markkina_tn ? ` · muut yhtiöt ${pros(veto.markkina_tn)}` : ""}${veto.odotetut
+            ? ` · maaliodotus ${veto.odotetut.map(m => m.toFixed(1).replace(".", ",")).join(" – ")}` : ""}</p>
+        </div>
+      </details>
     </li>`;
 }
 
@@ -130,15 +161,11 @@ function vetoRivi(veto, alkamisaika) {
 function naytaOdottavat(vedot) {
   const odottavat = vedot.filter(veto => !("voitto" in veto))
     .sort((a, b) => String(a.alkaa || a.pvm).localeCompare(String(b.alkaa || b.pvm)));
-  const rivit = odottavat.map(veto => vetoRivi(veto, true)).join("");
 
   document.getElementById("odottaa").innerHTML = `
-    <div class="odottaa-kortti">
-      <h2>⏳ Odottaa tulosta (${odottavat.length})</h2>
-      ${odottavat.length > 0
-        ? `<ul>${rivit}</ul>`
-        : `<p class="tiedot tyhja">Ei avoimia vetoja. Uudet vedot tulevat seuraavassa ajossa.</p>`}
-    </div>`;
+    ${odottavat.length ? `<ul class="vihjelista">${odottavat.map(avoinKortti).join("")}</ul>`
+      : `<div class="viestikortti"><b>Ei vetoja juuri nyt.</b> Ohjelma etsii uusia joka päivä noin klo 13.45 ja 22.45. Veto tulee tähän vain,
+        jos jonkin yhtiön kerroin on selvästi liian hyvä.</div>`}`;
 }
 
 function naytaPaivat(vedot) {
@@ -178,7 +205,7 @@ function naytaPaivat(vedot) {
       } else {
         kesken = true;
       }
-      rivit += vetoRivi(veto, false);
+      rivit += vetoRivi(veto);
     }
 
     // 4. Päivän tila
@@ -411,4 +438,5 @@ async function lataa() {
   }
 }
 
-lataa();
+// Vasta kun kaikki tiedostot on ladattu: avoimien vetojen kortit käyttävät pelaajat.js:n funktioita
+document.addEventListener("DOMContentLoaded", lataa);

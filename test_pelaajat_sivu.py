@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -223,7 +224,7 @@ class SivuTesti(unittest.TestCase):
             const ohje = html => html;
             naytaVihjeet();
             tulos.push(laskeVihjeet().length, osio.innerHTML.includes(pelaaja.nimi),
-                       osio.innerHTML.includes("NHL · ennakkovihjeet"));
+                       osio.innerHTML.includes("kokoonpano arvattu"));
             pelaaja.poissaolo = {tila: "out"};
             tulos.push(laskeVihjeet().length);
             delete pelaaja.poissaolo;
@@ -238,6 +239,42 @@ class SivuTesti(unittest.TestCase):
                 tulos.push(laskeVihjeet().length);
             }""")
         self.assertEqual(vastaus, [0, 1, True, True, 0, 0, True, 0, 0, 0])
+
+    def test_vihjelistat_osuman_ja_vertailuhinnan_mukaan(self):
+        listat, html = self.aja("""
+            const osio = {};
+            globalThis.document = { getElementById: () => osio };
+            globalThis.ohje = html => html;
+            const luvut = () => { naytaVihjeet();
+              return [...osio.innerHTML.matchAll(/class="lukumaara">(\\d+)</g)].map(m => Number(m[1])); };
+            const listat = [];
+            pelaajaData.kambiTila = "ok";
+            for (const [tn, kerroin, markkina] of [[0.5, 2.4, 0.5], [0.36, 3.4, 0.36], [0.5, 2.6, null]]) {
+              pelaaja.tn.pisteet_1 = tn;
+              aseta(kerroin, markkina);
+              listat.push(luvut());
+            }
+            const tulos = [listat, osio.innerHTML];""")
+        self.assertEqual(listat, [[1, 0, 0], [0, 1, 0], [0, 0, 1]])     # usein, isot kertoimet, epävarmat
+        self.assertIn("50 kertaa sadasta", html)
+        self.tarkista_tagit(html)
+
+    def test_ennakkotaulukon_tagit_ovat_ehjat(self):
+        html = self.aja("""
+            ottelu.kokoonpano = false;
+            ottelu.ennakko = true;
+            const osio = { querySelector: () => null, querySelectorAll: () => [] };
+            globalThis.document = { getElementById: () => osio };
+            globalThis.ohje = html => html;
+            naytaEnnakko();
+            const tulos = osio.innerHTML;""")
+        self.assertIn("Matti Meikäläinen", html)
+        self.assertTrue(html.strip().startswith("<div"), html[:40])
+        self.tarkista_tagit(html)
+
+    def tarkista_tagit(self, html):
+        for tagi in ("div", "details", "ul", "li", "table", "select", "label", "span", "b"):
+            self.assertEqual(len(re.findall(rf"<{tagi}[\s>]", html)), html.count(f"</{tagi}>"), tagi)
 
     def test_alkanut_ottelu_ei_ole_vihje(self):
         ennen, jalkeen, a = self.aja("""
@@ -839,6 +876,31 @@ class SivuTesti(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "Node puuttuu")
+class RakenneTesti(unittest.TestCase):
+    """index.html: jokainen välilehden osa näkyy jostakin napista, ja koodin käyttämät tunnisteet ovat sivulla."""
+    def setUp(self):
+        with open(os.path.join(KANSIO, "index.html"), encoding="utf-8") as tiedosto:
+            self.sivu = tiedosto.read()
+
+    def test_jokaisella_osalla_on_nappi_ja_sisalto(self):
+        nakymat = re.split(r'<div id="nakyma-(?=\w)', self.sivu)[1:]
+        self.assertEqual([n.split('"')[0] for n in nakymat], ["vedot", "pelaajat", "yhdistelmat", "varmat", "statsit"])
+        for nakyma in nakymat:
+            napit = re.findall(r'data-osio="([^"]+)"', nakyma)
+            osat = {osa for arvo in re.findall(r'data-osiossa="([^"]+)"', nakyma) for osa in arvo.split()}
+            self.assertEqual(set(napit), osat, nakyma[:30])
+            self.assertEqual(len(napit), len(set(napit)))
+
+    def test_tunnisteet_ovat_yksilollisia_ja_tiedostot_olemassa(self):
+        tunnisteet = re.findall(r'\bid="([^"]+)"', self.sivu)
+        self.assertEqual(len(tunnisteet), len(set(tunnisteet)))
+        for nimi in re.findall(r'(?:src|href)="([\w]+\.(?:js|css))\?v=\d+"', self.sivu):
+            self.assertTrue(os.path.exists(os.path.join(KANSIO, nimi)), nimi)
+        with open(os.path.join(KANSIO, "ulkoasu.js"), encoding="utf-8") as tiedosto:
+            for tunniste in re.findall(r'getElementById\("([^"]+)"\)', tiedosto.read()):
+                self.assertIn(tunniste, tunnisteet)
+
+
 class KirjanmerkkiTesti(unittest.TestCase):
     def aja(self, markkinat, sivu="www.coolbet.com", haut=()):
         # Koko kirjanmerkki ajetaan valeselaimessa. markkinat = [(markkinan nimi, pelaaja)], jokaisella

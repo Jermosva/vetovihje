@@ -1,43 +1,73 @@
 /* Värit yhteen paikkaan: muuta tästä, niin muuttuu koko sivu */
 :root {
-  --tausta: #121a14;
-  --kortti: #f4f6f8;
-  --viiva: #e1e5e8;
-  --vihrea: #5a9e3e;
-  --punainen: #c0392b;
-  --teksti: #1c1c1c;
-  --heikko: #5f6770;
-  --korostus: #e8edf1;         /* valittu sarake, sirut */
-  --vihrea-vaalea: #e3f2da;    /* osuneet, value-merkit */
-  --punainen-vaalea: #fbe6e4;  /* hävinneet */
-  --sininen: #2f6fb0;          /* tilastojen korostusväri */
-  --sininen-vaalea: #e2edf8;
-  --oranssi: #c27c0e;          /* varoitukset, Tarkista nämä */
-  --oranssi-vaalea: #fdf0da;
-  --violetti: #7a52b3;         /* Ennakko value pelaajat */
-  --violetti-vaalea: #efe8f8;
-  --varjo: 0 1px 3px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+  --tausta: #0b120f;
+  --kortti: #15201b;
+  --kortti-ylos: #1b2923;      /* avattu tai valittu kortti */
+  --kentta: #0e1713;           /* syöttökentät */
+  --viiva: #29382f;
+  --vihrea: #4ade80;
+  --punainen: #ff8a80;
+  --teksti: #eef5f1;
+  --heikko: #a3b5ab;
+  --korostus: #21302a;         /* valittu sarake, sirut */
+  --vihrea-vaalea: #173a27;    /* osuneet, value-merkit */
+  --punainen-vaalea: #3b1f1e;  /* hävinneet */
+  --sininen: #7cc0ff;          /* tilastojen korostusväri */
+  --sininen-vaalea: #17304a;
+  --oranssi: #ffc266;          /* varoitukset */
+  --oranssi-vaalea: #372a14;
+  --violetti: #c3a6ff;         /* arvattu kokoonpano */
+  --violetti-vaalea: #2a2143;
+  --napin-teksti: #06170d;     /* vihreän napin päällä */
+  --varjo: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --pyoreys: 18px;
 }
 
 body {
   margin: 0 auto;
-  max-width: 980px;            /* isolla näytöllä sivu ei veny koko leveydelle */
-  padding: 12px 12px 40px;
-  background: var(--tausta);
+  max-width: 880px;            /* isolla näytöllä sivu ei veny koko leveydelle */
+  padding: 12px 16px 40px;
+  background: radial-gradient(900px 420px at 50% -160px, #1d4a33 0%, transparent 70%) no-repeat, var(--tausta);
   color: var(--teksti);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  line-height: 1.35;
+  line-height: 1.45;
+}
+
+.ylapalkki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
 }
 
 h1 {
-  color: white;
+  color: var(--teksti);
   font-size: 26px;
-  margin: 4px 0 8px;
+  margin: 0;
   letter-spacing: -0.5px;
 }
 
 h1 span {
-  color: #7fc95a;              /* "vihje" vihreällä */
+  color: var(--vihrea);        /* "vihje" vihreällä */
+}
+
+/* Sivun nimi ja yksi lause siitä, mitä sivulla tehdään */
+.sivun-alku h2 {
+  margin: 8px 0 2px;
+  font-size: 30px;
+  letter-spacing: -0.6px;
+}
+
+.sivun-alku p {
+  margin: 0 0 16px;
+  color: var(--heikko);
+  font-size: 16px;
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
 }
 
 /* Yläosan kolme laatikkoa vierekkäin */
@@ -50,7 +80,7 @@ h1 span {
 
 .laatikko {
   background: var(--kortti);
-  border-radius: 12px;
+  border-radius: var(--pyoreys);
   padding: 12px;
   box-shadow: var(--varjo);
 }
@@ -71,7 +101,7 @@ h1 span {
 /* Päivälista */
 /* Päivälistan kortti on nyt Ratkaistut vedot -osio (details.vetolista) */
 #paivat {
-  color: white;                /* "Ladataan..." tummalla taustalla */
+  color: var(--teksti);
 }
 
 .paiva {
@@ -81,12 +111,12 @@ h1 span {
 
 .paiva.plussa {
   border-left-color: var(--vihrea);
-  background: #eef6e8;
+  background: var(--vihrea-vaalea);
 }
 
 .paiva.miinus {
   border-left-color: var(--punainen);
-  background: #fbeeee;
+  background: var(--punainen-vaalea);
 }
 
 summary {
@@ -162,7 +192,7 @@ li {
 
 .erittely-kortti {
   background: var(--kortti);
-  border-radius: 12px;
+  border-radius: var(--pyoreys);
   padding: 12px;
   box-shadow: var(--varjo);
 }
@@ -203,38 +233,166 @@ li {
 }
 
 .selite {
-  font-size: 0.8em;
-  opacity: 0.7;
+  font-size: 14px;
+  color: var(--heikko);
   margin: 0 0 8px 0;
 }
 
-/* ---------- Välilehdet ---------- */
-/* Pysyvät ylhäällä, kun sivua vieritetään */
+/* ---------- Päävalikko ---------- */
+/* Tietokoneella ylhäällä, puhelimella ruudun alareunassa peukalon ulottuvilla */
 .valilehdet {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   position: sticky;
-  top: 0;
+  top: 8px;
   z-index: 20;
-  margin: 0 -12px 12px;
-  padding: 8px 12px;
-  background: var(--tausta);
+  margin-bottom: 20px;
+  padding: 6px;
+  border: 1px solid var(--viiva);
+  border-radius: var(--pyoreys);
+  background: rgba(16, 25, 21, 0.92);
+  backdrop-filter: blur(12px);
 }
 
 .valilehti {
-  flex: 1;                     /* molemmat yhtä leveitä */
-  text-align: center;
-  padding: 10px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 6px;
+  border-radius: var(--pyoreys);
+  color: var(--heikko);
   text-decoration: none;
   font-weight: 600;
 }
 
+.valilehti svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.valilehti:hover {
+  color: var(--teksti);
+}
+
 .valilehti.aktiivinen {
   background: var(--vihrea);
-  color: white;
+  color: var(--napin-teksti);
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .valilehdet {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .valilehti {
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+
+  .valilehti.aktiivinen {
+    background: none;
+    color: var(--vihrea);
+  }
+}
+
+/* ---------- Sivun osat ---------- */
+.osiot {
+  display: flex;
+  gap: 8px;
+  margin: 0 -12px 16px;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.osiot button,
+.sirut button {
+  flex: none;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--viiva);
+  border-radius: 999px;
+  background: var(--kortti);
+  color: var(--heikko);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.osiot button.valittu,
+.sirut button.valittu {
+  border-color: var(--vihrea);
+  background: var(--vihrea-vaalea);
+  color: var(--teksti);
+}
+
+.sirut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sirut span {
+  color: var(--vihrea);
+}
+
+.piilossa {
+  display: none !important;
+}
+
+/* Kahden vaihtoehdon kytkin (Liiga / NHL) */
+.vipu {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--kortti);
+}
+
+.vipu button {
+  min-height: 36px;
+  padding: 4px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--heikko);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vipu button.valittu {
+  background: var(--vihrea);
+  color: var(--napin-teksti);
+}
+
+:focus-visible {
+  outline: 2px solid var(--vihrea);
+  outline-offset: 2px;
 }
 
 /* hidden-attribuutti piilottaa aina, vaikka muu sääntö antaisi displayn */
@@ -266,16 +424,12 @@ li {
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
-  color: white;
+  color: var(--teksti);
   font-size: 15px;
 }
 
-#asetukset-nappi {
-  margin-left: auto;
-}
-
 #pelaaja-ottelut {
-  color: white;                /* "Ladataan..." näkyy tummalla taustalla */
+  color: var(--teksti);
 }
 
 #pelaaja-asetukset input[type="password"] {
@@ -290,7 +444,7 @@ li {
   padding: 6px 10px;
   border: 1px solid var(--viiva);
   border-radius: 8px;
-  background: white;
+  background: var(--kentta);
   color: var(--teksti);
   cursor: pointer;
   white-space: nowrap;
@@ -307,7 +461,7 @@ li {
   gap: 8px 16px;
   align-items: flex-end;
   background: var(--kortti);
-  border-radius: 12px;
+  border-radius: var(--pyoreys);
   padding: 12px;
 }
 
@@ -336,7 +490,7 @@ li {
   padding: 4px 6px;
   border: 1px solid var(--viiva);
   border-radius: 6px;
-  background: white;
+  background: var(--kentta);
   color: var(--teksti);
 }
 
@@ -349,7 +503,7 @@ li {
 .viestikortti {
   background: var(--kortti);
   color: var(--teksti);
-  border-radius: 12px;
+  border-radius: var(--pyoreys);
   padding: 12px;
   margin-bottom: 8px;
 }
@@ -358,7 +512,7 @@ li {
 .peli-kortti {
   background: var(--kortti);
   color: var(--teksti);
-  border-radius: 12px;
+  border-radius: var(--pyoreys);
   padding: 12px;
   margin-bottom: 8px;
   box-shadow: var(--varjo);
@@ -416,7 +570,7 @@ li {
 
 /* Valitun vetotyypin sarakkeet erottuvat vähän */
 .pelaajataulukko .valittu {
-  background: #e8edf1;
+  background: var(--korostus);
 }
 
 .pelaajataulukko td.value-solu {
@@ -489,7 +643,7 @@ li {
 }
 
 .lomakeviesti.varoitus {
-  color: #9a6700;
+  color: var(--oranssi);
 }
 
 /* Kohteen perustelu pelaajarivin alla: väri kertoo johtopäätöksen */
@@ -505,7 +659,6 @@ li {
   width: 520px;
   max-width: calc(100vw - 64px);
   padding: 8px 10px;
-  border-left: 5px solid var(--oranssi);
   border-radius: 8px;
   background: var(--oranssi-vaalea);
   color: var(--teksti);           /* luokat plus ja miinus värjäävät muuten tekstin */
@@ -529,7 +682,7 @@ li {
 /* Pelaajavetojen lista: sama ilme kuin päivälistassa */
 .pelaajavetolista {
   background: var(--kortti);
-  border-radius: 16px;
+  border-radius: var(--pyoreys);
   overflow: hidden;
   margin-top: 8px;
 }
@@ -548,13 +701,13 @@ li {
 
 /* Kalibraatio: kaksi korttia vierekkäin, puhelimella allekkain */
 .osio-otsikko {
-  color: white;
+  color: var(--teksti);
   font-size: 18px;
   margin: 0 0 4px;
 }
 
 .selite.valkoinen {
-  color: white;
+  color: var(--teksti);
 }
 
 .kalibraatio-ruudukko {
@@ -583,7 +736,7 @@ li {
 
 /* Vihjeestä valittu pelaaja taulukossa */
 .pelaajataulukko tr.korostus td {
-  background: #eef6e8;
+  background: var(--vihrea-vaalea);
 }
 
 /* ---------- Selitykset "Mitä tämä tarkoittaa?" -linkin takana ---------- */
@@ -613,7 +766,7 @@ details.ohje p {
 
 details.ohje.valkoinen,
 details.ohje.valkoinen > summary {
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--heikko);
 }
 
 /* ---------- Vihjeet ja Tarkista nämä: kahden rivin kortit ---------- */
@@ -681,7 +834,7 @@ details.ohje.valkoinen > summary {
 }
 
 .tavoite.valittu {
-  background: #dff0d6;
+  background: var(--vihrea-vaalea);
   font-weight: 600;
 }
 
@@ -730,14 +883,6 @@ details.ottelukortti > summary::after {
 }
 
 /* Vihjeet vihreällä, Tarkista nämä oranssilla reunalla */
-#pelaaja-vihjeet .peli-kortti {
-  border-left: 5px solid var(--vihrea);
-}
-
-#pelaaja-tarkistettavat .peli-kortti {
-  border-left: 5px solid var(--oranssi);
-}
-
 #pelaaja-vihjeet h2,
 #pelaaja-tarkistettavat h2 {
   font-size: 16px;
@@ -760,12 +905,11 @@ details.ottelukortti > summary::after {
 
 .tavoite.valittu {
   background: var(--oranssi-vaalea);
-  color: #7a4d05;
+  color: var(--oranssi);
 }
 
 /* ---------- Avattavat tilastokortit ---------- */
 details.avattava {
-  border-left: 5px solid var(--sininen);
   margin-bottom: 8px;
 }
 
@@ -816,7 +960,6 @@ details.avattava .erittely-kortti {
 
 /* ---------- Pelaamasi pelaajavedot: avattava osio, päivät väreillä ---------- */
 details.pelaajavetolista {
-  border-left: 5px solid var(--vihrea);
   box-shadow: var(--varjo);
 }
 
@@ -865,30 +1008,10 @@ li.ei-osunut {
   margin-bottom: 12px;
 }
 
-.odottaa-kortti {
-  background: var(--kortti);
-  border-radius: 12px;
-  border-left: 5px solid var(--oranssi);
-  box-shadow: var(--varjo);
-  padding-top: 12px;
-  overflow: hidden;
-}
-
-.odottaa-kortti h2 {
-  font-size: 16px;
-  margin: 0 16px 4px;
-}
-
-.odottaa-kortti .alkaa {
-  color: var(--oranssi);
-  font-weight: 600;
-}
-
 details.vetolista {
   background: var(--kortti);
   color: var(--teksti);
-  border-radius: 12px;
-  border-left: 5px solid var(--vihrea);
+  border-radius: var(--pyoreys);
   box-shadow: var(--varjo);
   overflow: hidden;
 }
@@ -913,7 +1036,6 @@ details.vetolista .paiva > summary {
 
 /* ---------- Kaksi vihjelistaa ---------- */
 #pelaaja-vihjeet .vihjekortti.iso {
-  border-left-color: var(--sininen);
 }
 
 .vihjekortti h2 .lukumaara {
@@ -925,7 +1047,7 @@ details.vetolista .paiva > summary {
   font-size: 13px;
   text-align: center;
   background: var(--vihrea-vaalea);
-  color: #2d6a17;
+  color: var(--vihrea);
 }
 
 .vihjekortti.iso h2 .lukumaara {
@@ -936,7 +1058,6 @@ details.vetolista .paiva > summary {
 /* ---------- Yhtiöiden kertoimet ---------- */
 #pelaaja-yhtiot .yhtiokortti,
 #varmat-yhtiot {
-  border-left: 5px solid var(--sininen);
 }
 
 .yhtio-tilat {
@@ -955,7 +1076,7 @@ details.vetolista .paiva > summary {
 /* Paras kerroin yhtiöiden sarakkeissa */
 .pelaajataulukko td.paras {
   font-weight: 700;
-  color: #2d6a17;
+  color: var(--vihrea);
 }
 
 .kirjanmerkki {
@@ -963,7 +1084,7 @@ details.vetolista .paiva > summary {
   padding: 6px 12px;
   border-radius: 8px;
   background: var(--vihrea);
-  color: white;
+  color: var(--napin-teksti);
   text-decoration: none;
   font-weight: 600;
 }
@@ -974,10 +1095,6 @@ details.avattava-ohje > summary {
 }
 
 /* ---------- Ennakko value pelaajat (ennen kokoonpanojen julkaisua) ---------- */
-#pelaaja-ennakko .peli-kortti {
-  border-left: 5px solid var(--violetti);
-}
-
 .ennakkokortti h2 {
   font-size: 16px;
   margin: 0 0 6px;
@@ -1000,7 +1117,7 @@ details.avattava-ohje > summary {
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--oranssi-vaalea);
-  color: #7a4d05;
+  color: var(--oranssi);
   font-size: 14px;
 }
 
@@ -1025,7 +1142,7 @@ details.avattava-ohje > summary {
   padding: 0 6px;
   border-radius: 999px;
   background: var(--oranssi-vaalea);
-  color: #7a4d05;
+  color: var(--oranssi);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -1045,80 +1162,9 @@ details.ennakko-ottelu > summary::after {
 #epic-tuonti textarea, #epic-tuonti output { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 
 /* ---------- Varmat voitot ---------- */
-#nakyma-varmat > section,
-#nakyma-varmat > .peli-kortti {
-  margin-bottom: 16px;
-}
-
-.varma-asetukset {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: flex-end;
-  margin-bottom: 16px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--kortti);
-}
-
-#nakyma-varmat label {
-  font-size: 13px;
-  color: var(--heikko);
-}
-
-.varma-asetukset label:not(.valintaruutu) input,
-.varma-asetukset select,
-.varma-kentat input,
-#varmat-haku {
-  display: block;
-}
-
-.varma-asetukset .valintaruutu {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.varma-asetukset .selite {
-  flex-basis: 100%;
-  margin: 0;
-}
-
-/* Lomakekentät 16 px: iPhone ei zoomaa kenttää valittaessa */
-#nakyma-varmat select,
-#nakyma-varmat input:not([type="checkbox"]),
-#nakyma-varmat textarea {
-  font: inherit;
-  font-size: 16px;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 4px 6px;
-  border: 1px solid var(--viiva);
-  border-radius: 6px;
-  background: white;
-  color: var(--teksti);
-}
-
-#nakyma-varmat textarea,
-#varmat-haku {
-  width: 100%;
-}
-
-#varmat-hae {
-  padding: 8px 16px;
-  border-color: var(--vihrea);
-  background: var(--vihrea);
-  color: white;
-  font-weight: 600;
-}
-
 /* Avattavan osion otsikossa on jo oma reunuksensa */
-#nakyma-varmat .peli-kortti {
+#nakyma-varmat details.peli-kortti {
   padding: 0;
-}
-
-#nakyma-varmat .yhtiokortti {
-  padding: 12px 16px;
 }
 
 #varmat-yhtiot .valintaruutu {
@@ -1133,11 +1179,6 @@ details.ennakko-ottelu > summary::after {
   min-width: 0;
 }
 
-#varmat-odds-avain {
-  display: block;
-  margin-bottom: 6px;
-}
-
 .varma-sisus {
   padding: 0 16px 16px;
 }
@@ -1146,7 +1187,7 @@ details.ennakko-ottelu > summary::after {
   margin-bottom: 12px;
   padding: 12px 16px;
   border-left: 6px solid var(--vihrea);
-  border-radius: 12px;
+  border-radius: var(--pyoreys);
   background: var(--kortti);
   box-shadow: var(--varjo);
 }
@@ -1262,148 +1303,443 @@ details.ennakko-ottelu > summary::after {
   }
 }
 
-/* ---------- Yhdistelmä pelaajat ---------- */
-#nakyma-yhdistelmat > section,
-#nakyma-yhdistelmat > .peli-kortti {
-  margin-bottom: 16px;
+/* ---------- Yhteiset osat ---------- */
+input[type="checkbox"] {
+  accent-color: var(--vihrea);
 }
 
-#nakyma-yhdistelmat > details.peli-kortti {
-  padding: 0;
-}
-
-.yhd-sisus {
-  padding: 0 16px 16px;
-}
-
-/* Välilehtipalkki pysyy ruudun yläreunassa: lappu ei saa vieriä sen alle */
-#yhd-lappu {
-  scroll-margin-top: 110px;
-}
-
-.yhd-lista + .yhd-lista {
-  margin-top: 16px;
-}
-
-section.yhd-sisus {
-  padding-top: 12px;
-}
-
-#nakyma-yhdistelmat label {
-  font-size: 13px;
-  color: var(--heikko);
-}
-
-/* Lomakekentät 16 px: iPhone ei zoomaa kenttää valittaessa */
-#nakyma-yhdistelmat select,
-#nakyma-yhdistelmat input:not([type="checkbox"]) {
-  font: inherit;
-  font-size: 16px;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 4px 6px;
-  border: 1px solid var(--viiva);
-  border-radius: 6px;
-  background: white;
-  color: var(--teksti);
-}
-
-#yhd-hae,
-#yhd-tallenna {
-  padding: 8px 16px;
-  border-color: var(--vihrea);
-  background: var(--vihrea);
-  color: white;
+.pieni-nappi {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--korostus);
+  font-size: 14px;
   font-weight: 600;
 }
 
-.yhd-kortti,
-.yhd-veto {
-  padding: 12px 0;
-  border-top: 1px solid var(--viiva);
+.pieni-nappi:hover {
+  background: var(--viiva);
+}
+
+.paanappi {
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--vihrea);
+  color: var(--napin-teksti);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.paanappi:disabled {
+  opacity: 0.55;
+}
+
+.kentat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+}
+
+/* Lomakekentät 16 px: iPhone ei zoomaa kenttää valittaessa */
+.kentat label,
+#yhd-lappu label,
+#varmat-yhtiot label,
+#nakyma-varmat section label {
+  min-width: 0;
+  color: var(--heikko);
+  font-size: 14px;
+}
+
+.kentat select,
+.kentat input:not([type="checkbox"]),
+#yhd-lappu select,
+#yhd-lappu input,
+#varmat-haku,
+#varmat-yhtiot textarea,
+#varmat-yhtiot input:not([type="checkbox"]),
+.varma-kentat input {
+  display: block;
+  max-width: 100%;
+  min-height: 42px;
+  margin-top: 4px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--viiva);
+  border-radius: 10px;
+  background: var(--kentta);
+  color: var(--teksti);
+  font: inherit;
+  font-size: 16px;
+}
+
+#varmat-haku,
+#varmat-yhtiot textarea {
+  width: 100%;
+}
+
+.valintaruutu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kentat .valintaruutu {
+  flex-basis: 100%;
+}
+
+#yhd-asetukset,
+#varmat-asetukset {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: var(--pyoreys);
+  background: var(--kortti);
+}
+
+#yhd-asetukset p,
+#varmat-asetukset > p {
+  margin: 10px 0 0;
+}
+
+.hakurivi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.hakurivi .selite {
+  margin: 0;
+}
+
+details.rajaus > summary {
+  display: inline-flex;
+  gap: 6px;
+  padding: 12px 0 0;
+  color: var(--heikko);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+details.rajaus > summary::after {
+  font-size: 18px;
+}
+
+details.rajaus > .kentat {
+  padding-top: 12px;
+}
+
+.peli-kortti {
+  padding: 16px;
+}
+
+.peli-kortti,
+.viestikortti,
+.erittely-kortti {
+  margin-bottom: 12px;
+}
+
+.viestikortti {
+  padding: 16px;
+  color: var(--heikko);
+}
+
+.viestikortti b {
+  color: var(--teksti);
+}
+
+.selostus p {
+  margin: 0 0 12px;
+  max-width: 65ch;
+}
+
+.tyhja-osa {
+  margin: 0 0 8px;
+  padding: 12px 16px;
+  border: 1px dashed var(--viiva);
+  border-radius: 14px;
+  color: var(--heikko);
+}
+
+/* ---------- Osumarengas ---------- */
+.rengas {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--kortti) 79%, transparent 80%),
+    conic-gradient(var(--vihrea) calc(var(--osuma) * 1%), var(--viiva) 0);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.rengas.malli {
+  background:
+    radial-gradient(closest-side, var(--kortti) 79%, transparent 80%),
+    conic-gradient(var(--oranssi) calc(var(--osuma) * 1%), var(--viiva) 0);
+}
+
+.rengas.pieni {
+  width: 44px;
+  height: 44px;
+  font-size: 12px;
+}
+
+.rengas.suuri {
+  width: 72px;
+  height: 72px;
+  font-size: 19px;
+}
+
+/* ---------- Vetokortti ---------- */
+.vetolista-osa {
+  margin-bottom: 24px;
+}
+
+.vetokortit {
+  padding: 0;
+}
+
+.vetokortit > li {
+  display: block;
+  margin-bottom: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pyoreys);
+  background: var(--kortti);
+  box-shadow: var(--varjo);
+}
+
+.vetokortti > details > summary {
+  gap: 12px;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: normal;
+}
+
+.vetokortti > details > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--heikko);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.vetokortti > details[open] > summary::after {
+  content: "";
+  transform: rotate(-135deg);
+}
+
+.vk-keski {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.vk-keski b {
+  font-size: 17px;
+}
+
+.vk-keski small,
+.vk-oikea small {
+  color: var(--heikko);
+  font-size: 13px;
+}
+
+.vk-oikea {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vk-oikea > b {
+  font-size: 19px;
+}
+
+.vk-oikea small.plus { color: var(--vihrea); }
+.vk-oikea small.miinus { color: var(--punainen); }
+
+.vk-miksi {
+  padding: 0 14px 14px;
+}
+
+.miksi {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--korostus);
+}
+
+.miksi-otsikko {
+  margin: 12px 0 4px;
+  font-weight: 700;
+}
+
+.miksi-lista {
+  padding: 0;
+}
+
+.miksi-lista li {
+  display: block;
+  position: relative;
+  padding: 3px 0 3px 18px;
+  border: 0;
+  color: var(--heikko);
+  font-size: 15px;
+}
+
+.miksi-lista li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--heikko);
+}
+
+/* ---------- Yhdistelmä pelaajat ---------- */
+.yhd-kortti {
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: var(--pyoreys);
+  background: var(--kortti);
+  box-shadow: var(--varjo);
 }
 
 .yhd-ylarivi {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin-bottom: 6px;
-}
-
-.yhd-ylarivi strong {
-  font-size: 17px;
-}
-
-.yhd-osuma {
-  margin-left: auto;
-  font-weight: 600;
-}
-
-/* Yksi veto: nimi ja kerroin, alla ottelu ja osuma */
-.yhd-osa {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 12px;
-  margin: 6px 0;
-}
-
-.yhd-luku {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.yhd-kortti .pieni-nappi {
-  margin-top: 8px;
-}
-
-.yhd-perustelu + .yhd-perustelu {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--viiva);
-}
-
-.yhd-vertailu {
-  display: grid;
-  max-width: 420px;
-  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   margin-bottom: 8px;
 }
 
-.yhd-vertailu b:first-of-type {
-  display: block;
-  font-size: 17px;
+.yhd-ylarivi > div {
+  flex: 1;
+  min-width: 0;
 }
 
+.yhd-ylarivi p {
+  margin: 2px 0 0;
+  color: var(--heikko);
+  font-size: 14px;
+}
+
+.yhd-ylarivi p b {
+  color: var(--teksti);
+}
+
+.yhd-ylarivi .vihje-value {
+  font-size: 18px;
+}
+
+.yhd-kerroin {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.yhd-osa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--viiva);
+}
+
+.yhd-vortti {
+  margin: 8px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--korostus);
+  font-size: 15px;
+}
+
+.yhd-vortti.hyva { background: var(--vihrea-vaalea); }
+.yhd-vortti.huono { background: var(--punainen-vaalea); }
+
+.avaa-miksi > summary {
+  display: inline-flex;
+  gap: 6px;
+  padding: 10px 0;
+  color: var(--vihrea);
+  font-size: 15px;
+}
+
+.avaa-miksi > summary::after {
+  font-size: 18px;
+}
+
+.yhd-perustelu + .yhd-perustelu {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--viiva);
+}
+
+.tietolista {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.tietolista dt {
+  color: var(--heikko);
+}
+
+.tietolista dd {
+  margin: 0;
+}
+
+.yhd-vertailu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.yhd-vertailu > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 96px;
+  padding: 10px;
+  border: 1px solid var(--viiva);
+  border-radius: 14px;
+}
+
+.yhd-vertailu > .paras {
+  border-color: var(--vihrea);
+}
+
+.yhd-vertailu small,
 .yhd-nuoli {
   color: var(--heikko);
-  font-size: 20px;
 }
 
 .yhd-valikot {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 10px 14px;
   align-items: flex-end;
-  margin: 12px 0;
-}
-
-.yhd-valikot label {
-  min-width: 0;
-}
-
-.yhd-valikot select,
-.yhd-valikot input {
-  display: block;
+  margin: 16px 0;
 }
 
 .yhd-lappurivi {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 0;
+  gap: 10px;
+  padding: 10px 0;
   border-top: 1px solid var(--viiva);
 }
 
@@ -1416,23 +1752,149 @@ section.yhd-sisus {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-top: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--korostus);
 }
 
 .yhd-luvut > div > * {
   display: block;
 }
 
-/* Viisi välilehteä ei mahdu puhelimessa yhdelle riville */
-@media (max-width: 640px) {
-  .valilehdet {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+.yhd-luvut b {
+  font-size: 18px;
+}
 
-  .valilehti {
-    flex: 1 1 auto;
-    padding: 8px 10px;
-    font-size: 14px;
-  }
+#yhd-tallenna {
+  border-color: var(--vihrea);
+  background: var(--vihrea);
+  color: var(--napin-teksti);
+}
+
+.yhd-veto {
+  padding: 12px 0;
+  border-top: 1px solid var(--viiva);
+}
+
+.yhd-osuma {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+/* ---------- Apua-ikkuna ja sivun loppu ---------- */
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: 86vh;
+  box-sizing: border-box;
+  padding: 22px;
+  border: 1px solid var(--viiva);
+  border-radius: 22px;
+  background: var(--kortti);
+  color: var(--teksti);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+dialog h2 {
+  margin: 0 0 12px;
+}
+
+.askeleet {
+  margin: 0 0 20px;
+  padding-left: 22px;
+}
+
+.askeleet li {
+  display: list-item;
+  padding: 4px 0;
+  border: 0;
+}
+
+dialog dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-weight: 700;
+}
+
+dialog dd {
+  margin: 4px 0 0;
+  color: var(--heikko);
+}
+
+dialog form {
+  margin-top: 20px;
+}
+
+.alaviite {
+  margin-top: 32px;
+  color: var(--heikko);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- Viimeistely ---------- */
+/* Avattavan osion otsikossa on jo oma reunuksensa, joten kortti ei lisää toista */
+details.peli-kortti {
+  padding: 0;
+}
+
+details.peli-kortti > :not(summary) {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+details.peli-kortti > .varma-sisus {
+  margin: 0;
+}
+
+details.peli-kortti > :last-child {
+  margin-bottom: 16px;
+}
+
+.peli-kortti > .varma-tyhja {
+  padding: 0;
+}
+
+#pelaaja-otsikko {
+  color: var(--heikko);
+  font-size: 13px;
+}
+
+.laatikko small {
+  display: block;
+  color: var(--heikko);
+  font-size: 12px;
+}
+
+.ennakko-valinnat label > select,
+.ennakko-valinnat label > input[type="text"],
+.ennakko-valinnat label > input[type="search"] {
+  display: block;
+  margin-top: 4px;
+}
+
+details.rajaus > .ennakko-valinnat {
+  padding-top: 12px;
+}
+
+details.ottelukortti > summary {
+  padding: 14px 16px;
+}
+
+ul.vihjelista > li.vetokortti {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pyoreys);
+  background: var(--kortti);
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }

@@ -332,7 +332,7 @@ const YHDISTELMAT = (() => {
 
   // ---------- Näkymä ----------
 
-  const tila = { moottorit: {}, tallentaja: null, tiedot: null, virheet: {}, haettu: 0, haetaan: false, asetukset: { ...OLETUKSET },
+  const tila = { moottorit: {}, tallentaja: null, tiedot: null, laji: "tuplat", virheet: {}, haettu: 0, haetaan: false, asetukset: { ...OLETUKSET },
                  kaikki: new Set(), lista: null, lappu: { osat: [], kerroin: "", panos: "10", yhtio: "EpicBet" }, vedot: null, tulokset: {}, viesti: "" };
   const el = id => document.getElementById(id);
   const pros = tn => desimaali(tn * 100, tn < 0.1 ? 1 : 0) + " %";
@@ -357,65 +357,68 @@ const YHDISTELMAT = (() => {
     const vastus = vahdit[koti ? 1 : 0];
     const { kausi = {}, viime = {}, tausta = {}, lambda = {} } = osa.pelaaja;
     const a = osa.kerroin ? m.analysoiKohde(osa.ottelu, osa.pelaaja, osa.avain, osa.kerroin, osa.yhtio) : { plussat: [], riskit: [] };
-    const lista = (nimi, rivit) => rivit.length ? `<p><b>${nimi}</b></p>` + rivit.map(r => `<div>• ${suojaa(r)}</div>`).join("") : "";
     const vaikutus = vastus && vastus.vaikutus !== null
       ? ` Vaikutus arvioon ${prosenttina(vastus.vaikutus)} (jo mukana).` : osa.sarja === "NHL"
         ? ` Aloittaja on arvaus, joka osuu ${NHL_ALOITTAJA_OSUU} %:ssa peleistä. Se ei muuta arviota.` : "";
+    const rivi = (nimi, teksti) => `<dt>${nimi}</dt><dd>${teksti}</dd>`;
     return `<div class="yhd-perustelu">
-      <div><b>${suojaa(osa.pelaaja.nimi)}</b> · ${VETOTYYPIT[osa.avain]} · ${koti ? "kotipeli" : "vieraspeli"}${osa.pelaaja.ketju ? ` · ketju ${osa.pelaaja.ketju}` : ""}</div>
-      <div>Osuma ${pros(osa.tn)} (malli ${pros(osa.malli)}${osa.markkina === null ? ", markkinan arviota ei ole" : `, markkina ${pros(osa.markkina)}`}${
-        osa.varovainen === null ? "" : `, varovainen ${pros(osa.varovainen)}`})</div>
-      <div>Kausi: ${kausi.maalit ?? "–"}+${kausi.syotot ?? "–"} / ${kausi.ottelut ?? "–"} peliä. Vire: ${viime.maalit ?? "–"}+${viime.syotot ?? "–"} / ${viime.ottelut ?? "–"} viime peliä${
-        tausta.toi5 ? `. Peliaika ${Math.floor(tausta.toi5 / 60)} min` : ""}${tausta.yv5 ? `, ylivoimaa ${desimaali(tausta.yv5 / 60, 1)} min` : ""}</div>
-      <div>Odotus: ${desimaali(lambda.maalit ?? 0, 2)} maalia, ${desimaali(lambda.syotot ?? 0, 2)} syöttöä${lambda.laukaukset ? `, ${desimaali(lambda.laukaukset, 1)} laukausta` : ""}</div>
-      <div>Vastustajan maalivahti: ${vahtiTeksti(vastus)}.${vaikutus}</div>
-      <div>Oma maalivahti: ${vahtiTeksti(oma)}.</div>
-      ${lista("Puolesta", a.plussat)}${lista("Riskit", a.riskit)}</div>`;
+      <p class="miksi-otsikko">${suojaa(osa.pelaaja.nimi)}: ${VETOTYYPIT[osa.avain]}</p>
+      ${osa.kerroin ? miksiTeksti(osa.tn, osa.kerroin) : ""}
+      <dl class="tietolista">
+        ${rivi("Tällä kaudella", `${kausi.maalit ?? "–"} maalia ja ${kausi.syotot ?? "–"} syöttöä, ${kausi.ottelut ?? "–"} peliä`)}
+        ${rivi("Vire", `${viime.maalit ?? "–"} maalia ja ${viime.syotot ?? "–"} syöttöä, ${viime.ottelut ?? "–"} viime peliä`)}
+        ${rivi("Peli", `${koti ? "kotona" : "vieraissa"}${osa.pelaaja.ketju ? `, ketju ${osa.pelaaja.ketju}` : ""}${tausta.toi5 ? `, peliaika ${Math.floor(tausta.toi5 / 60)} min` : ""}${
+          tausta.yv5 ? `, ylivoimaa ${desimaali(tausta.yv5 / 60, 1)} min` : ""}`)}
+        ${rivi("Odotus", `${desimaali(lambda.maalit ?? 0, 2)} maalia, ${desimaali(lambda.syotot ?? 0, 2)} syöttöä${lambda.laukaukset ? `, ${desimaali(lambda.laukaukset, 1)} laukausta` : ""}`)}
+        ${rivi("Vastustajan maalivahti", vahtiTeksti(vastus) + "." + vaikutus)}
+        ${rivi("Oma maalivahti", vahtiTeksti(oma))}
+        ${rivi("Arviot", `malli ${pros(osa.malli)}${osa.markkina === null ? ", markkinan arviota ei ole" : `, markkina ${pros(osa.markkina)}`}${osa.varovainen === null ? "" : `, varovainen ${pros(osa.varovainen)}`}`)}
+      </dl>
+      ${perustelulista("Hyvää", a.plussat)}${perustelulista("Voi mennä pieleen", a.riskit)}</div>`;
   }
 
   function osaRivi(osa) {
-    const vastus = osa.pelaaja.joukkue === osa.ottelu.koti ? osa.ottelu.vieras : osa.ottelu.koti;
     const koti = osa.pelaaja.joukkue === osa.ottelu.koti;
     const nousija = osa.pelaaja.nousija ? ` <span class="nousija">▲</span>` : "";
     const varoitus = osa.markkina !== null && osa.malli - osa.markkina > 0.1
       ? ` <span title="Malli on selvästi yhtiön arviota korkeammalla: tarkista kokoonpano ja uutiset">⚠</span>` : "";
     return `<div class="yhd-osa">
-      <div><b>${suojaa(osa.pelaaja.nimi)}</b>${nousija}${varoitus} · ${VETOTYYPIT[osa.avain]}</div>
-      <div class="yhd-luku">${osa.kerroin ? desimaali(osa.kerroin, 2) : "–"}</div>
-      <div class="tiedot">${osa.sarja} · ${suojaa(osa.pelaaja.joukkue)} ${koti ? "kotona, vastassa" : "vieraissa, vastassa"} ${suojaa(vastus)} · ${aika(osa.ottelu.alkaa)}${
-        osa.ottelu.kokoonpano ? "" : " · kokoonpano oletettu"}</div>
-      <div class="tiedot yhd-luku">${pros(osa.tn)}${osa.value === null ? "" : " · " + prosenttina(osa.value)}</div>
+      ${rengas(osa.tn, "pieni" + (osa.markkina === null ? " malli" : ""))}
+      <span class="vk-keski"><b>${suojaa(osa.pelaaja.nimi)}${nousija}${varoitus}</b><span>${VETOTYYPIT[osa.avain]}</span>
+        <small>${osa.sarja} · ${suojaa(osa.pelaaja.joukkue)}, vastassa ${suojaa(koti ? osa.ottelu.vieras : osa.ottelu.koti)}<br>${aika(osa.ottelu.alkaa)}${
+          osa.ottelu.kokoonpano ? "" : " · kokoonpano arvattu"}</small></span>
+      <span class="vk-oikea"><b>${osa.kerroin ? desimaali(osa.kerroin, 2) : "–"}</b>${osa.value === null ? "" : `<small class="${osa.value > 0 ? "plus" : "miinus"}">${prosenttina(osa.value)}</small>`}</span>
     </div>`;
   }
 
   function perustelut(osat) {
-    return `<details class="ohje"><summary>Perustelut</summary><div>${osat.map(osanPerustelu).join("")}</div></details>`;
+    return `<details class="avaa-miksi"><summary>Miksi juuri nämä?</summary><div>${osat.map(osanPerustelu).join("")}</div></details>`;
   }
 
   function yhdistelmaKortti(y, lahde, i) {
     const muut = muutHinnat(y, tila.lista.osat);
     const parempi = muut[0] && muut[0].kerroin > y.kerroin ? muut[0] : null;
     return `<article class="yhd-kortti">
-      <div class="yhd-ylarivi"><strong>${y.osat.length === 2 ? "Tupla" : "Tripla"} ${desimaali(y.kerroin, 2)}</strong><span class="merkinta">${suojaa(y.yhtio)}</span>
-        <span class="yhd-osuma">osuu ${pros(y.tn)}</span><span class="vihje-value plus">${prosenttina(y.value)}</span></div>
+      <div class="yhd-ylarivi">${rengas(y.tn, "suuri")}
+        <div><span class="yhd-kerroin">${desimaali(y.kerroin, 2)}</span> <span class="merkinta">${suojaa(y.yhtio)}</span>
+          <p>10 € → <b>${desimaali(y.kerroin * 10, 2)} €</b>, jos ${y.osat.length === 2 ? "molemmat" : "kaikki kolme"} osuvat</p></div>
+        <span class="vihje-value plus">${prosenttina(y.value)}</span></div>
       ${y.osat.map(osaRivi).join("")}
-      <div class="tiedot">${y.varovainen === null ? "Varovaista arviota ei ole: value on ainakin osin vain mallin varassa."
-        : `Varovainen arvio: osuu ${pros(y.varovainen)}, value ${prosenttina(y.varovainenValue)}.`} Kannattaa vielä kertoimella ${desimaali(1 / y.tn, 2)}.${
-        parempi ? ` <b>${suojaa(parempi.yhtio)} maksaa enemmän: ${desimaali(parempi.kerroin, 2)}.</b>`
-          : muut[0] ? ` ${suojaa(muut[0].yhtio)}: ${desimaali(muut[0].kerroin, 2)}.` : ""}</div>
       ${vortti(y)}
-      <button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lappuun</button>
+      <p class="tiedot">${y.varovainen === null ? "⚠ Vertailuhinta puuttuu: value on ainakin osin vain mallin arvio."
+        : `Varovainen arvio: osuu ${pros(y.varovainen)}, value ${prosenttina(y.varovainenValue)}.`} Pelaa, jos kerroin on yli ${desimaali(1 / y.tn, 2)}.${
+        parempi ? ` <b>${suojaa(parempi.yhtio)} maksaa enemmän: ${desimaali(parempi.kerroin, 2)}.</b>`
+          : muut[0] ? ` ${suojaa(muut[0].yhtio)}: ${desimaali(muut[0].kerroin, 2)}.` : ""}</p>
       ${perustelut(y.osat)}
+      <button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lisää lappuun</button>
     </article>`;
   }
 
-  function listakortti(avain, otsikko, selite, lista, piirra, tyhja) {
+  function lista(avain, rivit, piirra, tyhja) {
     const auki = tila.kaikki.has(avain);
-    const nakyvat = auki ? lista : lista.slice(0, NAKYVISSA);
-    return `<div class="peli-kortti vihjekortti yhd-lista"><h2>${otsikko} <span class="lukumaara">${lista.length}</span></h2>
-      ${ohje(selite)}
-      ${lista.length ? nakyvat.map((y, i) => piirra(y, avain, i)).join("") : `<p class="selite">${tyhja}</p>`}
-      ${lista.length > NAKYVISSA ? `<button type="button" class="pieni-nappi" data-kaikki="${avain}">${auki ? "Näytä vain parhaat" : `Näytä kaikki (${lista.length})`}</button>` : ""}</div>`;
+    if (!rivit.length) return `<div class="viestikortti">${tyhja}</div>`;
+    return rivit.slice(0, auki ? ENINTAAN : NAKYVISSA).map((y, i) => piirra(y, avain, i)).join("") +
+      (rivit.length > NAKYVISSA ? `<button type="button" class="pieni-nappi" data-kaikki="${avain}">${auki ? "Näytä vain parhaat" : `Näytä kaikki (${rivit.length})`}</button>` : "");
   }
 
   const kymppi = v => euroina(v / 10);          // keskimääräinen voitto 10 euron panoksella
@@ -426,63 +429,59 @@ const YHDISTELMAT = (() => {
     const yksin = v.paras ? `${suojaa(v.paras.pelaaja.nimi)} yksin` : "";
     if (v.syy === "hinta puuttuu") return "";
     if (v.kylla) {
-      return `<p class="yhd-vortti plus">✔ Kannattaa yhdistää: 10 € tuo keskimäärin ${kymppi(y.value)}, ${yksin} ${kymppi(v.paras.value)}. Osuma laskee ${pros(v.paras.tn)} → ${pros(y.tn)}.</p>`;
+      return `<p class="yhd-vortti hyva"><b>Kannattaa yhdistää.</b> 10 € tuo keskimäärin ${kymppi(y.value)}. ${yksin}: ${kymppi(v.paras.value)}. Osuma laskee ${pros(v.paras.tn)} → ${pros(y.tn)}.</p>`;
     }
-    const syy = v.syy === "miinus" ? "lapun value on miinuksella."
+    const syy = v.syy === "miinus" ? "Lapun value on miinuksella."
       : v.syy === "heikko" ? `${suojaa(v.heikko.pelaaja.nimi)} laskee lapun valueta. ${yksin}: value ${prosenttina(v.paras.value)}, osuu ${pros(v.paras.tn)}.`
-        : "osuma on alle 20 %, eikä value ole yli 40 % tai se on vain mallin varassa.";
-    return `<p class="yhd-vortti miinus">✘ Ei kannata yhdistää: ${syy}</p>`;
+        : "Osuma on alle 20 %, eikä value ole yli 40 % tai se on vain mallin varassa.";
+    return `<p class="yhd-vortti huono"><b>Ei kannata yhdistää.</b> ${syy}</p>`;
   }
 
   function vertailuRivi(r, lahde, i) {
     const pari = r.tupla ? r.tupla.osat[1] : null;
+    const luvut = (nimi, y, paras) => `<div class="${paras ? "paras" : ""}"><small>${nimi}</small>${rengas(y.tn)}<b>${desimaali(y.kerroin, 2)}</b>${merkki(y.value)}</div>`;
+    const tulos = pari ? `Tupla on parempi: value nousee ${desimaali(r.tupla.value - r.yksin.value, 1)} %-yks. ja osuma laskee ${desimaali((r.yksin.tn - r.tupla.tn) * 100, 0)} %-yks.`
+      : r.lahin ? `Parempi yksin. Kokeiltiin ${r.kokeiltu} paria. Paras oli ${suojaa(r.lahin.osat[1].pelaaja.nimi)}, ${VETOTYYPIT[r.lahin.osat[1].avain]}: osuma ${pros(r.lahin.tn)}, value ${prosenttina(r.lahin.value)}.`
+        : "Muista peleistä ei löytynyt vetoa, jonka value on vähintään −5 %.";
     return `<article class="yhd-kortti">
-      <div class="yhd-vertailu"><div><span class="tiedot">Yksin</span><b>${desimaali(r.yksin.kerroin, 2)}</b>osuu ${pros(r.yksin.tn)}<br>${merkki(r.yksin.value)}</div>
-        ${pari ? `<div class="yhd-nuoli">→</div><div><span class="tiedot">Tuplana</span><b>${desimaali(r.tupla.kerroin, 2)}</b>osuu ${pros(r.tupla.tn)}<br>${merkki(r.tupla.value)}</div>`
-          : `<div class="yhd-nuoli"></div><div class="tiedot">${r.lahin ? `Parempi yksin. Kokeiltiin ${r.kokeiltu} paria. Paras oli ${suojaa(r.lahin.osat[1].pelaaja.nimi)} (${VETOTYYPIT[r.lahin.osat[1].avain]}):
-            osuma ${pros(r.lahin.tn)}, value ${prosenttina(r.lahin.value)}.` : "Muista peleistä ei löytynyt vetoa, jonka value on vähintään −5 %."}</div>`}</div>
+      <div class="yhd-vertailu">${luvut("Yksin", r.yksin, !pari)}${pari ? `<span class="yhd-nuoli">→</span>${luvut("Tuplana", r.tupla, true)}` : ""}</div>
       ${osaRivi(r.yksin)}${pari ? osaRivi(pari) : ""}
-      ${(r.tupla || r.yksin).varovainen === null ? `<div class="tiedot">⚠ Value on ainakin osin vain mallin varassa: markkinan arviota ei ole vielä.</div>` : ""}
-      ${pari ? `<div class="tiedot">Osuma laskee ${desimaali((r.yksin.tn - r.tupla.tn) * 100, 0)} %-yksikköä ja value nousee ${desimaali(r.tupla.value - r.yksin.value, 1)} %-yksikköä.${
-        r.tupla.varovainenValue === null ? "" : ` Varovainen value tuplana ${prosenttina(r.tupla.varovainenValue)}.`}</div>
-        <button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lappuun</button>` : ""}
+      <p class="yhd-vortti ${pari ? "hyva" : ""}">${tulos}</p>
+      ${(r.tupla || r.yksin).varovainen === null ? `<p class="tiedot">⚠ Vertailuhinta puuttuu: value on ainakin osin vain mallin arvio.</p>` : ""}
+      ${pari ? `<button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lisää lappuun</button>` : ""}
     </article>`;
   }
 
   function piirraListat() {
     const kohde = el("yhd-listat");
-    const ladattu = Object.values(tila.moottorit).some(m => m.data.ennusteet);
-    if (!ladattu) {
-      kohde.innerHTML = `<div class="viestikortti">${tila.haetaan ? "Haetaan ennusteita ja kertoimia…" : "Ennusteita ei saatu. Yritä hetken päästä uudelleen."}</div>`;
+    if (!Object.values(tila.moottorit).some(m => m.data.ennusteet)) {
+      kohde.innerHTML = el("yhd-vertailu").innerHTML = `<div class="viestikortti">${tila.haetaan ? "Haetaan arvioita ja kertoimia…" : "Arvioita ei saatu. Yritä hetken päästä uudelleen."}</div>`;
       return;
     }
-    const auki = new Set([...kohde.querySelectorAll("details[open]")].map(d => d.dataset.tunnus));
+    const osiot = [kohde, el("yhd-vertailu")];
+    const tunnus = d => d.closest("article") ? d.closest("article").querySelector("[data-lappuun]")?.dataset.lappuun : d.className;
+    const auki = new Set(osiot.flatMap(o => [...o.querySelectorAll("details[open]")].map(tunnus)));
     const l = tila.lista = ehdotukset(tila.moottorit, tila.asetukset, Date.now());
-    l.tuplat = vaihtele(l.tuplat);
-    l.triplat = vaihtele(l.triplat);
-    l.epavarmat = vaihtele(l.epavarmat);
+    for (const laji of ["tuplat", "triplat", "epavarmat"]) l[laji] = vaihtele(l[laji]);
     l.vertailu = l.vertailu.slice(0, ENINTAAN);
-    const a = tila.asetukset;
     const hintoja = l.osat.length;
-    const varalla = a.yhtio === "epic" && hintoja && !l.yhtiot.includes("EpicBet")
-      ? `<p class="ennakko-varoitus">EpicBetin hintoja ei ole nyt saatavilla, joten ehdotukset ovat yhtiöiltä ${l.yhtiot.join(", ")}.</p>` : "";
-    const tyhja = !hintoja
-      ? "Yhtiöt eivät ole vielä julkaisseet pelaajavetoja näihin otteluihin. Liigan hinnat tulevat yleensä 1–2 päivää ennen peliä ja NHL:n pelipäivänä. Ehdotukset ilmestyvät tähän, kun hinnat on haettu."
-      : l.osat.every(o => o.varovainen === null)
-        ? "Unibetin vertailuhintoja ei ole vielä, joten yhtään yhdistelmää ei voi vahvistaa. Hinnat tulevat yleensä 1–2 päivää ennen Liigan peliä ja NHL:n pelipäivänä."
-        : "Ei rajat täyttäviä yhdistelmiä juuri nyt. Jokaisen vedon pitää olla kannattava myös yksinään.";
-    const yhteinen = `Yhdestä pelistä on vain yksi pelaaja, ja Liigan ja NHL:n pelaajat voivat olla samalla lapulla. Kaikki vedot ovat samalta yhtiöltä. Osuma on todennäköisyys, että jokainen veto osuu. Value kertoo, kuinka paljon
-      vedosta jäisi keskimäärin voittoa, jos arvio on oikea. Alle 20 %:n osumat ovat mukana vain, jos value on yli 40 % ja sille on myös markkinan arvio. Järjestys painottaa sekä osumaa että
-      valueta. Varovainen arvio poistaa yhtiön marginaalin tarkemmin: yksittäisen vedon pieni virhe kertautuu yhdistelmässä.`;
-    const maara = hintoja ? `<p class="selite valkoinen">Laskettu ${hintoja.toLocaleString("fi-FI")} vetoa ja ${l.laskettu.toLocaleString("fi-FI")} yhdistelmää. Mukana ovat myös vedot, joista valueta puuttuu enintään 5 %.</p>` : "";
-    kohde.innerHTML = varalla + maara +
-      listakortti("tuplat", "✅ Parhaat tuplat", yhteinen + " Tässä listassa jokainen veto on kannattava myös varovaisella arviolla.", l.tuplat, yhdistelmaKortti, tyhja) +
-      listakortti("vertailu", "Yksin vai tuplana?", `Jokaiselle kannattavalle vedolle etsitään pari, joka nostaa valueta, mutta laskee osumaa enintään ${a.pudotus} %-yksikköä.
-        Osuman lasku tarkoittaa pidempiä tappioputkia, joten pidä tuplan panos pienempänä kuin yksittäisen vedon.`, l.vertailu, vertailuRivi, hintoja ? "Ei yhtään vetoa, joka olisi kannattava yksinään." : tyhja) +
-      listakortti("triplat", "🎯 Triplat", yhteinen + " Tripla osuu harvemmin, joten näitä on vähän.", l.triplat, yhdistelmaKortti, tyhja) +
-      listakortti("epavarmat", "⚠ Epävarmat", `Näissä value on vain mallin varassa, koska markkinan arviota ei ole, tai value katoaa varovaisella arviolla.
-        Aiemmissa yksittäisissä vedoissa pelkän mallin löytämä value ei ole toteutunut. Tarkista kokoonpano ja uutiset ja pidä panos pienenä.`, l.epavarmat, yhdistelmaKortti, hintoja ? "Ei epävarmoja yhdistelmiä." : tyhja);
-    kohde.querySelectorAll("details").forEach((d, i) => { d.dataset.tunnus = String(i); if (auki.has(String(i))) d.open = true; });
+    const vertailuhinta = l.osat.some(o => o.varovainen !== null);
+    const varalla = tila.asetukset.yhtio === "epic" && hintoja && !l.yhtiot.includes("EpicBet")
+      ? `<p class="ennakko-varoitus">EpicBetin hintoja ei saatu, joten kertoimet ovat yhtiöiltä ${l.yhtiot.join(", ")}.</p>` : "";
+    const tyhja = tila.haetaan ? "Haetaan kertoimia…" : !hintoja
+      ? "<b>Ei hintoja vielä.</b> Yhtiöt julkaisevat Liigan pelaajavedot yleensä 1–2 päivää ennen peliä ja NHL:n pelipäivänä. Paina silloin Hae kertoimet."
+      : !vertailuhinta ? "<b>Ei varmoja ehdotuksia vielä.</b> Unibetin vertailuhinnat puuttuvat, joten arvioita ei voi tarkistaa. Ne tulevat yleensä 1–2 päivää ennen Liigan peliä ja NHL:n pelipäivänä."
+        : "<b>Ei hyviä lappuja juuri nyt.</b> Jokaisen pelaajan pitää olla hyvä veto myös yksin.";
+    const lajit = [["tuplat", "Tuplat", "Kaksi pelaajaa. Paras ensin."], ["triplat", "Triplat", "Kolme pelaajaa. Osuu harvemmin mutta maksaa enemmän."],
+      ["epavarmat", "Epävarmat", "Vertailuhinta puuttuu tai value katoaa varovaisella arviolla. Pelaa pienellä tai jätä väliin."]];
+    const [laji, , lause] = lajit.find(x => x[0] === tila.laji);
+    kohde.innerHTML = `<div class="sirut">${lajit.map(([a, nimi]) => `<button type="button" data-laji="${a}" class="${a === laji ? "valittu" : ""}">${nimi} <span>${l[a].length}</span></button>`).join("")}</div>
+      <p class="selite">${lause}</p>${varalla}
+      ${lista(laji, l[laji], yhdistelmaKortti, laji === "epavarmat" && hintoja ? "Ei epävarmoja lappuja." : tyhja)}
+      ${hintoja ? `<p class="selite">Laskettu läpi ${hintoja.toLocaleString("fi-FI")} vetoa ja ${l.laskettu.toLocaleString("fi-FI")} yhdistelmää.</p>` : ""}`;
+    el("yhd-vertailu").innerHTML = `<p class="selite">Jokaiselle hyvälle vedolle kokeillaan kaikki parit muista peleistä. Tupla voittaa, jos value nousee ja osuma laskee enintään ${tila.asetukset.pudotus} %-yksikköä.</p>
+      ${lista("vertailu", l.vertailu, vertailuRivi, hintoja ? "Ei yhtään vetoa, joka olisi hyvä yksin." : tyhja)}`;
+    osiot.forEach(o => o.querySelectorAll("details").forEach(d => { if (auki.has(tunnus(d))) d.open = true; }));
   }
 
   function piirraYhtiot() {
@@ -493,7 +492,7 @@ const YHDISTELMAT = (() => {
       const kambi = { tila: m.data.kambiTila, haettu: m.data.kambiHaettu };
       const yhtiot = [m.yhtionTila(m.KAMBI_YHTIO, kambi, m.kertoimiaYhteensa(m.data.kambi))]
         .concat(m.MUUT_YHTIOT.map(n => m.yhtionTila(n, m.data.muut[n], m.kertoimiaYhteensa(m.data.muut[n].kertoimet))));
-      return `<div><b>${sarja}</b> (ennusteet ${m.data.ennusteet.paivitetty ? aika(m.data.ennusteet.paivitetty) : "–"})</div>` + yhtiot.map(t => `<div>${t.replace("(ohje alla)", "(ohje Pelaajavedot-välilehdellä)")}</div>`).join("");
+      return `<div><b>${sarja}</b> (ennusteet ${m.data.ennusteet.paivitetty ? aika(m.data.ennusteet.paivitetty) : "–"})</div>` + yhtiot.map(t => `<div>${t.replace("(ohje kohdassa Asetukset)", "(ohje: Pelaajat, Asetukset)")}</div>`).join("");
     });
     el("yhd-yhtiolista").innerHTML = rivit.join("");
     const nappi = el("yhd-hae");
@@ -537,12 +536,13 @@ const YHDISTELMAT = (() => {
     tila.viesti = "";
     tallennaLappu();
     piirraLappu();
-    el("yhd-lappu").scrollIntoView({ behavior: "smooth", block: "start" });
+    naytaOsio("yhdistelmat", "lappu");
+    window.scrollTo(0, 0);
   }
 
   function lappuTulos() {
     const osat = tila.lappu.osat.map(etsiOsa).filter(Boolean);
-    if (osat.length < 2) return `<p class="selite">Lisää vähintään kaksi vetoa. Lappuun-nappi täyttää lapun ehdotuksesta.</p>`;
+    if (osat.length < 2) return `<p class="selite">Lisää vähintään kaksi pelaajaa. Ehdotuksen saa lapulle napista Lisää lappuun.</p>`;
     const y = laskeLappu(osat, lueLuku(tila.lappu.kerroin));
     if (!y) return `<p class="miinus">Yhtiöt hyväksyvät yhdestä pelistä vain yhden pelaajan, ja sama pelaaja voi olla lapulla vain kerran. Poista toinen.</p>`;
     const kohta = (nimi, arvo) => `<div><span class="tiedot">${nimi}</span><b>${arvo}</b></div>`;
@@ -607,7 +607,7 @@ const YHDISTELMAT = (() => {
     if (!y) return viesti("Ota yhdestä pelistä vain yksi pelaaja.");
     const panos = Number(String(tila.lappu.panos).replace(",", "."));
     if (!(panos > 0)) return viesti("Kirjoita panos euroina.");
-    if (!tila.tallentaja || !tila.tallentaja.lueToken()) return viesti("Tallennus vaatii GitHub-tokenin. Lisää se Pelaajavedot-välilehden Asetukset-kohdassa.");
+    if (!tila.tallentaja || !tila.tallentaja.lueToken()) return viesti("Tallennus vaatii GitHub-tokenin. Lisää se kohdassa Pelaajat, Asetukset.");
     viesti("Tallennetaan…");
     try {
       const veto = rakennaVeto(osat, y, tila.lappu.yhtio, panos, Date.now());
@@ -639,7 +639,7 @@ const YHDISTELMAT = (() => {
     const kohde = el("yhd-vedot");
     const vedot = tila.vedot || [];
     if (!vedot.length) {
-      kohde.innerHTML = `<p class="selite">Ei tallennettuja yhdistelmiä. Tallenna lappu yllä, niin tulos ratkeaa itsestään pelien jälkeen.</p>`;
+      kohde.innerHTML = `<p class="selite">Ei tallennettuja lappuja. Tallenna lappu kohdassa Oma lappu, niin tulos ratkeaa itsestään pelien jälkeen.</p>`;
       return;
     }
     const s = laskeSaldo(vedot, tila.tulokset);
@@ -737,9 +737,12 @@ const YHDISTELMAT = (() => {
       el("yhd-tila").textContent = "";
       hae();
     });
-    el("yhd-listat").addEventListener("click", tapahtuma => {
-      const { kaikki, lappuun } = tapahtuma.target.dataset;
-      if (kaikki) {
+    el("nakyma-yhdistelmat").addEventListener("click", tapahtuma => {
+      const { kaikki, lappuun, laji } = (tapahtuma.target.closest("[data-laji]") || tapahtuma.target).dataset;
+      if (laji) {
+        tila.laji = laji;
+        piirraListat();
+      } else if (kaikki) {
         tila.kaikki.has(kaikki) ? tila.kaikki.delete(kaikki) : tila.kaikki.add(kaikki);
         piirraListat();
       } else if (lappuun) {

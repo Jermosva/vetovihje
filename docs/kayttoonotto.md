@@ -9,7 +9,7 @@ ottelut sekä Kambin ja Veikkauksen kertoimet. Käytä komentoa
 Seuraa päivämääriä terminaalissa. Avaa tulostettu
 paikallinen osoite. Pysäytä Ctrl+C:llä ja päivitä tiedot ajamalla komento uudelleen.
 
-Pelaajavedot-välilehden NHL-listat käyttävät Liigan vihjerajoja. NHL:n
+Pelaajat-sivun NHL-listat käyttävät Liigan vihjerajoja. NHL:n
 kokoonpanot ovat arvioita. Jos kertoimia puuttuu, avaa ennakkotaulukko,
 valitse vetotyyppi ja syötä oma kerroin. Vihjettä ei synny ilman riittävää
 kerrointa. Vihjettä klikkaamalla avaat pelaajan rivin. Ennusteiden ja
@@ -118,6 +118,13 @@ Avaushinnan CLV vertaa ensimmäistä havaintoa viimeiseen saman markkinan havain
 Se ei ole käyttäjän toteutuneen vedon CLV. Jos loppuhinta on yli kolme tuntia vanha, arvo jää tyhjäksi.
 Markkinaraportin nimivirheet lasketaan pelaajittain. Muut luvut ovat markkinoiden lukumääriä.
 Avoin NHL-sivu tarkistaa julkaistun tiedoston kymmenen minuutin välein.
+
+### Sivujen rakenne
+
+Sivulla on viisi sivua: Ottelut, Pelaajat, Yhdistelmät, Varmat ja Tulokset. Jokainen on jaettu osiin, ja kerralla
+näkyy yksi osa. Osan nappi on `index.html`:ssä `data-osio="nimi"` ja sisältö `data-osiossa="nimi"`. `ulkoasu.js`
+vaihtaa osaa. Vedon kortti näyttää renkaassa osuman, ja painallus kertoo laskun ja perustelut. Pelaajat-sivun
+vedoissa "Osuvat usein" tarkoittaa vähintään 40 %:n osumaa ja "Epävarmat" sitä, että Unibetin vertailuhinta puuttuu.
 
 ### Varmat-välilehti
 
