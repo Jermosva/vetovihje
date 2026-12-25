@@ -166,7 +166,7 @@ function naytaOdottavat(vedot) {
 
   document.getElementById("odottaa").innerHTML = `
     ${odottavat.length ? `<ul class="vihjelista">${odottavat.map(avoinKortti).join("")}</ul>`
-      : `<div class="viestikortti"><b>Ei vetoja juuri nyt.</b> Ohjelma etsii uusia joka päivä noin klo 13.45 ja 22.45. Veto tulee tähän vain,
+      : `<div class="viestikortti"><b>Ei vetoja juuri nyt.</b> Ohjelma etsii uusia kaksi kertaa päivässä. Veto tulee tähän vain,
         jos jonkin yhtiön kerroin on selvästi liian hyvä.</div>`}`;
 }
 
