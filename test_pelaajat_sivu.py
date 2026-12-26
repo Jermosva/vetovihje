@@ -626,10 +626,30 @@ class SivuTesti(unittest.TestCase):
     def test_epicbetin_nimen_vaaraton_lisays_kelpaa(self):
         # 26.12.2026: EpicBetiltä näkyi 0 kerrointa. Koko nimen vaatiminen hylkäsi nimet, jotka 21.12. koodi vielä tunnisti.
         nimet = ["Pelaajan Maalit (sis. jatkoaika)", "Pelaajan Pisteet - Yli/Alle", "Pelaajan syötöt yhteensä (sis. JA) 0,5",
-                 "Pelaajan maalit yli/alle 0.5", "Pelaajan maalit (ei sis. jatkoaikaa)", "Pelaajan pisteet 1. erä yli/alle 0.5",
+                 "Pelaajan Maalit: 1+", "Pelaajan maalit: 1. erä 1+", "Pelaajan maalit (ei sis. jatkoaikaa)", "Pelaajan pisteet 1. erä yli/alle 0.5",
                  "Pelaajan pisteet (sis. jatkoaika ja voittolaukaukset)", "Pelaajan maalitilanteet"]
         tulos = self.aja("const tulos = " + json.dumps(nimet) + ".map(nimi => epicbetVetotyyppi(nimi, 0.5));")
-        self.assertEqual(tulos, ["maalit_1", "pisteet_1", "syotot_1", "maalit_1"] + [None] * 4)
+        self.assertEqual(tulos, ["maalit_1", "pisteet_1", "syotot_1", "maalit_1"] + [None] * 5)
+
+    def test_epicbetin_oikea_vastaus(self):
+        # Kentät ja nimet EpicBetin oikeasta vastauksesta 26.12.2026. Listan ensimmäinen "ottelu" on päivän erikoiskohde.
+        kertoimet, tila = self.aja("""
+            const mk = (id, nimi, line, playerName) => ({ id, marketGroupId: 542582, line, sequence: 0, playerName, playerId: 139510, teamName: null,
+              lineRating: null, shouldHideSuspendedOdds: true, name: nimi, outcomes: [{ id: id + 1000, line: null, playerId: null, playerName: null, name: playerName }] });
+            const ryhma = (nimi, id) => ({ id, viewType: "PlayerOutrightList", groups: [{ name: nimi.split(":")[0] }], name: nimi,
+              markets: [mk(id * 10, nimi, 0.5, "Matti Meikäläinen"), mk(id * 10 + 1, nimi, 1.5, "Matti Meikäläinen")] });
+            haeJson = async osoite => ({ result: { data: osoite.includes("getFoByLeague")
+              ? { matches: [
+                  { id: 2564210, homeTeamName: "Liiga", awayTeamName: "Päivän Erikoiset", startDate: "2026-12-26 14:58:00+00", hasPlayersMarkets: false },
+                  { id: 1, homeTeamName: "Ilves", awayTeamName: "TPS", startDate: "2026-12-26 15:00:00+00", hasPlayersMarkets: true }] }
+              : osoite.includes("getSidebets") ? { marketGroups: ["Pelaajan Maalit: 1+", "Pelaajan Pisteet: 1+", "Pelaajan syötöt: 1+"].map((n, i) => ryhma(n, i + 1)) }
+              : [10, 11, 20, 21, 30, 31].map(id => ({ outcomeId: id + 1000, status: "open", value: id / 10 + 1 })) } });
+            ottelu.alkaa = "2026-12-26T15:00:00Z";
+            console.log = (alkuperainen => () => paivitaEpicBet().then(() => { const y = pelaajaData.muut.EpicBet; alkuperainen(JSON.stringify(
+              [Object.fromEntries(Object.entries(y.kertoimet.a["matti meikalainen"]).map(([a, k]) => [a, k.kerroin])), [y.syy, y.nayte, y.ohitetut]])); }))(console.log);
+            const tulos = null;""")
+        self.assertEqual(kertoimet, {"maalit_1": 2, "maalit_2": 2.1, "pisteet_1": 3, "pisteet_2": 3.1, "syotot_1": 4, "syotot_2": 4.1})
+        self.assertEqual(tila, ["", None, []])
 
     def test_epicbetin_hinta_paatyy_vihjeeseen(self):
         vihjeet = self.aja("""

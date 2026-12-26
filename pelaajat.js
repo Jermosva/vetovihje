@@ -1845,7 +1845,7 @@ function epicbetOsoite(polku, syote) {
 }
 
 // Hyväksyttävät ryhmät vertailunimi-muodossa. Nimen perässä saa olla vain sanoja, jotka eivät muuta vetoa
-// (EPICBET_LISASANAT), esim. "(sis. jatkoaika)" tai "yli/alle". Muu lisäsana ("1. erä", "varsinainen peliaika") tarkoittaa
+// (EPICBET_LISASANAT) tai raja, esim. "(sis. jatkoaika)" tai ": 1+". Muu lisäsana ("1. erä", "varsinainen peliaika") tarkoittaa
 // eri vetoa. Uusi nimi lisätään vasta, kun sen merkitys on tarkistettu sivustolta.
 // Laukauksista (vain NHL) kelpaa vain nimi, joka kertoo laukauksen menneen maalia kohti: pelkkä "laukaukset" voi
 // sisältää ohi menneet ja blokatut.
@@ -1857,8 +1857,9 @@ const EPICBET_LISASANAT = new Set(["yli", "alle", "yhteensa", "sis", "sisaltaa",
   "jatkoaika", "jatkoajan"]);
 
 function epicbetMarkkina(ryhma) {
-  // Raja (0,5) voi olla myös nimessä. Itse raja luetaan aina markkinan omasta kentästä.
-  const nimi = vertailunimi((ryhma || "").replace(/\d+[.,]5(?!\d)/g, " "));
+  // EpicBetin oikea nimi 26.12.2026: "Pelaajan Maalit: 1+". Raja (1+ tai 0,5) saa olla nimessä, mutta se luetaan aina
+  // markkinan omasta kentästä (line 0.5 = 1+).
+  const nimi = vertailunimi((ryhma || "").replace(/\d+[.,]5(?!\d)|\d+\+/g, " "));
   const alku = Object.keys(EPICBET_MARKKINAT).find(a => nimi === a || nimi.startsWith(a + " "));
   if (!alku) return null;
   const loput = nimi.slice(alku.length).split(" ").filter(Boolean);
