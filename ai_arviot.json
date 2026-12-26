@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-26T14:22:26+00:00",
+ "paivitetty": "2026-12-26T14:28:37+00:00",
  "tekija": "Claude",
  "pelit": {
   "2027_2701562": {
@@ -747,6 +747,1761 @@
      "arvio": "varoittaa"
     }
    }
+  },
+  "NHL_2026020601": {
+   "sarja": "NHL",
+   "koti": "Florida Panthers",
+   "vieras": "Tampa Bay Lightning",
+   "alkaa": "2026-12-26T23:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Lightning’s Brandon Hagel could return Saturday against Panthers",
+     "osoite": "https://www.hockey.com/news/lightning-s-brandon-hagel-could-return-saturday-against-panthers-m47wv7",
+     "pvm": "2026-12-22",
+     "teksti": "Vasilevskiyn odotetaan olevan Tampan maalissa, mutta en löytänyt vahvistusta. Hän palasi 22.12. oltuaan kolme peliä poissa."
+    },
+    {
+     "otsikko": "Lightning’s Brandon Hagel could return Saturday against Panthers",
+     "osoite": "https://www.hockey.com/news/lightning-s-brandon-hagel-could-return-saturday-against-panthers-m47wv7",
+     "pvm": "2026-12-22",
+     "teksti": "Tampan Brandon Hagel voi palata tänään, mutta se ei ole varmaa. Osa ennakoista pitää häntä yhä poissa."
+    },
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakon mukaan Floridan maalissa on Markstrom. Tätäkään ei ole vahvistettu."
+    },
+    {
+     "otsikko": "Lightning looking for a scoring breakthrough vs. Panthers",
+     "osoite": "https://fieldlevelmedia.com/news/lightning-looking-for-a-scoring-breakthrough-vs-panthers/",
+     "pvm": "2026-12-25",
+     "teksti": "Tampa on tehnyt enintään kaksi maalia 12 pelissä viimeisistä 15 pelistään."
+    },
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Tampalta ovat poissa ainakin Gourde, Lilleberg, Holmberg ja Geekie. Floridalta on poissa Gadjovich."
+    }
+   ],
+   "pelaajat": {
+    "8479314": {
+     "otsikko": "RECAP: Panthers fall short vs. Blues, but head into holidays in good spot",
+     "osoite": "https://www.nhl.com/panthers/news/recap-panthers-fall-short-vs-blues-but-head-into-holidays-in-good-spot",
+     "pvm": "2026-12-22",
+     "teksti": "Hän on palannut vammasta ja tehnyt maalin kahdessa pelissä peräkkäin.",
+     "nimi": "Matthew Tkachuk",
+     "joukkue": "Florida Panthers",
+     "arvio": "ei kantaa"
+    },
+    "8480801": {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Tämän päivän arviossa hän on ykkösketjussa Barkovin ja Reinhartin kanssa. 19.12. arviossa hän oli kakkosketjussa.",
+     "nimi": "Brady Tkachuk",
+     "joukkue": "Florida Panthers",
+     "arvio": "tukee"
+    },
+    "8477409": {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Tämän päivän arviossa hän on kakkosketjussa ja kakkosylivoimassa. 19.12. arviossa hän oli ykkösketjussa.",
+     "nimi": "Carter Verhaeghe",
+     "joukkue": "Florida Panthers",
+     "arvio": "varoittaa"
+    },
+    "8477495": {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakon mukaan hän pelaa kakkosparissa ja ykkösylivoimassa.",
+     "nimi": "Seth Jones",
+     "joukkue": "Florida Panthers",
+     "arvio": "ei kantaa"
+    },
+    "8477493": {
+     "otsikko": "RECAP: Panthers fall short vs. Blues, but head into holidays in good spot",
+     "osoite": "https://www.nhl.com/panthers/news/recap-panthers-fall-short-vs-blues-but-head-into-holidays-in-good-spot",
+     "pvm": "2026-12-22",
+     "teksti": "Hän on ollut pitkään sivussa aiemmin, mutta pelaa taas ja teki maalin viime pelissä.",
+     "nimi": "Aleksander Barkov",
+     "joukkue": "Florida Panthers",
+     "arvio": "ei kantaa"
+    },
+    "8476453": {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakon mukaan hän pelaa tutusti ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Nikita Kucherov",
+     "joukkue": "Tampa Bay Lightning",
+     "arvio": "ei kantaa"
+    },
+    "8484770": {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakon mukaan hän on kakkosketjussa Cirellin ja Guentzelin kanssa sekä kakkosylivoimassa.",
+     "nimi": "Sam O'Reilly",
+     "joukkue": "Tampa Bay Lightning",
+     "arvio": "ei kantaa"
+    },
+    "8474590": {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakon mukaan hän on ykköspuolustusparissa ja ykkösylivoimassa.",
+     "nimi": "John Carlson",
+     "joukkue": "Tampa Bay Lightning",
+     "arvio": "ei kantaa"
+    },
+    "8481624": {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakon mukaan hän on kolmosketjussa ja kakkosylivoimassa.",
+     "nimi": "Ilya Mikheyev",
+     "joukkue": "Tampa Bay Lightning",
+     "arvio": "ei kantaa"
+    },
+    "8482518": {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän palasi kokoonpanoon 22.12. ja on tämän päivän arviossa nelosketjussa.",
+     "nimi": "Lucas Mercuri",
+     "joukkue": "Tampa Bay Lightning",
+     "arvio": "ei kantaa"
+    },
+    "8475167": {
+     "otsikko": "Lightning’s Brandon Hagel could return Saturday against Panthers",
+     "osoite": "https://www.hockey.com/news/lightning-s-brandon-hagel-could-return-saturday-against-panthers-m47wv7",
+     "pvm": "2026-12-22",
+     "teksti": "Hän on pelannut hyökkääjänä, koska Tampalta puuttui hyökkääjiä. Hagelin paluu voi muuttaa tämän.",
+     "nimi": "Victor Hedman",
+     "joukkue": "Tampa Bay Lightning",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "NHL_2026020607": {
+   "sarja": "NHL",
+   "koti": "Nashville Predators",
+   "vieras": "Detroit Red Wings",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Red Wings Lines & Starting Goalie",
+     "osoite": "https://detroithockeynow.com/detroit-red-wings-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Maalivahteja ei ole vahvistettu: Detroitilta arvataan Postavaa ja Nashvillelta Sarosta."
+    },
+    {
+     "otsikko": "Predators play the Red Wings, look to break home skid",
+     "osoite": "https://sports.yahoo.com/nhl/articles/predators-play-red-wings-look-091101708.html",
+     "pvm": "2026-12-25",
+     "teksti": "Detroitin puolustaja Chiarot on epävarma ylävartalovamman takia. Toinen sivu kertoi 20.12., että hän oli vain sivussa kokoonpanosta."
+    },
+    {
+     "otsikko": "Predators play the Red Wings, look to break home skid",
+     "osoite": "https://sports.yahoo.com/nhl/articles/predators-play-red-wings-look-091101708.html",
+     "pvm": "2026-12-25",
+     "teksti": "Nashvillelle ei ole merkitty yhtään loukkaantunutta."
+    },
+    {
+     "otsikko": "Predators play the Red Wings, look to break home skid",
+     "osoite": "https://sports.yahoo.com/nhl/articles/predators-play-red-wings-look-091101708.html",
+     "pvm": "2026-12-25",
+     "teksti": "Detroit on voittanut kaksi peliä peräkkäin. Nashville on hävinnyt kolme viime kotipeliään."
+    },
+    {
+     "otsikko": "Preds Enter Holiday Break With Shootout Loss to Jets",
+     "osoite": "https://www.nhl.com/predators/news/preds-enter-holiday-break-with-shootout-loss-to-jets-2026-12-22",
+     "pvm": "2026-12-22",
+     "teksti": "Nashvillen valmentaja Brunette moitti viime pelin jälkeen, että joukkue luisteli huonosti ja hoiti kiekkoa huolimattomasti."
+    }
+   ],
+   "pelaajat": {
+    "8481523": {
+     "otsikko": "Red Wings Lines & Starting Goalie",
+     "osoite": "https://detroithockeynow.com/detroit-red-wings-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Dach nousi 21.12. kolmosketjun keskushyökkääjäksi. Tämän päivän arviossa hän on yhä kolmosketjussa.",
+     "nimi": "Kirby Dach",
+     "joukkue": "Detroit Red Wings",
+     "arvio": "tukee"
+    },
+    "8477456": {
+     "otsikko": "Red Wings Lines & Starting Goalie",
+     "osoite": "https://detroithockeynow.com/detroit-red-wings-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Compher nousi 21.12. kolmosketjun laitaan.",
+     "nimi": "J.T. Compher",
+     "joukkue": "Detroit Red Wings",
+     "arvio": "tukee"
+    },
+    "8478434": {
+     "otsikko": "Red Wings Lines & Starting Goalie",
+     "osoite": "https://detroithockeynow.com/detroit-red-wings-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Kolesar nousi 21.12. kolmosketjun laitaan.",
+     "nimi": "Keegan Kolesar",
+     "joukkue": "Detroit Red Wings",
+     "arvio": "tukee"
+    },
+    "8484160": {
+     "otsikko": "Red Wings Lines & Starting Goalie",
+     "osoite": "https://detroithockeynow.com/detroit-red-wings-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Danielson putosi 21.12. nelosketjuun. Tämän päivän arviossa hän on yhä siellä.",
+     "nimi": "Nate Danielson",
+     "joukkue": "Detroit Red Wings",
+     "arvio": "varoittaa"
+    },
+    "8483464": {
+     "otsikko": "Red Wings Lines & Starting Goalie",
+     "osoite": "https://detroithockeynow.com/detroit-red-wings-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Kasper putosi 21.12. nelosketjuun. Hän on silti arvioitu kakkosylivoimaan.",
+     "nimi": "Marco Kasper",
+     "joukkue": "Detroit Red Wings",
+     "arvio": "varoittaa"
+    },
+    "8482802": {
+     "otsikko": "Red Wings Lines & Starting Goalie",
+     "osoite": "https://detroithockeynow.com/detroit-red-wings-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Mazur putosi 21.12. nelosketjuun.",
+     "nimi": "Carter Mazur",
+     "joukkue": "Detroit Red Wings",
+     "arvio": "varoittaa"
+    }
+   }
+  },
+  "NHL_2026020604": {
+   "sarja": "NHL",
+   "koti": "Montréal Canadiens",
+   "vieras": "Toronto Maple Leafs",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "NHL Starting Goalies - December 26, 2026",
+     "osoite": "https://www.dailyfaceoff.com/starting-goalies",
+     "pvm": "2026-12-26",
+     "teksti": "Maalivahteja ei ole vahvistettu. Daily Faceoff arvaa Stolarzin ja Dobesin, toiset lehdet Montrealille Fowleria."
+    },
+    {
+     "otsikko": "Jim Hiller says he isn’t concerned about his job status as Maple Leafs drop 6 straight games",
+     "osoite": "https://theleafsnation.com/news/jim-hiller-isnt-concerned-job-status-toronto-maple-leafs-drop-six-straight",
+     "pvm": "",
+     "teksti": "Toronto on hävinnyt kuusi peliä putkeen ja on idän viimeinen."
+    },
+    {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Montrealin Demidov on epävarma. Puolustaja Guhle on loukkaantuneiden listalla, ja häntä odotetaan takaisin 27.12."
+    },
+    {
+     "otsikko": "Maple Leafs' William Nylander benched by coach Jim Hiller for a costly turnover",
+     "osoite": "https://www.washingtonpost.com/sports/nhl/2026/12/21/maple-leafs-bench-william-nylander/f742c112-fd9c-11f1-80de-af242cb53285_story.html",
+     "pvm": "2026-12-21",
+     "teksti": "Valmentaja penkitti Nylanderin koko kolmanneksi eräksi 21.12. pahan virheen takia."
+    },
+    {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Toronton puolustaja Tanevin paluu on epäselvä. Tuorein ennakko pitää hänet yhä loukkaantuneiden listalla."
+    }
+   ],
+   "pelaajat": {
+    "8477939": {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Penkitettiin 21.12. Arvio: hän on kolmosketjussa, mutta silti ykkösylivoimassa.",
+     "nimi": "William Nylander",
+     "joukkue": "Toronto Maple Leafs",
+     "arvio": "varoittaa"
+    },
+    "8478458": {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Arvio: ykkösketjussa Matthewsin ja Marchenkon kanssa. Ylivoimassa hän on vain kakkosryhmässä.",
+     "nimi": "Jack Roslovic",
+     "joukkue": "Toronto Maple Leafs",
+     "arvio": "ei kantaa"
+    },
+    "8484158": {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Arvio: kakkosketjussa Paulin ja Tavaresin kanssa sekä kakkosylivoimassa. Sama ketju oli arviossa jo 22.12.",
+     "nimi": "Easton Cowan",
+     "joukkue": "Toronto Maple Leafs",
+     "arvio": "ei kantaa"
+    },
+    "8476927": {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Arvio: nelosketjussa ja alivoimassa. Häntä ei ole kummassakaan ylivoimaryhmässä.",
+     "nimi": "Teddy Blueger",
+     "joukkue": "Toronto Maple Leafs",
+     "arvio": "ei kantaa"
+    },
+    "8479318": {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Arvio: ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Auston Matthews",
+     "joukkue": "Toronto Maple Leafs",
+     "arvio": "ei kantaa"
+    },
+    "8477541": {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Oli 22.12. arviossa katsomossa. Nyt hänet arvataan kolmanteen puolustuspariin.",
+     "nimi": "Dakota Mermis",
+     "joukkue": "Toronto Maple Leafs",
+     "arvio": "tukee"
+    },
+    "8475184": {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "On palannut 18 pelin poissaolon jälkeen. Arvio: kolmosketjussa ja kakkosylivoimassa.",
+     "nimi": "Chris Kreider",
+     "joukkue": "Montréal Canadiens",
+     "arvio": "ei kantaa"
+    },
+    "8484220": {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Arvio: nousee Hutsonin pariksi. 22.12. arviossa hän oli kolmannessa parissa. Tämä ei ole varmaa.",
+     "nimi": "David Reinbacher",
+     "joukkue": "Montréal Canadiens",
+     "arvio": "tukee"
+    }
+   }
+  },
+  "NHL_2026020602": {
+   "sarja": "NHL",
+   "koti": "Boston Bruins",
+   "vieras": "New York Islanders",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Bruins Game 38: Notes, Lines, and How to Watch vs. Islanders",
+     "osoite": "https://bostonhockeynow.com/2026-12-26-bruins-game-38-notes-lines-watch-islanders/",
+     "pvm": "2026-12-26",
+     "teksti": "Bostonin maalivahti ei ole varma: yksi lehti odottaa DiPietroa, toiset lähteet Swaymania."
+    },
+    {
+     "otsikko": "NHL Game Preview: New York Islanders at Boston Bruins with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-york-islanders-at-boston-bruins-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Islandersin ykkösvahti Sorokin on epävarma alavartalon vamman takia, ja Varlamovin odotetaan aloittavan."
+    },
+    {
+     "otsikko": "Bruins Game 38: Notes, Lines, and How to Watch vs. Islanders",
+     "osoite": "https://bostonhockeynow.com/2026-12-26-bruins-game-38-notes-lines-watch-islanders/",
+     "pvm": "2026-12-26",
+     "teksti": "Boston on hävinnyt neljä peliä peräkkäin ja kuusi seitsemästä viime pelistä."
+    },
+    {
+     "otsikko": "Game Preview: Islanders vs Bruins",
+     "osoite": "https://www.nhl.com/islanders/news/game-preview-islanders-vs-bruins-dec-22-2026",
+     "pvm": "2026-12-22",
+     "teksti": "Islandersin Bo Horvat on loukkaantunut, ja hänen arvioidaan olevan poissa 4–6 viikkoa."
+    },
+    {
+     "otsikko": "Bruins Game 38: Notes, Lines, and How to Watch vs. Islanders",
+     "osoite": "https://bostonhockeynow.com/2026-12-26-bruins-game-38-notes-lines-watch-islanders/",
+     "pvm": "2026-12-26",
+     "teksti": "Bostonin puolustajat Zadorov ja Hampus Lindholm ovat sivussa, ja Borgen on epävarma."
+    }
+   ],
+   "pelaajat": {
+    "8479999": {
+     "otsikko": "Bruins Game 38: Notes, Lines, and How to Watch vs. Islanders",
+     "osoite": "https://bostonhockeynow.com/2026-12-26-bruins-game-38-notes-lines-watch-islanders/",
+     "pvm": "2026-12-26",
+     "teksti": "Arvioiduissa ketjuissa hän pelaa nyt Zachan ja Pastrnakin kanssa ykkösketjussa.",
+     "nimi": "Casey Mittelstadt",
+     "joukkue": "Boston Bruins",
+     "arvio": "tukee"
+    },
+    "8478401": {
+     "otsikko": "Bruins Lines & Starting Goalie Tonight",
+     "osoite": "https://bostonhockeynow.com/boston-bruins-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Zacha on nostettu ykkösketjun keskelle, ja hän on myös ykkösylivoimassa.",
+     "nimi": "Pavel Zacha",
+     "joukkue": "Boston Bruins",
+     "arvio": "tukee"
+    },
+    "8483489": {
+     "otsikko": "Bruins Lines & Starting Goalie Tonight",
+     "osoite": "https://bostonhockeynow.com/boston-bruins-lines/",
+     "pvm": "2026-12-21",
+     "teksti": "Minten on siirretty ykkösketjun keskeltä kakkosketjuun.",
+     "nimi": "Fraser Minten",
+     "joukkue": "Boston Bruins",
+     "arvio": "varoittaa"
+    },
+    "8482177": {
+     "otsikko": "Bruins Game 38: Notes, Lines, and How to Watch vs. Islanders",
+     "osoite": "https://bostonhockeynow.com/2026-12-26-bruins-game-38-notes-lines-watch-islanders/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän on arvioiduissa ketjuissa kolmosketjussa, ei enää Pastrnakin vieressä.",
+     "nimi": "Marat Khusnutdinov",
+     "joukkue": "Boston Bruins",
+     "arvio": "varoittaa"
+    },
+    "8477956": {
+     "otsikko": "NHL Game Preview: New York Islanders at Boston Bruins with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-york-islanders-at-boston-bruins-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Pastrnak on arvioiduissa ketjuissa ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "David Pastrnak",
+     "joukkue": "Boston Bruins",
+     "arvio": "ei kantaa"
+    },
+    "8483441": {
+     "otsikko": "NHL Game Preview: New York Islanders at Boston Bruins with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-york-islanders-at-boston-bruins-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Finleyn odotetaan pelaavan kolmosketjussa ja kakkosylivoimassa.",
+     "nimi": "Quinn Finley",
+     "joukkue": "New York Islanders",
+     "arvio": "ei kantaa"
+    },
+    "8482476": {
+     "otsikko": "NHL Game Preview: New York Islanders at Boston Bruins with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-york-islanders-at-boston-bruins-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Heinemanin odotetaan pelaavan kakkosketjussa ja kakkosylivoimassa.",
+     "nimi": "Emil Heineman",
+     "joukkue": "New York Islanders",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "NHL_2026020603": {
+   "sarja": "NHL",
+   "koti": "Buffalo Sabres",
+   "vieras": "New Jersey Devils",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Buffalon maalissa aloittaa arvion mukaan Colten Ellis, ei Luukkonen. Tätä ei ole vielä vahvistettu."
+    },
+    {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Luukkosen alavartalo on kipeä. Yksi lähde sanoo, että hän on poissa, toinen että hän on päivä kerrallaan -tilassa."
+    },
+    {
+     "otsikko": "NHL Starting Goalies - December 26, 2026",
+     "osoite": "https://www.dailyfaceoff.com/starting-goalies",
+     "pvm": "2026-12-26",
+     "teksti": "New Jerseyn maaliin odotetaan Connor Hellebuyckia, mutta sitäkään ei ole vahvistettu."
+    },
+    {
+     "otsikko": "Devils Know A Thing Or Two About Hot Streaks & Sabres Have One Now",
+     "osoite": "https://sports.yahoo.com/nhl/articles/devils-know-thing-two-hot-103107995.html",
+     "pvm": "2026-12-26",
+     "teksti": "Buffalo on voittanut kuusi peliä putkeen. New Jersey voitti ennen joulutaukoa vain kaksi viidestä viime pelistään."
+    },
+    {
+     "otsikko": "Bratt, Mantha & Rodrigues Hopeful Return To Form As Devils Head To Break",
+     "osoite": "https://sports.yahoo.com/nhl/articles/bratt-mantha-rodrigues-hopeful-return-020050985.html",
+     "pvm": "2026-12-22",
+     "teksti": "Bratt, Mantha ja Rodrigues ovat palanneet vammoista. He pelaavat nyt väliaikaisessa ketjussa ja etsivät vielä rytmiä."
+    },
+    {
+     "otsikko": "Devils vs. Sabres Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Buffalolta puuttuvat ainakin Zucker, Samuelsson ja Östlund. Kulichin pelaaminen on epävarmaa."
+    }
+   ],
+   "pelaajat": {
+    "8482659": {
+     "otsikko": "Before Sabres' Josh Doan broke out of slump, coach Lindy Ruff showed belief in winger",
+     "osoite": "https://www.buffalohockeybeat.com/before-sabres-josh-doan-broke-out-of-slump-coach-lindy-ruff-showed-belief-in-winger/",
+     "pvm": "2026-12-24",
+     "teksti": "Valmentaja nosti hänet ykkösketjuun Thompsonin ja Bensonin viereen ja on pitänyt hänet siinä.",
+     "nimi": "Josh Doan",
+     "joukkue": "Buffalo Sabres",
+     "arvio": "tukee"
+    },
+    "8484145": {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Hänen odotetaan pelaavan ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Zach Benson",
+     "joukkue": "Buffalo Sabres",
+     "arvio": "ei kantaa"
+    },
+    "8479420": {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Hänen odotetaan pelaavan tuttuun tapaan ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Tage Thompson",
+     "joukkue": "Buffalo Sabres",
+     "arvio": "ei kantaa"
+    },
+    "8480839": {
+     "otsikko": "Devils vs. Sabres Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän on arviossa ykkösparissa Zellwegerin kanssa ja ykkösylivoimassa.",
+     "nimi": "Rasmus Dahlin",
+     "joukkue": "Buffalo Sabres",
+     "arvio": "ei kantaa"
+    },
+    "8482097": {
+     "otsikko": "Devils vs. Sabres Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän on arviossa kakkosketjussa ja ykkösylivoimassa.",
+     "nimi": "Jack Quinn",
+     "joukkue": "Buffalo Sabres",
+     "arvio": "ei kantaa"
+    },
+    "8484255": {
+     "otsikko": "Devils vs. Sabres Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän nousi farmista ja on arviossa nelosketjussa ja kakkosylivoimassa.",
+     "nimi": "Jason Polin",
+     "joukkue": "Buffalo Sabres",
+     "arvio": "ei kantaa"
+    },
+    "8479407": {
+     "otsikko": "Bratt, Mantha & Rodrigues Hopeful Return To Form As Devils Head To Break",
+     "osoite": "https://sports.yahoo.com/nhl/articles/bratt-mantha-rodrigues-hopeful-return-020050985.html",
+     "pvm": "2026-12-22",
+     "teksti": "Hän on kolmosketjussa vamman jälkeen. Hän sanoi, ettei tunne vielä olevansa oma itsensä. Ykkösylivoimassa hän silti on.",
+     "nimi": "Jesper Bratt",
+     "joukkue": "New Jersey Devils",
+     "arvio": "varoittaa"
+    },
+    "8477511": {
+     "otsikko": "Bratt, Mantha & Rodrigues Hopeful Return To Form As Devils Head To Break",
+     "osoite": "https://sports.yahoo.com/nhl/articles/bratt-mantha-rodrigues-hopeful-return-020050985.html",
+     "pvm": "2026-12-22",
+     "teksti": "Hän palasi vammasta ja on väliaikaisessa kolmosketjussa. Valmentajan mukaan rytmi on vielä hakusessa.",
+     "nimi": "Anthony Mantha",
+     "joukkue": "New Jersey Devils",
+     "arvio": "varoittaa"
+    },
+    "8478542": {
+     "otsikko": "Bratt, Mantha & Rodrigues Hopeful Return To Form As Devils Head To Break",
+     "osoite": "https://sports.yahoo.com/nhl/articles/bratt-mantha-rodrigues-hopeful-return-020050985.html",
+     "pvm": "2026-12-22",
+     "teksti": "Hän on samassa väliaikaisessa kolmosketjussa ja hakee vielä rytmiä paluun jälkeen.",
+     "nimi": "Evan Rodrigues",
+     "joukkue": "New Jersey Devils",
+     "arvio": "varoittaa"
+    },
+    "8481559": {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Hänen odotetaan pelaavan ykkösketjussa Meierin ja Brownin kanssa sekä ykkösylivoimassa.",
+     "nimi": "Jack Hughes",
+     "joukkue": "New Jersey Devils",
+     "arvio": "ei kantaa"
+    },
+    "8477015": {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Hän on arviossa Jack Hughesin ketjussa ja ykkösylivoimassa.",
+     "nimi": "Connor Brown",
+     "joukkue": "New Jersey Devils",
+     "arvio": "ei kantaa"
+    },
+    "8478414": {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Hän on arviossa Jack Hughesin ketjussa, mutta vain kakkosylivoimassa.",
+     "nimi": "Timo Meier",
+     "joukkue": "New Jersey Devils",
+     "arvio": "ei kantaa"
+    },
+    "8482146": {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Hän on arviossa kakkosketjussa Hischierin kanssa ja kakkosylivoimassa.",
+     "nimi": "Luke Evangelista",
+     "joukkue": "New Jersey Devils",
+     "arvio": "ei kantaa"
+    },
+    "8480002": {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25",
+     "teksti": "Hän on arviossa kakkosketjun keskellä ja ykkösylivoimassa.",
+     "nimi": "Nico Hischier",
+     "joukkue": "New Jersey Devils",
+     "arvio": "ei kantaa"
+    },
+    "8482684": {
+     "otsikko": "Devils vs. Sabres Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän on arviossa ykkösparissa ja ykkösylivoimassa.",
+     "nimi": "Luke Hughes",
+     "joukkue": "New Jersey Devils",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "NHL_2026020606": {
+   "sarja": "NHL",
+   "koti": "Carolina Hurricanes",
+   "vieras": "Pittsburgh Penguins",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Malkin puuttuu Pittsburghin arvatuista ketjuista, koska hänen ylävartalonsa on kipeä; paluupäivää en löytänyt."
+    },
+    {
+     "otsikko": "NHL Starting Goalies - December 26, 2026",
+     "osoite": "https://www.dailyfaceoff.com/starting-goalies",
+     "pvm": "2026-12-26",
+     "teksti": "Carolinan maalivahti ei ole varma: tämä sivu arvaa Kochetkovia, mutta toinen sivu (Sportsnaut) arvaa Bussia."
+    },
+    {
+     "otsikko": "Penguins Lines & Starting Goalie",
+     "osoite": "https://pittsburghhockeynow.com/pittsburgh-penguins-lines/",
+     "pvm": "2026-12-22",
+     "teksti": "Pittsburghin maalissa voi olla Murashov eikä Silovs; toinen sivu (Daily Faceoff) arvaa silti Silovsia."
+    },
+    {
+     "otsikko": "Hurricanes Lines & Starting Goalie",
+     "osoite": "https://sportsnaut.com/nhl/carolina-hurricanes/lines",
+     "pvm": "2026-12-21",
+     "teksti": "Carolinalla ei lehden mukaan ole ketään loukkaantuneiden listalla."
+    }
+   ],
+   "pelaajat": {
+    "8485414": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu ykkösylivoimaan Crosbyn ja Karlssonin kanssa, kun Malkin on poissa.",
+     "nimi": "Ben Kindel",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "tukee"
+    },
+    "8478438": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu Crosbyn ketjuun ja ykkösylivoimaan.",
+     "nimi": "Tommy Novak",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "tukee"
+    },
+    "8471724": {
+     "otsikko": "Penguins Lines & Starting Goalie",
+     "osoite": "https://pittsburghhockeynow.com/pittsburgh-penguins-lines/",
+     "pvm": "2026-12-22",
+     "teksti": "Lehden mukaan hän nousi kakkospariin, ja hän on myös kakkosylivoimassa.",
+     "nimi": "Kris Letang",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "tukee"
+    },
+    "8471675": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu ykkösketjuun ja ykkösylivoimaan.",
+     "nimi": "Sidney Crosby",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "ei kantaa"
+    },
+    "8474578": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu ykköspariin ja ykkösylivoimaan.",
+     "nimi": "Erik Karlsson",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "ei kantaa"
+    },
+    "8475810": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu ykkösketjuun ja ykkösylivoimaan.",
+     "nimi": "Bryan Rust",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "ei kantaa"
+    },
+    "8485351": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu nelosketjun keskelle, mutta myös kakkosylivoimaan.",
+     "nimi": "Bill Zonnon",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "ei kantaa"
+    },
+    "8483833": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu nelosketjuun, eikä hän ole kummassakaan ylivoimassa.",
+     "nimi": "Atley Calvert",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "varoittaa"
+    },
+    "8483487": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu kakkosketjuun ja kakkosylivoimaan.",
+     "nimi": "Rutger McGroarty",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "ei kantaa"
+    },
+    "8482758": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu kakkosketjuun ja kakkosylivoimaan.",
+     "nimi": "Ville Koivunen",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "ei kantaa"
+    },
+    "8482148": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu kolmosketjuun ja kakkosylivoimaan.",
+     "nimi": "Hendrix Lapierre",
+     "joukkue": "Pittsburgh Penguins",
+     "arvio": "ei kantaa"
+    },
+    "8480830": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu Ahon ketjuun ja ykkösylivoimaan.",
+     "nimi": "Andrei Svechnikov",
+     "joukkue": "Carolina Hurricanes",
+     "arvio": "ei kantaa"
+    },
+    "8478427": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu ensimmäisenä listattuun ketjuun ja ykkösylivoimaan.",
+     "nimi": "Sebastian Aho",
+     "joukkue": "Carolina Hurricanes",
+     "arvio": "ei kantaa"
+    },
+    "8482809": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu Stankovenin ja Hallin ketjuun sekä ykkösylivoimaan.",
+     "nimi": "Jackson Blake",
+     "joukkue": "Carolina Hurricanes",
+     "arvio": "ei kantaa"
+    },
+    "8475791": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu Stankovenin ja Blaken ketjuun, mutta vain kakkosylivoimaan.",
+     "nimi": "Taylor Hall",
+     "joukkue": "Carolina Hurricanes",
+     "arvio": "ei kantaa"
+    },
+    "8477940": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu kolmosena listattuun ketjuun ja vain kakkosylivoimaan.",
+     "nimi": "Nikolaj Ehlers",
+     "joukkue": "Carolina Hurricanes",
+     "arvio": "varoittaa"
+    },
+    "8482093": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu Staalin ja Ehlersin ketjuun sekä ykkösylivoimaan.",
+     "nimi": "Seth Jarvis",
+     "joukkue": "Carolina Hurricanes",
+     "arvio": "ei kantaa"
+    },
+    "8476906": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu kolmospariin, mutta ykkösylivoimaan.",
+     "nimi": "Shayne Gostisbehere",
+     "joukkue": "Carolina Hurricanes",
+     "arvio": "ei kantaa"
+    },
+    "8477478": {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänet on arvattu Ahon ja Svechnikovin ketjuun.",
+     "nimi": "William Carrier",
+     "joukkue": "Carolina Hurricanes",
+     "arvio": "tukee"
+    }
+   }
+  },
+  "NHL_2026020608": {
+   "sarja": "NHL",
+   "koti": "Minnesota Wild",
+   "vieras": "Winnipeg Jets",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Gabriel Vilardi Injury: Lands on IR",
+     "osoite": "https://rotowire.com/hockey/headlines/gabriel-vilardi-injury-lands-on-ir-604792",
+     "pvm": "2026-12-25",
+     "teksti": "Jetsin Gabriel Vilardi pantiin loukkaantuneiden listalle, ja hän jää pois ainakin tästä pelistä. Vammaa ei ole kerrottu."
+    },
+    {
+     "otsikko": "Jets vs. Wild: Where to Watch, TV Channel and Time (Dec. 26)",
+     "osoite": "https://fubo.tv/news/nhl/winnipeg-jets-vs-minnesota-wild-where-to-watch-december-26-2026",
+     "pvm": "2026-12-24",
+     "teksti": "Wildin Yakov Trenin on poissa. Lehtitiedon mukaan hän menee leikkaukseen ja on sivussa 10–12 viikkoa."
+    },
+    {
+     "otsikko": "Jets vs. Wild: Where to Watch, TV Channel and Time (Dec. 26)",
+     "osoite": "https://fubo.tv/news/nhl/winnipeg-jets-vs-minnesota-wild-where-to-watch-december-26-2026",
+     "pvm": "2026-12-24",
+     "teksti": "Jetsin puolustaja DeMelo on yhä poissa. Salomonsson puuttui edellisestä pelistä, ja hänen tilansa on epäselvä."
+    },
+    {
+     "otsikko": "Jets vs Wild Tonight: Starting Goalies, Lines and Prediction (Dec 26, 2026)",
+     "osoite": "https://www.fsroundup.com/nhl/game/jets-at-wild-2026-12-26",
+     "pvm": "",
+     "teksti": "Wildin maalivahti ei ole varma: yksi sivu arvaa Gustavssonia, mutta toiset pitävät Wallstedtia ykkösenä."
+    },
+    {
+     "otsikko": "Winnipeg Jets Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/winnipeg-jets/line-combinations",
+     "pvm": "2026-12-23",
+     "teksti": "Jetsin maalissa aloittaa luultavasti Stuart Skinner, mutta sitä ei ole vahvistettu."
+    }
+   ],
+   "pelaajat": {
+    "8480014": {
+     "otsikko": "Gabriel Vilardi Injury: Lands on IR",
+     "osoite": "https://rotowire.com/hockey/headlines/gabriel-vilardi-injury-lands-on-ir-604792",
+     "pvm": "2026-12-25",
+     "teksti": "Hän on loukkaantuneiden listalla eikä pelaa tätä peliä.",
+     "nimi": "Gabriel Vilardi",
+     "joukkue": "Winnipeg Jets",
+     "arvio": "varoittaa"
+    },
+    "8477451": {
+     "otsikko": "Minnesota Wild Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/minnesota-wild/line-combinations",
+     "pvm": "2026-12-23",
+     "teksti": "Hän on arvioissa kakkosketjun keskellä ja ykkösylivoimassa Kaprizovin, Boldyn ja Hughesin kanssa.",
+     "nimi": "Ryan Hartman",
+     "joukkue": "Minnesota Wild",
+     "arvio": "tukee"
+    },
+    "8478864": {
+     "otsikko": "Minnesota Wild Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/minnesota-wild/line-combinations",
+     "pvm": "2026-12-23",
+     "teksti": "Hän palasi vammasta 19.12. ja on taas ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Kirill Kaprizov",
+     "joukkue": "Minnesota Wild",
+     "arvio": "ei kantaa"
+    },
+    "8486025": {
+     "otsikko": "Winnipeg Jets Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/winnipeg-jets/line-combinations",
+     "pvm": "2026-12-23",
+     "teksti": "Uusin ketjulista näyttää hänet ykkösketjussa Connorin ja Scheifelen kanssa.",
+     "nimi": "Viggo Björck",
+     "joukkue": "Winnipeg Jets",
+     "arvio": "tukee"
+    },
+    "8479983": {
+     "otsikko": "Winnipeg Jets Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/winnipeg-jets/line-combinations",
+     "pvm": "2026-12-23",
+     "teksti": "Uusin lista näyttää hänet ykkösparissa Morrisseyn kanssa.",
+     "nimi": "Mario Ferraro",
+     "joukkue": "Winnipeg Jets",
+     "arvio": "tukee"
+    },
+    "8480289": {
+     "otsikko": "Winnipeg Jets Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/winnipeg-jets/line-combinations",
+     "pvm": "2026-12-23",
+     "teksti": "Hän on arvioissa kakkosketjun keskellä, mutta ketjukaveriksi merkitty Vilardi on nyt poissa.",
+     "nimi": "Morgan Barron",
+     "joukkue": "Winnipeg Jets",
+     "arvio": "ei kantaa"
+    },
+    "8480145": {
+     "otsikko": "Winnipeg Jets Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/winnipeg-jets/line-combinations",
+     "pvm": "2026-12-23",
+     "teksti": "Hän on arvioissa kakkosparissa, kakkosylivoimassa ja alivoimassa.",
+     "nimi": "Neal Pionk",
+     "joukkue": "Winnipeg Jets",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "NHL_2026020609": {
+   "sarja": "NHL",
+   "koti": "Calgary Flames",
+   "vieras": "Vancouver Canucks",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Vancouverilta puuttuvat myös muun muassa DeBrusk, Buium, Chytil ja maalivahti Demko."
+    },
+    {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Calgarylta puuttuvat Bahl ja Othmann, ja Parekhin tilanne on auki päivä kerrallaan."
+    },
+    {
+     "otsikko": "Calgary Flames Line Combinations - Flames Nation",
+     "osoite": "https://flamesnation.ca/calgary-flames-line-combinations",
+     "pvm": "",
+     "teksti": "Calgaryn maalivahti ei ole varma: ennakko arvaa Wolfia, mutta FlamesNationin ketjusivu nimeää aloittajaksi Cooleyn."
+    },
+    {
+     "otsikko": "The Stanchies: Canucks give their fans the gift of a 5-1 victory over Utah for Christmas",
+     "osoite": "https://canucksarmy.com/news/stanchies-vancouver-canucks-fans-gift-5-1-victory-over-utah-christmas",
+     "pvm": "2026-12-22",
+     "teksti": "Vancouverin maaliin arvataan Meriläistä. Hän torjui 31 kertaa, kun Vancouver voitti Utahin 5–1."
+    },
+    {
+     "otsikko": "Instant Reaction: Flames fall to Stars in road trip finale",
+     "osoite": "https://flamesnation.ca/news/calgary-flames-dallas-stars-instant-reaction-5-2-loss-dec-22-2026",
+     "pvm": "2026-12-22",
+     "teksti": "Calgary palaa kotiin kuuden pelin vieraskiertueelta, jolta se voitti vain yhden pelin."
+    }
+   ],
+   "pelaajat": {
+    "8474150": {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänen arvataan pelaavan kolmosketjussa Sharangovichin ja Coronaton kanssa sekä alivoimaa. Ylivoimaketjuissa häntä ei ole.",
+     "nimi": "Mikael Backlund",
+     "joukkue": "Calgary Flames",
+     "arvio": "ei kantaa"
+    },
+    "8482679": {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän pelasi jo viime pelissä Backlundin ketjussa. Ennakko pitää hänet siinä ja ykkösylivoimassa.",
+     "nimi": "Matt Coronato",
+     "joukkue": "Calgary Flames",
+     "arvio": "ei kantaa"
+    },
+    "8476456": {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän on mukana kokoonpanossa, ja hänen arvataan pelaavan Pospisilin ja Gridinin kanssa sekä kakkosylivoimassa.",
+     "nimi": "Jonathan Huberdeau",
+     "joukkue": "Calgary Flames",
+     "arvio": "ei kantaa"
+    },
+    "8479425": {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänen arvataan pelaavan tuttuun tapaan ykkösparissa, ykkösylivoimassa ja alivoimalla.",
+     "nimi": "Filip Hronek",
+     "joukkue": "Vancouver Canucks",
+     "arvio": "ei kantaa"
+    },
+    "8478444": {
+     "otsikko": "The Stanchies: Canucks give their fans the gift of a 5-1 victory over Utah for Christmas",
+     "osoite": "https://canucksarmy.com/news/stanchies-vancouver-canucks-fans-gift-5-1-victory-over-utah-christmas",
+     "pvm": "2026-12-22",
+     "teksti": "Hän teki viime pelissä maalin pitkän tauon jälkeen. Hänen arvataan pelaavan ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Brock Boeser",
+     "joukkue": "Vancouver Canucks",
+     "arvio": "ei kantaa"
+    },
+    "8483476": {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hänen arvataan pelaavan kolmosketjussa ja ykkösylivoimassa.",
+     "nimi": "Jonathan Lekkerimaki",
+     "joukkue": "Vancouver Canucks",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "NHL_2026020611": {
+   "sarja": "NHL",
+   "koti": "San Jose Sharks",
+   "vieras": "Vegas Golden Knights",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "San Josen maalivahti Askarov on loukkaantuneiden listalla käden takia, ja hänen arvioitu paluupäivänsä on 28.12."
+    },
+    {
+     "otsikko": "NHL Starting Goalies - December 26, 2026",
+     "osoite": "https://www.dailyfaceoff.com/starting-goalies",
+     "pvm": "2026-12-26",
+     "teksti": "Maalivahteja ei ole vahvistettu: tämä sivu arvaa Nedeljkovicin ja Hillin, mutta toinen ennakko listaa Vegasin ykköseksi Hartin."
+    },
+    {
+     "otsikko": "Sharks' Ivar Stenberg could return Saturday against Vegas, report says",
+     "osoite": "https://www.hockey.com/news/san-jose-sharks-lose-michael-misa-to-upper-body-injury-against-lm4s7c",
+     "pvm": "2026-12-23",
+     "teksti": "San Josen Misa loukkasi ylävartalonsa viime pelissä, ja hänen pelaamisensa on yhä auki."
+    },
+    {
+     "otsikko": "Sharks Locker Room: Stenberg & Misa Injury Updates, Kraken Don’t Like Trouba’s Art",
+     "osoite": "https://sanjosehockeynow.com/san-jose-sharks-smith-sherwood-trouba-locker-room/",
+     "pvm": "2026-12-23",
+     "teksti": "San Jose on voittanut viisi peliä putkeen, ja se palaa nyt jäälle joulutauon jälkeen."
+    }
+   ],
+   "pelaajat": {
+    "8485402": {
+     "otsikko": "Sharks' Ivar Stenberg could return Saturday against Vegas, report says",
+     "osoite": "https://www.hockey.com/news/san-jose-sharks-lose-michael-misa-to-upper-body-injury-against-lm4s7c",
+     "pvm": "2026-12-23",
+     "teksti": "Loukkasi ylävartalonsa 22.12. pelissä, eikä paluusta ole varmuutta, vaikka ennakko laittaa hänet kokoonpanoon.",
+     "nimi": "Michael Misa",
+     "joukkue": "San Jose Sharks",
+     "arvio": "varoittaa"
+    },
+    "8484911": {
+     "otsikko": "Sharks Lines & Starting Goalie Tonight",
+     "osoite": "https://sanjosehockeynow.com/san-jose-sharks-lines/",
+     "pvm": "2026-12-22",
+     "teksti": "Nousi ykkösketjuun Celebrinin ja Smithin viereen.",
+     "nimi": "Collin Graf",
+     "joukkue": "San Jose Sharks",
+     "arvio": "tukee"
+    },
+    "8480748": {
+     "otsikko": "Sharks Lines & Starting Goalie Tonight",
+     "osoite": "https://sanjosehockeynow.com/san-jose-sharks-lines/",
+     "pvm": "2026-12-22",
+     "teksti": "Nousi kakkosketjun oikeaan laitaan.",
+     "nimi": "Kiefer Sherwood",
+     "joukkue": "San Jose Sharks",
+     "arvio": "tukee"
+    },
+    "8484152": {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakko laittaa hänet ykkösylivoimaan.",
+     "nimi": "Luca Cagnoni",
+     "joukkue": "San Jose Sharks",
+     "arvio": "tukee"
+    },
+    "8484801": {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on tutusti ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Macklin Celebrini",
+     "joukkue": "San Jose Sharks",
+     "arvio": "ei kantaa"
+    },
+    "8478403": {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on ykkösketjussa Barbashevin ja Stonen kanssa sekä ykkösylivoimassa.",
+     "nimi": "Jack Eichel",
+     "joukkue": "Vegas Golden Knights",
+     "arvio": "ei kantaa"
+    },
+    "8475913": {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Mark Stone",
+     "joukkue": "Vegas Golden Knights",
+     "arvio": "ei kantaa"
+    },
+    "8476448": {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kakkosketjussa Marnerin kanssa ja kakkosylivoimassa.",
+     "nimi": "William Karlsson",
+     "joukkue": "Vegas Golden Knights",
+     "arvio": "ei kantaa"
+    },
+    "8476881": {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kolmosketjussa mutta myös ykkösylivoimassa.",
+     "nimi": "Tomas Hertl",
+     "joukkue": "Vegas Golden Knights",
+     "arvio": "ei kantaa"
+    },
+    "8479639": {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän pelaa kolmannessa pakkiparissa, kun Andersson puuttuu kokoonpanosta.",
+     "nimi": "Dylan Coghlan",
+     "joukkue": "Vegas Golden Knights",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "NHL_2026020610": {
+   "sarja": "NHL",
+   "koti": "Los Angeles Kings",
+   "vieras": "Utah Mammoth",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Kingsin Kevin Fiala on epävarma henkilökohtaisen syyn takia. Hän puuttuu tämän päivän arvatuista ketjuista."
+    },
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Kingsin maalivahti on auki: tämä lähde pitää Kuemperia yhä loukkaantuneena ja listaa Forsbergin ja Georgen."
+    },
+    {
+     "otsikko": "Mammoth vs Kings Prediction 12/26/2026 Today's NHL Picks",
+     "osoite": "https://pickdawgz.com/nhl-picks/mammoth-vs-kings-prediction-12-26-2026-todays-nhl-picks/",
+     "pvm": "2026-12-25",
+     "teksti": "Toinen lähde on eri mieltä ja sanoo, että Kuemper aloittaa. Utahin maaliin se odottaa Vejmelkaa. Vahvistusta en löytänyt."
+    },
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Utahilta on tämän päivän ennakon mukaan loukkaantuneena vain Carcone ja Lamoureux."
+    },
+    {
+     "otsikko": "Kempe has hat trick, Kings score season-high nine goals against Wild",
+     "osoite": "https://www.nhl.com/news/los-angeles-kings-minnesota-wild-game-recap-december-22-2026",
+     "pvm": "2026-12-23",
+     "teksti": "Kings voitti viime pelinsä Minnesotaa vastaan 9–3. Valmentaja Laviolette kehui ykkösketjua."
+    },
+    {
+     "otsikko": "Merilainen makes 31 saves, Canucks top Mammoth",
+     "osoite": "https://www.nhl.com/news/utah-mammoth-vancouver-canucks-game-recap-december-21-2026",
+     "pvm": "2026-12-22",
+     "teksti": "Utah hävisi viime pelinsä 1–5. Vejmelka otettiin pois maalista, ja valmentaja ja Guenther moittivat joukkueen asennetta."
+    }
+   ],
+   "pelaajat": {
+    "8475692": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Fiala puuttuu ketjusta. Zuccarellon vierelle on arvattu Byfield ja Armia, ja ylivoimassa hän on kakkosryhmässä.",
+     "nimi": "Mats Zuccarello",
+     "joukkue": "Los Angeles Kings",
+     "arvio": "varoittaa"
+    },
+    "8476469": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Armia on nousemassa kolmosketjusta kakkosketjuun Byfieldin ja Zuccarellon viereen.",
+     "nimi": "Joel Armia",
+     "joukkue": "Los Angeles Kings",
+     "arvio": "tukee"
+    },
+    "8470621": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Perry on arvattu takaisin kokoonpanoon, kolmosketjuun ja kakkosylivoimaan.",
+     "nimi": "Corey Perry",
+     "joukkue": "Los Angeles Kings",
+     "arvio": "tukee"
+    },
+    "8482155": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Laferriere pysyy arvion mukaan ykkösketjussa ja ykkösylivoimassa Panarinin ja Kempen kanssa.",
+     "nimi": "Alex Laferriere",
+     "joukkue": "Los Angeles Kings",
+     "arvio": "ei kantaa"
+    },
+    "8482699": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Guenther on arvattu kakkosketjuun Cooleyn ja Leen kanssa sekä ykkösylivoimaan.",
+     "nimi": "Dylan Guenther",
+     "joukkue": "Utah Mammoth",
+     "arvio": "ei kantaa"
+    },
+    "8483431": {
+     "otsikko": "Merilainen makes 31 saves, Canucks top Mammoth",
+     "osoite": "https://www.nhl.com/news/utah-mammoth-vancouver-canucks-game-recap-december-21-2026",
+     "pvm": "2026-12-22",
+     "teksti": "Cooley palasi alavartalovamman jälkeen 21.12. ja pelasi yli 20 minuuttia.",
+     "nimi": "Logan Cooley",
+     "joukkue": "Utah Mammoth",
+     "arvio": "ei kantaa"
+    },
+    "8477951": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Schmaltz on arvattu ykkösketjuun ja ykkösylivoimaan.",
+     "nimi": "Nick Schmaltz",
+     "joukkue": "Utah Mammoth",
+     "arvio": "ei kantaa"
+    },
+    "8479977": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Yamamoto on arvattu nelosketjuun ja kakkosylivoimaan.",
+     "nimi": "Kailer Yamamoto",
+     "joukkue": "Utah Mammoth",
+     "arvio": "ei kantaa"
+    },
+    "8480849": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Hayton on arvattu kolmosketjuun ja alivoimaan. Häntä ei ole kummassakaan ylivoimaryhmässä.",
+     "nimi": "Barrett Hayton",
+     "joukkue": "Utah Mammoth",
+     "arvio": "ei kantaa"
+    },
+    "8484386": {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Simashev on arvattu kakkospariin Weegarin kanssa ja kakkosylivoimaan.",
+     "nimi": "Dmitri Simashev",
+     "joukkue": "Utah Mammoth",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "NHL_2026020605": {
+   "sarja": "NHL",
+   "koti": "Washington Capitals",
+   "vieras": "Columbus Blue Jackets",
+   "alkaa": "2026-12-27T01:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Columbusin Adam Fantilli on sairaana. Hän jäi pois viime pelistä, ja tämän illan peli on epävarma."
+    },
+    {
+     "otsikko": "Coyle scores in OT, Blue Jackets top Canadiens for fourth straight win",
+     "osoite": "https://www.nhl.com/news/montreal-canadiens-columbus-blue-jackets-game-recap-december-22-2026",
+     "pvm": "2026-12-22",
+     "teksti": "Dmitri Voronkov loukkasi alavartalonsa viime pelissä, mutta apuvalmentaja ei uskonut vamman olevan pitkä."
+    },
+    {
+     "otsikko": "NHL Starting Goalies - December 26, 2026",
+     "osoite": "https://www.dailyfaceoff.com/starting-goalies/2026-12-26",
+     "pvm": "2026-12-26",
+     "teksti": "Maalivahteja ei ole vahvistettu. Ennakko arvaa, että Jet Greaves ja Logan Thompson aloittavat."
+    },
+    {
+     "otsikko": "Blue Jackets vs. Capitals: Where to Watch, TV Channel and Time (Dec. 26)",
+     "osoite": "https://www.fubo.tv/news/nhl/columbus-blue-jackets-vs-washington-capitals-where-to-watch-december-26-2026/",
+     "pvm": "2026-12-24",
+     "teksti": "Columbus on voittanut neljä peliä putkeen. Washington voitti viime pelinsä, ja joukkueilla oli välissä joulutauko."
+    }
+   ],
+   "pelaajat": {
+    "8482660": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on ykkösketjussa ja ykkösylivoimassa. Ennen viime peliä hänet arvattiin kakkosketjuun.",
+     "nimi": "Kent Johnson",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "tukee"
+    },
+    "8483432": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on ykkösketjun keskellä ja ykkösylivoimassa, kun Fantilli on epävarma.",
+     "nimi": "Luca Del Bel Belluz",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "tukee"
+    },
+    "8482720": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Matthew Knies",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8478460": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän pelaa ykkösparissa ja ykkösylivoimassa, kuten yleensä.",
+     "nimi": "Zach Werenski",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8475745": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kakkosketjussa ja ykkösylivoimassa.",
+     "nimi": "Charlie Coyle",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8477501": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kakkosketjussa Sillingerin ja Coylen kanssa sekä kakkosylivoimassa.",
+     "nimi": "Valeri Nichushkin",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8482705": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kakkosketjussa.",
+     "nimi": "Cole Sillinger",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8477497": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kolmosketjussa ja kakkosylivoimassa.",
+     "nimi": "Sean Monahan",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8478856": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kolmosketjussa ja kakkosylivoimassa.",
+     "nimi": "Conor Garland",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8481716": {
+     "otsikko": "Coyle scores in OT, Blue Jackets top Canadiens for fourth straight win",
+     "osoite": "https://www.nhl.com/news/montreal-canadiens-columbus-blue-jackets-game-recap-december-22-2026",
+     "pvm": "2026-12-22",
+     "teksti": "Hän lähti viime pelistä kesken alavartalovamman takia, ja hänen pelaamisensa on epävarmaa.",
+     "nimi": "Dmitri Voronkov",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "varoittaa"
+    },
+    "8478500": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kakkosparissa ja kakkosylivoimassa.",
+     "nimi": "Ivan Provorov",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8483485": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kakkosparissa eikä kummassakaan ylivoimassa.",
+     "nimi": "Denton Mateychuk",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8476923": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on ykkösparissa ja kakkosylivoimassa.",
+     "nimi": "Damon Severson",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8482451": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on nelosketjussa ilman ylivoimaa.",
+     "nimi": "Mikael Pyyhtia",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8480806": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on nelosketjussa.",
+     "nimi": "Isac Lundeström",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8485469": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on nelosketjussa ja alivoimassa.",
+     "nimi": "Jack Williams",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8481161": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kolmosparissa.",
+     "nimi": "Jake Christiansen",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8479371": {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26",
+     "teksti": "Ennakossa hän on kolmosparissa.",
+     "nimi": "Dante Fabbro",
+     "joukkue": "Columbus Blue Jackets",
+     "arvio": "ei kantaa"
+    },
+    "8471214": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Kokoonpanoarviossa hän on nelosketjussa ja vasta kakkosylivoimassa.",
+     "nimi": "Alex Ovechkin",
+     "joukkue": "Washington Capitals",
+     "arvio": "varoittaa"
+    },
+    "8479385": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Hän on palannut vamman jälkeen, mutta ennakossa hän on kolmosketjussa ja kakkosylivoimassa.",
+     "nimi": "Jordan Kyrou",
+     "joukkue": "Washington Capitals",
+     "arvio": "varoittaa"
+    },
+    "8484873": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on kolmosparissa ja mukana molemmissa ylivoimissa.",
+     "nimi": "Cole Hutson",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8477949": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on kakkosketjussa ja ykkösylivoimassa.",
+     "nimi": "Alex Tuch",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8484186": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on kakkosketjussa ja ykkösylivoimassa.",
+     "nimi": "Ryan Leonard",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8484999": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on kakkosketjussa ja ykkösylivoimassa.",
+     "nimi": "Ilya Protas",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8479400": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on ykkösketjussa ja ykkösylivoimassa.",
+     "nimi": "Pierre-Luc Dubois",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8481656": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on ykkösketjussa.",
+     "nimi": "Aliaksei Protas",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8476880": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on ykkösketjussa ja kakkosylivoimassa.",
+     "nimi": "Tom Wilson",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8478440": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on kolmosketjussa ja kakkosylivoimassa.",
+     "nimi": "Dylan Strome",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8478463": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on kolmosketjussa ja alivoimassa.",
+     "nimi": "Anthony Beauvillier",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8482088": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on nelosketjussa.",
+     "nimi": "Justin Sourdif",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8483491": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on nelosketjussa.",
+     "nimi": "Ivan Miroshnichenko",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8480873": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on puolustuksessa Royn parina ja alivoimassa.",
+     "nimi": "Rasmus Sandin",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8478911": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on Sandinin parina ja alivoimassa.",
+     "nimi": "Matt Roy",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8480796": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on Desharnaisin parina ja alivoimassa.",
+     "nimi": "Martin Fehervary",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8479576": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on Fehervaryn parina ja alivoimassa.",
+     "nimi": "Vincent Desharnais",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    },
+    "8480043": {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22",
+     "teksti": "Arviossa hän on Hutsonin parina.",
+     "nimi": "Timothy Liljegren",
+     "joukkue": "Washington Capitals",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "NHL_2026020612": {
+   "sarja": "NHL",
+   "koti": "Chicago Blackhawks",
+   "vieras": "Philadelphia Flyers",
+   "alkaa": "2026-12-27T20:00:00Z",
+   "kokoonpano": false,
+   "aika": "2026-12-26T14:28:37+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Holiday Break Right on Time for Banged-Up Flyers",
+     "osoite": "https://flyersnittygritty.com/holiday-break-right-on-time-for-banged-up-flyers/",
+     "pvm": "2026-12-25",
+     "teksti": "Flyersin Michkov on epävarma: hän jäi sivuun 21.12., ja hänen kuntonsa tarkistetaan tauon jälkeen. Lähteet eivät ole yhtä mieltä vamman paikasta."
+    },
+    {
+     "otsikko": "Holiday Break Right on Time for Banged-Up Flyers",
+     "osoite": "https://flyersnittygritty.com/holiday-break-right-on-time-for-banged-up-flyers/",
+     "pvm": "2026-12-25",
+     "teksti": "Flyersin Tippett on loukkaantuneiden listalla alavartalovamman takia ja on poissa muutaman viikon."
+    },
+    {
+     "otsikko": "Blackhawks Lines & Starting Goalie",
+     "osoite": "https://chicagohockeynow.com/chicago-blackhawks-lines/",
+     "pvm": "2026-12-19",
+     "teksti": "Chicagolta puuttuvat loukkaantuneiden listan mukaan Bedard, Kane ja Byram."
+    },
+    {
+     "otsikko": "Blackhawks Lines & Starting Goalie",
+     "osoite": "https://chicagohockeynow.com/chicago-blackhawks-lines/",
+     "pvm": "2026-12-19",
+     "teksti": "Maalivahteja ei ole vahvistettu: arvio on Commesso Chicagolle. Ykkösvahti Knight oli Saksassa sairaana."
+    },
+    {
+     "otsikko": "Holiday Break Right on Time for Banged-Up Flyers",
+     "osoite": "https://flyersnittygritty.com/holiday-break-right-on-time-for-banged-up-flyers/",
+     "pvm": "2026-12-25",
+     "teksti": "Flyersin maalivahti Vladar on harjoitellut ja matkustaa mukana, ja hänen kuntonsa tarkistetaan lauantaina Chicagossa."
+    },
+    {
+     "otsikko": "Blackhawks Lines & Starting Goalie",
+     "osoite": "https://chicagohockeynow.com/chicago-blackhawks-lines/",
+     "pvm": "2026-12-19",
+     "teksti": "Flyersin arvioitu aloittaja on Woll, mutta sekin on vain ennakkoarvio."
+    }
+   ],
+   "pelaajat": {
+    "8484148": {
+     "otsikko": "Flyers blow a late lead vs. Blue Jackets, snap five-game winning streak with 4-3 OT loss",
+     "osoite": "https://www.inquirer.com/flyers/flyers-blue-jackets-score-christian-dvoark-cole-knuble-adam-fantilli-20261221.html",
+     "pvm": "2026-12-21",
+     "teksti": "Bonk palasi 21.12. kokoonpanoon kahden katsomopelin jälkeen ja pelasi kakkosylivoimassa.",
+     "nimi": "Oliver Bonk",
+     "joukkue": "Philadelphia Flyers",
+     "arvio": "tukee"
+    },
+    "8483460": {
+     "otsikko": "Flyers Forced Into Interesting Lineup Changes as Injuries Strike Again",
+     "osoite": "https://thehockeynews.com/nhl/philadelphia-flyers/latest-news/flyers-forced-into-interesting-lineup-changes-as-injuries-strike-again",
+     "pvm": "2026-12-22",
+     "teksti": "Jiricek pääsi 21.12. mukaan neljän väliin jääneen pelin jälkeen, mutta vain ylimääräisenä seitsemäntenä puolustajana.",
+     "nimi": "David Jiricek",
+     "joukkue": "Philadelphia Flyers",
+     "arvio": "varoittaa"
+    },
+    "8485406": {
+     "otsikko": "Flyers blow a late lead vs. Blue Jackets, snap five-game winning streak with 4-3 OT loss",
+     "osoite": "https://www.inquirer.com/flyers/flyers-blue-jackets-score-christian-dvoark-cole-knuble-adam-fantilli-20261221.html",
+     "pvm": "2026-12-21",
+     "teksti": "Martone oli 21.12. vajaassa neljännessä ketjussa Catesin kanssa, mutta pelasi myös kakkosylivoimassa.",
+     "nimi": "Porter Martone",
+     "joukkue": "Philadelphia Flyers",
+     "arvio": "ei kantaa"
+    },
+    "8483787": {
+     "otsikko": "Flyers blow a late lead vs. Blue Jackets, snap five-game winning streak with 4-3 OT loss",
+     "osoite": "https://www.inquirer.com/flyers/flyers-blue-jackets-score-christian-dvoark-cole-knuble-adam-fantilli-20261221.html",
+     "pvm": "2026-12-21",
+     "teksti": "Knuble pelasi 21.12. kakkosylivoimassa ja teki uransa ensimmäisen ylivoimamaalin.",
+     "nimi": "Cole Knuble",
+     "joukkue": "Philadelphia Flyers",
+     "arvio": "ei kantaa"
+    }
+   }
   }
  },
  "vedot": {
@@ -933,36 +2688,31 @@
    "kokoonpano": true
   },
   "NHL_2026020601|8484770|maalit_1": {
-   "arvio": "varoittaa",
-   "varmuus": "keskitaso",
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
    "miksi": [
-    "Hagel ja Holmberg voivat palata 26.12. Silloin O'Reillyn paikka tai peliaika voi pienentyä.",
-    "Hän on ollut hiljattain alavartalovamman takia sivussa. Kauden 10 ensimmäisessä pelissä hän laukoi vain 8 kertaa."
+    "O'Reilly on ennakon mukaan hyvällä paikalla Guentzelin ketjussa.",
+    "Hagel voi palata, ja silloin ketjut voivat vielä muuttua."
    ],
-   "malli": "Malli ei tiedä, että O'Reilly on nelosketjussa ja että loukkaantuneita pelaajia voi palata kokoonpanoon.",
+   "malli": "Malli ei näe, keiden kanssa O'Reilly pelaa.",
    "uutiset": [
     {
-     "otsikko": "(12-22-26) Blues-Lightning Gameday Lineup",
-     "osoite": "https://sports.yahoo.com/nhl/articles/12-22-26-blues-lightning-182541159.html",
-     "pvm": "2026-12-22"
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
     },
     {
-     "otsikko": "NHL Injury Status - 2026-27 Season (ESPN)",
-     "osoite": "https://www.espn.com/nhl/injuries",
+     "otsikko": "Lightning’s Brandon Hagel could return Saturday against Panthers",
+     "osoite": "https://www.hockey.com/news/lightning-s-brandon-hagel-could-return-saturday-against-panthers-m47wv7",
      "pvm": "2026-12-22"
-    },
-    {
-     "otsikko": "Lightning's Sam O'Reilly: Removed from IR",
-     "osoite": "https://www.cbssports.com/fantasy/hockey/news/lightnings-sam-oreilly-removed-from-ir/",
-     "pvm": "2026-12-15"
     }
    ],
-   "aika": "2026-12-25T02:52:26+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Sam O'Reilly",
    "veto": "Maali 1+",
    "sarja": "NHL",
    "alkaa": "2026-12-26T23:00:00Z",
-   "kerroin": 5.85,
+   "kerroin": 5.25,
    "yhtio": "Veikkaus",
    "tn": 0.2124,
    "kokoonpano": false
@@ -1086,14 +2836,13 @@
    "kokoonpano": false
   },
   "NHL_2026020605|8482660|pisteet_1": {
-   "arvio": "ei kantaa",
+   "arvio": "tukee",
    "varmuus": "matala",
    "miksi": [
-    "Ennakon mukaan Johnson pelaa ykkösketjussa ja ykkösylivoimassa. Tämä on hyvä asia, mutta se on arvio eikä varma kokoonpano.",
-    "Columbuksen Fantilli on sairaana ja Voronkovin pelaaminen on epävarmaa. Washingtonilta puuttuu puolustaja Chychrun. Vaikutus voi mennä kumpaankin suuntaan.",
-    "Kumpikaan joukkue ei ole vielä kertonut varmaa aloittavaa maalivahtia."
+    "Tämän päivän ennakossa Johnson on ykkösketjussa Kniesin kanssa ja ykkösylivoimassa.",
+    "Kokoonpano on silti arvio. Jos Fantilli tervehtyy, ketjut voivat muuttua."
    ],
-   "malli": "Malli ei näe sairauksia, loukkaantumisia eikä sitä, keiden kanssa Johnson tänään oikeasti pelaa.",
+   "malli": "Malli ei näe, että Fantillin sairaus voi pitää Johnsonin ykkösketjussa ja ykkösylivoimassa.",
    "uutiset": [
     {
      "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
@@ -1101,7 +2850,7 @@
      "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Kent Johnson",
    "veto": "Piste 1+",
    "sarja": "NHL",
@@ -1112,27 +2861,21 @@
    "kokoonpano": false
   },
   "NHL_2026020611|8478403|pisteet_2": {
-   "arvio": "tukee",
+   "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "San Josen maalivahti Askarov on loukkaantunut eikä pelaa. Malli laski hänet maaliin. Tilalle tulee Nedeljkovic tai Comrie.",
-    "Ennakon mukaan Eichel pelaa ykkösketjussa Stonen ja Barbashevin kanssa sekä ykkösylivoimassa. Häntä ei ole loukkaantuneiden listalla.",
-    "Sharks on päästänyt 3,5 maalia pelissä viimeisissä 10 pelissään. Se on kuitenkin voittanut niistä 7, joten helppoa peliä ei ole luvassa."
+    "Eichel on ennakossa tutulla paikallaan ykkösketjussa ja ykkösylivoimassa.",
+    "San Josen maali on muuttunut, koska Askarov on loukkaantunut. Tämä ei yksin riitä syyksi suuntaan tai toiseen."
    ],
-   "malli": "Malli käyttää väärää San Josen maalivahtia, eikä se tiedä, onko varamies Askarovia huonompi vai parempi.",
+   "malli": "Malli olettaa Askarovin maaliin, vaikka hän on loukkaantuneiden listalla.",
    "uutiset": [
     {
      "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
      "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
      "pvm": "2026-12-26"
-    },
-    {
-     "otsikko": "Sharks host the Golden Knights after Sherwood's 2-goal game",
-     "osoite": "https://www.canucksworld.com/2026/12/25/sharks-host-the-golden-knights-after-sherwood39s-2-goal-game/",
-     "pvm": "2026-12-25"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Jack Eichel",
    "veto": "Piste 2+",
    "sarja": "NHL",
@@ -1146,10 +2889,10 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Ennakko laittaa hänet kakkosketjuun ja ykkösylivoimaan. Ketju on vain arvaus.",
-    "Korkealle kertoimelle en löytänyt syytä. Tarkista, että veto on sama kuin Unibetilla ja että kerroin on yhä voimassa."
+    "Tkachuk on palannut vammasta ja on ennakon mukaan ykkösylivoimassa.",
+    "En löytänyt uutista, joka selittäisi korkean kertoimen. Tarkista, että veto on sama kuin Unibetillä."
    ],
-   "malli": "Malli ei näe ottelupäivän ketjuja eikä tiedä varmasti, kuka on maalissa.",
+   "malli": "Malli ei näe, että Brady Tkachuk on ehkä siirtynyt pois Matthew'n ketjusta.",
    "uutiset": [
     {
      "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
@@ -1157,12 +2900,12 @@
      "pvm": "2026-12-26"
     },
     {
-     "otsikko": "Matthew Tkachuk has goal, assist in return from injury, Panthers defeat Flames",
-     "osoite": "https://www.nhl.com/news/calgary-flames-florida-panthers-game-recap-december-19-2026",
-     "pvm": "2026-12-19"
+     "otsikko": "RECAP: Panthers fall short vs. Blues, but head into holidays in good spot",
+     "osoite": "https://www.nhl.com/panthers/news/recap-panthers-fall-short-vs-blues-but-head-into-holidays-in-good-spot",
+     "pvm": "2026-12-22"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Matthew Tkachuk",
    "veto": "Piste 2+",
    "sarja": "NHL",
@@ -1176,22 +2919,18 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Ennakon mukaan Jones pelaa ykkösylivoimassa ja puolustaa Mikkolan parina. Uutta vaivaa en löytänyt."
+    "Jones on ennakon mukaan ykkösylivoimassa, mikä auttaa saamaan pisteitä.",
+    "En löytänyt tietoa, että rooli olisi uusi, joten malli voi jo tietää sen."
    ],
-   "malli": "Malli ei näe, pysyykö Jones tänään ykkösylivoimassa, ja se vaikuttaa paljon hänen pisteisiinsä.",
+   "malli": "Malli ei näe suoraan, kuka pelaa ylivoimaa.",
    "uutiset": [
     {
      "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
      "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
      "pvm": "2026-12-26"
-    },
-    {
-     "otsikko": "Calgary Flames vs. Florida Panthers game recap (Dec. 19)",
-     "osoite": "https://www.nhl.com/news/calgary-flames-florida-panthers-game-recap-december-19-2026",
-     "pvm": "2026-12-19"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Seth Jones",
    "veto": "Piste 2+",
    "sarja": "NHL",
@@ -1202,27 +2941,27 @@
    "kokoonpano": false
   },
   "NHL_2026020603|8479407|pisteet_2": {
-   "arvio": "ei kantaa",
-   "varmuus": "matala",
+   "arvio": "varoittaa",
+   "varmuus": "keskitaso",
    "miksi": [
-    "Hyvää: Buffalon Luukkonen on sivussa tai epävarma. Maaliin odotetaan Ellisiä, jonka torjunta on ennakon mukaan .879.",
-    "Huonoa: Brattin odotetaan pelaavan vasta kolmosketjussa. Se voi selittää, miksi kerroin on korkea.",
-    "Bratt on silti ennakoissa ykkösylivoimassa. Hyvät ja huonot asiat ovat aika tasan."
+    "Bratt palasi juuri vammasta ja on kolmosketjussa, ei Jack Hughesin vieressä.",
+    "Hän sanoi itse, ettei tunne vielä olevansa oma itsensä ja että paluu vie aikaa.",
+    "Hyvää on se, että hän on yhä ykkösylivoimassa."
    ],
-   "malli": "Malli laskee Buffalon maaliin Luukkosen, vaikka ennakoiden mukaan siellä on todennäköisesti Ellis.",
+   "malli": "Malli ei näe vammasta toipumista eikä sitä, että Bratt pelaa väliaikaisessa kolmosketjussa.",
    "uutiset": [
+    {
+     "otsikko": "Bratt, Mantha & Rodrigues Hopeful Return To Form As Devils Head To Break",
+     "osoite": "https://sports.yahoo.com/nhl/articles/bratt-mantha-rodrigues-hopeful-return-020050985.html",
+     "pvm": "2026-12-22"
+    },
     {
      "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
      "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
      "pvm": "2026-12-25"
-    },
-    {
-     "otsikko": "Devils vs. Sabres Line Combinations, Odds & Preview (Dec. 26)",
-     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
-     "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Jesper Bratt",
    "veto": "Piste 2+",
    "sarja": "NHL",
@@ -1236,24 +2975,19 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Uutisten arvion mukaan Evangelista pelaa kakkosketjussa Hischierin kanssa. Loukkaantumisesta ei löytynyt tietoa.",
-    "Ylivoimassa hän on vasta kakkosporukassa. Parhaat ylivoimaminuutit menevät siis muille.",
-    "Buffalon maalissa on luultavasti Ellis eikä Luukkonen, joka on vähän loukkaantunut. Aloittajaa ei ole vielä varmistettu."
+    "Evangelista on arviossa kakkosketjussa Hischierin kanssa, mutta vain kakkosylivoimassa.",
+    "Buffalon maaliin odotetaan Ellisiä, mutta se ei yksin riitä syyksi uskoa kahteen pisteeseen.",
+    "Veikkauksen kerroin on selvästi Unibetiä korkeampi. En löytänyt uutista, joka selittäisi eron."
    ],
-   "malli": "Malli laskee Luukkosen maaliin, eikä se tiedä, että Ellis on nyt todennäköisempi.",
+   "malli": "Malli ei näe, että Evangelista on arviossa vain kakkosylivoimassa eikä Jack Hughesin ketjussa.",
    "uutiset": [
     {
      "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
      "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
      "pvm": "2026-12-25"
-    },
-    {
-     "otsikko": "NHL Game Preview: New Jersey Devils at Buffalo Sabres with Line Combinations 12/26/2026",
-     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
-     "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Luke Evangelista",
    "veto": "Piste 2+",
    "sarja": "NHL",
@@ -1267,29 +3001,19 @@
    "arvio": "varoittaa",
    "varmuus": "matala",
    "miksi": [
-    "Pittsburghilta puuttuu hyökkääjiä, kuten Rakell ja ilmeisesti Malkin. Silloin Karlssonin syötöistä voi tulla harvemmin maaleja.",
-    "Vastassa on kova Carolina, jonka saldo on 27-6-3. Pittsburghin saldo on 15-19-3.",
-    "Karlssonista liikkuu paljon siirtohuhuja. Häntä ei ole vielä siirretty, ja hän on mukana arvioiduissa kentissä."
+    "Malkin, Rakell ja Chinakhov puuttuvat, joten Karlssonilla on vähemmän hyviä maalintekijöitä apuna.",
+    "Karlsson itse on arvattu ykköspariin ja ykkösylivoimaan, joten hänen oma paikkansa on hyvä.",
+    "En löytänyt syytä sille, miksi Veikkauksen kerroin on Unibetia korkeampi."
    ],
-   "malli": "Malli ei tiedä puuttuvista pelikavereista, ja sen NHL-tarkkuutta ei ole vielä mitattu.",
+   "malli": "Malli ei näe, että Pittsburghilta puuttuu monta tärkeää hyökkääjää.",
    "uutiset": [
     {
      "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
      "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
      "pvm": "2026-12-26"
-    },
-    {
-     "otsikko": "Game Preview: Pittsburgh Penguins @ Carolina Hurricanes 12/26/2026",
-     "osoite": "https://sports.yahoo.com/nhl/articles/game-preview-pittsburgh-penguins-carolina-110000760.html",
-     "pvm": "2026-12-26"
-    },
-    {
-     "otsikko": "Report: Penguins Have Several Trade Offers in for Erik Karlsson",
-     "osoite": "https://www.hockeyfeed.com/nhl-news/report-penguins-have-several-trade-offers-in-for-erik-karlsson",
-     "pvm": "2026-12-22"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Erik Karlsson",
    "veto": "Piste 2+",
    "sarja": "NHL",
@@ -1303,24 +3027,18 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Guentherin arvioidaan pelaavan kakkosketjussa ja ykkösylivoimassa. Loukkaantumisesta ei löytynyt tietoa.",
-    "Kingsin Kuemper on loukkaantuneiden listalla. Maalissa on luultavasti Forsberg, mutta sitä ei ole vielä varmistettu.",
-    "Kings voitti viime pelinsä 9-3 ja Utah hävisi omansa 1-5. Tämä ei yksin kerro, onnistuuko Guenther."
+    "Guentherin paikka kakkosketjussa ja ykkösylivoimassa näyttää ennallaan olevalta.",
+    "Kingsin maalivahti on vielä auki, joten se ei puolla vetoa suuntaan eikä toiseen."
    ],
-   "malli": "Malli laskee väärän maalivahdin, Kuemperin, joten Kingsin maalin arvio voi mennä pieleen.",
+   "malli": "Malli ei tiedä, torjuuko Kingsin maalissa Kuemper vai Forsberg.",
    "uutiset": [
     {
      "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
      "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
      "pvm": "2026-12-26"
-    },
-    {
-     "otsikko": "NHL Starting Goalies - December 26, 2026",
-     "osoite": "https://www.dailyfaceoff.com/starting-goalies",
-     "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Dylan Guenther",
    "veto": "Piste 2+",
    "sarja": "NHL",
@@ -1359,24 +3077,23 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Celebrini ei ole loukkaantuneiden listalla. Hänen on arvioitu pelaavan ykkösketjussa Grafin ja Smithin kanssa sekä ylivoimassa.",
-    "Askarov on loukkaantunut, joten mallin maalivahtiarvio on väärä. Maaliin odotetaan Nedeljkovicia.",
-    "Stenberg ja Misa ovat epävarmoja. Misa on arvioitu samaan ylivoimaan Celebrinin kanssa, joten tilanne kannattaa tarkistaa ennen peliä."
+    "Celebrini on ennakossa tutulla paikallaan, eikä hänestä löytynyt uutta vaivaa.",
+    "Misan tilanne on auki, mutta en löytänyt tietoa, että se muuttaisi Celebrinin roolia."
    ],
-   "malli": "Malli ei tiedä, että Askarov on poissa ja että joukkuekavereiden pelaaminen on epävarmaa.",
+   "malli": "Malli ei tiedä, että joukkuekaveri Misa on epävarma ylävartalon vamman takia.",
    "uutiset": [
+    {
+     "otsikko": "Sharks' Ivar Stenberg could return Saturday against Vegas, report says",
+     "osoite": "https://www.hockey.com/news/san-jose-sharks-lose-michael-misa-to-upper-body-injury-against-lm4s7c",
+     "pvm": "2026-12-23"
+    },
     {
      "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
      "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
      "pvm": "2026-12-26"
-    },
-    {
-     "otsikko": "Sharks host the Golden Knights after Sherwood's 2-goal game",
-     "osoite": "https://www.foxsports.com/articles/nhl/sharks-host-the-golden-knights-after-sherwoods-2goal-game",
-     "pvm": "2026-12-25"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Macklin Celebrini",
    "veto": "Piste 2+",
    "sarja": "NHL",
@@ -1470,29 +3187,29 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Ennakoissa Finley on 3. ketjussa. Yhden ennakon mukaan hän pelaa myös 2. ylivoimassa.",
-    "Bostonin maalivahti on epäselvä. Yksi ennakko odottaa DiPietroa, ei mallin arvaamaa Swaymania.",
-    "Islandersilta puuttuu monta pelaajaa. Finleyn omaa vammaa en nähnyt listoilla."
+    "Finleyn paikka näyttää pysyvän: kolmosketju ja kakkosylivoima, eikä vammasta löytynyt tietoa.",
+    "Valmentaja kehui hänen laukaustaan, mutta hyvän vireen malli tietää jo.",
+    "Jos Bostonin maalissa on DiPietro eikä Swayman, maalinteko voi olla vaikeampaa. Tämä ei ole vielä varmaa."
    ],
-   "malli": "Mallilla on vain 6 peliä pohjana, eikä se tiedä varmaa maalivahtia tai ketjua.",
+   "malli": "Malli olettaa maaliin Swaymanin, vaikka yksi lehti odottaa DiPietroa, jonka torjuntaluvut ovat paremmat.",
    "uutiset": [
-    {
-     "otsikko": "NHL Game Preview: New York Islanders at Boston Bruins with Line Combinations",
-     "osoite": "https://insidetherink.com/nhl-game-preview-new-york-islanders-at-boston-bruins-with-line-combinations-12-26-2026/",
-     "pvm": "2026-12-26"
-    },
     {
      "otsikko": "Bruins Game 38: Notes, Lines, and How to Watch vs. Islanders",
      "osoite": "https://bostonhockeynow.com/2026-12-26-bruins-game-38-notes-lines-watch-islanders/",
      "pvm": "2026-12-26"
     },
     {
-     "otsikko": "Takeaways: Finley, Barzal Lead Islanders to 3-2 Overtime Win over Golden Knights",
-     "osoite": "https://www.nhl.com/islanders/news/takeaways-islanders-golden-knights-dec-18-2026",
-     "pvm": "2026-12-19"
+     "otsikko": "Takeaways: Schaefer Scores Twice, Islanders Extend Win Streak To 3 in 5-2 Win Over Bruins",
+     "osoite": "https://www.nhl.com/islanders/news/takeaways-islanders-bruins-dec-22-2026",
+     "pvm": "2026-12-23"
+    },
+    {
+     "otsikko": "Game Preview: Islanders at Bruins",
+     "osoite": "https://www.nhl.com/islanders/news/game-preview-islanders-at-bruins-dec-26-2026",
+     "pvm": "2026-12-25"
     }
    ],
-   "aika": "2026-12-26T14:17:39+00:00",
+   "aika": "2026-12-26T14:28:37+00:00",
    "kohde": "Quinn Finley",
    "veto": "Maali 1+",
    "sarja": "NHL",
@@ -2157,6 +3874,1053 @@
    "yhtio": "Unibet",
    "tn": 0.2016,
    "kokoonpano": true
+  },
+  "NHL_2026020601|8477409|pisteet_2": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Tämän päivän arviossa Verhaeghe on kakkosketjussa ja vain kakkosylivoimassa.",
+    "19.12. arviossa hän oli vielä Barkovin ja Reinhartin ketjussa. Ketjuja ei ole vahvistettu."
+   ],
+   "malli": "Malli ei näe, että Verhaeghe on ehkä pudonnut ykkösketjusta.",
+   "uutiset": [
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Panthers Lines & Starting Goalie",
+     "osoite": "https://floridahockeynow.com/florida-panthers-lines/",
+     "pvm": "2026-12-19"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Carter Verhaeghe",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-26T23:00:00Z",
+   "kerroin": 6,
+   "yhtio": "Veikkaus",
+   "tn": 0.1751,
+   "kokoonpano": false
+  },
+  "NHL_2026020601|8476453|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Kucherov on ennakon mukaan tutusti ykkösketjussa ja ykkösylivoimassa.",
+    "En löytänyt tälle päivälle uutta vammatietoa hänestä."
+   ],
+   "malli": "Malli ei näe, että Hagel voi palata ja muuttaa Tampan ketjuja.",
+   "uutiset": [
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Nikita Kucherov",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-26T23:00:00Z",
+   "kerroin": 2.7,
+   "yhtio": "Veikkaus",
+   "tn": 0.3716,
+   "kokoonpano": false
+  },
+  "NHL_2026020601|8474590|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Carlson on ennakon mukaan ykkösylivoimassa.",
+    "En löytänyt hänestä vammaa tai muuta uutta syytä uskoa tai epäillä."
+   ],
+   "malli": "Malli ei näe, että Hedmanin paikka voi muuttua, jos Hagel palaa.",
+   "uutiset": [
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "John Carlson",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-26T23:00:00Z",
+   "kerroin": 6.75,
+   "yhtio": "Unibet",
+   "tn": 0.1558,
+   "kokoonpano": false
+  },
+  "NHL_2026020601|8481624|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Mikheyev on ennakon mukaan kolmosketjussa ja kakkosylivoimassa.",
+    "En löytänyt syytä korkealle kertoimelle. Tarkista, että veto on sama kuin Unibetillä."
+   ],
+   "malli": "Malli ei näe, että Mikheyevin ketjussa on ehkä puolustaja Hedman laiturina.",
+   "uutiset": [
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Ilya Mikheyev",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-26T23:00:00Z",
+   "kerroin": 5.85,
+   "yhtio": "Veikkaus",
+   "tn": 0.1772,
+   "kokoonpano": false
+  },
+  "NHL_2026020601|8482518|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Mercuri on ennakon mukaan nelosketjussa, jossa maalipaikkoja on yleensä vähän.",
+    "Hän palasi kokoonpanoon viime peliin. En löytänyt muuta uutta tietoa."
+   ],
+   "malli": "Malli ei näe, että Mercuri on nimenomaan nelosketjussa.",
+   "uutiset": [
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Lightning’s Brandon Hagel could return Saturday against Panthers",
+     "osoite": "https://www.hockey.com/news/lightning-s-brandon-hagel-could-return-saturday-against-panthers-m47wv7",
+     "pvm": "2026-12-22"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Lucas Mercuri",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-26T23:00:00Z",
+   "kerroin": 8.5,
+   "yhtio": "Veikkaus",
+   "tn": 0.1206,
+   "kokoonpano": false
+  },
+  "NHL_2026020604|8478458|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Roslovicin arvataan pelaavan ykkösketjussa Matthewsin kanssa, mutta se ei ole uusi paikka.",
+    "Hän on vain kakkosylivoimassa, ja Toronto on hävinnyt kuusi peliä putkeen."
+   ],
+   "malli": "Malli ei näe ketjukavereita, ylivoimaryhmää eikä sitä, kumpi Montrealin maalivahti lopulta aloittaa.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Jack Roslovic",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 4.6,
+   "yhtio": "Unibet",
+   "tn": 0.2428,
+   "kokoonpano": false
+  },
+  "NHL_2026020604|8476927|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Bluegerin arvataan pelaavan nelosketjussa ja alivoimassa, ei lainkaan ylivoimassa.",
+    "Veikkauksen kerroin on paljon Unibetia korkeampi. Tarkista, että veto on sama. En löytänyt uutista, joka selittäisi eron."
+   ],
+   "malli": "Malli ei näe, että Bluegerin arvioitu rooli on nelosketju ja alivoima ilman ylivoimaa.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Teddy Blueger",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 10,
+   "yhtio": "Veikkaus",
+   "tn": 0.1049,
+   "kokoonpano": false
+  },
+  "NHL_2026020604|8484158|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Cowanin arvataan pelaavan kakkosketjussa ja kakkosylivoimassa. En löytänyt uutta muutosta tähän peliin."
+   ],
+   "malli": "Malli ei näe ketjukavereita, ylivoimaryhmää eikä vahvistamatonta maalivahtia.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Toronto Maple Leafs at Montréal Canadiens with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-toronto-maple-leafs-at-montreal-canadiens-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "David Alter on X: #Leafs lines during morning skate Dec. 15/26",
+     "osoite": "https://x.com/davidalter/status/2132886749680439657",
+     "pvm": "2026-12-15"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Easton Cowan",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 5.8,
+   "yhtio": "Unibet",
+   "tn": 0.1759,
+   "kokoonpano": false
+  },
+  "NHL_2026020602|8482476|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Heinemanin odotetaan pysyvän kakkosketjussa Schennin ja Eklundin kanssa. Uutta muutosta ei löytynyt.",
+    "Bostonin maalivahti on yhä auki, ja DiPietron aloitus voisi vaikeuttaa maalintekoa."
+   ],
+   "malli": "Malli ei tiedä, aloittaako Bostonin maalissa Swayman vai DiPietro.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: New York Islanders at Boston Bruins with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-york-islanders-at-boston-bruins-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Bruins Game 38: Notes, Lines, and How to Watch vs. Islanders",
+     "osoite": "https://bostonhockeynow.com/2026-12-26-bruins-game-38-notes-lines-watch-islanders/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Emil Heineman",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 5.1,
+   "yhtio": "Unibet",
+   "tn": 0.2149,
+   "kokoonpano": false
+  },
+  "NHL_2026020603|8481559|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Jack Hughesin odotetaan pelaavan tutussa paikassa ykkösketjussa ja ykkösylivoimassa.",
+    "En löytänyt hänestä vammaa tai muuta uutta huolta."
+   ],
+   "malli": "Malli ei näe, että Buffalon maaliin odotetaan Ellisiä eikä Luukkosta, eikä tätä ole vahvistettu.",
+   "uutiset": [
+    {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Jack Hughes",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 2.7,
+   "yhtio": "Veikkaus",
+   "tn": 0.376,
+   "kokoonpano": false
+  },
+  "NHL_2026020603|8478414|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Meier on arviossa Jack Hughesin ketjussa, mikä on hyvä asia.",
+    "Toisaalta hän on vain kakkosylivoimassa, joten uutiset eivät kallistu selvästi kumpaankaan suuntaan."
+   ],
+   "malli": "Malli ei näe ketjukavereita eikä ylivoimaa, ja se voi selittää, miksi Unibetin arvio on mallia korkeampi.",
+   "uutiset": [
+    {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Timo Meier",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 4.6,
+   "yhtio": "Veikkaus",
+   "tn": 0.2195,
+   "kokoonpano": false
+  },
+  "NHL_2026020603|8477015|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Brownin odotetaan pelaavan Jack Hughesin ketjussa ja ykkösylivoimassa.",
+    "Rooli näyttää tutulta, enkä löytänyt uutta syytä uskoa tai epäillä vetoa."
+   ],
+   "malli": "Malli ei näe, että Buffalon aloittava maalivahti on todennäköisesti Ellis, mutta sitä ei ole vahvistettu.",
+   "uutiset": [
+    {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Connor Brown",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 3.55,
+   "yhtio": "Unibet",
+   "tn": 0.2904,
+   "kokoonpano": false
+  },
+  "NHL_2026020603|8484145|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Bensonin odotetaan pelaavan ykkösketjussa ja ykkösylivoimassa.",
+    "Hän on ollut hyvässä vireessä, mutta malli tietää sen jo."
+   ],
+   "malli": "Malli ei näe ylivoimaa: Buffalon ylivoima on ollut heikko, mutta myös New Jerseyn alivoima on ollut heikko.",
+   "uutiset": [
+    {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Zach Benson",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 3.45,
+   "yhtio": "Unibet",
+   "tn": 0.2958,
+   "kokoonpano": false
+  },
+  "NHL_2026020603|8482659|maalit_1": {
+   "arvio": "tukee",
+   "varmuus": "matala",
+   "miksi": [
+    "Doan on noussut ykkösketjuun Thompsonin ja Bensonin viereen, ja valmentaja luottaa häneen.",
+    "Hän on arviossa myös ykkösylivoimassa.",
+    "Vastassa on todennäköisesti Hellebuyck, joten maalinteko ei ole helppoa."
+   ],
+   "malli": "Malli ei näe, että Doanin kauden luvut voivat olla osin ajalta, jolloin hänen roolinsa oli pienempi.",
+   "uutiset": [
+    {
+     "otsikko": "Before Sabres' Josh Doan broke out of slump, coach Lindy Ruff showed belief in winger",
+     "osoite": "https://www.buffalohockeybeat.com/before-sabres-josh-doan-broke-out-of-slump-coach-lindy-ruff-showed-belief-in-winger/",
+     "pvm": "2026-12-24"
+    },
+    {
+     "otsikko": "Devils vs. Sabres Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Josh Doan",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 3.95,
+   "yhtio": "Unibet",
+   "tn": 0.2543,
+   "kokoonpano": false
+  },
+  "NHL_2026020606|8475791|pisteet_2": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Hall on arvattu vain kakkosylivoimaan, joten hän saa luultavasti vähemmän hyviä ylivoimapaikkoja.",
+    "Hän on silti samassa ketjussa Blaken ja Stankovenin kanssa.",
+    "Loukkaantumista en löytänyt, eikä korkealle kertoimelle löytynyt muuta selitystä."
+   ],
+   "malli": "Malli ei näe, kumpaan ylivoimaan Hall kuuluu tänään.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Taylor Hall",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 5.85,
+   "yhtio": "Veikkaus",
+   "tn": 0.1794,
+   "kokoonpano": false
+  },
+  "NHL_2026020606|8471675|pisteet_2": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Malkin, Rakell ja Chinakhov puuttuvat, joten Pittsburghin hyökkäys on tavallista heikompi.",
+    "Crosby itse on arvattu ykkösketjuun ja ykkösylivoimaan."
+   ],
+   "malli": "Malli ei näe poissaoloja Crosbyn ympärillä.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Sidney Crosby",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 5.35,
+   "yhtio": "Veikkaus",
+   "tn": 0.1959,
+   "kokoonpano": false
+  },
+  "NHL_2026020606|8477940|pisteet_2": {
+   "arvio": "varoittaa",
+   "varmuus": "keskitaso",
+   "miksi": [
+    "Ehlers on arvattu Staalin ketjuun, joka on listalla kolmantena.",
+    "Hän on myös vain kakkosylivoimassa, joten kaksi pistettä on vaikeampi saada."
+   ],
+   "malli": "Malli pitää Ehlersiä vain hyökkääjänä eikä näe hänen ketjuaan tai ylivoimaansa.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Nikolaj Ehlers",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 4.1,
+   "yhtio": "Veikkaus",
+   "tn": 0.2512,
+   "kokoonpano": false
+  },
+  "NHL_2026020606|8482809|pisteet_2": {
+   "arvio": "tukee",
+   "varmuus": "matala",
+   "miksi": [
+    "Blake on arvattu ykkösylivoimaan Ahon, Svechnikovin ja Jarvisin kanssa.",
+    "Pittsburghin maalivahti on vielä auki, ja kokoonpanot ovat vasta arvauksia."
+   ],
+   "malli": "Malli ei näe, että Blake on arvattu ykkösylivoimaan.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Jackson Blake",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 3.25,
+   "yhtio": "Veikkaus",
+   "tn": 0.3079,
+   "kokoonpano": false
+  },
+  "NHL_2026020606|8485351|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Zonnon on arvattu nelosketjuun, jossa peliaikaa on yleensä vähän.",
+    "Kakkosylivoima antaa hänelle silti pienen lisämahdollisuuden."
+   ],
+   "malli": "Malli ei näe, että Zonnon on nelosketjussa, ja sillä on hänestä vain vähän pelejä.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Bill Zonnon",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 7.25,
+   "yhtio": "Veikkaus",
+   "tn": 0.1404,
+   "kokoonpano": false
+  },
+  "NHL_2026020606|8483833|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "keskitaso",
+   "miksi": [
+    "Calvert on arvattu nelosketjuun.",
+    "Hän ei ole kummassakaan ylivoimassa, joten maalipaikkoja tulee luultavasti vähän."
+   ],
+   "malli": "Malli ei näe, että Calvert puuttuu molemmista ylivoimista.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Atley Calvert",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 8.5,
+   "yhtio": "Unibet",
+   "tn": 0.1183,
+   "kokoonpano": false
+  },
+  "NHL_2026020608|8480289|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Barron on arvioissa kakkosketjussa, mutta ei ylivoimassa.",
+    "Ketjukaveri Vilardi on poissa. Uutta ketjua ei vielä tiedetä."
+   ],
+   "malli": "Malli ei näe, että Vilardi on poissa ja Barronin ketju muuttuu.",
+   "uutiset": [
+    {
+     "otsikko": "Gabriel Vilardi Injury: Lands on IR",
+     "osoite": "https://rotowire.com/hockey/headlines/gabriel-vilardi-injury-lands-on-ir-604792",
+     "pvm": "2026-12-25"
+    },
+    {
+     "otsikko": "Winnipeg Jets Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/winnipeg-jets/line-combinations",
+     "pvm": "2026-12-23"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Morgan Barron",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 6.25,
+   "yhtio": "Unibet",
+   "tn": 0.1805,
+   "kokoonpano": false
+  },
+  "NHL_2026020608|8477451|maalit_1": {
+   "arvio": "tukee",
+   "varmuus": "keskitaso",
+   "miksi": [
+    "Hartman on arvioissa ykkösylivoimassa joukkueen parhaiden kanssa.",
+    "Paikka näyttää säilyneen, vaikka Kaprizov on palannut."
+   ],
+   "malli": "Malli ei näe, että Hartman saa pelata ykkösylivoimassa.",
+   "uutiset": [
+    {
+     "otsikko": "Minnesota Wild Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/minnesota-wild/line-combinations",
+     "pvm": "2026-12-23"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Ryan Hartman",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 4.1,
+   "yhtio": "Unibet",
+   "tn": 0.2666,
+   "kokoonpano": false
+  },
+  "NHL_2026020608|8480145|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Pionk on arvioissa tutussa roolissa: kakkospari ja kakkosylivoima.",
+    "En löytänyt syytä, miksi Veikkauksen kerroin on niin paljon korkeampi kuin Unibetin."
+   ],
+   "malli": "Malli ei näe, kuka on maalissa, eikä sitä ole vielä vahvistettu.",
+   "uutiset": [
+    {
+     "otsikko": "Winnipeg Jets Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/winnipeg-jets/line-combinations",
+     "pvm": "2026-12-23"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Neal Pionk",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 10.5,
+   "yhtio": "Veikkaus",
+   "tn": 0.0989,
+   "kokoonpano": false
+  },
+  "NHL_2026020609|8479425|pisteet_2": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Vancouverilta puuttuvat hyökkääjät Pettersson ja DeBrusk, joten Hronekin syötöille voi olla vähemmän viimeistelijöitä.",
+    "Hronekin paikka ykkösparissa ja ylivoimassa näyttää pysyvän samana, joten uutta lisäetua ei löytynyt."
+   ],
+   "malli": "Malli ei tiedä Vancouverin poissaoloista eikä sitä, kuka Calgaryn maalissa oikeasti aloittaa.",
+   "uutiset": [
+    {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Filip Hronek",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 5,
+   "yhtio": "Veikkaus",
+   "tn": 0.2047,
+   "kokoonpano": false
+  },
+  "NHL_2026020609|8474150|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Backlundin arvattu paikka on sama kuin viime pelissä: kolmosketju ja alivoima, ei ylivoimaa.",
+    "Uutta vahvaa syytä puolesta tai vastaan ei löytynyt."
+   ],
+   "malli": "Malli ei näe, että Calgaryn maalivahti ja päivän lopulliset ketjut ovat vielä vahvistamatta.",
+   "uutiset": [
+    {
+     "otsikko": "Canucks vs. Flames Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vancouver-canucks-at-calgary-flames-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Instant Reaction: Flames fall to Stars in road trip finale",
+     "osoite": "https://flamesnation.ca/news/calgary-flames-dallas-stars-instant-reaction-5-2-loss-dec-22-2026",
+     "pvm": "2026-12-22"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Mikael Backlund",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 7,
+   "yhtio": "Veikkaus",
+   "tn": 0.1445,
+   "kokoonpano": false
+  },
+  "NHL_2026020611|8475913|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Stone on ennakossa tutulla paikallaan ykkösketjussa ja ykkösylivoimassa.",
+    "En löytänyt hänestä tuoretta vammaa tai muuta uutta syytä."
+   ],
+   "malli": "Malli ei näe, että San Josen maalissa on luultavasti muu kuin Askarov.",
+   "uutiset": [
+    {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Mark Stone",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 3.1,
+   "yhtio": "Veikkaus",
+   "tn": 0.3268,
+   "kokoonpano": false
+  },
+  "NHL_2026020611|8476448|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Karlsson on ennakossa kakkosketjussa Marnerin vieressä, mutta vain kakkosylivoimassa.",
+    "En löytänyt hänestä uutta tietoa, joka muuttaisi tilannetta."
+   ],
+   "malli": "Malli ei näe tämän päivän ketjuja, joita ei ole vielä vahvistettu.",
+   "uutiset": [
+    {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "William Karlsson",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 6,
+   "yhtio": "Veikkaus",
+   "tn": 0.167,
+   "kokoonpano": false
+  },
+  "NHL_2026020611|8476881|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Hertl on ennakossa ykkösylivoimassa, ja se on hänelle hyvä paikka tehdä maali.",
+    "Hän on silti kolmosketjussa, enkä löytänyt selvää uutta muutosta hänen rooliinsa."
+   ],
+   "malli": "Malli ei tiedä, kuka San Josen maalissa oikeasti aloittaa.",
+   "uutiset": [
+    {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Tomas Hertl",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 3.1,
+   "yhtio": "Unibet",
+   "tn": 0.3272,
+   "kokoonpano": false
+  },
+  "NHL_2026020610|8482155|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Laferriere on yhä arvion mukaan ykkösketjussa ja ykkösylivoimassa.",
+    "En löytänyt uutta syytä uskoa tai epäillä vetoa. Hyvän vireen malli tietää jo."
+   ],
+   "malli": "Malli ei näe, että ketju ja ylivoima näyttävät pysyvän samoina tänään.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Alex Laferriere",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 4.2,
+   "yhtio": "Veikkaus",
+   "tn": 0.2392,
+   "kokoonpano": false
+  },
+  "NHL_2026020610|8479977|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Yamamoto on arvattu nelosketjuun, jossa peliaikaa on yleensä vähemmän.",
+    "Hän on silti kakkosylivoimassa, joten varoitus on lievä."
+   ],
+   "malli": "Malli ei näe, että Yamamoto pelaa arvion mukaan nelosketjussa.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Mammoth at Canucks projected lineups",
+     "osoite": "https://www.nhl.com/news/utah-mammoth-vancouver-canucks-game-preview-december-21-2026",
+     "pvm": "2026-12-21"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Kailer Yamamoto",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 6.25,
+   "yhtio": "Unibet",
+   "tn": 0.1803,
+   "kokoonpano": false
+  },
+  "NHL_2026020610|8484386|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Simashev on arvattu kakkospariin ja kakkosylivoimaan.",
+    "En löytänyt uutta muutosta, joka nostaisi tai laskisi hänen maalimahdollisuuttaan."
+   ],
+   "malli": "Malli ei näe ylivoimaryhmiä eikä sitä, kuka Kingsin maalissa aloittaa.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Dmitri Simashev",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 7,
+   "yhtio": "Veikkaus",
+   "tn": 0.1607,
+   "kokoonpano": false
+  },
+  "NHL_2026020610|8475692|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "keskitaso",
+   "miksi": [
+    "Ketjukaveri Fiala on epävarma, eikä häntä ole arvatuissa ketjuissa.",
+    "Zuccarello on vain kakkosylivoimassa."
+   ],
+   "malli": "Malli ei näe, että Fiala voi puuttua ja Zuccarellon ketju muuttua.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Mats Zuccarello",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 5.4,
+   "yhtio": "Unibet",
+   "tn": 0.1956,
+   "kokoonpano": false
+  },
+  "NHL_2026020610|8480849|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Hayton on arvattu kolmosketjuun.",
+    "Häntä ei ole kummassakaan ylivoimaryhmässä, joten maalipaikkoja voi tulla vähemmän."
+   ],
+   "malli": "Malli ei näe, että Hayton näyttää jäävän ilman ylivoimaa.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Barrett Hayton",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 5.5,
+   "yhtio": "Veikkaus",
+   "tn": 0.1902,
+   "kokoonpano": false
+  },
+  "NHL_2026020610|8477951|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Schmaltz on arvattu ykkösketjuun ja ykkösylivoimaan.",
+    "Se on hänelle tuttu paikka, enkä löytänyt uutta syytä epäillä tai tukea vetoa."
+   ],
+   "malli": "Malli ei tiedä, kumpi maalivahti Kingsillä aloittaa.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Nick Schmaltz",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 3.15,
+   "yhtio": "Unibet",
+   "tn": 0.322,
+   "kokoonpano": false
+  },
+  "NHL_2026020605|8478460|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Werenski on ennakossa tutulla paikallaan ykkösparissa ja ykkösylivoimassa.",
+    "Hänestä ei löytynyt vammaa eikä muuta uutta."
+   ],
+   "malli": "Malli ei näe, että joukkuekaveri Fantilli on epävarma, mikä voi muuttaa ylivoimaa.",
+   "uutiset": [
+    {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Zach Werenski",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T01:00:00Z",
+   "kerroin": 4,
+   "yhtio": "Veikkaus",
+   "tn": 0.2549,
+   "kokoonpano": false
+  },
+  "NHL_2026020605|8477501|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Nichushkin on ennakossa kakkosketjussa ja kakkosylivoimassa.",
+    "En löytänyt selvää syytä uskoa tai epäillä hänen maaliaan."
+   ],
+   "malli": "Malli ei näe tämän illan uusia ketjukavereita, jotka ovat ennakossa Sillinger ja Coyle.",
+   "uutiset": [
+    {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Valeri Nichushkin",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T01:00:00Z",
+   "kerroin": 5,
+   "yhtio": "Unibet",
+   "tn": 0.2071,
+   "kokoonpano": false
+  },
+  "NHL_2026020605|8478500|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Provorov on ennakossa kakkosparissa ja kakkosylivoimassa, eikä rooli näytä uudelta.",
+    "Hän teki maalin viime pelissä, mutta malli tietää sen jo.",
+    "Korkealle kertoimelle en löytänyt syytä uutisista. Tarkista, että veto ja kerroin ovat yhä samat."
+   ],
+   "malli": "Malli ei näe tämän illan ylivoimakoostumuksia, joissa Provorov on vasta kakkosryhmässä.",
+   "uutiset": [
+    {
+     "otsikko": "Coyle scores in OT, Blue Jackets top Canadiens for fourth straight win",
+     "osoite": "https://www.nhl.com/news/montreal-canadiens-columbus-blue-jackets-game-recap-december-22-2026",
+     "pvm": "2026-12-22"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Ivan Provorov",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T01:00:00Z",
+   "kerroin": 11,
+   "yhtio": "Veikkaus",
+   "tn": 0.0956,
+   "kokoonpano": false
+  },
+  "NHL_2026020605|8482451|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Pyyhtiä on ennakossa nelosketjussa ilman ylivoimaa.",
+    "Korkealle kertoimelle en löytänyt selvää syytä. Tarkista, että veto ja kerroin ovat yhä samat."
+   ],
+   "malli": "Malli ei tiedä varmasti, pelaako Pyyhtiä, koska tämän illan kokoonpanoa ei ole vahvistettu.",
+   "uutiset": [
+    {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Mikael Pyyhtia",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T01:00:00Z",
+   "kerroin": 11,
+   "yhtio": "Veikkaus",
+   "tn": 0.0956,
+   "kokoonpano": false
+  },
+  "NHL_2026020605|8483485|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Mateychuk on ennakossa kakkosparissa eikä ylivoimassa.",
+    "En löytänyt uutta syytä uskoa tai epäillä hänen maaliaan."
+   ],
+   "malli": "Malli ei näe tämän illan ylivoimakoostumuksia, joissa Mateychukia ei ole.",
+   "uutiset": [
+    {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Denton Mateychuk",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T01:00:00Z",
+   "kerroin": 10.5,
+   "yhtio": "Veikkaus",
+   "tn": 0.1,
+   "kokoonpano": false
+  },
+  "NHL_2026020605|8471214|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Kahdessa kokoonpanoarviossa Ovechkin on nelosketjussa ja vasta kakkosylivoimassa.",
+    "Yhdessä hakutuloksessa hänet näytettiin ykkösketjussa, joten lähteet eivät ole täysin samaa mieltä."
+   ],
+   "malli": "Malli näkee Ovechkinin vain hyökkääjänä eikä sitä, että hänet arvioidaan nyt nelosketjuun.",
+   "uutiset": [
+    {
+     "otsikko": "Washington Capitals Line Combinations",
+     "osoite": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations",
+     "pvm": "2026-12-22"
+    },
+    {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:28:37+00:00",
+   "kohde": "Alex Ovechkin",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T01:00:00Z",
+   "kerroin": 4.6,
+   "yhtio": "Unibet",
+   "tn": 0.2228,
+   "kokoonpano": false
   }
  },
  "malli": {
