@@ -1865,6 +1865,7 @@ const EPICBET_MARKKINAT = { "pelaajan maalit": "maalit", "pelaajan pisteet": "pi
   "pelaajan laukaukset maalia kohti": "laukaukset", "pelaajan laukaukset maalia kohden": "laukaukset",
   "pelaajan laukaukset kohti maalia": "laukaukset", "pelaajan laukaukset maaliin": "laukaukset",
   "pelaajan ylivoimapisteet": "yvpisteet" };
+// Samat nimet kelpaavat Coolbetissä, myös ilman "Pelaajan"-sanaa (coolbetVetotyyppi)
 const EPICBET_LISASANAT = new Set(["yli", "alle", "yhteensa", "sis", "sisaltaa", "sisaltaen", "mukaan", "lukien", "ja",
   "jatkoaika", "jatkoajan"]);
 
@@ -2044,6 +2045,31 @@ function potenssiReilu(yli, alle) {
   return (1 / yli) ** k / ((1 / yli) ** k + (1 / alle) ** k);
 }
 
+// Coolbetin markkinan nimi + raja -> vetotyyppi. Samat säännöt kuin EpicBetissä: nimessä saa olla vain vaarattomia lisäsanoja.
+// Raja (0,5 = 1+) luetaan omasta kentästä tai nimestä ("Yli/Alle 0.5", "1+"). Kokonaisluku voi palauttaa panoksen, joten se ohitetaan.
+function coolbetVetotyyppi(markkina, raja, pelaaja) {
+  const teksti = String(markkina || "");
+  let nimi = vertailunimi(teksti.replace(/\d+[.,]5(?!\d)|\d+\+/g, " "));
+  const alku = vertailunimi(pelaaja) + " ";
+  if (nimi.startsWith(alku)) nimi = nimi.slice(alku.length);        // "Matti Meikäläinen Pisteet Yli/Alle 0.5"
+  if (nimi === "tekee ei tee maalia") return "maalit_1";
+  const tyyppi = epicbetMarkkina((nimi.startsWith("pelaajan ") ? nimi : "pelaajan " + nimi)
+    .replace(/^pelaajan syottopisteet(?= |$)/, "pelaajan syotot"));
+  const desimaali = teksti.match(/(\d+)[.,]5(?!\d)/);
+  const plus = teksti.match(/(\d+)\+/);
+  const maara = raja !== null && raja !== "" && Number(raja) % 1 === 0.5 ? Number(raja) + 0.5
+    : desimaali ? Number(desimaali[1]) + 1 : plus ? Number(plus[1]) : null;
+  const avain = tyyppi + "_" + maara;
+  return tyyppi && maara && pelaajavetoTyypit().includes(avain) ? avain : null;
+}
+
+// Vaihtoehdot [[puoli, kerroin], ...] -> {yli, alle}. Ainoa vaihtoehto on yli-puoli ("1+"), ellei nimi kerro muuta.
+function coolbetPuolet(vaihtoehdot) {
+  const etsi = lauseke => (vaihtoehdot.find(([nimi, kerroin]) => kerroin > 1 && lauseke.test(nimi)) || [])[1] || null;
+  const alle = etsi(/^(under|no$|ei$|alle)/i);
+  return { yli: etsi(/^(over|yes|kyll|yli)/i) || (vaihtoehdot.length === 1 && !alle ? vaihtoehdot[0][1] : null), alle };
+}
+
 // Tarkistaa liitetyn tekstin ja ottaa kertoimet käyttöön. Palauttaa liitettyjen pelaajien määrän.
 function kaytaCoolbet(teksti) {
   let data;
@@ -2055,31 +2081,55 @@ function kaytaCoolbet(teksti) {
   if (!data || data.yhtio !== "Coolbet" || !Array.isArray(data.ottelut)) {
     throw new Error("Teksti ei ole Coolbet-kirjanmerkin tulosta.");
   }
+  if (data.versio !== 2) {
+    throw new Error("Teksti tuli vanhasta kirjanmerkistä. Poista se ja raahaa uusi vihreä nappi kirjanmerkkipalkkiin.");
+  }
   const ika = (Date.now() - new Date(data.haettu).getTime()) / 3600000;
   if (!(ika >= 0 && ika <= COOLBET_MAX_IKA_H)) {
     throw new Error("Kertoimet ovat yli " + COOLBET_MAX_IKA_H + " tuntia vanhoja tai hakuaika on virheellinen. Hae uudet kirjanmerkillä.");
   }
   const y = pelaajaData.muut.Coolbet;
+  const markkinat = (Array.isArray(data.markkinat) ? data.markkinat : []).map(String);
+  const tunnistetut = new Set();
   y.kertoimet = {};
-  y.ohitetut = Array.isArray(data.ohitetut) ? data.ohitetut.map(String).slice(0, 40) : [];
-  let pelaajia = 0;
+  let pelaajia = 0, tasmasi = 0;
   for (const o of data.ottelut) {
     const ottelu = etsiLiigaOttelu(o.koti, o.vieras, o.alkaa);
-    if (!ottelu) continue;
     const tulos = {};
-    for (const p of o.pelaajat || []) {
-      if (!pelaajavetoTyypit().includes(p.tyyppi) || !(Number(p.yli) > 1)) continue;
-      const n = vertailunimi(p.nimi);
-      (tulos[n] = tulos[n] || {})[p.tyyppi] =
-        { kerroin: Number(p.yli), markkina: potenssiReilu(Number(p.yli), Number(p.alle)), aika: data.haettu };
+    for (const [nimi, numero, raja, vaihtoehdot] of o.vedot || []) {
+      const tyyppi = coolbetVetotyyppi(markkinat[numero], raja, nimi);
+      if (!tyyppi) continue;
+      tunnistetut.add(numero);
+      const { yli, alle } = coolbetPuolet(vaihtoehdot);
+      const n = vertailunimi(nimi);
+      // Sama veto voi olla listalla kahdella nimellä ("Tekee / Ei tee maalia" ja "Maalit 0.5"): parempi kerroin
+      if (!ottelu || !(yli > ((tulos[n] || {})[tyyppi]?.kerroin || 1))) continue;
+      (tulos[n] = tulos[n] || {})[tyyppi] = { kerroin: yli, markkina: potenssiReilu(yli, Number(alle)), aika: data.haettu };
     }
+    if (!ottelu) continue;
+    tasmasi++;
     pelaajia += Object.keys(tulos).length;
     y.kertoimet[ottelu.avain] = tulos;
   }
+  y.ohitetut = markkinat.filter((nimi, i) => !tunnistetut.has(i)).slice(0, 40);
+  y.syy = pelaajia ? "" : coolbetSyy(data.ottelut, tasmasi, tunnistetut.size, y.ohitetut);
+  y.nayte = pelaajia || !markkinat.length ? null : JSON.stringify({ yhtio: "Coolbet", tasmasi, ohitetut: y.ohitetut, nayte: data.nayte,
+    ottelut: data.ottelut.slice(0, 20).map(o => [o.koti, o.vieras, o.alkaa, (o.vedot || []).length, (o.vedot || [])[0]]) }).slice(0, 12000);
   y.tila = "ok";
   y.haettu = data.haettu;
   if (onNhl()) lisaaOmatNhl();
   return pelaajia;
+}
+
+// Miksi Coolbetin tekstistä ei tullut yhtään hintaa tähän sarjaan
+function coolbetSyy(ottelut, tasmasi, tunnistettu, ohitetut) {
+  if (!tasmasi) {
+    return "tekstissä ei ole tämän sarjan otteluita" + (ottelut.length ? " (esim. " + ottelut[ottelut.length - 1].koti + " – " +
+      ottelut[ottelut.length - 1].vieras + ")" : "") + (onNhl() ? ". Avaa Coolbetin NHL-sivu ja paina kirjanmerkkiä siellä" : "");
+  }
+  if (!ottelut.some(o => (o.vedot || []).length)) return "Coolbet ei antanut kertoimia pelaajavedoille";
+  if (!tunnistettu) return "sivu ei tunnista Coolbetin pelaajavetoja (nimet: " + ohitetut.join(", ") + ")";
+  return "vetoja löytyi, mutta kertoimia ei saatu luettua";
 }
 
 // Itse syötetyt NHL-hinnat takaisin, kun haku tai liitos on korvannut yhtiön hinnat
@@ -2259,8 +2309,10 @@ function naytaYhtiot() {
     </div>
     <div class="peli-kortti" id="coolbet-kortti">
       <h2>Liitä Coolbet-kertoimet</h2>
-      <p class="selite">Paina kirjanmerkkiä coolbet.com:n sivulla ja liitä sen kopioima teksti tähän. Kirjanmerkki on Asetukset-välilehdellä.
-        Sama teksti riittää Liigaan ja NHL:ään.</p>
+      <p class="selite"><b>1.</b> Raahaa tämä nappi selaimen kirjanmerkkipalkkiin (Ctrl+Shift+B näyttää palkin). Poista palkista vanha
+        "Kertoimet → Vetovihje". <span id="coolbet-linkki">${kirjanmerkkiLinkki}</span></p>
+      <p class="selite"><b>2.</b> Avaa coolbet.com:n NHL-sivu, päivitä se (F5) ja paina kirjanmerkkiä.</p>
+      <p class="selite"><b>3.</b> Palaa tänne, liitä teksti (Ctrl+V) ja paina Liitä. Sama teksti riittää Liigaan ja NHL:ään.</p>
       <textarea id="coolbet-liitos" rows="3" aria-label="Coolbet-kertoimet" placeholder="LIITÄ TÄHÄN (Ctrl+V)"></textarea>
       <button type="button" class="pieni-nappi" id="coolbet-liita">Liitä</button>
       <span class="lomakeviesti" id="coolbet-viesti"></span>
@@ -2310,26 +2362,30 @@ function kytkeYhtiot() {
 }
 
 // Kirjanmerkin asennus: linkki rakennetaan coolbet_kirjanmerkki.js-tiedostosta (yksi lähde)
+let kirjanmerkkiLinkki = "";
 async function naytaKirjanmerkki() {
   const kohde = document.getElementById("pelaaja-kirjanmerkki");
   if (!kohde) return;
   let linkki = `<p class="selite">Kirjanmerkin lataus epäonnistui.</p>`;
   try {
-    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=4", { cache: "no-store" });
+    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=5", { cache: "no-store" });
     if (vastaus.ok) {
       const koodi = await vastaus.text();
       linkki = `<a class="kirjanmerkki" href="javascript:${encodeURIComponent(koodi)}"
-        title="Raahaa kirjanmerkkipalkkiin">Kertoimet → Vetovihje</a>`;
+        title="Raahaa kirjanmerkkipalkkiin">Vetovihje-kertoimet (uusi)</a>`;
     }
   } catch (virhe) {
     // linkki jää virheilmoitukseksi
   }
+  kirjanmerkkiLinkki = linkki;
+  const kortti = document.getElementById("coolbet-linkki");       // Coolbet-laatikko on voitu piirtää ennen latausta
+  if (kortti) kortti.innerHTML = linkki;
   kohde.innerHTML = `
     <details class="peli-kortti avattava-ohje">
       <summary>Asenna kirjanmerkki (Coolbet ja EpicBet)</summary>
       <ol class="selite">
-        <li>Raahaa alla oleva linkki selaimen kirjanmerkkipalkkiin. Poista vanha kirjanmerkki "Coolbet → Vetovihje": se
-          tuntee vain Liigan.</li>
+        <li>Raahaa alla oleva linkki selaimen kirjanmerkkipalkkiin. Poista vanhat kirjanmerkit "Kertoimet → Vetovihje" ja
+          "Coolbet → Vetovihje": ne eivät enää toimi Coolbetissä.</li>
         <li>Coolbet: avaa www.coolbet.com ja paina kirjanmerkkiä. Liigan hinnat kopioituvat aina. NHL:n hinnat tulevat mukaan,
           kun avaat ensin Coolbetin NHL-sivun. Seuraavilla kerroilla kirjanmerkki muistaa sen.</li>
         <li>Palaa Vetovihjeeseen, valitse sarja ja liitä teksti Kertoimet-välilehdellä kohtaan "Liitä Coolbet-kertoimet".</li>

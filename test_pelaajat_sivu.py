@@ -520,9 +520,10 @@ class SivuTesti(unittest.TestCase):
                     { name: "Pelaajan Blokkaukset", markets: [mk(3, 1.5)] }] }
                 : [10, 20, 30].map(outcomeId => ({ outcomeId, status: "open", value: 2.5 })) } };
             };
-            const coolbet = JSON.stringify({ yhtio: "Coolbet", haettu: new Date().toISOString(), ohitetut: ["Taklaukset Yli/Alle 1.5"],
+            const coolbet = JSON.stringify({ yhtio: "Coolbet", versio: 2, haettu: new Date().toISOString(),
+              markkinat: ["Laukaukset maalia kohti Yli/Alle 2.5", "Taklaukset Yli/Alle 1.5"],
               ottelut: [{ koti: "New York Rangers", vieras: "Boston Bruins", alkaa: ottelu.alkaa,
-                          pelaajat: [{ nimi: "Matti Meikäläinen", tyyppi: "laukaukset_3", yli: 2.2, alle: 1.65 }] }] });
+                          vedot: [["Matti Meikäläinen", 0, null, [["OVER", 2.2], ["UNDER", 1.65]]], ["Matti Meikäläinen", 1, null, [["OVER", 2], ["UNDER", 1.7]]]] }] });
             console.log = (alkuperainen => () => (async () => {
               const virhe = await liitaTeksti("5").catch(v => v.message);
               const itse = await liitaTeksti("javascript:(async()%20=>%20{})()").catch(v => v.message);
@@ -903,7 +904,7 @@ class SivuTesti(unittest.TestCase):
         viestit = self.aja("""
             const tulos = [1, -1, -4].map(tuntia => {
               const haettu = new Date(Date.now() + tuntia * 3600000).toISOString();
-              try { kaytaCoolbet(JSON.stringify({ yhtio: "Coolbet", haettu, ottelut: [] })); return "ok"; }
+              try { kaytaCoolbet(JSON.stringify({ yhtio: "Coolbet", versio: 2, haettu, ottelut: [] })); return "ok"; }
               catch (virhe) { return "hylätty"; }
             });""")
         self.assertEqual(viestit, ["hylätty", "ok", "hylätty"])
@@ -1019,7 +1020,7 @@ class KirjanmerkkiTesti(unittest.TestCase):
     def aja(self, markkinat, sivu="www.coolbet.com", haut=()):
         # Koko kirjanmerkki ajetaan valeselaimessa. markkinat = [(markkinan nimi, pelaaja)], jokaisella
         # yli 2,00 ja alle 1,70. haut = osoitteet, joita avattu sivu on itse hakenut. Kategoria 99 on NHL.
-        # -> (leikepöydän rivit {(pelaaja, tyyppi): yli-kerroin}, näytetty viesti)
+        # -> (näytetty viesti). Leikepöydän teksti jää kenttään self.leike
         with open(os.path.join(KANSIO, "coolbet_kirjanmerkki.js"), encoding="utf-8") as tiedosto:
             koodi = tiedosto.read()
         sivuvedot = {"markets": [{"name": "", "markets": [
@@ -1034,9 +1035,8 @@ class KirjanmerkkiTesti(unittest.TestCase):
             {"id": 6, "home_team_name": "Calgary Flames", "away_team_name": "Dallas Stars", "match_start": "2020-01-01T00:00:00Z"},
             {"id": 7, "home_team_name": "Dallas Stars", "away_team_name": "Calgary Flames", "match_start": "2999-01-01T00:00:00Z"}]}]}
         ajo = subprocess.run([NODE, "-"], input="""
-            const viestit = [], varoitukset = [];
+            const viestit = [];
             let leike = null;
-            console.warn = (...osat) => varoitukset.push(osat.join(" "));
             const aseta = (nimi, arvo) => Object.defineProperty(globalThis, nimi, { value: arvo, configurable: true });
             aseta("location", { hostname: """ + json.dumps(sivu) + """ });
             aseta("performance", { getEntriesByType: () => """ + json.dumps([{"name": h} for h in haut]) + """ });
@@ -1049,49 +1049,74 @@ class KirjanmerkkiTesti(unittest.TestCase):
             aseta("fetch", async osoite => ({ ok: true, json: async () => osoite.includes("fo-category") ? """ +
             "(osoite.includes(\"categoryId=99&\") ? " + json.dumps(nhl) + " : " + json.dumps(lista) + ") : osoite.includes(\"sidebets\") ? " + json.dumps(sivuvedot) + " : " + json.dumps(hinnat) +
             " }));\n(async () => { await " + koodi.strip() +
-            "\nconsole.log(JSON.stringify([leike, viestit, varoitukset, muisti])); })();",
+            "\nconsole.log(JSON.stringify([leike, viestit, muisti])); })();",
                              capture_output=True, encoding="utf-8", timeout=60)
         self.assertEqual(ajo.returncode, 0, ajo.stderr)
-        self.leike, viestit, varoitukset, self.muisti = json.loads(ajo.stdout)
-        leike = self.leike or {"ottelut": []}
-        if not leike.get("ottelut"):
-            return {}, viestit[-1], " ".join(varoitukset)
-        return ({(r["nimi"], r["tyyppi"]): r["yli"] for o in leike["ottelut"] for r in o["pelaajat"]},
-                viestit[-1], " ".join(varoitukset))
+        self.leike, viestit, self.muisti = json.loads(ajo.stdout)
+        return viestit[-1]
 
-    def test_vain_koko_nimi_kelpaa_vetotyypiksi(self):
+    def tulkitse(self, leike, sarja="Liiga"):
+        # Kopioitu teksti sivun tulkintaan -> ({(pelaaja, tyyppi): kerroin}, yhtiön tiedot)
+        with open(os.path.join(KANSIO, "pelaajat.js"), encoding="utf-8") as tiedosto:
+            sivu = tiedosto.read()
+        ajo = subprocess.run([NODE, "-"], input=sivu + """
+            pelaajaValinnat.sarja = """ + json.dumps(sarja) + """;
+            pelaajaData.ennusteet = { ottelut: [{ avain: "a", koti: "Ilves", vieras: "TPS", alkaa: "2999-01-01T00:00:00Z", pelaajat: [] }] };
+            const pelaajia = kaytaCoolbet(JSON.stringify(""" + json.dumps(leike) + """)), y = pelaajaData.muut.Coolbet;
+            console.log(JSON.stringify([y.kertoimet.a || {}, { pelaajia, syy: y.syy, nayte: y.nayte, ohitetut: y.ohitetut }]));""",
+                             capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(ajo.returncode, 0, ajo.stderr)
+        kertoimet, tiedot = json.loads(ajo.stdout)
+        return {(p, t): k["kerroin"] for p, vedot in kertoimet.items() for t, k in vedot.items()}, tiedot
+
+    def test_kopioitu_veto_tulkitaan_sivulla(self):
         oikeat = [("Pisteet Yli/Alle 0.5", "A", "pisteet_1"), ("Syöttöpisteet Yli/Alle 1.5", "B", "syotot_2"),
                   ("Maalit Yli/Alle 0.5", "C", "maalit_1"), ("Tekee / Ei tee maalia", "D", "maalit_1"),
                   ("Matti Meikäläinen Pisteet Yli/Alle 1.5", "Matti Meikäläinen", "pisteet_2"),
-                  ("Pelaajan pisteet yli/alle 0.5", "F", "pisteet_1"),
-                  ("Laukaukset maalia kohti Yli/Alle 2.5", "G", "laukaukset_3"),
-                  ("Ylivoimapisteet Yli/Alle 0.5", "H", "yvpisteet_1")]
+                  ("Pelaajan pisteet yli/alle 0.5", "F", "pisteet_1"), ("Pelaajan Maalit: 1+", "G", "maalit_1"),
+                  ("Pelaajan Pisteet: 2+", "H", "pisteet_2"), ("Pelaajan syötöt (sis. jatkoaika) 0,5", "I", "syotot_1")]
         vaarat = ["Ylivoimamaalit Yli/Alle 0.5", "Pisteet ylivoimalla Yli/Alle 0.5", "1. erän Pisteet Yli/Alle 0.5",
                   "Pisteet Yli/Alle 0.5 (varsinainen peliaika)", "Maalit ja syöttöpisteet Yli/Alle 0.5",
                   "Joukkueen Maalit Yli/Alle 0.5", "Tekee / Ei tee maalia 1. erässä", "Tekee / Ei tee maalia ylivoimalla",
                   "Pisteet Yli/Alle 1", "Pisteet", "Toinen Pelaaja Pisteet Yli/Alle 0.5", "Laukaukset Yli/Alle 2.5",
                   "Blokatut laukaukset Yli/Alle 1.5"]
-        rivit, viesti, varoitus = self.aja([o[:2] for o in oikeat] + [(nimi, "X") for nimi in vaarat])
-        self.assertEqual(rivit, {(pelaaja, tyyppi): 2.0 for _, pelaaja, tyyppi in oikeat})
-        # Ohitetut näkyvät, jotta markkinan nimenmuutos huomataan
-        self.assertIn("Ohitettuja markkinoita " + str(len(vaarat)), viesti)
-        for nimi in vaarat:
-            self.assertIn(nimi, varoitus)
-        self.assertEqual(self.leike["ohitetut"], vaarat)
+        self.assertIn("Kopioitu 10 pelaajan kertoimet", self.aja([o[:2] for o in oikeat] + [(nimi, "X") for nimi in vaarat]))
+        kertoimet, tiedot = self.tulkitse(self.leike | {"haettu": datetime.now(timezone.utc).isoformat()})
+        self.assertEqual(kertoimet, {(p.lower().replace("ä", "a"), tyyppi): 2.0 for _, p, tyyppi in oikeat})
+        self.assertEqual((tiedot["ohitetut"], tiedot["syy"], tiedot["nayte"]), (vaarat, "", None))
+
+    def test_raja_ja_puoli_kentista(self):
+        def leike(markkina, raja, *puolet):
+            return {"yhtio": "Coolbet", "versio": 2, "haettu": datetime.now(timezone.utc).isoformat(), "markkinat": [markkina],
+                    "ottelut": [{"koti": "Ilves", "vieras": "TPS", "alkaa": "2999-01-01T00:00:00Z", "vedot": [["A", 0, raja, list(puolet)]]}]}
+        for markkina, raja, puolet, odotettu in [
+                ("Pelaajan pisteet", 0.5, [["OVER", 2.1], ["UNDER", 1.7]], {("a", "pisteet_1"): 2.1}),
+                ("Pelaajan pisteet: 1+", 1.5, [["1+", 5]], {("a", "pisteet_2"): 5}),
+                ("Pelaajan pisteet: 1+", None, [["A", 2.1]], {("a", "pisteet_1"): 2.1}),
+                ("Pelaajan pisteet", 0.5, [["Yli", None], ["Alle", 1.7]], {}),            # vain alle-puoli auki
+                ("Pelaajan pisteet", 0.5, [["x", 2.1], ["y", 1.7]], {}),                  # puolta ei tiedetä: ei arvata
+                ("Pelaajan pisteet", 1, [["OVER", 2.1], ["UNDER", 1.7]], {})]:
+            with self.subTest(markkina=markkina, raja=raja, puolet=puolet):
+                self.assertEqual(self.tulkitse(leike(markkina, raja, *puolet))[0], odotettu)
 
     def test_nimenmuutos_ei_nayta_tyhjalta_kierrokselta(self):
-        rivit, viesti, _ = self.aja([("Pistemäärä 0.5", "A")])
-        self.assertEqual(rivit, {})
-        self.assertIn("Yhtään tuttua pelaajamarkkinaa ei löytynyt", viesti)
-        self.assertIn("ei vielä ole", self.aja([])[1])
+        self.assertIn("Kopioitu 1 pelaajan", self.aja([("Pistemäärä 0.5", "A")]))
+        leike = self.leike | {"haettu": datetime.now(timezone.utc).isoformat()}
+        kertoimet, tiedot = self.tulkitse(leike)
+        self.assertEqual((kertoimet, tiedot["pelaajia"]), ({}, 0))
+        self.assertIn("ei tunnista Coolbetin pelaajavetoja (nimet: Pistemäärä 0.5)", tiedot["syy"])
+        self.assertIn("market_type_name", tiedot["nayte"])                    # vikatiedoissa on Coolbetin oikea vastaus
+        leike["ottelut"][0]["koti"] = "Dallas Stars"
+        self.assertIn("ei ole tämän sarjan otteluita (esim. Dallas Stars – TPS)", self.tulkitse(leike, "NHL")[1]["syy"])
+        self.assertIn("ei vielä ole", self.aja([]))
 
     def test_nhl_kategoria_luetaan_avatulta_sivulta(self):
         pohja = "https://www.coolbet.com/s/sbgate/sports/fo-category/?country=FI&categoryId="
-        _, viesti, _ = self.aja([("Pisteet Yli/Alle 0.5", "A")], haut=[pohja + "18747&limit=6", pohja + "55&limit=6"])
+        viesti = self.aja([("Pisteet Yli/Alle 0.5", "A")], haut=[pohja + "18747&limit=6", pohja + "55&limit=6"])
         self.assertEqual([o["koti"] for o in self.leike["ottelut"]], ["Ilves"])      # 55 ei ole NHL
         self.assertIn("avaa Coolbetin NHL-sivu", viesti)
         self.assertEqual(self.muisti, {})
-        _, viesti, _ = self.aja([("Pisteet Yli/Alle 0.5", "A")], haut=[pohja + "99&limit=6", pohja + "18747&limit=6"])
+        viesti = self.aja([("Pisteet Yli/Alle 0.5", "A")], haut=[pohja + "99&limit=6", pohja + "18747&limit=6"])
         # Yli kahden vuorokauden päässä alkava NHL-ottelu jää pois
         self.assertEqual([o["koti"] for o in self.leike["ottelut"]], ["Ilves", "Calgary Flames"])
         self.assertNotIn("NHL puuttuu", viesti)
@@ -1101,11 +1126,11 @@ class KirjanmerkkiTesti(unittest.TestCase):
         def osoite(numero):
             return "https://epicbet.com/s/core-proxy/public/sport-base/match.getFoByLeague?input=" + quote(
                 json.dumps({"country": "FI", "leagueCategoryId": numero}))
-        _, viesti, _ = self.aja([], sivu="epicbet.com", haut=[osoite(2419), "https://epicbet.com/kuva%.png", osoite(77), osoite(77)])
+        viesti = self.aja([], sivu="epicbet.com", haut=[osoite(2419), "https://epicbet.com/kuva%.png", osoite(77), osoite(77)])
         self.assertEqual(self.leike, {"yhtio": "EpicBet", "sarjat": [77, 2419]})
         self.assertIn("Sarjanumero kopioitu", viesti)
-        self.assertIn("ei löytynyt", self.aja([], sivu="epicbet.com")[1])
-        self.assertIn("Avaa ensin", self.aja([], sivu="epicbet.com.huijaus.fi")[1])
+        self.assertIn("ei löytynyt", self.aja([], sivu="epicbet.com"))
+        self.assertIn("Avaa ensin", self.aja([], sivu="epicbet.com.huijaus.fi"))
         self.assertIsNone(self.leike)
 
 
