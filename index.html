@@ -76,9 +76,9 @@
         <label>Järjestä<select id="ev-sort"><option value="value">Value</option><option value="tn">Osuma</option></select></label>
         <label>Pelaaja tai joukkue<input type="search" id="ev-haku"></label>
       </div>
-      <p class="selite" id="ev-saanto">EpicBetin maalit, syötöt ja pisteet lasketaan myös jatkoajalta (vahvistettu 24.12.2026).
-        Muut hinnat tulevat vertailuun vasta, kun olet tarkistanut saman yhtiön säännöistä.
-        <label><input type="checkbox" data-jatkoaika="Coolbet"> Coolbet: maalit, syötöt ja pisteet tarkistettu</label>
+      <p class="selite" id="ev-saanto">Maalit, syötöt ja pisteet ovat vertailussa kaikilta yhtiöiltä. Coolbetin säännöistä ei ole vielä
+        tarkistettu, lasketaanko jatkoaika mukaan. Jos ei lasketa, Coolbetin value on hieman liian suuri.
+        <span data-sarja="NHL">Laukaukset ja ylivoimapisteet tulevat vertailuun, kun olet tarkistanut saman yhtiön säännöistä.</span>
         <label data-sarja="NHL"><input type="checkbox" data-jatkoaika="EpicBet_laukaukset"> EpicBet: laukaukset ja ylivoimapisteet tarkistettu</label>
         <label data-sarja="NHL"><input type="checkbox" data-jatkoaika="Coolbet_laukaukset"> Coolbet: laukaukset ja ylivoimapisteet tarkistettu</label></p>
       <p class="selite" id="ev-ohje"></p>
@@ -305,7 +305,7 @@
   </dialog>
 
   <script src="sovellus.js?v=16"></script>
-  <script src="pelaajat.js?v=44"></script>
+  <script src="pelaajat.js?v=45"></script>
   <script src="varmat.js?v=6"></script>
   <script src="yhdistelmat.js?v=6"></script>
   <script src="ulkoasu.js?v=1"></script>

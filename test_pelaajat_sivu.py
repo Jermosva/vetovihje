@@ -747,6 +747,7 @@ class SivuTesti(unittest.TestCase):
 
     def test_vahvistamaton_jatkoaikasaanto_ei_ole_ev_vertailussa(self):
         vahvistamatta, kuva, tila, vahvistettu, vahvistettu_kuva = self.aja("""
+            JATKOAIKA_MUKAAN.Coolbet = null;                              // kuin sääntöä ei tiedettäisi
             aseta(1.9, 0.5);
             const tieto = kerroin => ({ a: { "matti meikalainen": { pisteet_1: { kerroin, markkina: null } } } });
             const haettu = new Date().toISOString();
@@ -771,9 +772,10 @@ class SivuTesti(unittest.TestCase):
         self.assertIn("ei mukana vertailussa", vahvistamatta[2])
         self.assertEqual((kuva["ja"], kuva["ja_vahvistettu"]), (None, False))
         # Käyttäjän vahvistama kuva kelpaa myös uutistarkistukseen, vanha oletus ei
-        self.assertFalse(pelaajakertoimet.jatkoaika_mukana(kuva))
-        self.assertTrue(pelaajakertoimet.jatkoaika_mukana(vahvistettu_kuva))
-        self.assertFalse(pelaajakertoimet.jatkoaika_mukana({"yhtio": "Coolbet", "ja": True}))
+        with mock.patch.dict(pelaajakertoimet.JATKOAIKA_MUKAAN, {"Coolbet": None}):
+            self.assertFalse(pelaajakertoimet.jatkoaika_mukana(kuva))
+            self.assertTrue(pelaajakertoimet.jatkoaika_mukana(vahvistettu_kuva))
+            self.assertFalse(pelaajakertoimet.jatkoaika_mukana({"yhtio": "Coolbet", "ja": True}))
         self.assertIn("jatkoaikasääntöä ei ole vahvistettu", tila)
         self.assertEqual(vahvistettu[:2], [1, "Coolbet"])
         self.assertNotIn("(3,00)", vahvistettu[2])
@@ -782,6 +784,26 @@ class SivuTesti(unittest.TestCase):
         self.assertTrue(pelaajakertoimet.jatkoaika_mukana({"yhtio": "EpicBet", "ja": True}))
         self.assertEqual(self.aja("""const tulos = ["maalit_1", "syotot_2", "pisteet_3", "laukaukset_3"].map(
             a => jatkoaikaVahvistettu("EpicBet", a));"""), [True, True, True, False])
+
+    def test_coolbet_on_vertailussa_kuten_epicbet(self):
+        # Käyttäjä 26.12.2026: suurempi Coolbet-kerroin näytetään parhaana samalla tavalla kuin EpicBetin. Luvut hänen kuvastaan.
+        for sarja in ("Liiga", "NHL"):
+            paras, solut, epic, vihjeet = self.aja("pelaajaValinnat.sarja = " + json.dumps(sarja) + """;
+                const tieto = kerroin => ({ a: { "matti meikalainen": { pisteet_1: { kerroin, markkina: null } } } });
+                const haettu = new Date().toISOString(), aseta2 = (yhtio, kerroin) => Object.assign(pelaajaData.muut[yhtio], { tila: "ok", kertoimet: tieto(kerroin), haettu });
+                aseta(1.83, 0.5);
+                aseta2("Veikkaus", 1.68); aseta2("EpicBet", 1.92); aseta2("Coolbet", 1.93);
+                const p = () => { const k = pelaajanKerroin(ottelu, pelaaja, "pisteet_1"); return [k.lahde, k.kerroin]; };
+                const paras = p(), solut = kerroinSarakkeet(ottelu, pelaaja, "pisteet_1").yhtioSolut;
+                aseta2("EpicBet", 1.94);
+                const epic = p();
+                aseta2("Coolbet", 2.6);
+                const tulos = [paras, solut, epic, laskeVihjeet().map(v => (v.kerroin || v.paras || v).lahde || v.lahde || JSON.stringify(v).includes("Coolbet"))];""")
+            self.assertEqual((paras, epic), (["Coolbet", 1.93], ["EpicBet", 1.94]))
+            self.assertIn("1,93", solut)
+            self.assertNotIn("(1,93)", solut)
+            self.assertEqual(len(vihjeet), 1)
+            self.assertTrue(vihjeet[0])
 
     def test_epicbetin_saantoa_ei_yleisteta_markkinasta_toiseen(self):
         kertoimet, ohitetut, yhtiot = self.aja("""

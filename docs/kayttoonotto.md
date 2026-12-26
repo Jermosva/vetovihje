@@ -108,8 +108,9 @@ Poista Vain EpicBet -valinta vertaillaksesi parasta yhtiötä. Hinnat vanhenevat
 Liitä NHL-hintoja valitsemalla peli ja markkina sekä kopioimalla yksi pelaaja riviä kohti.
 Esikatselu vaatii pelaajan koko nimen, yli-rajan tai vastaavan N+ -rajan ja desimaalikertoimen.
 Tarkista myös jatkoaika ja voittolaukausten rajaus. Liigan sarjatunnusta 2419 ei käytetä NHL:lle.
-EpicBetin maalit, syötöt ja pisteet ovat vertailussa: käyttäjä vahvisti jatkoaikasäännön 24.12.2026. Laukausten ja
-Coolbetin sääntö vahvistetaan valintaruuduilla, kun se on luettu yhtiön säännöistä.
+EpicBetin maalit, syötöt ja pisteet ovat vertailussa: käyttäjä vahvisti jatkoaikasäännön 24.12.2026. Coolbetin samat
+vedot ovat vertailussa käyttäjän päätöksellä 26.12.2026, vaikka yhtiön jatkoaikasääntöä ei ole luettu. Laukausten ja
+ylivoimapisteiden sääntö vahvistetaan valintaruuduilla, kun se on luettu yhtiön säännöistä.
 
 Kerroinhistoria säilyttää tämän selaimen havaitsemat yhtiöhinnat paikallisesti.
 NHL:n palvelinhistoria täydentää Kambin ja Veikkauksen havaintoja.

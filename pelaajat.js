@@ -66,10 +66,11 @@ const ALKU_ERO_MS = 3 * 3600 * 1000;
 const MUUT_YHTIOT = ["Veikkaus", "EpicBet", "Coolbet"];
 // Sisältääkö yhtiön pelaajaveto jatkoajan, kuten malli ja Kambi? true = vahvistettu, false = ei, null = ei tiedossa.
 // Muut kuin true eivät ole mukana EV-vertailussa, koska pelkän varsinaisen peliajan veto osuu harvemmin. Veikkaus kertoo
-// jatkoajan markkinan nimessä. EpicBetin maalit, syötöt ja pisteet: käyttäjä vahvisti säännön 24.12.2026. Laukauksilla
+// jatkoajan markkinan nimessä. EpicBetin maalit, syötöt ja pisteet: käyttäjä vahvisti säännön 24.12.2026. Coolbet on mukana
+// käyttäjän päätöksellä 26.12.2026: sen sääntöä ei ole luettu. Jos jatkoaika ei kuulu vetoon, value on liian suuri. Laukauksilla
 // ja ylivoimapisteillä (vain NHL) on oma sääntönsä (_laukaukset). Avoimet säännöt käyttäjä vahvistaa EpicBet value -osiossa, kun on lukenut ne yhtiön
 // sivulta. Valinta säilyy tässä selaimessa. Sama taulukko on pelaajakertoimet.py:ssä.
-const JATKOAIKA_MUKAAN = { Veikkaus: true, EpicBet: true, Coolbet: null, EpicBet_laukaukset: null, Coolbet_laukaukset: null };
+const JATKOAIKA_MUKAAN = { Veikkaus: true, EpicBet: true, Coolbet: true, EpicBet_laukaukset: null, Coolbet_laukaukset: null };
 const JATKOAIKA_AVAIN = "jatkoaika_vahvistettu_v1";
 const PELAAJAVETO_TYYPIT = ["maalit_1", "maalit_2", "syotot_1", "syotot_2", "pisteet_1", "pisteet_2"];
 const VEIKKAUS_OSOITE = "https://vedot-icasino.veikkaus.fi/api/openbet/content/";

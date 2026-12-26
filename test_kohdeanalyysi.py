@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 import kohdeanalyysi as ka
+import pelaajakertoimet
 
 # Ei verkkoa eikä oikeaa tekoälyä: syötteet ja vastaukset ovat käsin tehtyjä
 
@@ -168,15 +169,19 @@ class KohdeTesti(unittest.TestCase):
         self.assertEqual(yhtiot({}, [kuva, myohempi(haettu=aika(1), kambi_haettu=aika(1))]), [])
 
     def test_vahvistamaton_jatkoaika_ei_ole_kohde(self):
-        # Vanhoissa sivun kuvissa ja = True oli pelkkä oletus: yhtiön vahvistamaton sääntö (Coolbet) kumoaa sen.
-        # EpicBetin säännön käyttäjä vahvisti 24.12.2026
+        # EpicBetin säännön käyttäjä vahvisti 24.12.2026, ja Coolbetin hän otti mukaan 26.12.2026
         for yhtio, ja, yhtiot in [("Veikkaus", True, ["Veikkaus"]), ("Veikkaus", None, ["Unibet"]),
-                                  ("Veikkaus", False, ["Unibet"]), ("Coolbet", None, ["Unibet"]), ("Coolbet", True, ["Unibet"]),
+                                  ("Veikkaus", False, ["Unibet"]), ("Coolbet", None, ["Unibet"]), ("Coolbet", True, ["Coolbet"]),
                                   ("EpicBet", None, ["Unibet"]), ("EpicBet", True, ["EpicBet"])]:
             kuvat = kerroinkuva()
             kuvat["NHL_1"][0].update(yhtio=yhtio, ja=ja)
             self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)],
                              yhtiot, (yhtio, ja))
+        # Vanhoissa sivun kuvissa ja = True oli pelkkä oletus: yhtiön vahvistamaton sääntö kumoaa sen
+        kuvat = kerroinkuva()
+        kuvat["NHL_1"][0].update(yhtio="Coolbet", ja=True)
+        with mock.patch.dict(pelaajakertoimet.JATKOAIKA_MUKAAN, {"Coolbet": None}):
+            self.assertEqual([k["yhtio"] for k in ka.etsi_kohteet("NHL", testiennusteet(), {}, kuvat, NYT)], ["Unibet"])
 
     def test_markkinapaino_luetaan_ennusteista(self):
         def tn(malli):
