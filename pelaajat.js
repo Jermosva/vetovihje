@@ -758,6 +758,8 @@ function vaihdaSarja(sarja) {
   pelaajaData.kambiTila = "haetaan";
   pelaajaData.kambiHaettu = null;
   pelaajaData.muut = tyhjatMuut(sarja);
+  document.getElementById("epic-nhl-viesti").textContent = "";
+  naytaEpicNhl();
   for (const id of ["otsikko", "ennakko", "vihjeet", "tarkistettavat", "yhtiot", "suodattimet", "kirjanmerkki"]) {
     document.getElementById("pelaaja-" + id).innerHTML = "";
   }
@@ -1903,11 +1905,13 @@ async function haeEpicbetOttelut(sarjanumero) {
 async function opiEpicbetSarja(numerot) {
   if (!onNhl()) throw new Error("Valitse ensin sarjaksi NHL. Liigan numero on jo tiedossa.");
   const kelpaavat = [...new Set(numerot.map(Number))].filter(n => Number.isInteger(n) && n > 0).slice(0, 5);
+  let hakuvirhe = "";
   for (const numero of kelpaavat) {
     let ottelut = [];
     try {
       ottelut = await haeEpicbetOttelut(numero);
     } catch (virhe) {
+      hakuvirhe = virhe.message;
       console.warn("EpicBet", numero, virhe.message);
     }
     if (ottelut.some(m => etsiLiigaOttelu(m.homeTeamName, m.awayTeamName, m.startDate) ||
@@ -1916,6 +1920,7 @@ async function opiEpicbetSarja(numerot) {
       return numero;
     }
   }
+  if (hakuvirhe) throw new Error("EpicBet ei vastannut (" + hakuvirhe + "). Yritä hetken päästä uudelleen.");
   throw new Error("EpicBetin NHL-otteluita ei löytynyt. Avaa epicbet.com:ssa NHL:n ottelulista ja paina kirjanmerkkiä uudelleen.");
 }
 
@@ -2068,6 +2073,9 @@ function lisaaOmatNhl() {
 // Kirjanmerkin kopioima teksti: Coolbetin hinnat tai EpicBetin sarjanumerot. Palauttaa viestin käyttäjälle.
 async function liitaTeksti(teksti) {
   let data = null;
+  if (/^\s*javascript:/i.test(teksti)) {
+    throw new Error("Tämä on itse kirjanmerkki. Paina sitä ensin epicbet.com:n tai coolbet.com:n sivulla ja liitä sitten teksti, jonka se kopioi.");
+  }
   try { data = JSON.parse(teksti); } catch (virhe) { /* kaytaCoolbet kertoo virheestä */ }
   if (Number.isInteger(data) || (data && data.yhtio === "EpicBet" && Array.isArray(data.sarjat))) {
     const numero = await opiEpicbetSarja(Number.isInteger(data) ? [data] : data.sarjat);
@@ -2177,7 +2185,7 @@ function haunTila(nimi, y, maara) {
   if (y.tila === "haetaan") return `${nimi}: haetaan...`;
   if (y.tila === "pois") return `${nimi}: haku pois päältä, syötä kerroin itse`;
   if (y.tila === "virhe") return `${nimi}: <span class="miinus">ei saatu (${suojaa(y.virhe || "virhe")})</span>`;
-  if (y.tila === "sarja puuttuu") return `${nimi}: NHL-sarjan numero puuttuu. Hae se kerran kirjanmerkillä (ohje kohdassa Asetukset)`;
+  if (y.tila === "sarja puuttuu") return `${nimi}: NHL-sarjan numero puuttuu. Liitä se Pelaajat-sivulla NHL:n alussa olevaan laatikkoon`;
   if (y.tila === "ei liitetty") return `${nimi}: ei liitetty`;
   if (y.tila === "vanha" || (y.haettu && !tuoreHinta(y.haettu))) return `${nimi}: kertoimet vanhentuneet`;
   const ja = maara > 0 && !jatkoaikaVahvistettu(nimi)
@@ -2204,9 +2212,33 @@ function yhtioidenHuomautukset() {
   }).join("");
 }
 
+// Laatikko, johon EpicBetin NHL-numero liitetään. Katoaa, kun numero on tallessa ja viesti luettu (sarjan vaihto).
+function naytaEpicNhl() {
+  const numero = epicbetSarja("NHL");
+  document.getElementById("epic-nhl-ohje").hidden = !!numero;
+  document.getElementById("epic-nhl").hidden = !onNhl() || (!!numero && !document.getElementById("epic-nhl-viesti").textContent);
+}
+
+async function tallennaEpicNhl() {
+  const kentta = document.getElementById("epic-nhl-teksti");
+  const viesti = document.getElementById("epic-nhl-viesti");
+  viesti.className = "lomakeviesti";
+  viesti.textContent = "Tarkistetaan...";
+  try {
+    if (!kentta.value.trim()) throw new Error("Kenttä on tyhjä. Paina kenttää ja liitä teksti (Ctrl+V).");
+    viesti.textContent = await liitaTeksti(kentta.value.trim());
+    kentta.value = "";
+  } catch (virhe) {
+    viesti.className = "lomakeviesti miinus";
+    viesti.textContent = virhe.message;
+  }
+  naytaEpicNhl();
+}
+
 function naytaYhtiot() {
   const kohde = document.getElementById("pelaaja-yhtiot");
   if (!kohde || !pelaajaData.ennusteet) return;
+  naytaEpicNhl();
   const kambi = { tila: pelaajaData.kambiTila, haettu: pelaajaData.kambiHaettu };
   const tilat = [yhtionTila(KAMBI_YHTIO, kambi, kertoimiaYhteensa(pelaajaData.kambi))]
     .concat(MUUT_YHTIOT.map(n => yhtionTila(n, pelaajaData.muut[n], kertoimiaYhteensa(pelaajaData.muut[n].kertoimet))));
@@ -2221,7 +2253,7 @@ function naytaYhtiot() {
       <div class="yhtio-tilat">${tilat.map(t => `<div>${t}</div>`).join("")}</div>
       ${yhtioidenHuomautukset()}
       <details class="ohje">
-        <summary>${nhl ? "Liitä Coolbet-kertoimet tai EpicBetin NHL-numero" : "Liitä Coolbet-kertoimet"}</summary>
+        <summary>Liitä Coolbet-kertoimet</summary>
         <div>
           <textarea id="coolbet-liitos" rows="3" placeholder="Liitä tähän kirjanmerkin kopioima teksti"></textarea>
           <button type="button" class="pieni-nappi" id="coolbet-liita">Liitä</button>
@@ -2251,6 +2283,7 @@ function naytaYhtiot() {
 
 function kytkeYhtiot() {
   const kohde = document.getElementById("pelaaja-yhtiot");
+  document.getElementById("epic-nhl-tallenna").addEventListener("click", tallennaEpicNhl);
   kohde.addEventListener("click", async tapahtuma => {
     if (tapahtuma.target.id === "coolbet-liita") {
       const teksti = document.getElementById("coolbet-liitos").value.trim();
@@ -2300,6 +2333,7 @@ async function naytaKirjanmerkki() {
   } catch (virhe) {
     // linkki jää virheilmoitukseksi
   }
+  document.getElementById("epic-nhl-linkki").innerHTML = linkki;
   kohde.innerHTML = `
     <details class="peli-kortti avattava-ohje">
       <summary>Asenna kirjanmerkki (Coolbet ja EpicBet)</summary>
@@ -2308,8 +2342,9 @@ async function naytaKirjanmerkki() {
           tuntee vain Liigan.</li>
         <li>Coolbet: avaa www.coolbet.com ja paina kirjanmerkkiä. Liigan hinnat kopioituvat aina. NHL:n hinnat tulevat mukaan,
           kun avaat ensin Coolbetin NHL-sivun. Seuraavilla kerroilla kirjanmerkki muistaa sen.</li>
-        <li>EpicBet (vain kerran): avaa epicbet.com:n NHL-ottelulista ja paina kirjanmerkkiä. NHL:n sarjanumero kopioituu.</li>
-        <li>Palaa Vetovihjeeseen, valitse sarja ja liitä teksti Kertoimet-kohdan liitoskenttään.</li>
+        <li>Palaa Vetovihjeeseen, valitse sarja ja liitä teksti Kertoimet-välilehdellä kohtaan "Liitä Coolbet-kertoimet".</li>
+        <li>EpicBet (vain kerran): avaa epicbet.com:n NHL-ottelulista ja paina kirjanmerkkiä. NHL:n sarjanumero kopioituu. Liitä se
+          Pelaajat-sivulla NHL:n alussa olevaan laatikkoon.</li>
       </ol>
       ${linkki}
     </details>`;

@@ -79,8 +79,8 @@ kolmen tunnin ajalta. Koko hintalistaa ei tallenneta joka ajossa, jotta tiedosto
 Samasta syystä ennuste kirjataan varjoon enintään kuuden tunnin välein (kahden viime tunnin aikana joka ajossa), ja
 ratkaistujen pelien vanhat versiot siirtyvät neljän päivän jälkeen tiedostoon `nhl_varjoarkisto_VVVV-KK.json`.
 
-EpicBetin hinnat sivu hakee selaimessa kuten Liigassa, kun NHL:n sarjanumero on tiedossa. Hae numero kerran: asenna sivun
-lopusta kirjanmerkki, avaa epicbet.com:n NHL-ottelulista, paina kirjanmerkkiä ja liitä teksti Kertoimet-osioon. Numero
+EpicBetin hinnat sivu hakee selaimessa kuten Liigassa, kun NHL:n sarjanumero on tiedossa. Hae numero kerran: NHL-sivun
+alussa on laatikko "EpicBetin NHL-kertoimet puuttuvat", jossa on kirjanmerkki, ohje ja kenttä numerolle. Numero
 säilyy selaimessa ja näkyy viestissä. Kun kerrot sen, se voidaan lisätä pysyvästi kohtaan `SARJAT.NHL.epicbet` (pelaajat.js).
 Coolbetin hinnat tulevat samalla kirjanmerkillä coolbet.com:n NHL-sivulta. Markkinat, joita sivu ei tunnista, luetellaan
 Kertoimet-osiossa. EpicBetin haku antaa 11 seuraavaa ottelua.

@@ -525,18 +525,20 @@ class SivuTesti(unittest.TestCase):
                           pelaajat: [{ nimi: "Matti Meikäläinen", tyyppi: "laukaukset_3", yli: 2.2, alle: 1.65 }] }] });
             console.log = (alkuperainen => () => (async () => {
               const virhe = await liitaTeksti("5").catch(v => v.message);
+              const itse = await liitaTeksti("javascript:(async()%20=>%20{})()").catch(v => v.message);
               const viesti = await liitaTeksti('{"yhtio":"EpicBet","sarjat":[2419,77]}');
               const liitetty = await liitaTeksti(coolbet);
               const yhtiot = a => kaikkiKertoimet(ottelu, pelaaja, a).map(k => [k.yhtio, k.kerroin]);
               const ennen = [yhtiot("syotot_1"), yhtiot("laukaukset_3")];
               vahvistaSaanto("EpicBet_laukaukset", true);
               vahvistaSaanto("Coolbet_laukaukset", true);
-              alkuperainen(JSON.stringify([alkutila, virhe, viesti, liitetty, pyynnot, ennen, yhtiot("laukaukset_3"),
+              alkuperainen(JSON.stringify([alkutila, itse, virhe, viesti, liitetty, pyynnot, ennen, yhtiot("laukaukset_3"),
                 yhtioidenHuomautukset(), epicbetSarja("NHL"), tyhjatMuut("NHL").EpicBet.tila]));
             })())(console.log);
             const tulos = null;""")
-        alkutila, virhe, viesti, liitetty, pyynnot, ennen, jalkeen, huomautukset, numero, tila = tulos
+        alkutila, itse, virhe, viesti, liitetty, pyynnot, ennen, jalkeen, huomautukset, numero, tila = tulos
         self.assertIn("numero puuttuu", alkutila)
+        self.assertIn("Tämä on itse kirjanmerkki", itse)
         self.assertIn("ei löytynyt", virhe)                                  # sarja 5 ei ole NHL
         self.assertIn("77", viesti)
         self.assertEqual((numero, tila), (77, "haetaan"))

@@ -493,7 +493,7 @@ const YHDISTELMAT = (() => {
       const kambi = { tila: m.data.kambiTila, haettu: m.data.kambiHaettu };
       const yhtiot = [m.yhtionTila(m.KAMBI_YHTIO, kambi, m.kertoimiaYhteensa(m.data.kambi))]
         .concat(m.MUUT_YHTIOT.map(n => m.yhtionTila(n, m.data.muut[n], m.kertoimiaYhteensa(m.data.muut[n].kertoimet))));
-      return `<div><b>${sarja}</b> (ennusteet ${m.data.ennusteet.paivitetty ? aika(m.data.ennusteet.paivitetty) : "–"})</div>` + yhtiot.map(t => `<div>${t.replace("(ohje kohdassa Asetukset)", "(ohje: Pelaajat, Asetukset)")}</div>`).join("");
+      return `<div><b>${sarja}</b> (ennusteet ${m.data.ennusteet.paivitetty ? aika(m.data.ennusteet.paivitetty) : "–"})</div>` + yhtiot.map(t => `<div>${t}</div>`).join("");
     });
     el("yhd-yhtiolista").innerHTML = rivit.join("");
     const nappi = el("yhd-hae");

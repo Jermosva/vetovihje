@@ -1066,7 +1066,8 @@ details.vetolista .paiva > summary {
   margin-bottom: 6px;
 }
 
-#coolbet-liitos {
+#coolbet-liitos,
+#epic-nhl-teksti {
   width: 100%;
   box-sizing: border-box;
   margin-bottom: 6px;
