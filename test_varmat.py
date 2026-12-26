@@ -339,12 +339,14 @@ class VarmatTesti(unittest.TestCase):
           muisti.varmat_epicbet_v1 = JSON.stringify([{ osoite: "/s/core-proxy/public/sport-base/match.getFoByLeague?input=x", sivu: "/fi/urheilu/tennis/atp" }, { osoite: "https://muu.example/match.getFo?x", sivu: "x" }]);
           const t = await epic(lista([voittaja]));
           console.log(JSON.stringify([t.rivit.map(r => [r.laji, r.nimet, r.kertoimet]), t.nayte, kysytyt.filter(o => o.includes("getFo")).map(o => [o.startsWith("https://epicbet.com/s/"), o.includes("2419")])]));""")
-        self.assertEqual(tulos, [[["jaakiekko", ["Aa Aho", "Bb Bo"], [1.7, 2.2]], ["tennis", ["Aa Aho", "Bb Bo"], [1.7, 2.2]]], None, [[True, True], [True, False]]])
+        # Liiga ja NHL tunnetaan etukäteen, tennis opittiin kirjanmerkillä
+        jaakiekko = ["jaakiekko", ["Aa Aho", "Bb Bo"], [1.7, 2.2]]
+        self.assertEqual(tulos, [[jaakiekko, jaakiekko, ["tennis", ["Aa Aho", "Bb Bo"], [1.7, 2.2]]], None, [[True, True], [True, False], [True, False]]])
 
     def test_epicbetin_tuntematon_muoto_antaa_naytteen(self):
         tulos = self.aja(self.EPIC_SIVU + """const t = await epic(lista([{ id: 8, name: "1X2", outcomes: [1, 2, 3].map(id => ({ id })) }, { id: 9, name: "Yli/alle", outcomes: [{ id: 1, name: "Yli" }, { id: 2, name: "Alle" }] }]));
           console.log(JSON.stringify([t.rivit, t.huomautus, JSON.parse(t.nayte.ottelu).homeTeamName, kysytyt.length]));""")
-        self.assertEqual(tulos, [[], "Listoilla oli 1 ottelua, mutta voittajan kertoimia ei tunnistettu (muut vedot: Yli/alle).", "Aa Aho", 1])
+        self.assertEqual(tulos, [[], "Listoilla oli 2 ottelua, mutta voittajan kertoimia ei tunnistettu (muut vedot: Yli/alle).", "Aa Aho", 2])
 
     def test_liitos_opettaa_vain_epicbetin_ottelulistat(self):
         hyva = "/s/core-proxy/public/sport-base/match.getFoByLeague?input=%7B%22leagueCategoryId%22%3A5%7D"

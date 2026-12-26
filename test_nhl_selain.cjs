@@ -54,13 +54,12 @@ const assert = require("node:assert/strict");
       console.log(width, await page.locator("#pelaaja-otsikko").innerText(), errors);
       // NHL:llä on sama Kertoimet-osio kuin Liigalla
       const osio = page.locator("#pelaaja-yhtiot .yhtiokortti");
-      assert.match(await osio.innerText(), /EpicBet: NHL-sarjan numero puuttuu/);
+      assert.match(await osio.innerText(), /EpicBet: /);
       await osio.locator("summary").filter({hasText:"Liitä Coolbet-kertoimet"}).click();
       await page.fill("#coolbet-liitos", JSON.stringify({yhtio:"Coolbet", haettu:new Date().toISOString(), ottelut:[]}));
       await page.click("#coolbet-liita");
       assert.match(await page.locator("#coolbet-viesti").innerText(), /Liitetty 0 pelaajaa/);
       assert.equal(await page.locator("#pelaaja-kirjanmerkki .kirjanmerkki").count(), 1);
-      assert.equal(await page.locator("#epic-nhl:visible").count(), 1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       // Eristetty testihinta tarkistaa lomakkeen ja suodattimen. Ei vedon kirjausta.
       const form = page.locator("#pelaaja-yhtiot form").first();

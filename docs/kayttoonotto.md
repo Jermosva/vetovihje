@@ -79,9 +79,8 @@ kolmen tunnin ajalta. Koko hintalistaa ei tallenneta joka ajossa, jotta tiedosto
 Samasta syystä ennuste kirjataan varjoon enintään kuuden tunnin välein (kahden viime tunnin aikana joka ajossa), ja
 ratkaistujen pelien vanhat versiot siirtyvät neljän päivän jälkeen tiedostoon `nhl_varjoarkisto_VVVV-KK.json`.
 
-EpicBetin hinnat sivu hakee selaimessa kuten Liigassa, kun NHL:n sarjanumero on tiedossa. Hae numero kerran: NHL-sivun
-alussa on laatikko "EpicBetin NHL-kertoimet puuttuvat", jossa on kirjanmerkki, ohje ja kenttä numerolle. Numero
-säilyy selaimessa ja näkyy viestissä. Kun kerrot sen, se voidaan lisätä pysyvästi kohtaan `SARJAT.NHL.epicbet` (pelaajat.js).
+EpicBetin hinnat sivu hakee selaimessa kuten Liigassa (NHL:n sarjanumero 193). Jos EpicBet vaihtaa numeron, avaa epicbet.com:n
+NHL-ottelulista, paina kirjanmerkkiä ja liitä teksti kohtaan "Liitä Coolbet-kertoimet", kun sarjaksi on valittu NHL.
 Coolbetin hinnat tulevat samalla kirjanmerkillä coolbet.com:n NHL-sivulta. Markkinat, joita sivu ei tunnista, luetellaan
 Kertoimet-osiossa. EpicBetin haku antaa 11 seuraavaa ottelua.
 Itse syötetyt hinnat ja niiden historia säilyvät vain selaimessa.
@@ -140,7 +139,7 @@ etsii parit, joissa 1/kerroin A + 1/kerroin B on alle 1. GitHub Actions ei tarvi
 - "Molemmat kertoimet vähintään" (oletus 1,80) koskee kohteen pienempää kerrointa. Kohteet, jotka jäävät rajan alle, ovat omassa osiossaan.
 - Kambi ja TonyBet estävät tiheät haut (429). Unibet ja LeoVegas haetaan vain lajeista, joissa hinta voi erota Pafista
   (`KAMBI_EROT`). TonyBet haetaan enintään 2 minuutin välein, ja haku lopetetaan ensimmäiseen virheeseen. Älä poista näitä rajoja.
-- EpicBet: sivu hakee suoraan Liigan listan, NHL:n listan (jos numero on opittu pelaajavedoissa) ja kirjanmerkillä opitut listat.
+- EpicBet: sivu hakee suoraan Liigan listan, NHL:n listan ja kirjanmerkillä opitut listat.
   Jos muotoa ei tunnisteta, sivulla on nappi "Kopioi näyte". Tulkinta on funktiossa `poimiVoittajat`, jota myös kirjanmerkki käyttää.
 - Coolbet: kirjanmerkki `varmat_kirjanmerkki.js` lukee käyttäjän avaaman ottelulistan. Liitos kelpaa 30 minuuttia.
 - The Odds API: 14 yhtiötä lisää, 1 krediitti sarjaa kohti. Haku lähtee vain napista käyttäjän omalla avaimella, joka on vain

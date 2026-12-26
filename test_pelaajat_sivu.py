@@ -487,7 +487,7 @@ class SivuTesti(unittest.TestCase):
               paivitaMuut();
               return [osoitteet.length, pelaajaData.kambiTila, pelaajaData.muut.Veikkaus.tila];
             });""")
-        self.assertEqual(tulokset, [[0, "pois", "pois"], [0, "pois", "pois"], [2, "haetaan", "haetaan"],
+        self.assertEqual(tulokset, [[0, "pois", "pois"], [0, "pois", "pois"], [3, "haetaan", "haetaan"],
                                     [3, "haetaan", "haetaan"]])
 
     def test_nhl_epicbet_ja_coolbet_kuten_liigassa(self):
@@ -537,7 +537,7 @@ class SivuTesti(unittest.TestCase):
             })())(console.log);
             const tulos = null;""")
         alkutila, itse, virhe, viesti, liitetty, pyynnot, ennen, jalkeen, huomautukset, numero, tila = tulos
-        self.assertIn("numero puuttuu", alkutila)
+        self.assertEqual(alkutila, "EpicBet: haetaan...")
         self.assertIn("Tämä on itse kirjanmerkki", itse)
         self.assertIn("ei löytynyt", virhe)                                  # sarja 5 ei ole NHL
         self.assertIn("77", viesti)
@@ -632,6 +632,24 @@ class SivuTesti(unittest.TestCase):
                  "Pelaajan pisteet (sis. jatkoaika ja voittolaukaukset)", "Pelaajan maalitilanteet"]
         tulos = self.aja("const tulos = " + json.dumps(nimet) + ".map(nimi => epicbetVetotyyppi(nimi, 0.5));")
         self.assertEqual(tulos, ["maalit_1", "pisteet_1", "syotot_1", "maalit_1"] + [None] * 5)
+
+    def test_epicbetin_nhl_joukkueet(self):
+        # EpicBetin ottelulista 26.12.2026. Loput kymmenen joukkuetta tavallisilla lyhenteillä
+        lyhyet = """FLA Panthers, TB Lightning, NSH Predators, DET Red Wings, MIN Wild, WPG Jets, BOS Bruins, NY Islanders, BUF Sabres,
+            NJ Devils, CAR Hurricanes, PIT Penguins, MTL Canadiens, TOR Maple Leafs, WAS Capitals, CLB Blue Jackets, LA Kings, UTA Mammoth,
+            CGY Flames, VAN Canucks, SJ Sharks, VGS Golden Knights, ANA Ducks, CHI Blackhawks, COL Avalanche, DAL Stars, EDM Oilers,
+            NY Rangers, OTT Senators, PHI Flyers, SEA Kraken, STL Blues"""
+        lyhyet = [n.strip() for n in lyhyet.split(",")]
+        koot = ["Florida Panthers", "Tampa Bay Lightning", "Nashville Predators", "Detroit Red Wings", "Minnesota Wild", "Winnipeg Jets",
+                "Boston Bruins", "New York Islanders", "Buffalo Sabres", "New Jersey Devils", "Carolina Hurricanes", "Pittsburgh Penguins",
+                "Montréal Canadiens", "Toronto Maple Leafs", "Washington Capitals", "Columbus Blue Jackets", "Los Angeles Kings",
+                "Utah Mammoth", "Calgary Flames", "Vancouver Canucks", "San Jose Sharks", "Vegas Golden Knights", "Anaheim Ducks",
+                "Chicago Blackhawks", "Colorado Avalanche", "Dallas Stars", "Edmonton Oilers", "New York Rangers", "Ottawa Senators",
+                "Philadelphia Flyers", "Seattle Kraken", "St. Louis Blues"]
+        osumat = self.aja("pelaajaValinnat.sarja = 'NHL'; const lyhyet = " + json.dumps(lyhyet) + ", koot = " + json.dumps(koot) + """;
+            const tulos = [lyhyet.map(l => koot.filter(k => samaJoukkue(k, l))), koot.map(k => koot.filter(m => samaJoukkue(k, m))),
+              ["SJ Barracuda", "Panthers", "Rangers", "Outo Panthers", ""].filter(n => koot.some(k => samaJoukkue(k, n))), epicbetSarja("NHL")];""")
+        self.assertEqual(osumat, [[[k] for k in koot], [[k] for k in koot], [], 193])
 
     def test_epicbetin_oikea_vastaus(self):
         # Kentät ja nimet EpicBetin oikeasta vastauksesta 26.12.2026. Listan ensimmäinen "ottelu" on päivän erikoiskohde.

@@ -612,12 +612,11 @@ const VARMAT = (() => {
     return tulos;
   }
 
-  // EpicBetin rajapinta antaa ottelut sarjoittain. Tiedossa on Liigan numero. Muut listat opitaan kirjanmerkillä, ja ne haetaan jatkossa suoraan.
+  // EpicBetin rajapinta antaa ottelut sarjoittain. Tiedossa ovat Liigan ja NHL:n numerot. Muut listat opitaan kirjanmerkillä, ja ne haetaan jatkossa suoraan.
   function epicbetListat() {
     const sarja = (numero, sivu) => ({ sivu, osoite: epicbetOsoite("sport-base/match.getFoByLeague", { country: "FI", hasStream: false,
       isBetaEnabled: false, language: "fi", leagueCategoryId: numero, limit: EPICBET_RAJA, period: "all" }) });
-    const nhl = Number(lueMuisti(EPICBET_AVAIN + "NHL"));
-    return [sarja(SARJAT.Liiga.epicbet, "jaakiekko-liiga"), ...(nhl > 0 ? [sarja(nhl, "jaakiekko-nhl")] : []),
+    return [sarja(SARJAT.Liiga.epicbet, "jaakiekko-liiga"), sarja(epicbetSarja("NHL"), "jaakiekko-nhl"),
       ...lueJson(EPICBET_LISTAT, []).filter(l => l && EPICBET_LISTA.test(l.osoite)).map(l => ({ sivu: String(l.sivu), osoite: "https://epicbet.com" + l.osoite }))];
   }
 
