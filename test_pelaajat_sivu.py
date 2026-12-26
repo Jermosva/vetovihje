@@ -1085,6 +1085,25 @@ class KirjanmerkkiTesti(unittest.TestCase):
         self.assertEqual(kertoimet, {(p.lower().replace("ä", "a"), tyyppi): 2.0 for _, p, tyyppi in oikeat})
         self.assertEqual((tiedot["ohitetut"], tiedot["syy"], tiedot["nayte"]), (vaarat, "", None))
 
+    def test_coolbetin_oikeat_nimet(self):
+        # Käyttäjän Coolbetistä 26.12.2026. Laukausten raja ei ole nimessä vaan omassa kentässä.
+        nimet = {"[player] Pisteet Yli/Alle 0.5": "pisteet_1", "[player] Pisteet Yli/Alle 1.5": "pisteet_2",
+                 "[player] Pisteet Yli/Alle 2.5": "pisteet_3", "Tekee / Ei tee maalia: [player] ": "maalit_1",
+                 "[player] Maalit Yli/Alle 1.5": "maalit_2", "[player] Maalit Yli/Alle 2.5": None, "Ensimmäisen maalin tekijä": None,
+                 "[player] Syöttöpisteet Yli/Alle 0.5": "syotot_1", "[player] Syöttöpisteet Yli/Alle 1.5": "syotot_2",
+                 "[player] Syöttöpisteet Yli/Alle 2.5": "syotot_3", "[player] Laukaukset maalia kohti Yli/Alle": None}
+        with open(os.path.join(KANSIO, "pelaajat.js"), encoding="utf-8") as tiedosto:
+            sivu = tiedosto.read()
+        ajo = subprocess.run([NODE, "-"], input=sivu + "const nimet = " + json.dumps(list(nimet)) + """;
+            const tulkinta = (sarja, raja) => { pelaajaValinnat.sarja = sarja; return nimet.map(n => coolbetVetotyyppi(n, raja, "Matti Meikäläinen")); };
+            console.log(JSON.stringify([tulkinta("NHL", null), tulkinta("Liiga", null), tulkinta("NHL", 2.5).at(-1), pelaajavetoTyypit()]));""",
+                             capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(ajo.returncode, 0, ajo.stderr)
+        nhl, liiga, laukaukset, _ = json.loads(ajo.stdout)
+        self.assertEqual(nhl[:4] + nhl[6:9], [t for t in nimet.values()][:4] + [t for t in nimet.values()][6:9])
+        self.assertEqual(liiga, [t if t and not t.endswith("_3") else None for t in nimet.values()])
+        self.assertEqual((nhl[4], nhl[-1], laukaukset), ("maalit_2", None, "laukaukset_3"))
+
     def test_raja_ja_puoli_kentista(self):
         def leike(markkina, raja, *puolet):
             return {"yhtio": "Coolbet", "versio": 2, "haettu": datetime.now(timezone.utc).isoformat(), "markkinat": [markkina],

@@ -2048,7 +2048,8 @@ function potenssiReilu(yli, alle) {
 // Coolbetin markkinan nimi + raja -> vetotyyppi. Samat säännöt kuin EpicBetissä: nimessä saa olla vain vaarattomia lisäsanoja.
 // Raja (0,5 = 1+) luetaan omasta kentästä tai nimestä ("Yli/Alle 0.5", "1+"). Kokonaisluku voi palauttaa panoksen, joten se ohitetaan.
 function coolbetVetotyyppi(markkina, raja, pelaaja) {
-  const teksti = String(markkina || "");
+  // Coolbetin oikeat nimet 26.12.2026: "[player] Pisteet Yli/Alle 0.5" ja "Tekee / Ei tee maalia: [player] "
+  const teksti = String(markkina || "").replace(/\[player\]/gi, " ");
   let nimi = vertailunimi(teksti.replace(/\d+[.,]5(?!\d)|\d+\+/g, " "));
   const alku = vertailunimi(pelaaja) + " ";
   if (nimi.startsWith(alku)) nimi = nimi.slice(alku.length);        // "Matti Meikäläinen Pisteet Yli/Alle 0.5"
@@ -2099,8 +2100,8 @@ function kaytaCoolbet(teksti) {
     for (const [nimi, numero, raja, vaihtoehdot] of o.vedot || []) {
       const tyyppi = coolbetVetotyyppi(markkinat[numero], raja, nimi);
       if (!tyyppi) continue;
-      tunnistetut.add(numero);
       const { yli, alle } = coolbetPuolet(vaihtoehdot);
+      if (yli || alle) tunnistetut.add(numero);        // muuten nimi näkyy ohitetuissa: puolta ei osattu lukea
       const n = vertailunimi(nimi);
       // Sama veto voi olla listalla kahdella nimellä ("Tekee / Ei tee maalia" ja "Maalit 0.5"): parempi kerroin
       if (!ottelu || !(yli > ((tulos[n] || {})[tyyppi]?.kerroin || 1))) continue;
