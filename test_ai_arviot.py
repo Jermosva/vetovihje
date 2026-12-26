@@ -30,6 +30,65 @@ def pelaaja(tunnus="a|1|maalit_1", **muutos):
                  "plussat": [], "riskit": []}, **muutos)
 
 
+def peli(avain="a", **muutos):
+    return dict({"avain": avain, "sarja": "Liiga", "alkaa": "2026-12-26T15:00:00Z", "koti": "HIFK", "vieras": "KalPa", "kokoonpano": False,
+                 "pelaajat": [{"id": "1", "nimi": "Matti Mäki", "joukkue": "HIFK"}, {"id": "2", "nimi": "Jiří Novák", "joukkue": "KalPa"}],
+                 "vedot": [pelaaja(f"{avain}|1|maalit_1")]}, **muutos)
+
+
+def loyto(**muutos):
+    return dict({"nimi": "Matti Mäki", "suunta": "huono", "teksti": "Mäki on poissa.", "otsikko": "Uutinen", "osoite": LINKKI, "pvm": "2026-12-24"}, **muutos)
+
+
+class PeliTesti(unittest.TestCase):
+    LAHTEET = LINKKI + " Matti Mäki out, Jiri Novak returns"
+
+    def lue(self, pelaajat=(), uutiset=(), lahteet=LAHTEET):
+        return ai.lue_peli({"pelaajat": list(pelaajat), "uutiset": list(uutiset)}, peli(), "", lahteet, NYT)
+
+    def test_loyto_pelaajasta(self):
+        p = self.lue([loyto(), loyto(nimi="Jiri Novak", suunta="hyvä", teksti="Novák palaa 26.12.")])["pelaajat"]
+        self.assertEqual({i: (x["nimi"], x["arvio"]) for i, x in p.items()}, {"1": ("Matti Mäki", "varoittaa"), "2": ("Jiří Novák", "tukee")})
+        self.assertFalse({"tn", "value", "kerroin"} & set(p["1"]))
+
+    def test_vain_todennettu_loyto_kelpaa(self):
+        for huono in (loyto(nimi="Joku Muu"), loyto(osoite="https://keksitty.fi/"), loyto(pvm="2026-10-01"), loyto(teksti="Mäki laukoo 47 kertaa."),
+                      loyto(suunta="varma"), loyto(teksti="")):
+            self.assertEqual(self.lue([huono])["pelaajat"], {}, huono)
+        self.assertEqual(self.lue([loyto()], lahteet=LINKKI + " Mäkinen out")["pelaajat"], {})       # sukunimeä ei ole lähteissä
+        self.assertEqual(len(self.lue(uutiset=[loyto(), loyto(osoite="https://keksitty.fi/")])["uutiset"]), 1)
+
+    def kysy(self, kaytto=0.1):
+        self.kutsut = []
+
+        def vastaa(kehote, kaava):
+            self.kutsut.append(kehote)
+            return {"uutiset": [loyto()], "pelaajat": [loyto()], "arviot": [vastaus()]}, self.LAHTEET, {"five_hour": kaytto, "seven_day": 0.1}
+        return vastaa
+
+    def test_jokainen_peli_tutkitaan_ja_tuoretta_ei_uudelleen(self):
+        pelit = [peli(x) for x in "abc"] + [peli("d", vedot=[])]             # pelistä haetaan uutiset, vaikka vetoja ei ole
+        uutiset, arviot = ai.tutki_pelit(pelit, {}, NYT, self.kysy())
+        self.assertEqual((sorted(uutiset), sorted(arviot)), (list("abcd"), ["a|1|maalit_1", "b|1|maalit_1", "c|1|maalit_1"]))
+        self.assertIn("Matti Mäki", self.kutsut[0])
+        self.assertIn('mode "extended"', self.kutsut[0])
+        self.assertEqual(ai.tutki_pelit(pelit, uutiset, NYT + timedelta(hours=1), self.kysy()), ({}, {}))
+        self.assertEqual(list(ai.tutki_pelit([peli("a", kokoonpano=True)], uutiset, NYT + timedelta(hours=1), self.kysy())[0]), ["a"])
+        self.assertEqual(list(ai.tutki_pelit([peli("a")], uutiset, NYT + timedelta(hours=6), self.kysy())[0]), ["a"])
+
+    def test_julkaistu_ketju_kerrotaan_tekoalylle(self):
+        pelaajat = [{"id": "1", "nimi": "Matti Mäki", "joukkue": "HIFK", "ketju": 2}]
+        for julkaistu, odotettu in ((True, "HIFK: Matti Mäki (ketju 2)\n"), (False, "HIFK: Matti Mäki\n")):
+            ai.tutki_pelit([peli(kokoonpano=julkaistu, pelaajat=pelaajat)], {}, NYT, self.kysy())
+            self.assertIn(odotettu, self.kutsut[0])
+        self.assertEqual(list(self.lue([loyto(nimi="Matti Mäki (ketju 2)")])["pelaajat"]), ["1"])
+
+    def test_kiintio_ja_virhe(self):
+        uutiset, _ = ai.tutki_pelit([peli(x) for x in "abc"], {}, NYT, self.kysy(0.85))
+        self.assertEqual((list(uutiset), len(self.kutsut)), (["a"], 1))
+        self.assertEqual(ai.tutki_pelit([peli()], {}, NYT, mock.Mock(side_effect=RuntimeError("x"))), ({}, {}))
+
+
 class ArvioTesti(unittest.TestCase):
     def lue(self, v, aineisto="1 maali 30 pelissä", lahteet=LINKKI):
         return ai.lue_arvio(v, aineisto, lahteet, NYT)
@@ -113,8 +172,9 @@ class AjoTesti(unittest.TestCase):
 
     def test_vain_tulevat_pelit_sivulle_ja_historiaan_ensimmainen(self):
         a = ai.tee_arviot([pelaaja()], {}, NYT, self.kysy())
-        self.assertEqual(list(ai.yhdista({"vedot": a}, {}, NYT)), ["a|1|maalit_1"])
-        self.assertEqual(ai.yhdista({"vedot": a}, {}, NYT + timedelta(days=3)), {})
+        self.assertEqual(list(ai.yhdista(a, {}, NYT)), ["a|1|maalit_1"])
+        self.assertEqual(ai.yhdista(a, {}, NYT + timedelta(days=3)), {})
+        self.assertEqual(ai.yhdista(None, a, NYT), a)
         toinen = {"a|1|maalit_1": dict(a["a|1|maalit_1"], arvio="tukee")}
         self.assertEqual(ai.lisaa_historia(ai.lisaa_historia({}, a), toinen)["a|1|maalit_1"]["arvio"], "varoittaa")
 
@@ -142,13 +202,40 @@ class SivuTesti(unittest.TestCase):
 
     def test_valinta(self):
         tulos = self.aja("""
-            const { valitse } = require("./ai_kohteet.cjs");
-            const osa = (peli, id, markkina = 0.5, value = 10) => ({ sarja: "Liiga", ottelu: { avain: peli }, pelaaja: { id }, tn: 0.5, varovainen: markkina, markkina,
-              kerroin: 2.2, value });
-            const a = osa("p1", 1), b = osa("p2", 2), c = osa("p1", 3), d = osa("p1", 4), e = osa("p3", 5, null, 90), f = osa("p4", 6, 0.5, -3);
-            const lista = { osat: [e, a, b, c, d, f], tuplat: [{ osat: [b, a] }], triplat: [], epavarmat: [] };
-            console.log(JSON.stringify([valitse(lista, 10).map(o => o.pelaaja.id), valitse(lista, 2).map(o => o.pelaaja.id)]));""")
-        self.assertEqual(tulos, [[2, 1, 3, 5], [2, 1]])     # laput ensin, enintään kaksi samasta pelistä, pelkkä malli viimeisenä
+            const { valitse, pelinKuvaus } = require("./ai_kohteet.cjs");
+            const osa = (id, markkina = 0.5, value = 10, kerroin = 2.2) => ({ sarja: "Liiga", ottelu: { avain: "p1" }, pelaaja: { id }, tn: 0.5,
+              varovainen: markkina, markkina, kerroin, value });
+            const osat = [osa(5, null, 90, 9), osa(1), osa(1, 0.5, 20, 2.4), osa(3, 0.5, -3), osa(4)];
+            const ottelu = { avain: "p2", koti: "A", vieras: "B", alkaa: "x", pelaajat: [{ id: 7, nimi: "N", joukkue: "A" }] };
+            console.log(JSON.stringify([valitse(osat, 10).map(o => [o.pelaaja.id, o.value]), valitse(osat, 1).length, pelinKuvaus({}, "Liiga", ottelu, osat, 8, {})]));""")
+        self.assertEqual(tulos[:2], [[[1, 20], [4, 10], [5, 90]], 1])       # pelaaja kerran, pelkkä malli viimeisenä, miinusvedot pois
+        self.assertEqual((tulos[2]["vedot"], tulos[2]["pelaajat"], tulos[2]["kokoonpano"]), ([], [{"id": "7", "nimi": "N", "joukkue": "A", "ketju": None}], False))
+
+    def test_pelin_uutiset_kattavat_kaikki_pelaajat(self):
+        with open(os.path.join(KANSIO, "pelaajat.js"), encoding="utf-8") as tiedosto:
+            sivu = tiedosto.read()
+        with open(os.path.join(KANSIO, "sovellus.js"), encoding="utf-8") as tiedosto:
+            kortti = re.search(r"^function avattavaKortti.*?^}", tiedosto.read(), re.S | re.M).group()
+        lahde = {"otsikko": "<i>o", "osoite": LINKKI, "pvm": "2026-12-24"}
+        pelin = {"sarja": "NHL", "koti": "<b>K", "vieras": "V", "alkaa": "2026-12-26T23:00:00Z", "aika": "2026-12-26T14:00:00+00:00", "kokoonpano": False,
+                 "uutiset": [dict(lahde, teksti="Vahti <x> aloittaa.")], "pelaajat": {"1": dict(lahde, nimi="Matti", joukkue="K", arvio="varoittaa", teksti="Matti on poissa.")}}
+        loydetty, muu, arvio, merkki, tuntematon, lista, liiga, mennyt = self.aja(sivu + kortti + """
+            aiData = { tekija: "Claude", malli: null, pelit: { a: %s }, vedot: { "a|3|maalit_1": { arvio: "tukee", varmuus: "matala", miksi: ["Syy."], malli: "",
+              uutiset: [], aika: "2026-12-26T14:00:00+00:00", kerroin: 4, veto: "Maali 1+" } } };
+            const nyt = Date.parse("2026-12-26T15:00:00Z");
+            console.log(JSON.stringify([aiLaatikko("a|1|maalit_1"), aiLaatikko("a|2|syotot_1"), aiLaatikko("a|3|maalit_1"), aiMerkki("a|1|pisteet_1"),
+              aiArvio("b|1|maalit_1"), aiPelitHtml("NHL", nyt), aiPelitHtml("Liiga", nyt), aiPelitHtml("NHL", nyt + 86400000)]));""" % json.dumps(pelin))
+        self.assertIn("Matti on poissa.", loydetty)
+        self.assertIn("varoittaa", merkki)
+        self.assertIn("ei löytynyt omaa uutista", muu)
+        self.assertIn("Syy.", arvio)
+        for html in (loydetty, muu, arvio, lista):
+            self.assertIn("Vahti &lt;x&gt; aloittaa.", html)
+            self.assertIn(f'href="{LINKKI}"', html)
+            self.assertNotRegex(html, r"<x>|<i>|<b>K|undefined|NaN|null")
+            for merkinta in ("div", "ul", "li", "p"):
+                self.assertEqual(len(re.findall(rf"<{merkinta}[ >]", html)), html.count(f"</{merkinta}>"), merkinta)
+        self.assertEqual((tuntematon, liiga, mennyt), (None, "", ""))
 
     def test_arvio_nakyy_ja_teksti_suojataan(self):
         with open(os.path.join(KANSIO, "pelaajat.js"), encoding="utf-8") as tiedosto:

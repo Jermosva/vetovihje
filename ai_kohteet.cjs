@@ -1,6 +1,6 @@
-// Tekoälyn arvioitavat pelaajavedot (ai_arviot.py): node ai_kohteet.cjs [montako]
+// Tekoälyn tutkittavat pelit ja niiden vedot (ai_arviot.py): node ai_kohteet.cjs [tunteja] [vetoja pelistä]
 // Laskee vedot samalla koodilla kuin sivu, joten arviot koskevat juuri niitä vetoja, jotka sivulla ovat ylimpänä.
-// Tulostaa JSON-listan. Hinnat haetaan yhtiöiltä kerran.
+// Tulostaa JSON-listan peleistä. Hinnat haetaan yhtiöiltä kerran.
 const fs = require("fs");
 const path = require("path");
 
@@ -8,24 +8,13 @@ const lue = nimi => fs.readFileSync(path.join(__dirname, nimi), "utf8");
 const YHDISTELMAT = new Function(lue("yhdistelmat.js") + "\nreturn YHDISTELMAT;")();
 const koodi = lue("pelaajat.js");
 
-// Järjestys: ehdotettujen lappujen pelaajat, sitten yksittäiset vedot, joilla on vertailuhinta, ja viimeisenä pelkän mallin
-// varassa olevat. Sama pelaaja vain kerran, enintään kaksi pelaajaa samasta pelistä.
-function valitse(lista, montako) {
-  const { osat, tuplat, triplat, epavarmat } = lista;
-  const hyvat = osat.filter(o => o.value >= 5);
-  const jarjestetty = kentta => hyvat.filter(o => (o.markkina !== null) === kentta)
-    .sort((a, b) => YHDISTELMAT.kasvu(b.varovainen ?? b.tn, b.kerroin) - YHDISTELMAT.kasvu(a.varovainen ?? a.tn, a.kerroin));
-  const jono = [...tuplat.slice(0, 5), ...triplat.slice(0, 2)].flatMap(y => y.osat)
-    .concat(jarjestetty(true), epavarmat.slice(0, 3).flatMap(y => y.osat), jarjestetty(false));
-  const valitut = [], pelaajat = new Set(), pelit = {};
-  for (const o of jono) {
-    const pelaaja = o.sarja + o.pelaaja.id, peli = o.ottelu.avain;
-    if (valitut.length >= montako || pelaajat.has(pelaaja) || (pelit[peli] || 0) >= 2) continue;
-    pelaajat.add(pelaaja);
-    pelit[peli] = (pelit[peli] || 0) + 1;
-    valitut.push(o);
-  }
-  return valitut;
+// Pelin parhaat vedot: ensin ne, joilla on vertailuhinta, sitten pelkän mallin varassa olevat. Sama pelaaja vain kerran.
+function valitse(osat, montako) {
+  const etu = o => YHDISTELMAT.kasvu(o.varovainen ?? o.tn, o.kerroin);
+  const jono = osat.filter(o => o.value > 0)
+    .sort((a, b) => (b.markkina !== null) - (a.markkina !== null) || etu(b) - etu(a) || b.value - a.value);
+  const pelaajat = new Set();
+  return jono.filter(o => !pelaajat.has(o.pelaaja.id) && pelaajat.add(o.pelaaja.id)).slice(0, montako);
 }
 
 function kuvaus(m, o, tiedot) {
@@ -40,7 +29,15 @@ function kuvaus(m, o, tiedot) {
     plussat: arvio.plussat, riskit: arvio.riskit };
 }
 
-async function aja(montako) {
+// Peli ja sen kaikki pelaajat: tekoäly saa kertoa uutisen kenestä tahansa, vaikka vetoa ei olisi (EpicBetin ja Coolbetin
+// hinnat näkyvät vain käyttäjän selaimessa)
+function pelinKuvaus(m, sarja, ottelu, osat, montako, tiedot) {
+  const vedot = valitse(osat.filter(o => o.sarja === sarja && o.ottelu.avain === ottelu.avain), montako);
+  return { avain: ottelu.avain, sarja, alkaa: ottelu.alkaa, koti: ottelu.koti, vieras: ottelu.vieras, kokoonpano: !!ottelu.kokoonpano,
+    pelaajat: (ottelu.pelaajat || []).map(p => ({ id: String(p.id), nimi: p.nimi, joukkue: p.joukkue, ketju: p.ketju || null })), vedot: vedot.map(o => kuvaus(m, o, tiedot)) };
+}
+
+async function aja(tunnit, montako) {
   const moottorit = {};
   for (const sarja of ["Liiga", "NHL"]) {
     const m = YHDISTELMAT.luoMoottori(koodi, sarja);
@@ -52,12 +49,17 @@ async function aja(montako) {
     console.error(sarja, "Unibet:", m.data.kambiTila, m.kertoimiaYhteensa(m.data.kambi), "Veikkaus:", m.kertoimiaYhteensa(m.data.muut.Veikkaus.kertoimet));
   }
   const tiedot = JSON.parse(lue("yhdistelmatiedot.json"));
-  const lista = YHDISTELMAT.ehdotukset(moottorit, { ...YHDISTELMAT.OLETUKSET }, Date.now());
-  return valitse(lista, montako).map(o => kuvaus(moottorit[o.sarja], o, tiedot));
+  const nyt = Date.now();
+  const { osat } = YHDISTELMAT.ehdotukset(moottorit, { ...YHDISTELMAT.OLETUKSET, tunnit }, nyt);
+  return Object.entries(moottorit).flatMap(([sarja, m]) => (m.data.ennusteet.ottelut || [])
+    .filter(o => !o.paattynyt && Date.parse(o.alkaa) > nyt && Date.parse(o.alkaa) < nyt + tunnit * 3600000)
+    .map(o => pelinKuvaus(m, sarja, o, osat, montako, tiedot)))
+    .sort((a, b) => Date.parse(a.alkaa) - Date.parse(b.alkaa));
 }
 
 if (require.main === module) {
-  aja(Number(process.argv[2]) || 12).then(k => process.stdout.write(JSON.stringify(k)), v => { console.error(v); process.exit(1); });
+  aja(Number(process.argv[2]) || 30, Number(process.argv[3]) || 8)
+    .then(k => process.stdout.write(JSON.stringify(k)), v => { console.error(v); process.exit(1); });
 } else {
-  module.exports = { valitse, kuvaus, YHDISTELMAT };
+  module.exports = { valitse, pelinKuvaus, YHDISTELMAT };
 }

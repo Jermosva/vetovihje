@@ -13,38 +13,45 @@ import mallien_seuranta
 import pelaajakertoimet
 from hae_maalivahdit import lue
 from kohdeanalyysi import claude_ohjelma
+from pelaajamalli import vertailunimi
 
-# Tekoälyn arviot sivun parhaista vedoista. Claude lukee verkosta uutisia pelaajasta ja joukkueesta, vertaa niitä ohjelman
-# tilastoihin ja kertoo, tukeeko vai varoittaako tieto. Lisäksi se arvioi mallia sen omien tulosten perusteella.
+# Tekoälyn uutishaku ja arviot. Claude tutkii syvähaulla jokaisen tulevan Liigan ja NHL:n pelin: poissaolot, ketjut, ylivoima ja
+# maalivahdit. Pelistä tallentuu yleiset uutiset, löydöt yksittäisistä pelaajista ja arvio pelin parhaista vedoista: tukeeko vai
+# varoittaako tieto. Lisäksi se lukee uutiset avoimista joukkuevedoista ja arvioi mallia sen omien tulosten perusteella.
 #
 # Tekoäly ei muuta osumaa, kerrointa eikä valueta: vastauksessa ei ole kenttää niille.
 #
 # Mitä ohjelma tarkistaa vastauksesta (lue_arvio):
 #   - linkki hyväksytään vain, jos se oli tekoälyn oikeasti saamissa hakutuloksissa tai sivuilla
 #   - lause poistetaan, jos siinä on luku, jota ei ole aineistossa eikä lähteissä
+#   - löytö pelaajasta vaatii lähteen, ja pelaajan sukunimen on oltava lähteiden tekstissä
 #   - "tukee" ja "varoittaa" vaativat vähintään yhden perustelun, muuten arvio on "ei kantaa"
 #
 # Verkkosivun teksti voi yrittää ohjata tekoälyä. Siksi sillä on vain verkkohaku ja sivun luku: ei tiedostoja, komentoja,
 # MCP-palvelimia eikä avaimia, ja se ajetaan tyhjässä kansiossa.
 #
 # Käyttää omaa Claude-tilausta (kirjautuminen koneella tai CLAUDE_CODE_OAUTH_TOKEN GitHubissa), ei maksullista rajapintaa.
-# Ajo: python ai_arviot.py [montako pelaajaa]
+# Ajo: python ai_arviot.py [montako peliä]
 
 # ===== ASETUKSET =====
 TIEDOSTO = "ai_arviot.json"
 HISTORIA = "ai_arviot_historia.json"     # ensimmäinen arvio jokaisesta vedosta: näin näkee myöhemmin, onko arvioista hyötyä
 MALLI = "sonnet"
-PELAAJIA = 12
+PELEJA = 24                 # enintään näin monta peliä yhdessä ajossa, seuraavaksi alkavat ensin
+TUNNIT = 30                 # tutkitaan pelit, jotka alkavat tämän ajan sisällä
+VETOJA_PELISTA = 8
 JOUKKUEVETOJA = 6
-NIPPU = 3                   # vetoja yhdessä kutsussa
-RINNAKKAIN = 3
-AIKA_S = 300
+NIPPU = 3                   # joukkuevetoja yhdessä kutsussa
+RINNAKKAIN = 5
+AIKA_S = 900
 TUORE_H = 5                 # tätä uudempaa arviota ei tehdä uudelleen, ellei kerroin tai kokoonpano ole muuttunut
 KERROIN_MUUTOS = 0.05
 MALLIARVIO_H = 20
 KIINTIO_ENINTAAN = {"five_hour": 0.8, "seven_day": 0.9}     # tilauksesta jää aina osa käyttäjän omaan käyttöön
 ARVIOT = ("tukee", "varoittaa", "ei kantaa")
 VARMUUDET = ("matala", "keskitaso", "korkea")
+SUUNNAT = {"hyvä": "tukee", "huono": "varoittaa", "ei suuntaa": "ei kantaa"}
+UUTISIA_PELISTA = 6
 LAUSE_MAX = 220
 
 OHJEISTUS = """Olet jääkiekon vetoanalyytikko. Kirjoitat suomea niin, että 10-vuotias ymmärtää: lyhyitä lauseita, ei vaikeita sanoja.
@@ -68,6 +75,39 @@ Säännöt:
 
 {vedot}"""
 
+PELIKEHOTE = """Tänään on {nyt} Suomen aikaa. Tutki tämä jääkiekko-ottelu perusteellisesti verkosta:
+{sarja}: {koti} (koti) – {vieras} (vieras), alkaa {alkaa}. {kokoonpano}
+
+Tee syvähaku: käytä WebSearchin asetusta mode "extended" ja avaa tärkeimmät sivut WebFetchillä. Enintään 10 hakua ja 8 sivua.
+Etsi molemmista joukkueista:
+- kuka on poissa tai palaa: loukkaantuminen, sairaus, pelikielto, siirto, lepo
+- tämän päivän kokoonpano, ketjut ja ylivoimaketjut, ja kuka on noussut tai pudonnut
+- kuka aloittaa maalissa, ja onko se vahvistettu
+- valmentajan ja pelaajien kommentit, joukkueen tilanne ja matkarasitus
+Etsi lisäksi tietoa jokaisesta alla olevan vedon pelaajasta nimellä.
+
+Vastaa kolmessa osassa:
+1. uutiset: 2–{uutisia} tärkeintä asiaa koko pelistä. Yksi lyhyt lause jokaisesta.
+2. pelaajat: jokainen pelaaja nimilistalta, josta löysit konkreettista tietoa. Kirjoita nimi täsmälleen kuten listalla, ilman ketjua.
+   suunta kertoo, mitä tieto merkitsee pelaajan maaleille ja syötöille: "hyvä" (esim. nousi ykkösketjuun tai ylivoimaan), "huono"
+   (esim. poissa, epävarma, pudonnut alempaan ketjuun) tai "ei suuntaa". Vire, viime pelien maalit ja syötöt sekä tuttu rooli ovat "ei suuntaa": malli tietää ne jo.
+3. arviot: jokainen alla oleva veto. "varoittaa", jos löysit konkreettisen syyn epäillä vetoa. "tukee", jos löysit konkreettisen
+   syyn uskoa siihen. Muuten "ei kantaa". Pelkkä hyvä vire ei riitä, koska malli tietää sen jo. Jos kerroin on oudon korkea,
+   mieti syytä: tietääkö yhtiö jotain, mitä malli ei tiedä?
+
+Säännöt:
+- Käytä vain uutisia, jotka ovat enintään 10 päivää vanhoja. Vanhempi tieto kelpaa vain pitkästä poissaolosta, joka jatkuu yhä.
+- Jokaisella uutisella ja löydöllä on yksi lukemasi lähde: tarkka osoite, otsikko ja julkaisupäivä muodossa VVVV-KK-PP (tyhjä, jos ei tiedossa).
+- Jos lähteet ovat eri mieltä, sano se. Jos et löydä tietoa, jätä kohta pois. Älä arvaa.
+- Älä anna omaa todennäköisyyttä äläkä ehdota panosta. Käytä vain lukuja, jotka ovat alla tai lähteessä sellaisinaan. Älä laske uusia.
+- Poissaolosta riittää, että pelaaja on poissa ja milloin hän palaa, jos joukkue tai lehti on kertonut sen.
+- Jokainen lause enintään 160 merkkiä. miksi: 1–3 lausetta. malli: yksi lause siitä, mitä malli ei tässä vedossa näe.
+
+Nimilista:
+{nimet}
+
+{vedot}"""
+
 MALLIKEHOTE = """Alla on laskentamallien omat tulokset. Arvioi mallit rehellisesti vetoja miettivälle ihmiselle.
 - hyvaa: 1–3 lausetta siitä, missä luvut osoittavat mallin toimivan.
 - heikkoa: 1–3 lausetta siitä, missä mallin tulokset ovat huonoja tai näyttö on ohut.
@@ -85,22 +125,26 @@ def olio(**kentat):
     return {"type": "object", "properties": kentat, "required": list(kentat), "additionalProperties": False}
 
 
+TEKSTI = {"type": "string"}
+LAHDE = dict(otsikko=TEKSTI, osoite=TEKSTI, pvm=TEKSTI)
 ARVIOKAAVA = olio(arviot={"type": "array", "items": olio(
     numero={"type": "integer"}, arvio={"type": "string", "enum": list(ARVIOT)}, varmuus={"type": "string", "enum": list(VARMUUDET)},
-    miksi=lauselista(3), malli={"type": "string"},
-    uutiset={"type": "array", "maxItems": 3, "items": olio(otsikko={"type": "string"}, osoite={"type": "string"},
-                                                           pvm={"type": "string"})})})
+    miksi=lauselista(3), malli=TEKSTI, uutiset={"type": "array", "maxItems": 3, "items": olio(**LAHDE)})})
+PELIKAAVA = olio(
+    uutiset={"type": "array", "maxItems": UUTISIA_PELISTA, "items": olio(teksti=TEKSTI, **LAHDE)},
+    pelaajat={"type": "array", "maxItems": 40, "items": olio(nimi=TEKSTI, suunta={"type": "string", "enum": list(SUUNNAT)}, teksti=TEKSTI, **LAHDE)},
+    arviot=ARVIOKAAVA["properties"]["arviot"])
 MALLIKAAVA = olio(hyvaa=lauselista(3), heikkoa=lauselista(3), neuvo=lauselista(2))
 
 
 # ===== KOHTEET =====
-def hae_pelaajat(montako):
-    # Samat vedot kuin sivulla: laskenta tehdään sivun omalla koodilla (ai_kohteet.cjs)
-    ajo = subprocess.run([shutil.which("node"), "ai_kohteet.cjs", str(montako)], capture_output=True, encoding="utf-8", timeout=120)
+def hae_pelit(montako):
+    # Tulevat pelit ja niiden vedot. Laskenta tehdään sivun omalla koodilla (ai_kohteet.cjs), joten vedot ovat samat kuin sivulla
+    ajo = subprocess.run([shutil.which("node"), "ai_kohteet.cjs", str(TUNNIT), str(VETOJA_PELISTA)], capture_output=True, encoding="utf-8", timeout=120)
     print(ajo.stderr.strip())
     if ajo.returncode != 0:
         raise RuntimeError("ai_kohteet.cjs epäonnistui")
-    return json.loads(ajo.stdout)
+    return json.loads(ajo.stdout)[:montako]
 
 
 def hae_joukkuevedot(kirjanpito, nyt):
@@ -138,7 +182,7 @@ def kuvaa(numero, k):
              f"Ottelu {k['koti']} (koti) – {k['vieras']} (vieras), alkaa {alkaa}",
              f"Kerroin {k['kerroin']} ({k['yhtio']}), osuma-arvio {pros(k['tn'])}, value {k['value']:.0f} %",
              f"Pelkkä malli {pros(k['malli'])}, Unibetin arvio {pros(k['markkina'])}",
-             "Kokoonpano on vahvistettu" if k["kokoonpano"] else "Kokoonpanoa ei ole julkaistu, se on arvattu edellisestä pelistä",
+             "Kokoonpano on vahvistettu" + (f", ketju {k['ketju']}" if k.get("ketju") else "") if k["kokoonpano"] else "Kokoonpanoa ei ole julkaistu, se on arvattu edellisestä pelistä",
              f"Kausi: {kausi.get('ottelut')} peliä, {kausi.get('maalit')} maalia, {kausi.get('syotot')} syöttöä",
              f"Viimeiset {viime.get('ottelut')} peliä: {viime.get('maalit')} maalia, {viime.get('syotot')} syöttöä"]
     if tausta.get("rooli_ed"):
@@ -203,6 +247,7 @@ def kysy_claude(kehote, kaava, tyokalut="WebSearch,WebFetch"):
 
 
 def tarkista_kiintio(kaytto):
+    # Heittää virheen, jos tilauksesta on käytetty sallittu osa
     for ikkuna, raja in KIINTIO_ENINTAAN.items():
         if (kaytto.get(ikkuna) or 0) >= raja:
             raise KiintioLoppu(f"{ikkuna}: tilauksesta on käytetty {pros(kaytto[ikkuna])}")
@@ -220,30 +265,63 @@ def hyvat_lauseet(lauseet, tunnetut, enintaan):
     return [x for x in hyvat if x and len(x) <= LAUSE_MAX and "http" not in x and luvut(x) <= tunnetut][:enintaan]
 
 
+def lue_lahde(u, lahteet, nyt):
+    # -> {otsikko, osoite, pvm} tai None, jos tekoäly ei ole nähnyt osoitetta tai uutinen on vanha
+    osoite = str(u.get("osoite", ""))
+    if not re.fullmatch(r"https://[^\s\"'<>]+", osoite) or osoite not in lahteet:
+        return None
+    pvm = str(u.get("pvm", ""))
+    try:
+        ika = (nyt.date() - datetime.strptime(pvm, "%Y-%m-%d").date()).days
+    except ValueError:
+        pvm, ika = "", 0
+    if not 0 <= ika <= 30:
+        return None
+    return {"otsikko": re.sub(r"\s+", " ", str(u.get("otsikko", ""))).strip()[:120] or osoite,
+            "osoite": quote(osoite, safe=":/?&=#%+,;@!~*()$[]"), "pvm": pvm}      # ä -> %C3%A4: linkki toimii kaikkialla
+
+
+def tunnetut_luvut(aineisto, lahteet, nyt):
+    # Aineiston ja lähteiden luvut, pienet lukumäärät ja lähipäivät ("21.12."), jotka lähteessä voivat olla muodossa Dec 21
+    paivat = [suomeksi(nyt) + timedelta(days=n) for n in range(-10, 3)]
+    return luvut(aineisto) | luvut(lahteet) | {float(n) for n in range(1, 4)} | {float(f"{p.day}.{p.month}") for p in paivat}
+
+
 def lue_arvio(vastaus, aineisto, lahteet, nyt):
     # Yhden vedon vastaus -> tallennettava arvio tai None. Aineisto = kuvaa(), lahteet = työkalujen palauttama teksti
     if not isinstance(vastaus, dict) or vastaus.get("arvio") not in ARVIOT or vastaus.get("varmuus") not in VARMUUDET:
         return None
-    tunnetut = luvut(aineisto) | luvut(lahteet) | {float(n) for n in range(1, 4)}
+    tunnetut = tunnetut_luvut(aineisto, lahteet, nyt)
     miksi = hyvat_lauseet(vastaus.get("miksi"), tunnetut, 3)
-    uutiset = []
-    for u in vastaus.get("uutiset") or []:
-        osoite = str(u.get("osoite", ""))
-        if not re.fullmatch(r"https://[^\s\"'<>]+", osoite) or osoite not in lahteet:
-            continue
-        pvm = str(u.get("pvm", ""))
-        try:
-            ika = (nyt.date() - datetime.strptime(pvm, "%Y-%m-%d").date()).days
-        except ValueError:
-            pvm, ika = "", 0
-        if not 0 <= ika <= 30:
-            continue
-        uutiset.append({"otsikko": re.sub(r"\s+", " ", str(u.get("otsikko", ""))).strip()[:120] or osoite, "osoite": quote(osoite, safe=":/?&=#%+,;@!~*()$[]"), "pvm": pvm})      # ä -> %C3%A4: linkki toimii kaikkialla
+    uutiset = [u for u in (lue_lahde(u, lahteet, nyt) for u in vastaus.get("uutiset") or []) if u]
     arvio = vastaus["arvio"] if miksi else "ei kantaa"
     malli = hyvat_lauseet([vastaus.get("malli")], tunnetut, 1)
     return {"arvio": arvio, "varmuus": vastaus["varmuus"] if arvio != "ei kantaa" else "matala",
             "miksi": miksi or ["Tarkistettavaa tietoa ei löytynyt."], "malli": malli[0] if malli else "", "uutiset": uutiset[:3],
             "aika": nyt.isoformat(timespec="seconds")}
+
+
+def lue_peli(vastaus, peli, aineisto, lahteet, nyt):
+    # Pelin yleiset uutiset ja löydöt pelaajista. Jokainen tarvitsee lähteen, ja pelaajan on oltava pelin nimilistalla
+    tunnetut = tunnetut_luvut(aineisto, lahteet, nyt)
+    lahdeteksti = " " + vertailunimi(lahteet) + " "
+
+    def lue_loyto(u):
+        teksti, lahde = hyvat_lauseet([u.get("teksti")], tunnetut, 1), lue_lahde(u, lahteet, nyt)
+        return dict(lahde, teksti=teksti[0]) if teksti and lahde else None
+
+    uutiset = [u for u in map(lue_loyto, vastaus.get("uutiset") or []) if u][:UUTISIA_PELISTA]
+    nimet = {vertailunimi(p["nimi"]): p for p in peli["pelaajat"]}
+    pelaajat = {}
+    for u in vastaus.get("pelaajat") or []:
+        nimi = vertailunimi(str(u.get("nimi", "")).split("(")[0])
+        loyto = lue_loyto(u)
+        if nimi not in nimet or not loyto or u.get("suunta") not in SUUNNAT or f" {nimi.split(' ')[-1]} " not in lahdeteksti:
+            print("HYLÄTTY:", str(u.get("nimi"))[:40], "|", str(u.get("teksti"))[:LAUSE_MAX], "|", str(u.get("osoite"))[:120], "|", u.get("pvm"))
+            continue
+        pelaajat.setdefault(nimet[nimi]["id"], dict(loyto, nimi=nimet[nimi]["nimi"], joukkue=nimet[nimi]["joukkue"], arvio=SUUNNAT[u["suunta"]]))
+    return {"sarja": peli["sarja"], "koti": peli["koti"], "vieras": peli["vieras"], "alkaa": peli["alkaa"], "kokoonpano": peli["kokoonpano"],
+            "aika": nyt.isoformat(timespec="seconds"), "uutiset": uutiset, "pelaajat": pelaajat}
 
 
 # ===== ARVIOT =====
@@ -259,6 +337,11 @@ def arvioi_nippu(nippu, nyt, kysy):
     aineistot = [kuvaa(i, k) for i, k in enumerate(nippu, 1)]
     vastaus, lahteet, kaytto = kysy(KEHOTE.format(nyt=suomeksi(nyt).strftime("%d.%m.%Y klo %H.%M"), n=len(nippu),
                                                   vedot="\n\n".join(aineistot)), ARVIOKAAVA)
+    return kokoa_arviot(vastaus, nippu, aineistot, lahteet, nyt), kaytto
+
+
+def kokoa_arviot(vastaus, nippu, aineistot, lahteet, nyt):
+    # -> {tunnus: arvio} niistä vedoista, joiden vastaus kelpasi
     numerot = {v.get("numero"): v for v in vastaus.get("arviot") or [] if isinstance(v, dict)}
     tulos = {}
     for i, k in enumerate(nippu, 1):
@@ -268,7 +351,56 @@ def arvioi_nippu(nippu, nyt, kysy):
             continue
         tulos[k["tunnus"]] = dict(arvio, kohde=k.get("nimi") or k["ottelu"], veto=k.get("veto") or k["tyyppi"], sarja=k["sarja"], alkaa=k["alkaa"], kerroin=k["kerroin"], yhtio=k["yhtio"],
                                   tn=round(k["tn"], 4), kokoonpano=bool(k.get("kokoonpano")))
-    return tulos, kaytto
+    return tulos
+
+
+def peli_on_tuore(vanha, peli, nyt):
+    return bool(vanha) and nyt - pelaajakertoimet.aikaleima(vanha["aika"]) < timedelta(hours=TUORE_H) and vanha["kokoonpano"] == peli["kokoonpano"]
+
+
+def tutki_peli(peli, nyt, kysy):
+    # Yksi peli yhdellä kutsulla -> (pelin uutiset, {tunnus: arvio}, tilauksen käyttö)
+    aineistot = [kuvaa(i, k) for i, k in enumerate(peli["vedot"], 1)]
+    def nimi(p):          # ketju on tiedossa vasta, kun kokoonpano on julkaistu
+        return p["nimi"] + (f" (ketju {p['ketju']})" if peli["kokoonpano"] and p.get("ketju") else "")
+    nimet = "\n".join(f"{j}: " + ", ".join(nimi(p) for p in peli["pelaajat"] if p["joukkue"] == j) for j in (peli["koti"], peli["vieras"]))
+    kehote = PELIKEHOTE.format(
+        nyt=suomeksi(nyt).strftime("%d.%m.%Y klo %H.%M"), sarja=peli["sarja"], koti=peli["koti"], vieras=peli["vieras"], uutisia=UUTISIA_PELISTA,
+        alkaa=suomeksi(pelaajakertoimet.aikaleima(peli["alkaa"])).strftime("%d.%m.%Y klo %H.%M") + " Suomen aikaa",
+        kokoonpano="Kokoonpanot on julkaistu." if peli["kokoonpano"] else "Nimilista on arvattu edellisestä pelistä.",
+        nimet=nimet, vedot="\n\n".join(aineistot) or "Vetoja ei ole, joten arviot on tyhjä lista.")
+    vastaus, lahteet, kaytto = kysy(kehote, PELIKAAVA)
+    return lue_peli(vastaus, peli, kehote, lahteet, nyt), kokoa_arviot(vastaus, peli["vedot"], aineistot, lahteet, nyt), kaytto
+
+
+def tutki_pelit(pelit, vanhat, nyt, kysy=None):
+    # -> ({avain: pelin uutiset}, {tunnus: arvio}). Ensimmäinen peli ajetaan yksin, jotta tilauksen käyttö tiedetään ennen muita
+    uudet = [p for p in pelit if not peli_on_tuore(vanhat.get(p["avain"]), p, nyt)]
+    print(f"Pelejä {len(pelit)}, tutkitaan {len(uudet)}")
+    tulos, arviot, viimeisin = {}, {}, {}
+
+    def yksi(peli):
+        nimi = f"{peli['sarja']} {peli['koti']} - {peli['vieras']}"
+        try:
+            tarkista_kiintio(viimeisin)          # muut pelit ovat voineet täyttää kiintiön tämän odottaessa
+            uutiset, omat, kaytto = tutki_peli(peli, nyt, kysy or kysy_claude)
+        except KiintioLoppu as syy:
+            print("OHITETTU:", nimi, syy)
+            return
+        except Exception as virhe:               # yhden pelin virhe ei vie muita
+            print("VIRHE: tekoäly", nimi, type(virhe).__name__, str(virhe)[:120])
+            return
+        viimeisin.update(kaytto)
+        tulos[peli["avain"]] = uutiset
+        arviot.update(omat)
+        print(f"{nimi}: uutisia {len(uutiset['uutiset'])}, pelaajia {len(uutiset['pelaajat'])}, vetoja {len(omat)}/{len(peli['vedot'])},"
+              f" kiintiö {pros(viimeisin.get('five_hour'))} ja {pros(viimeisin.get('seven_day'))}")
+
+    if uudet:
+        yksi(uudet[0])
+        with ThreadPoolExecutor(RINNAKKAIN) as pooli:
+            list(pooli.map(yksi, uudet[1:]))
+    return tulos, arviot
 
 
 def tee_arviot(kohteet, vanhat, nyt, kysy=kysy_claude):
@@ -330,9 +462,9 @@ def arvioi_malli(tulokset, nyt, kysy=kysy_claude):
 
 
 # ===== AJO =====
-def yhdista(vanha, arviot, nyt):
-    # Vain tulevien pelien arviot jäävät sivulle
-    kaikki = dict(vanha.get("vedot") or {}, **arviot)
+def yhdista(vanhat, uudet, nyt):
+    # Vain tulevien pelien uutiset ja arviot jäävät sivulle
+    kaikki = dict(vanhat or {}, **uudet)
     return {t: a for t, a in kaikki.items() if pelaajakertoimet.aikaleima(a["alkaa"]) > nyt}
 
 
@@ -347,12 +479,12 @@ def tallenna(nimi, tiedot):
         json.dump(tiedot, tiedosto, ensure_ascii=False, indent=1)
 
 
-def aja(montako=PELAAJIA):
+def aja(montako=PELEJA):
     nyt = datetime.now(timezone.utc)
     vanha = lue(TIEDOSTO, {})
     kirjanpito = lue("kirjanpito.json", [])
-    kohteet = hae_joukkuevedot(kirjanpito, nyt) + hae_pelaajat(montako)
-    arviot = tee_arviot(kohteet, vanha.get("vedot") or {}, nyt)
+    pelit, arviot = tutki_pelit(hae_pelit(montako), vanha.get("pelit") or {}, nyt)
+    arviot.update(tee_arviot(hae_joukkuevedot(kirjanpito, nyt), vanha.get("vedot") or {}, nyt))
     malli = vanha.get("malli")
     if not malli or nyt - pelaajakertoimet.aikaleima(malli["aika"]) > timedelta(hours=MALLIARVIO_H):
         try:
@@ -361,11 +493,12 @@ def aja(montako=PELAAJIA):
             malli = arvioi_malli(mallin_tulokset(kirjanpito, varjot, kuvat), nyt) or malli
         except Exception as virhe:
             print("VIRHE: mallin arvio", type(virhe).__name__, str(virhe)[:120])
-    tallenna(TIEDOSTO, {"paivitetty": nyt.isoformat(timespec="seconds"), "tekija": "Claude", "vedot": yhdista(vanha, arviot, nyt), "malli": malli})
+    tallenna(TIEDOSTO, {"paivitetty": nyt.isoformat(timespec="seconds"), "tekija": "Claude", "pelit": yhdista(vanha.get("pelit"), pelit, nyt),
+                        "vedot": yhdista(vanha.get("vedot"), arviot, nyt), "malli": malli})
     tallenna(HISTORIA, lisaa_historia(lue(HISTORIA, {}), arviot))
-    print(f"Uusia arvioita {len(arviot)}")
+    print(f"Tutkittuja pelejä {len(pelit)}, uutisia pelaajista {sum(len(p['pelaajat']) for p in pelit.values())}, arvioita vedoista {len(arviot)}")
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    aja(int(sys.argv[1]) if len(sys.argv) > 1 else PELAAJIA)
+    aja(int(sys.argv[1]) if len(sys.argv) > 1 else PELEJA)

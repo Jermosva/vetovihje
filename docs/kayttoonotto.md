@@ -224,11 +224,16 @@ poissaololistasta. Arvio ei muuta ennustetta.
 
 ### Tekoälyn arviot sivulla (`ai_arviot.py`)
 
-Claude lukee verkosta uutisia sivun parhaista vedoista ja kertoo, tukeeko vai varoittaako tieto. Arvio näkyy vetokorteissa,
-yhdistelmissä ja avoimissa joukkuevedoissa. Tulokset-sivulla on arvio malleista niiden omien tulosten perusteella.
+Claude tutkii syvähaulla jokaisen Liigan ja NHL:n pelin, joka alkaa 30 tunnin sisällä: poissaolot, ketjut, ylivoima ja
+maalivahdit. Yhdestä pelistä tulee kolme asiaa: koko pelin uutiset, löydöt yksittäisistä pelaajista ja arvio pelin parhaista
+vedoista (tukee, varoittaa tai ei uutta). Uutiset näkyvät kaikkien pelin pelaajien vedoissa, myös niissä, joiden kerroin tulee
+vain käyttäjän selaimeen (EpicBet, Coolbet), sekä Pelaajat-sivun osassa "Pelien uutiset". Avoimet joukkuevedot tutkitaan
+erikseen. Tulokset-sivulla on arvio malleista niiden omien tulosten perusteella.
 
-- Ajo omalla koneella: `python ai_arviot.py`, sitten `ai_arviot.json` ja `ai_arviot_historia.json` mainiin.
+- Ajo omalla koneella: `python ai_arviot.py` (kaikki pelit) tai `python ai_arviot.py 8` (8 seuraavaa peliä), sitten `ai_arviot.json` ja `ai_arviot_historia.json` mainiin.
 - Arvio on sanallinen. Se ei muuta osumaa, kerrointa eikä valueta, eikä vastauksessa ole kenttää niille.
+- Alle 5 tuntia vanhaa peliä ei tutkita uudelleen, ellei kokoonpano ole julkaistu sen jälkeen.
+- Löytö pelaajasta hyväksytään vain, jos hän on pelin nimilistalla ja hänen sukunimensä on lähteiden tekstissä.
 - Linkki näytetään vain, jos Claude sai sen hakutuloksista tai luki sivun. Lause poistetaan, jos siinä on luku, jota ei ole
   aineistossa eikä lähteissä. Muuten väitteitä ei tarkisteta ohjelmallisesti, joten lue lähde ennen vetoa.
 - Claudella on vain verkkohaku ja sivun luku. Se ei näe tiedostoja eikä avaimia.

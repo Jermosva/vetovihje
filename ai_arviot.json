@@ -1,6 +1,754 @@
 {
- "paivitetty": "2026-12-25T02:52:26+00:00",
+ "paivitetty": "2026-12-26T14:22:26+00:00",
  "tekija": "Claude",
+ "pelit": {
+  "2027_2701562": {
+   "sarja": "Liiga",
+   "koti": "Jukurit",
+   "vieras": "SaiPa",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kokoonpano": true,
+   "aika": "2026-12-26T14:22:26+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Jukureiden tähtipuolustaja Alex Lintuniemi sivuun joukkueensa toiminnasta",
+     "osoite": "https://www.mtvuutiset.fi/artikkeli/jattimenetys-sm-liigassa-tahtipuolustaja-sivuun-joukkueensa-toiminnasta/9439622",
+     "pvm": "2026-12-26",
+     "teksti": "Jukurien tärkeä puolustaja Alex Lintuniemi (8+9) on poissa omien asioiden takia, eikä paluupäivää ole kerrottu."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.forssanlehti.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Jukureilta puuttuvat myös Frilander, Ahonen, Jormakka ja Tiihonen, ja Kärki on siirtynyt Pelicansiin."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.forssanlehti.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Maalissa aloittavat Jukureilla Jesper Myrenberg ja SaiPalla Kari Piiroinen."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.forssanlehti.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "SaiPan ketjuissa ovat mukana muun muassa Fridrich, Palmu ja Salomäki, ja Niinisaari pelaa puolustuksessa."
+    }
+   ],
+   "pelaajat": {}
+  },
+  "2027_2701564": {
+   "sarja": "Liiga",
+   "koti": "K-Espoo",
+   "vieras": "Pelicans",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kokoonpano": true,
+   "aika": "2026-12-26T14:22:26+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Pelicansin viikkokatsaus: Pelicansilla 7 pisteen viikko ennen joulutauolle siirtymistä",
+     "osoite": "https://pelicans.fi/fi-fi/article/uutinen/pelicansin-viikkokatsaus-pelicansilla-7-pisteen-viikko-ennen-joulutauolle-siirtymista-u20-joukkue-jatkaa-voittoputkessa/7278/",
+     "pvm": "2026-12-26",
+     "teksti": "Pelicansin sairastuvalla on kuusi: Kousa, Lerby, Kettunen, Forsberg, Nurmi ja Väänänen."
+    },
+    {
+     "otsikko": "Pelicansin viikkokatsaus: Pelicansilla 7 pisteen viikko ennen joulutauolle siirtymistä",
+     "osoite": "https://pelicans.fi/fi-fi/article/uutinen/pelicansin-viikkokatsaus-pelicansilla-7-pisteen-viikko-ennen-joulutauolle-siirtymista-u20-joukkue-jatkaa-voittoputkessa/7278/",
+     "pvm": "2026-12-26",
+     "teksti": "Pelicansin maalivahti Bartosak palasi 16.12. yli kuukauden tauolta, ja uusi päävalmentaja Johansson aloitti samassa pelissä."
+    },
+    {
+     "otsikko": "Kiekko-Espoo palaa joulutauolta kahdella kotiottelulla",
+     "osoite": "https://www.espoonsanomat.fi/2026/12/25/kiekko-espoo-palaa-joulutauolta-kahdella-kotiottelulla-maanantaina-kiekko-putoaa-jo-puoli-kuudelta/",
+     "pvm": "2026-12-25",
+     "teksti": "K-Espoo tulee joulutauolta kolmen voiton putkessa."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Päivän kokoonpanossa maalissa aloittavat Rimpinen (K-Espoo) ja Bartosak (Pelicans)."
+    }
+   ],
+   "pelaajat": {
+    "60923647": {
+     "otsikko": "KooKoo-tähti sivussa, samoin nyrkistä saanut Kiekko-Espoon puolustaja",
+     "osoite": "https://www.meksi.fi/a/10051358",
+     "pvm": "2026-12-17",
+     "teksti": "Nousi 17.12. suoraan ykköspariin Keskitalon tilalle ja on tänäänkin ykkösparissa.",
+     "nimi": "Arvid Aronsson",
+     "joukkue": "K-Espoo",
+     "arvio": "tukee"
+    },
+    "40122756": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "On tänään vasta 13. hyökkääjä, joten peliaika voi jäädä pieneksi.",
+     "nimi": "Eeli Salovaara",
+     "joukkue": "K-Espoo",
+     "arvio": "varoittaa"
+    },
+    "40102267": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "On tänään vasta seitsemäs puolustaja, joten peliaika voi jäädä pieneksi.",
+     "nimi": "Ville Arkiomaa",
+     "joukkue": "K-Espoo",
+     "arvio": "varoittaa"
+    },
+    "40054832": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "On tänään 13. hyökkääjä, joten peliaika voi jäädä pieneksi.",
+     "nimi": "Eelis Teutari",
+     "joukkue": "Pelicans",
+     "arvio": "varoittaa"
+    },
+    "30739008": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "On tänään seitsemäs puolustaja, joten peliaika voi jäädä pieneksi.",
+     "nimi": "Einari Luhanka",
+     "joukkue": "Pelicans",
+     "arvio": "varoittaa"
+    },
+    "34118968": {
+     "otsikko": "Pelicansin joulupaketista paljastuu puolustaja Arttu Kärki",
+     "osoite": "https://pelicans.fi/fi-fi/article/uutinen/pelicansin-joulupaketista-paljastuu-puolustaja-arttu-karki/7291/",
+     "pvm": "2026-12-24",
+     "teksti": "Uusi mies: Pelicans teki hänen kanssaan sopimuksen loppukaudeksi.",
+     "nimi": "Arttu Kärki",
+     "joukkue": "Pelicans",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "2027_2701567": {
+   "sarja": "Liiga",
+   "koti": "Sport",
+   "vieras": "Lukko",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kokoonpano": true,
+   "aika": "2026-12-26T14:22:26+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Masi Härkönen on Sportin maalissa ja Daniel Salonen Lukon maalissa. Varalla ovat Joni Ortio ja Antti Raanta."
+    },
+    {
+     "otsikko": "Nuutti Viitasalo loppukauden sivussa",
+     "osoite": "https://www.mtvuutiset.fi/artikkeli/rauman-lukolle-valtava-takaisku/9426480",
+     "pvm": "",
+     "teksti": "Lukon puolustaja Nuutti Viitasalo on poissa koko loppukauden. Hänen vammansa piti leikata."
+    },
+    {
+     "otsikko": "Sport – Tappara 21.12.2026, otteluseuranta",
+     "osoite": "https://www.liiga.fi/fi/peli/2027/2701561/seuranta?koti=sport&vieras=tappara&paiva=21122026",
+     "pvm": "2026-12-21",
+     "teksti": "Sport voitti 21.12. kotonaan Tapparan jatkoajalla 3–2."
+    }
+   ],
+   "pelaajat": {
+    "32194874": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Krannila on Lukon ykkösketjussa Heikki Liedeksen ja Alex Beaucagen kanssa.",
+     "nimi": "Jami Krannila",
+     "joukkue": "Lukko",
+     "arvio": "ei kantaa"
+    },
+    "60360584": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Trakht on merkitty 13. hyökkääjäksi. Silloin peliaikaa tulee yleensä vähän.",
+     "nimi": "Daniil Trakht",
+     "joukkue": "Lukko",
+     "arvio": "varoittaa"
+    },
+    "40215725": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Leppä on merkitty seitsemänneksi puolustajaksi. Silloin peliaikaa tulee yleensä vähän.",
+     "nimi": "Mikko Leppä",
+     "joukkue": "Lukko",
+     "arvio": "varoittaa"
+    },
+    "40115108": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Kangas on merkitty seitsemänneksi puolustajaksi. Silloin peliaikaa tulee yleensä vähän.",
+     "nimi": "Kalle Kangas",
+     "joukkue": "Sport",
+     "arvio": "varoittaa"
+    },
+    "40034638": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Vänninen on merkitty kahdeksanneksi puolustajaksi. Silloin peliaikaa tulee yleensä vähän.",
+     "nimi": "Emil Vänninen",
+     "joukkue": "Sport",
+     "arvio": "varoittaa"
+    }
+   }
+  },
+  "2027_2701565": {
+   "sarja": "Liiga",
+   "koti": "Kärpät",
+   "vieras": "JYP",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kokoonpano": true,
+   "aika": "2026-12-26T14:22:26+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Kärppien puolustaja Kasper Soini palaa ylimpään pakkipariin. Hän oli poissa viisi peliä."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "JYPin Harri Pesonen on poissa, koska hän pelaa Spengler Cupissa. Topias Liljamo saa hänen paikkansa."
+    },
+    {
+     "otsikko": "Corewood otteluennakko: Tapsan tansseissa vastassa Kärpät",
+     "osoite": "https://www.jypliiga.fi/2026/12/corewood-otteluennakko-tapsan-tansseissa-vastassa-karpat/",
+     "pvm": "2026-12-25",
+     "teksti": "JYPiltä puuttuvat loukkaantuneina myös Sami Vatanen, Arvid Costmar, Julius Korjus ja Juuso Puustinen."
+    },
+    {
+     "otsikko": "Kärppien luottopakki Aleksi Matinmikko loukkaantui Vaasassa jo ensimmäisessä vaihdossa",
+     "osoite": "https://www.jatkoaika.com/Uutiset/K%C3%A4rppien-luottopakki-Aleksi-Matinmikko-loukkaantui-Vaasassa-jo-ensimm%C3%A4isess%C3%A4-vaihdossa/189741",
+     "pvm": "2026-12-19",
+     "teksti": "Kärppien puolustaja Aleksi Matinmikko loukkaantui 19.12. pelissä Vaasassa heti ensimmäisessä vaihdossa."
+    }
+   ],
+   "pelaajat": {
+    "32619919": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Soini palaa viiden pelin tauolta ja pelaa heti ylimmässä pakkiparissa.",
+     "nimi": "Kasper Soini",
+     "joukkue": "Kärpät",
+     "arvio": "tukee"
+    },
+    "60954325": {
+     "otsikko": "Maxime Fortier teki ensimmäiset Kärpät-maalinsa",
+     "osoite": "https://www.mtvuutiset.fi/artikkeli/jokerien-hylkaama-hyokkaaja-ratkaisi-sm-liigaottelun-karkaajaseuraa-vastaan/9438288",
+     "pvm": "2026-12-21",
+     "teksti": "Fortier teki 21.12. kaksi maalia TPS:ää vastaan. Toinen niistä syntyi ylivoimalla.",
+     "nimi": "Maxime Fortier",
+     "joukkue": "Kärpät",
+     "arvio": "ei kantaa"
+    },
+    "60716456": {
+     "otsikko": "Maxime Fortier teki ensimmäiset Kärpät-maalinsa",
+     "osoite": "https://www.mtvuutiset.fi/artikkeli/jokerien-hylkaama-hyokkaaja-ratkaisi-sm-liigaottelun-karkaajaseuraa-vastaan/9438288",
+     "pvm": "2026-12-21",
+     "teksti": "Kantner teki 21.12. maalin tyhjään verkkoon. Tänään hän on ykkösketjussa.",
+     "nimi": "Matyas Kantner",
+     "joukkue": "Kärpät",
+     "arvio": "ei kantaa"
+    },
+    "33410832": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Liljamo nousee ykkösketjuun poissa olevan Harri Pesosen paikalle.",
+     "nimi": "Topias Liljamo",
+     "joukkue": "JYP",
+     "arvio": "tukee"
+    },
+    "30010552": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Ykkösketjusta puuttuu Harri Pesonen. Se voi heikentää ketjua.",
+     "nimi": "Leevi Tukiainen",
+     "joukkue": "JYP",
+     "arvio": "varoittaa"
+    },
+    "33209030": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Ykkösketjusta puuttuu Harri Pesonen. Se voi heikentää ketjua.",
+     "nimi": "Jere Lassila",
+     "joukkue": "JYP",
+     "arvio": "varoittaa"
+    },
+    "40049003": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Pihlman pelaa tänään ensimmäisen Liiga-pelinsä.",
+     "nimi": "Rafael Pihlman",
+     "joukkue": "JYP",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "2027_2701566": {
+   "sarja": "Liiga",
+   "koti": "TPS",
+   "vieras": "Ässät",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kokoonpano": true,
+   "aika": "2026-12-26T14:22:26+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Lars Bryggman palaa TPS:n ykkösketjuun. Hän oli poissa 11 ottelua."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Maalissa aloittavat Eetu Mäkiniemi (TPS) ja Roope Taponen (Ässät). Ässien varavahti on listalla Pyry Lammi, vaikka ennakko mainitsi Jan Bednářin."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Ässien puolustaja Ethan Prow ei ole tämän päivän kokoonpanossa. Syytä en löytänyt."
+    },
+    {
+     "otsikko": "MR. Panini otteluennakko TPS-Ässät",
+     "osoite": "https://assat.com/mr-panini-otteluennakko-tps-assat-2/",
+     "pvm": "",
+     "teksti": "TPS:ltä ovat sivussa Oliver Lauridsen, Veli-Matti Savinainen ja Joona Ikonen."
+    },
+    {
+     "otsikko": "MR. Panini otteluennakko TPS-Ässät",
+     "osoite": "https://assat.com/mr-panini-otteluennakko-tps-assat-2/",
+     "pvm": "",
+     "teksti": "TPS:n Paavo Fugleberg, Jeremi Virtanen ja Jesse Pärssinen ovat alle 20-vuotiaiden MM-kisoissa."
+    },
+    {
+     "otsikko": "MR. Panini otteluennakko TPS-Ässät",
+     "osoite": "https://assat.com/mr-panini-otteluennakko-tps-assat-2/",
+     "pvm": "",
+     "teksti": "Molemmilla menee huonosti: TPS on hävinnyt neljä peliä putkeen ja Ässät kolme."
+    }
+   ],
+   "pelaajat": {
+    "60660278": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Palaa 11 ottelun tauolta ja pelaa heti ykkösketjussa.",
+     "nimi": "Lars Bryggman",
+     "joukkue": "TPS",
+     "arvio": "tukee"
+    },
+    "61081277": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Saa Bryggmanin takaisin samaan ketjuun.",
+     "nimi": "Lukas Haudum",
+     "joukkue": "TPS",
+     "arvio": "tukee"
+    },
+    "60799830": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Saa Bryggmanin takaisin samaan ketjuun.",
+     "nimi": "Lukas Wernblom",
+     "joukkue": "TPS",
+     "arvio": "tukee"
+    },
+    "60902372": {
+     "otsikko": "MR. Panini otteluennakko TPS-Ässät",
+     "osoite": "https://assat.com/mr-panini-otteluennakko-tps-assat-2/",
+     "pvm": "",
+     "teksti": "Nousee ykkösketjuun. Hän vaihtaa paikkaa Dylan Fabren kanssa.",
+     "nimi": "Carl Klingberg",
+     "joukkue": "Ässät",
+     "arvio": "tukee"
+    },
+    "60761513": {
+     "otsikko": "MR. Panini otteluennakko TPS-Ässät",
+     "osoite": "https://assat.com/mr-panini-otteluennakko-tps-assat-2/",
+     "pvm": "",
+     "teksti": "Putoaa kakkosketjuun. Hän vaihtaa paikkaa Carl Klingbergin kanssa.",
+     "nimi": "Dylan Fabre",
+     "joukkue": "Ässät",
+     "arvio": "varoittaa"
+    },
+    "32294910": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "On vasta 13. hyökkääjä, joten peliaika voi jäädä pieneksi.",
+     "nimi": "Niklas Ylitalo",
+     "joukkue": "TPS",
+     "arvio": "varoittaa"
+    },
+    "33189367": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "On seitsemäs puolustaja, joten peliaika voi jäädä pieneksi.",
+     "nimi": "Otto Salin",
+     "joukkue": "TPS",
+     "arvio": "varoittaa"
+    },
+    "32845479": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "On 13. hyökkääjä, joten peliaika voi jäädä pieneksi.",
+     "nimi": "Feetu Knihti",
+     "joukkue": "Ässät",
+     "arvio": "varoittaa"
+    },
+    "22937737": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "On seitsemäs puolustaja, joten peliaika voi jäädä pieneksi.",
+     "nimi": "Juuso Pulli",
+     "joukkue": "Ässät",
+     "arvio": "varoittaa"
+    }
+   }
+  },
+  "2027_2701563": {
+   "sarja": "Liiga",
+   "koti": "KalPa",
+   "vieras": "HIFK",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kokoonpano": true,
+   "aika": "2026-12-26T14:22:26+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "HIFK:n maalissa aloittaa Hugo Alnefelt, ja varalla on Vili Varonen."
+    },
+    {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "HIFK:lta puuttuvat Salmela ja Kiviharju (arvio 2 viikkoa), Juel (6–7 viikkoa) sekä kolme nuorten MM-kisoissa olevaa."
+    },
+    {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "Sebastian Repo palaa HIFK:n kokoonpanoon yhden huilipelin jälkeen."
+    },
+    {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "HIFK lentää Kuopioon pelipäivänä ja jatkaa illalla kohti maanantain peliä Jyväskylässä."
+    },
+    {
+     "otsikko": "Ennakko: Tuliset soinnut rytmittävät Olvi Areenan Tapsan tansseja!",
+     "osoite": "https://kalpa.fi/fi-fi/article/otteluennakko/ennakko-tuliset-soinnut-rytmittavat-olvi-areenan-tapsan-tansseja/7832/",
+     "pvm": "2026-12-25",
+     "teksti": "HIFK on sarjassa 8. ja KalPa 14. HIFK voitti kaksi viime peliään, ja KalPa hävisi viimeksi Tapparalle 2–3."
+    }
+   ],
+   "pelaajat": {
+    "29948538": {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "Pelaa Sinivuoren ja Marleaun kanssa, kuten viime pelissäkin.",
+     "nimi": "Sampo Ranta",
+     "joukkue": "HIFK",
+     "arvio": "ei kantaa"
+    },
+    "40046421": {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "Pysyy Rannan ja Marleaun keskellä samassa ketjussa.",
+     "nimi": "Lauri Sinivuori",
+     "joukkue": "HIFK",
+     "arvio": "ei kantaa"
+    },
+    "60809982": {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "Pelaa Rannan ja Sinivuoren kanssa.",
+     "nimi": "Vincent Marleau",
+     "joukkue": "HIFK",
+     "arvio": "ei kantaa"
+    },
+    "32701115": {
+     "otsikko": "Ennakko: Tuliset soinnut rytmittävät Olvi Areenan Tapsan tansseja!",
+     "osoite": "https://kalpa.fi/fi-fi/article/otteluennakko/ennakko-tuliset-soinnut-rytmittavat-olvi-areenan-tapsan-tansseja/7832/",
+     "pvm": "2026-12-25",
+     "teksti": "Pelaa Mäkiahon ja Pakarisen kanssa. Viidessä viime pelissä tehot ovat 4+5.",
+     "nimi": "Niko Huuhtanen",
+     "joukkue": "HIFK",
+     "arvio": "ei kantaa"
+    },
+    "32675788": {
+     "otsikko": "Ennakko: Tuliset soinnut rytmittävät Olvi Areenan Tapsan tansseja!",
+     "osoite": "https://kalpa.fi/fi-fi/article/otteluennakko/ennakko-tuliset-soinnut-rytmittavat-olvi-areenan-tapsan-tansseja/7832/",
+     "pvm": "2026-12-25",
+     "teksti": "Pelaa ykkösketjussa ja johtaa Liigan pistepörssiä.",
+     "nimi": "Daniel Mäkiaho",
+     "joukkue": "HIFK",
+     "arvio": "ei kantaa"
+    },
+    "22790602": {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "Pelaa ykkösketjussa Mäkiahon ja Huuhtasen kanssa.",
+     "nimi": "Iiro Pakarinen",
+     "joukkue": "HIFK",
+     "arvio": "ei kantaa"
+    },
+    "25139587": {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "Palaa huilin jälkeen tuttuun ketjuun Liukkaan ja Leschyshynin viereen.",
+     "nimi": "Sebastian Repo",
+     "joukkue": "HIFK",
+     "arvio": "ei kantaa"
+    },
+    "34470143": {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "Pelasi viimeksi kolmosketjussa. Nyt Repo palasi, ja Karjalainen on ketjujen ulkopuolinen lisämies.",
+     "nimi": "Aatu Karjalainen",
+     "joukkue": "HIFK",
+     "arvio": "varoittaa"
+    },
+    "22549125": {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26",
+     "teksti": "Puolustaja, jonka pari on Puutio, kuten viime pelissäkin.",
+     "nimi": "Ilari Melart",
+     "joukkue": "HIFK",
+     "arvio": "ei kantaa"
+    },
+    "33388168": {
+     "otsikko": "Raportti: Tappara otti revanssin Olvi Areenalta",
+     "osoite": "https://kalpa.fi/fi-fi/article/otteluraportti/raportti-tappara-otti-revanssin-olvi-areenalta/7828/",
+     "pvm": "2026-12-19",
+     "teksti": "Antoi syötön Monosen maaliin Tapparaa vastaan 19.12.",
+     "nimi": "Kristjan Kombe",
+     "joukkue": "KalPa",
+     "arvio": "ei kantaa"
+    },
+    "27471447": {
+     "otsikko": "Raportti: Tappara otti revanssin Olvi Areenalta",
+     "osoite": "https://kalpa.fi/fi-fi/article/otteluraportti/raportti-tappara-otti-revanssin-olvi-areenalta/7828/",
+     "pvm": "2026-12-19",
+     "teksti": "Teki maalin Tapparaa vastaan 19.12.",
+     "nimi": "Aleksi Klemetti",
+     "joukkue": "KalPa",
+     "arvio": "ei kantaa"
+    },
+    "40109642": {
+     "otsikko": "Raportti: Tappara otti revanssin Olvi Areenalta",
+     "osoite": "https://kalpa.fi/fi-fi/article/otteluraportti/raportti-tappara-otti-revanssin-olvi-areenalta/7828/",
+     "pvm": "2026-12-19",
+     "teksti": "Teki maalin Tapparaa vastaan 19.12.",
+     "nimi": "Veikka Mononen",
+     "joukkue": "KalPa",
+     "arvio": "ei kantaa"
+    }
+   }
+  },
+  "2027_2701568": {
+   "sarja": "Liiga",
+   "koti": "Tappara",
+   "vieras": "KooKoo",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kokoonpano": true,
+   "aika": "2026-12-26T14:22:26+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Liiga palaa kahdeksan ottelun voimin – TPS:lle loistouutisia, Tapparalle kova menetys",
+     "osoite": "https://www.sportti.com/jaakiekko/liiga-palaa-kahdeksan-ottelun-voimin-tpslle-loistouutisia-tapparalle-kova-menetys/",
+     "pvm": "2026-12-26",
+     "teksti": "KooKoon maalivahti on epäselvä: ESS sanoo Randelin, mutta myöhempi Sportin juttu sanoo Patrikainen. Tarkista ennen peliä."
+    },
+    {
+     "otsikko": "Liiga palaa kahdeksan ottelun voimin – TPS:lle loistouutisia, Tapparalle kova menetys",
+     "osoite": "https://www.sportti.com/jaakiekko/liiga-palaa-kahdeksan-ottelun-voimin-tpslle-loistouutisia-tapparalle-kova-menetys/",
+     "pvm": "2026-12-26",
+     "teksti": "Tapparan Aapeli Räsänen on loukkaantunut ja poissa. Julius Mattila nousee hänen paikalleen ykkösketjuun."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "KooKoon Marcus Davidsson palaa ykkösketjun keskelle. Ville Meskanen on poissa."
+    },
+    {
+     "otsikko": "Tapaninpäivän tansseissa vastassa Tappara – KooKoo hakee neljättä peräkkäistä voittoa!",
+     "osoite": "https://www.kookoo.fi/artikkelit/tapaninpaivan-tansseissa-vastassa-tappara-kookoo-hakee-neljatta-perakkaista-voittoa/",
+     "pvm": "2026-12-25",
+     "teksti": "KooKoo on voittanut kolme peliä putkeen, vaikka se on sarjassa viimeinen."
+    }
+   ],
+   "pelaajat": {
+    "28696292": {
+     "otsikko": "Liiga palaa kahdeksan ottelun voimin – TPS:lle loistouutisia, Tapparalle kova menetys",
+     "osoite": "https://www.sportti.com/jaakiekko/liiga-palaa-kahdeksan-ottelun-voimin-tpslle-loistouutisia-tapparalle-kova-menetys/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän nousee loukkaantuneen Räsäsen tilalle ykkösketjun keskelle.",
+     "nimi": "Julius Mattila",
+     "joukkue": "Tappara",
+     "arvio": "tukee"
+    },
+    "25113804": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Hän siirtyy kakkosketjuun Haapalan ja Simontaipaleen väliin.",
+     "nimi": "Otto Rauhala",
+     "joukkue": "Tappara",
+     "arvio": "tukee"
+    },
+    "61081809": {
+     "otsikko": "Liiga palaa kahdeksan ottelun voimin – TPS:lle loistouutisia, Tapparalle kova menetys",
+     "osoite": "https://www.sportti.com/jaakiekko/liiga-palaa-kahdeksan-ottelun-voimin-tpslle-loistouutisia-tapparalle-kova-menetys/",
+     "pvm": "2026-12-26",
+     "teksti": "Hän palaa kokoonpanoon ja pelaa kolmosketjussa.",
+     "nimi": "Michael Lindqvist",
+     "joukkue": "Tappara",
+     "arvio": "ei kantaa"
+    },
+    "29780877": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Puolustaja Almari palaa kokoonpanoon.",
+     "nimi": "Niclas Almari",
+     "joukkue": "Tappara",
+     "arvio": "ei kantaa"
+    },
+    "60705422": {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26",
+     "teksti": "Hän palaa kokoonpanoon ykkösketjun keskushyökkääjäksi.",
+     "nimi": "Marcus Davidsson",
+     "joukkue": "KooKoo",
+     "arvio": "ei kantaa"
+    },
+    "31773199": {
+     "otsikko": "Tapaninpäivän tansseissa vastassa Tappara – KooKoo hakee neljättä peräkkäistä voittoa!",
+     "osoite": "https://www.kookoo.fi/artikkelit/tapaninpaivan-tansseissa-vastassa-tappara-kookoo-hakee-neljatta-perakkaista-voittoa/",
+     "pvm": "2026-12-25",
+     "teksti": "KooKoon eilinen juttu sanoi hänen olevan poissa, vaikka listalla hän on nelosketjussa. Tarkista tämä.",
+     "nimi": "Akseli Mäkinen",
+     "joukkue": "KooKoo",
+     "arvio": "varoittaa"
+    }
+   }
+  },
+  "2027_2701569": {
+   "sarja": "Liiga",
+   "koti": "Jokerit",
+   "vieras": "HPK",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kokoonpano": true,
+   "aika": "2026-12-26T14:22:26+00:00",
+   "uutiset": [
+    {
+     "otsikko": "Kokoonpano: HPK Jokereiden vieraana tapaninpäivän kierroksella",
+     "osoite": "https://www.jokerit.fi/uutiset/kokoonpano-hpk-jokereiden-vieraana-tapaninpaivan-kierroksella",
+     "pvm": "2026-12-26",
+     "teksti": "Jokerien maalivahti Tomi Karhunen on yhä poissa. Olle Eriksson Ek aloittaa maalissa."
+    },
+    {
+     "otsikko": "Viikkokatsaus 52/2026: Joulutauko päättyy tapaninpäivän kotimatsiin",
+     "osoite": "https://www.jokerit.fi/uutiset/viikkokatsaus-522026-joulutauko-paattyy-tapaninpaivan-kotimatsiin",
+     "pvm": "2026-12-22",
+     "teksti": "Jokereilta puuttuu Turunen (3–5 viikkoa) ja Pitkänen (noin 2 kuukautta). Virran, Krogdahlin ja Mannisen tilannetta seurataan."
+    },
+    {
+     "otsikko": "BioRex-otteluennakko Jokerit-HPK 26.12.2026 | paluu tositoimiin",
+     "osoite": "https://hpk.fi/biorex-otteluennakko-jokerit-hpk-26-12-2026-paluu-tositoimiin/",
+     "pvm": "2026-12-26",
+     "teksti": "HPK:lta ovat sivussa Kostjukovs, Alitalo, MacEachern, Piironen ja Tallqvist. Kukaan heistä ei ole vetolistalla."
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "HPK:n maalissa aloittaa Kim Saarinen, ja varalla on Jacob Crespin."
+    },
+    {
+     "otsikko": "Otteluennakko: Kinkku sulaa tapaninpäivänä klo 17.00 alkaen Veikkaus Arenassa, vastassa HPK",
+     "osoite": "https://www.jokerit.fi/uutiset/otteluennakko-kinkku-sulaa-tapaninpaivana-klo-1700-alkaen-veikkaus-arenassa-vastassa-hpk",
+     "pvm": "2026-12-25",
+     "teksti": "Jokerit hävisi ennen joulutaukoa SaiPalle 4–7. HPK hävisi kaksi viime peliään, SaiPalle ja HIFK:lle."
+    }
+   ],
+   "pelaajat": {
+    "24479743": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Juolevi on tänään seitsemäs puolustaja. Peliaikaa voi tulla vähän.",
+     "nimi": "Olli Juolevi",
+     "joukkue": "Jokerit",
+     "arvio": "varoittaa"
+    },
+    "60275051": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Kossila on tänään 13. hyökkääjä. Peliaikaa voi tulla vähän.",
+     "nimi": "Tino Kossila",
+     "joukkue": "Jokerit",
+     "arvio": "varoittaa"
+    },
+    "40165708": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Mäkinen on tänään seitsemäs puolustaja. Peliaikaa voi tulla vähän.",
+     "nimi": "Ilari Mäkinen",
+     "joukkue": "HPK",
+     "arvio": "varoittaa"
+    },
+    "61032982": {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "",
+     "teksti": "Pyke on tänään kahdeksas puolustaja. Peliaikaa voi tulla hyvin vähän.",
+     "nimi": "Garrett Pyke",
+     "joukkue": "HPK",
+     "arvio": "varoittaa"
+    }
+   }
+  }
+ },
  "vedot": {
   "2027_2701565|28506900|maalit_1": {
    "arvio": "ei kantaa",
@@ -57,149 +805,132 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Ranta pelasi 19.12. kakkosketjussa. Hän teki maalin sekä 16.12. että 19.12., mutta malli tietää vireen jo.",
-    "En löytänyt uutista loukkaantumisesta, sairaudesta tai pelikiellosta. Uutta kokoonpanoa ei vielä ole."
+    "Ranta on samassa ketjussa Sinivuoren ja Marleaun kanssa kuin viime pelissä.",
+    "Hän teki maalin HPK:ta vastaan, mutta malli tietää vireen jo.",
+    "En löytänyt uutista, joka antaisi syyn epäillä tai uskoa enemmän."
    ],
-   "malli": "Malli ei näe, muuttuvatko HIFK:n ketjut tai ylivoima joulutauon jälkeen.",
+   "malli": "Malli ei ehkä näe, että HIFK lentää Kuopioon vasta pelipäivänä.",
    "uutiset": [
     {
-     "otsikko": "Alnefelt starttaa Hämeenlinnassa",
-     "osoite": "https://hifk.fi/alnefelt-starttaa-hameenlinnassa/",
-     "pvm": "2026-12-19"
-    },
-    {
-     "otsikko": "Voitolla joulun viettoon!",
-     "osoite": "https://hifk.fi/voitolla-joulun-viettoon/",
-     "pvm": "2026-12-19"
-    },
-    {
-     "otsikko": "Matsiraportti (HIFK–Pelicans)",
-     "osoite": "https://hifk.fi/matsiraportti/",
-     "pvm": "2026-12-16"
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-25T02:50:04+00:00",
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Sampo Ranta",
+   "veto": "Maali 1+",
    "sarja": "Liiga",
    "alkaa": "2026-12-26T15:00:00Z",
-   "kerroin": 7.25,
-   "yhtio": "Veikkaus",
+   "kerroin": 6.25,
+   "yhtio": "Unibet",
    "tn": 0.2039,
-   "kokoonpano": false,
-   "kohde": "Sampo Ranta",
-   "veto": "Maali 1+"
+   "kokoonpano": true
   },
   "2027_2701566|40015008|maalit_1": {
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Ennen 21.12. peliä Munkki oli kakkosketjussa. En löytänyt uutista, että hän olisi loukkaantunut tai sairas.",
-    "Hän teki maalin Pelicansia vastaan. Malli tietää vireen jo, joten se ei yksin riitä.",
-    "Syytä korkeaan kertoimeen en löytänyt. Huomisen ketjuja ei ole vielä julkaistu."
+    "Munkki on kakkosketjussa Yliniemen ja Koivun kanssa. En löytänyt hänestä uutta huolta enkä uutta etua.",
+    "Bryggman palaa ykköseen, mutta ylivoimaketjuja en löytänyt. En siis tiedä, muuttuuko Munkin rooli."
    ],
-   "malli": "Malli olettaa TPS:n maaliin Ruusun, mutta 21.12. aloittajaksi ilmoitettiin Mäkiniemi, joten maalivahtiarvaus voi mennä vikaan.",
+   "malli": "Malli ei ehkä näe, muuttaako Bryggmanin paluu TPS:n ylivoimaa.",
    "uutiset": [
     {
-     "otsikko": "TPS hakee paluuta voittokantaan kun Kärpät saapuvat vieraaksi",
-     "osoite": "https://hc.tps.fi/fi-fi/article/uutiset/tps-hakee-paluuta-voittokantaan-kun-karpat-saapuvat-vieraaksi/2118/",
-     "pvm": "2026-12-21"
-    },
-    {
-     "otsikko": "TPS:n paine ei riittänyt – Kärpät vei pisteet Turusta lukemin 1–3",
-     "osoite": "https://hc.tps.fi/fi-fi/article/uutiset/tpsn-paine-ei-riittanyt-karpat-vei-pisteet-turusta-lukemin-13/2119/",
-     "pvm": "2026-12-21"
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-25T02:52:26+00:00",
+   "aika": "2026-12-26T14:22:26+00:00",
    "kohde": "Vili Munkki",
    "veto": "Maali 1+",
    "sarja": "Liiga",
    "alkaa": "2026-12-26T15:00:00Z",
-   "kerroin": 5.35,
-   "yhtio": "Veikkaus",
-   "tn": 0.2591,
-   "kokoonpano": false
+   "kerroin": 6.1,
+   "yhtio": "Unibet",
+   "tn": 0.2619,
+   "kokoonpano": true
   },
   "2027_2701563|40046421|maalit_1": {
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Sinivuori pelasi 19.12. ja teki 1+1, myös voittomaalin. Malli tietää vireen jo.",
-    "Sebastian Repo palasi 16.12. mutta lepäsi 19.12. Jos hän pelaa nyt, ketjut voivat muuttua.",
-    "En löytänyt uutista, että Sinivuori olisi sivussa. Huomisen kokoonpano tulee vasta pelipäivänä klo 13."
+    "Sinivuori pysyy tutussa ketjussa Rannan ja Marleaun kanssa.",
+    "Hän teki voittomaalin HPK:ta vastaan, mutta malli tietää vireen jo."
    ],
-   "malli": "Malli arvaa ketjun edellisestä pelistä, eikä se välttämättä huomaa, mitä Revon mahdollinen paluu tekee Sinivuoren paikalle.",
+   "malli": "Malli ei ehkä näe, että HIFK matkustaa Kuopioon vasta pelipäivänä.",
    "uutiset": [
     {
-     "otsikko": "Voitolla joulun viettoon!",
-     "osoite": "https://hifk.fi/voitolla-joulun-viettoon/",
-     "pvm": "2026-12-19"
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26"
     },
     {
-     "otsikko": "Alnefelt starttaa Hämeenlinnassa",
-     "osoite": "https://hifk.fi/alnefelt-starttaa-hameenlinnassa/",
+     "otsikko": "HPK - HIFK 19.12.2026",
+     "osoite": "https://hifk.fi/ottelut/2026-12-19-170000-hpk-hifk/",
      "pvm": "2026-12-19"
     }
    ],
-   "aika": "2026-12-25T02:52:26+00:00",
+   "aika": "2026-12-26T14:22:26+00:00",
    "kohde": "Lauri Sinivuori",
    "veto": "Maali 1+",
    "sarja": "Liiga",
    "alkaa": "2026-12-26T15:00:00Z",
-   "kerroin": 8.5,
-   "yhtio": "Veikkaus",
+   "kerroin": 7,
+   "yhtio": "Unibet",
    "tn": 0.1647,
-   "kokoonpano": false
+   "kokoonpano": true
   },
   "2027_2701562|61073533|maalit_1": {
-   "arvio": "ei kantaa",
+   "arvio": "varoittaa",
    "varmuus": "matala",
    "miksi": [
-    "Sjödin teki maalin 18.12. Jokereita vastaan. Yksi maali ei vielä kerro, että veto on hyvä.",
-    "En löytänyt uutista, että hän olisi loukkaantunut tai sairas. Ketjuista ja maalivahdeista en löytänyt tuoretta tietoa."
+    "Lintuniemen poissaolo voi heikentää Jukurien hyökkäystä, ja etu tässä vedossa on jo valmiiksi hyvin pieni.",
+    "En löytänyt Sjödinista itsestään uutta tietoa."
    ],
-   "malli": "Malli ei tiedä huomisen ketjua, ylivoimaa eikä varmoja maalivahteja, koska niistä ei ole vielä tietoa.",
+   "malli": "Malli ei välttämättä näe, että Jukurit pelaa tänään ilman tärkeää hyökkäävää puolustajaa.",
    "uutiset": [
     {
-     "otsikko": "Groteskin otteluraportti - huima kiri ei riittänyt voittoon",
-     "osoite": "https://jukurit.fi/fi-fi/article/uutiset/groteskin-otteluraportti-huima-kiri-ei-riittanyt-voittoon/6075/",
-     "pvm": "2026-12-18"
+     "otsikko": "Jukureiden tähtipuolustaja Alex Lintuniemi sivuun joukkueensa toiminnasta",
+     "osoite": "https://www.mtvuutiset.fi/artikkeli/jattimenetys-sm-liigassa-tahtipuolustaja-sivuun-joukkueensa-toiminnasta/9439622",
+     "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-25T02:52:26+00:00",
+   "aika": "2026-12-26T14:22:26+00:00",
    "kohde": "Linus Sjödin",
    "veto": "Maali 1+",
    "sarja": "Liiga",
    "alkaa": "2026-12-26T15:00:00Z",
-   "kerroin": 9,
+   "kerroin": 6.5,
    "yhtio": "Veikkaus",
    "tn": 0.1551,
-   "kokoonpano": false
+   "kokoonpano": true
   },
   "2027_2701566|33562188|maalit_1": {
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "En löytänyt Juholasta tuoreita vamma- tai sairausuutisia.",
-    "Ässien 19.12. pelissä Juhola oli kolmosketjussa. Se sopii mallin oletukseen.",
-    "TPS:n maalivahdista tai tämän pelin ketjuista en löytänyt tietoa."
+    "Juhola on kolmosketjussa Kostilaisen ja Olofssonin kanssa.",
+    "En löytänyt hänestä uutta tietoa loukkaantumisesta tai roolin muutoksesta."
    ],
-   "malli": "Malli olettaa Ässien maaliin Bednarin, mutta 19.12. kokoonpanossa maalivahdit olivat Taponen ja Lammi.",
+   "malli": "Malli ei ehkä näe, saako Juhola tänään ylivoima-aikaa, enkä löytänyt siitä tietoa.",
    "uutiset": [
     {
-     "otsikko": "Ässät – K-Espoo, otteluraportti ja kokoonpano",
-     "osoite": "https://assat.com/ottelu/assat-k-espoo-2/",
-     "pvm": "2026-12-19"
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-25T02:52:26+00:00",
+   "aika": "2026-12-26T14:22:26+00:00",
    "kohde": "Patrik Juhola",
    "veto": "Maali 1+",
    "sarja": "Liiga",
    "alkaa": "2026-12-26T15:00:00Z",
-   "kerroin": 6.75,
-   "yhtio": "Veikkaus",
-   "tn": 0.1894,
-   "kokoonpano": false
+   "kerroin": 6.5,
+   "yhtio": "Unibet",
+   "tn": 0.1825,
+   "kokoonpano": true
   },
   "NHL_2026020601|8484770|maalit_1": {
    "arvio": "varoittaa",
@@ -270,26 +1001,19 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "Jukurit kertoi 21.12., että sen sairaslista on tyhjä. En löytänyt syytä, miksi Addamo jäisi pois.",
-    "En löytänyt tuoretta tietoa hänen ketjustaan, ylivoimasta tai SaiPan maalivahdista."
+    "En löytänyt Addamosta uutta tietoa, joka puoltaisi vetoa tai puhuisi sitä vastaan."
    ],
-   "malli": "Malli arvaa ketjun edellisestä pelistä, eikä sillä ole toisen yhtiön kerrointa vertailuksi, joten peliajan muutos voi yllättää sen.",
-   "uutiset": [
-    {
-     "otsikko": "Viikkoinfo 52/26: Jouluviikko & Tapsan tanssit",
-     "osoite": "https://jukurit.fi/fi-fi/article/etusivu/viikkoinfo-5226-jouluviikko-amp-tapsan-tanssit/6077/",
-     "pvm": "2026-12-21"
-    }
-   ],
-   "aika": "2026-12-25T02:52:26+00:00",
+   "malli": "Malli ei välttämättä näe, miten Lintuniemen poissaolo muuttaa Jukurien peliä, mutta vaikutusta Addamoon en tiedä.",
+   "uutiset": [],
+   "aika": "2026-12-26T14:22:26+00:00",
    "kohde": "Justin Addamo",
    "veto": "Maali 1+",
    "sarja": "Liiga",
    "alkaa": "2026-12-26T15:00:00Z",
-   "kerroin": 10.5,
-   "yhtio": "Veikkaus",
+   "kerroin": 8,
+   "yhtio": "Unibet",
    "tn": 0.1261,
-   "kokoonpano": false
+   "kokoonpano": true
   },
   "2027_2701567|40064941|maalit_1": {
    "arvio": "ei kantaa",
@@ -314,47 +1038,1141 @@
    "arvio": "ei kantaa",
    "varmuus": "matala",
    "miksi": [
-    "En löytänyt uutista, että Fortier olisi loukkaantunut, sairas tai lähdössä. Hän teki juuri jatkosopimuksen.",
-    "Hän teki 2 maalia HIFK:ta vastaan, mutta malli tietää hyvän vireen jo."
+    "Fortier on tänään ykkösketjussa Batnan ja Hawelin kanssa.",
+    "En löytänyt uutta syytä uskoa vetoon tai epäillä sitä."
    ],
-   "malli": "Pelicans on vaihtanut valmentajaa, ja malli ei välttämättä näe, miten se muuttaa ketjuja tai ylivoimaa.",
+   "malli": "Malli ei ehkä näe, miten uuden valmentajan aika muuttaa Fortierin roolia.",
    "uutiset": [
     {
-     "otsikko": "Pelicansin tähtihyökkääjälle jatkosopimus kouraan: \"Monipuolinen ja kilpailullinen pelaaja\"",
-     "osoite": "https://www.suomikiekko.com/2026/12/pelicansin-tahtihyokkaajalle-jatkosopimus-kouraan-monipuolinen-ja-kilpailullinen-pelaaja/",
-     "pvm": "2026-12-18"
-    },
-    {
-     "otsikko": "Valmentajaa vaihtanut Pelicans voitti, JYPin tuloskunto yskii",
-     "osoite": "https://www.ess.fi/urheilu/10049726",
-     "pvm": "2026-12-16"
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
     }
    ],
-   "aika": "2026-12-25T02:52:26+00:00",
+   "aika": "2026-12-26T14:22:26+00:00",
    "kohde": "Gabriel Fortier",
    "veto": "Maali 1+",
    "sarja": "Liiga",
    "alkaa": "2026-12-26T15:00:00Z",
    "kerroin": 4.1,
-   "yhtio": "Veikkaus",
+   "yhtio": "Unibet",
    "tn": 0.2813,
+   "kokoonpano": true
+  },
+  "joukkue|f391f734af5534f13ca4297328261bc7|Yli/alle 4.5|Under": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "TPS saa Lars Bryggmanin takaisin 11 pelin tauon jälkeen. Hän pelaa ykkösketjussa. Se voi tuoda lisää maaleja, mikä on huono Underille.",
+    "Ässiltä puuttuu puolustaja Ethan Prow. Vaikutus maaleihin on epäselvä: hyökkäys tai puolustus voi heiketä.",
+    "Maalissa aloittavat Mäkiniemi (TPS) ja Taponen (Ässät). Muiden yhtiöiden arvio on lähellä mallia, joten mitään suurta salaisuutta ei näy."
+   ],
+   "malli": "Malli ei ehkä tiedä, että Bryggman palaa, koska sen luvuissa voi olla paljon pelejä, joissa hän oli poissa.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "TPS - Ässät",
+   "veto": "Yli/alle 4.5",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 2.5,
+   "yhtio": "888sport",
+   "tn": 0.4388,
    "kokoonpano": false
+  },
+  "NHL_2026020605|8482660|pisteet_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Ennakon mukaan Johnson pelaa ykkösketjussa ja ykkösylivoimassa. Tämä on hyvä asia, mutta se on arvio eikä varma kokoonpano.",
+    "Columbuksen Fantilli on sairaana ja Voronkovin pelaaminen on epävarmaa. Washingtonilta puuttuu puolustaja Chychrun. Vaikutus voi mennä kumpaankin suuntaan.",
+    "Kumpikaan joukkue ei ole vielä kertonut varmaa aloittavaa maalivahtia."
+   ],
+   "malli": "Malli ei näe sairauksia, loukkaantumisia eikä sitä, keiden kanssa Johnson tänään oikeasti pelaa.",
+   "uutiset": [
+    {
+     "otsikko": "Blue Jackets vs. Capitals Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-columbus-blue-jackets-at-washington-capitals-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Kent Johnson",
+   "veto": "Piste 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T01:00:00Z",
+   "kerroin": 1.91,
+   "yhtio": "Veikkaus",
+   "tn": 0.5417,
+   "kokoonpano": false
+  },
+  "NHL_2026020611|8478403|pisteet_2": {
+   "arvio": "tukee",
+   "varmuus": "matala",
+   "miksi": [
+    "San Josen maalivahti Askarov on loukkaantunut eikä pelaa. Malli laski hänet maaliin. Tilalle tulee Nedeljkovic tai Comrie.",
+    "Ennakon mukaan Eichel pelaa ykkösketjussa Stonen ja Barbashevin kanssa sekä ykkösylivoimassa. Häntä ei ole loukkaantuneiden listalla.",
+    "Sharks on päästänyt 3,5 maalia pelissä viimeisissä 10 pelissään. Se on kuitenkin voittanut niistä 7, joten helppoa peliä ei ole luvassa."
+   ],
+   "malli": "Malli käyttää väärää San Josen maalivahtia, eikä se tiedä, onko varamies Askarovia huonompi vai parempi.",
+   "uutiset": [
+    {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Sharks host the Golden Knights after Sherwood's 2-goal game",
+     "osoite": "https://www.canucksworld.com/2026/12/25/sharks-host-the-golden-knights-after-sherwood39s-2-goal-game/",
+     "pvm": "2026-12-25"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Jack Eichel",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 2.55,
+   "yhtio": "Veikkaus",
+   "tn": 0.4003,
+   "kokoonpano": false
+  },
+  "NHL_2026020601|8479314|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Ennakko laittaa hänet kakkosketjuun ja ykkösylivoimaan. Ketju on vain arvaus.",
+    "Korkealle kertoimelle en löytänyt syytä. Tarkista, että veto on sama kuin Unibetilla ja että kerroin on yhä voimassa."
+   ],
+   "malli": "Malli ei näe ottelupäivän ketjuja eikä tiedä varmasti, kuka on maalissa.",
+   "uutiset": [
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Matthew Tkachuk has goal, assist in return from injury, Panthers defeat Flames",
+     "osoite": "https://www.nhl.com/news/calgary-flames-florida-panthers-game-recap-december-19-2026",
+     "pvm": "2026-12-19"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Matthew Tkachuk",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-26T23:00:00Z",
+   "kerroin": 3.8,
+   "yhtio": "Veikkaus",
+   "tn": 0.283,
+   "kokoonpano": false
+  },
+  "NHL_2026020601|8477495|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Ennakon mukaan Jones pelaa ykkösylivoimassa ja puolustaa Mikkolan parina. Uutta vaivaa en löytänyt."
+   ],
+   "malli": "Malli ei näe, pysyykö Jones tänään ykkösylivoimassa, ja se vaikuttaa paljon hänen pisteisiinsä.",
+   "uutiset": [
+    {
+     "otsikko": "Lightning vs. Panthers Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-tampa-bay-lightning-at-florida-panthers-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Calgary Flames vs. Florida Panthers game recap (Dec. 19)",
+     "osoite": "https://www.nhl.com/news/calgary-flames-florida-panthers-game-recap-december-19-2026",
+     "pvm": "2026-12-19"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Seth Jones",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-26T23:00:00Z",
+   "kerroin": 6,
+   "yhtio": "Veikkaus",
+   "tn": 0.1771,
+   "kokoonpano": false
+  },
+  "NHL_2026020603|8479407|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Hyvää: Buffalon Luukkonen on sivussa tai epävarma. Maaliin odotetaan Ellisiä, jonka torjunta on ennakon mukaan .879.",
+    "Huonoa: Brattin odotetaan pelaavan vasta kolmosketjussa. Se voi selittää, miksi kerroin on korkea.",
+    "Bratt on silti ennakoissa ykkösylivoimassa. Hyvät ja huonot asiat ovat aika tasan."
+   ],
+   "malli": "Malli laskee Buffalon maaliin Luukkosen, vaikka ennakoiden mukaan siellä on todennäköisesti Ellis.",
+   "uutiset": [
+    {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25"
+    },
+    {
+     "otsikko": "Devils vs. Sabres Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Jesper Bratt",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 5.75,
+   "yhtio": "Veikkaus",
+   "tn": 0.1852,
+   "kokoonpano": false
+  },
+  "NHL_2026020603|8482146|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Uutisten arvion mukaan Evangelista pelaa kakkosketjussa Hischierin kanssa. Loukkaantumisesta ei löytynyt tietoa.",
+    "Ylivoimassa hän on vasta kakkosporukassa. Parhaat ylivoimaminuutit menevät siis muille.",
+    "Buffalon maalissa on luultavasti Ellis eikä Luukkonen, joka on vähän loukkaantunut. Aloittajaa ei ole vielä varmistettu."
+   ],
+   "malli": "Malli laskee Luukkosen maaliin, eikä se tiedä, että Ellis on nyt todennäköisempi.",
+   "uutiset": [
+    {
+     "otsikko": "Devils Game 39, Holiday Return: Lines & How to Watch at Sabres",
+     "osoite": "https://newjerseyhockeynow.com/devils-game-39-projected-lines-how-to-watch-vs-sabres/",
+     "pvm": "2026-12-25"
+    },
+    {
+     "otsikko": "NHL Game Preview: New Jersey Devils at Buffalo Sabres with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-jersey-devils-at-buffalo-sabres-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Luke Evangelista",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 6.5,
+   "yhtio": "Veikkaus",
+   "tn": 0.1738,
+   "kokoonpano": false
+  },
+  "NHL_2026020606|8474578|pisteet_2": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Pittsburghilta puuttuu hyökkääjiä, kuten Rakell ja ilmeisesti Malkin. Silloin Karlssonin syötöistä voi tulla harvemmin maaleja.",
+    "Vastassa on kova Carolina, jonka saldo on 27-6-3. Pittsburghin saldo on 15-19-3.",
+    "Karlssonista liikkuu paljon siirtohuhuja. Häntä ei ole vielä siirretty, ja hän on mukana arvioiduissa kentissä."
+   ],
+   "malli": "Malli ei tiedä puuttuvista pelikavereista, ja sen NHL-tarkkuutta ei ole vielä mitattu.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Pittsburgh Penguins at Carolina Hurricanes with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-pittsburgh-penguins-at-carolina-hurricanes-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Game Preview: Pittsburgh Penguins @ Carolina Hurricanes 12/26/2026",
+     "osoite": "https://sports.yahoo.com/nhl/articles/game-preview-pittsburgh-penguins-carolina-110000760.html",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Report: Penguins Have Several Trade Offers in for Erik Karlsson",
+     "osoite": "https://www.hockeyfeed.com/nhl-news/report-penguins-have-several-trade-offers-in-for-erik-karlsson",
+     "pvm": "2026-12-22"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Erik Karlsson",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 6,
+   "yhtio": "Veikkaus",
+   "tn": 0.1857,
+   "kokoonpano": false
+  },
+  "NHL_2026020610|8482699|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Guentherin arvioidaan pelaavan kakkosketjussa ja ykkösylivoimassa. Loukkaantumisesta ei löytynyt tietoa.",
+    "Kingsin Kuemper on loukkaantuneiden listalla. Maalissa on luultavasti Forsberg, mutta sitä ei ole vielä varmistettu.",
+    "Kings voitti viime pelinsä 9-3 ja Utah hävisi omansa 1-5. Tämä ei yksin kerro, onnistuuko Guenther."
+   ],
+   "malli": "Malli laskee väärän maalivahdin, Kuemperin, joten Kingsin maalin arvio voi mennä pieleen.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: Utah Mammoth at Los Angeles Kings with Line Combinations 12/26/2026",
+     "osoite": "https://insidetherink.com/nhl-game-preview-utah-mammoth-at-los-angeles-kings-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "NHL Starting Goalies - December 26, 2026",
+     "osoite": "https://www.dailyfaceoff.com/starting-goalies",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Dylan Guenther",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 4.4,
+   "yhtio": "Veikkaus",
+   "tn": 0.2402,
+   "kokoonpano": false
+  },
+  "2027_2701569|61123026|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Krastenbergs on ykkösketjussa Päivärinnan ja Tedenbyn kanssa.",
+    "En löytänyt uutista vammasta tai uudesta roolista. Ylivoimaketjuja en löytänyt."
+   ],
+   "malli": "Malli ei ehkä näe ylivoimaketjuja, enkä löytänyt niitä itsekään.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Renars Krastenbergs",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 2.63,
+   "yhtio": "Unibet",
+   "tn": 0.4223,
+   "kokoonpano": true
+  },
+  "NHL_2026020611|8484801|pisteet_2": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Celebrini ei ole loukkaantuneiden listalla. Hänen on arvioitu pelaavan ykkösketjussa Grafin ja Smithin kanssa sekä ylivoimassa.",
+    "Askarov on loukkaantunut, joten mallin maalivahtiarvio on väärä. Maaliin odotetaan Nedeljkovicia.",
+    "Stenberg ja Misa ovat epävarmoja. Misa on arvioitu samaan ylivoimaan Celebrinin kanssa, joten tilanne kannattaa tarkistaa ennen peliä."
+   ],
+   "malli": "Malli ei tiedä, että Askarov on poissa ja että joukkuekavereiden pelaaminen on epävarmaa.",
+   "uutiset": [
+    {
+     "otsikko": "Golden Knights vs. Sharks Line Combinations, Odds & Preview (Dec. 26)",
+     "osoite": "https://insidetherink.com/nhl-game-preview-vegas-golden-knights-at-san-jose-sharks-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Sharks host the Golden Knights after Sherwood's 2-goal game",
+     "osoite": "https://www.foxsports.com/articles/nhl/sharks-host-the-golden-knights-after-sherwoods-2goal-game",
+     "pvm": "2026-12-25"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Macklin Celebrini",
+   "veto": "Piste 2+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T03:00:00Z",
+   "kerroin": 2.7,
+   "yhtio": "Veikkaus",
+   "tn": 0.3771,
+   "kokoonpano": false
+  },
+  "2027_2701565|60954325|maalit_1": {
+   "arvio": "tukee",
+   "varmuus": "matala",
+   "miksi": [
+    "Fortier on uusi Kärpissä, ja hän teki 21.12. ylivoimalla maalin. Hän siis saa paikkoja myös ylivoimalla.",
+    "JYPiltä puuttuu monta pelaajaa, muun muassa Sami Vatanen."
+   ],
+   "malli": "Malli ei välttämättä näe, millainen Fortierin rooli on uudessa joukkueessa, koska hän on ehtinyt pelata siellä vasta vähän.",
+   "uutiset": [
+    {
+     "otsikko": "Maxime Fortier teki ensimmäiset Kärpät-maalinsa",
+     "osoite": "https://www.mtvuutiset.fi/artikkeli/jokerien-hylkaama-hyokkaaja-ratkaisi-sm-liigaottelun-karkaajaseuraa-vastaan/9438288",
+     "pvm": "2026-12-21"
+    },
+    {
+     "otsikko": "Corewood otteluennakko: Tapsan tansseissa vastassa Kärpät",
+     "osoite": "https://www.jypliiga.fi/2026/12/corewood-otteluennakko-tapsan-tansseissa-vastassa-karpat/",
+     "pvm": "2026-12-25"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Maxime Fortier",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 4,
+   "yhtio": "Unibet",
+   "tn": 0.3201,
+   "kokoonpano": true
+  },
+  "2027_2701568|25663901|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "En löytänyt Ruutusta uutta asiaa, joka muuttaisi hänen maalimahdollisuuttaan.",
+    "Hän syötti maalin Ilvestä vastaan 17.12., mutta pelkkä vire ei riitä syyksi."
+   ],
+   "malli": "Malli ei välttämättä näe, että Davidsson palaa ykkösketjuun, mutta en tiedä, muuttaako se Ruutun peliaikaa.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Alexander Ruuttu",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 6.75,
+   "yhtio": "Unibet",
+   "tn": 0.1944,
+   "kokoonpano": true
+  },
+  "2027_2701564|22290364|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Jani Lajunen on tänään kakkosketjussa Kangasniemen ja Sallisen kanssa.",
+    "En löytänyt hänestä uutta vammaa tai roolin muutosta."
+   ],
+   "malli": "Malli ei näe, miten joulutauko vaikutti Lajusen vireeseen.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Jani Lajunen",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 5.25,
+   "yhtio": "Unibet",
+   "tn": 0.2233,
+   "kokoonpano": true
+  },
+  "NHL_2026020602|8483441|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Ennakoissa Finley on 3. ketjussa. Yhden ennakon mukaan hän pelaa myös 2. ylivoimassa.",
+    "Bostonin maalivahti on epäselvä. Yksi ennakko odottaa DiPietroa, ei mallin arvaamaa Swaymania.",
+    "Islandersilta puuttuu monta pelaajaa. Finleyn omaa vammaa en nähnyt listoilla."
+   ],
+   "malli": "Mallilla on vain 6 peliä pohjana, eikä se tiedä varmaa maalivahtia tai ketjua.",
+   "uutiset": [
+    {
+     "otsikko": "NHL Game Preview: New York Islanders at Boston Bruins with Line Combinations",
+     "osoite": "https://insidetherink.com/nhl-game-preview-new-york-islanders-at-boston-bruins-with-line-combinations-12-26-2026/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Bruins Game 38: Notes, Lines, and How to Watch vs. Islanders",
+     "osoite": "https://bostonhockeynow.com/2026-12-26-bruins-game-38-notes-lines-watch-islanders/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Takeaways: Finley, Barzal Lead Islanders to 3-2 Overtime Win over Golden Knights",
+     "osoite": "https://www.nhl.com/islanders/news/takeaways-islanders-golden-knights-dec-18-2026",
+     "pvm": "2026-12-19"
+    }
+   ],
+   "aika": "2026-12-26T14:17:39+00:00",
+   "kohde": "Quinn Finley",
+   "veto": "Maali 1+",
+   "sarja": "NHL",
+   "alkaa": "2026-12-27T00:00:00Z",
+   "kerroin": 5.4,
+   "yhtio": "Unibet",
+   "tn": 0.2172,
+   "kokoonpano": false
+  },
+  "2027_2701566|33410418|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Alasiurua on kakkosketjussa. Viereen tulee Fabre, ja Klingberg siirtyy ykköseen.",
+    "Muutos ei selvästi auta eikä haittaa hänen maalintekoaan."
+   ],
+   "malli": "Malli ei ehkä näe, miten uusi laituri Fabre sopii Alasiuruan ketjuun.",
+   "uutiset": [
+    {
+     "otsikko": "MR. Panini otteluennakko TPS-Ässät",
+     "osoite": "https://assat.com/mr-panini-otteluennakko-tps-assat-2/",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Arttu Alasiurua",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 6.4,
+   "yhtio": "Unibet",
+   "tn": 0.1862,
+   "kokoonpano": true
+  },
+  "2027_2701562|40036871|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "En löytänyt Chronsista uutta tietoa, joka puoltaisi vetoa tai puhuisi sitä vastaan.",
+    "Veikkauksen kerroin on Unibetia korkeampi, mutta en löytänyt uutista, joka selittäisi eron. Tarkista, että veto on sama."
+   ],
+   "malli": "Malli ei välttämättä näe, miten Lintuniemen poissaolo muuttaa Jukurien peliä, mutta vaikutusta Chronsiin en tiedä.",
+   "uutiset": [],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Aaro Chrons",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 9.5,
+   "yhtio": "Veikkaus",
+   "tn": 0.1331,
+   "kokoonpano": true
+  },
+  "2027_2701563|33388168|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Kombe on antanut syöttöjä viime peleissä, mutta se on tavallista virettä.",
+    "En löytänyt tämän päivän KalPan ketjuja enkä uutta tietoa hänen roolistaan."
+   ],
+   "malli": "Malli ei ehkä näe, onko Komben rooli tai ylivoimapaikka muuttunut joulutauolla.",
+   "uutiset": [
+    {
+     "otsikko": "Raportti: Tappara otti revanssin Olvi Areenalta",
+     "osoite": "https://kalpa.fi/fi-fi/article/otteluraportti/raportti-tappara-otti-revanssin-olvi-areenalta/7828/",
+     "pvm": "2026-12-19"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Kristjan Kombe",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 8,
+   "yhtio": "Unibet",
+   "tn": 0.1536,
+   "kokoonpano": true
+  },
+  "2027_2701569|23017821|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Rask on kakkosketjussa Hännikäisen ja Nikkasen kanssa.",
+    "En löytänyt hänestä muuta uutta tietoa. Pelejä on pohjalla vähän, joten veto on epävarma."
+   ],
+   "malli": "Malli ei tiedä Raskin kunnosta tai ylivoimaroolista, enkä löytänyt niistä tietoa.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Joonas Rask",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 6.5,
+   "yhtio": "Unibet",
+   "tn": 0.1828,
+   "kokoonpano": true
+  },
+  "2027_2701562|60960731|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Lintuniemi on poissa. Hän on tehnyt paljon maaleja ja syöttöjä, joten Jukurien hyökkäys voi olla heikompi.",
+    "En löytänyt tietoa siitä, kuka paikkaa häntä ylivoimalla tai miten tämä näkyy Fordin pelissä."
+   ],
+   "malli": "Malli ei välttämättä näe, että Jukurit pelaa tänään ilman tärkeää hyökkäävää puolustajaa.",
+   "uutiset": [
+    {
+     "otsikko": "Jukureiden tähtipuolustaja Alex Lintuniemi sivuun joukkueensa toiminnasta",
+     "osoite": "https://www.mtvuutiset.fi/artikkeli/jattimenetys-sm-liigassa-tahtipuolustaja-sivuun-joukkueensa-toiminnasta/9439622",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Connor Ford",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 4.25,
+   "yhtio": "Unibet",
+   "tn": 0.2508,
+   "kokoonpano": true
+  },
+  "2027_2701562|33863780|maalit_1": {
+   "arvio": "varoittaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Lintuniemen poissaolo voi heikentää koko Jukurien hyökkäystä, myös Koposen ketjua.",
+    "Veikkauksen kerroin on Unibetia korkeampi. En löytänyt Koposesta uutista, joka selittäisi eron."
+   ],
+   "malli": "Malli ei välttämättä näe, että Jukurit pelaa tänään ilman tärkeää hyökkäävää puolustajaa.",
+   "uutiset": [
+    {
+     "otsikko": "Jukureiden tähtipuolustaja Alex Lintuniemi sivuun joukkueensa toiminnasta",
+     "osoite": "https://www.mtvuutiset.fi/artikkeli/jattimenetys-sm-liigassa-tahtipuolustaja-sivuun-joukkueensa-toiminnasta/9439622",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Elias Koponen",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 5.85,
+   "yhtio": "Veikkaus",
+   "tn": 0.1773,
+   "kokoonpano": true
+  },
+  "2027_2701564|60580517|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Batna on tänään ykkösketjussa.",
+    "Tuoreita uutisia hänen kunnostaan tai roolistaan en löytänyt."
+   ],
+   "malli": "En löytänyt tietoa ylivoimaketjuista, joten en tiedä, onko Batnan ylivoimarooli muuttunut.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Oskars Batna",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 6.4,
+   "yhtio": "Unibet",
+   "tn": 0.1694,
+   "kokoonpano": true
+  },
+  "2027_2701564|61067273|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "From on tänään ykkösketjussa Hämäläisen ja Tuomaalan kanssa.",
+    "En löytänyt uutta syytä uskoa vetoon tai epäillä sitä."
+   ],
+   "malli": "Malli ei näe, miten Bartosak pelaa pitkän taukonsa jälkeen, kun paluusta on vasta vähän aikaa.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Mathias From",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 3.4,
+   "yhtio": "Veikkaus",
+   "tn": 0.2962,
+   "kokoonpano": true
+  },
+  "2027_2701564|30639603|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Talvitie on tänään nelosketjussa.",
+    "En löytänyt hänestä uutta vammaa tai roolin muutosta."
+   ],
+   "malli": "En löytänyt tietoa, pääseekö Talvitie tänään ylivoimaan.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Aarne Talvitie",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 7.5,
+   "yhtio": "Unibet",
+   "tn": 0.1346,
+   "kokoonpano": true
+  },
+  "2027_2701567|32194874|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Krannila on ykkösketjussa, kuten vedon tiedoissakin sanotaan. Uutta syytä uskoa tai epäillä en löytänyt.",
+    "En löytänyt uutista hänen vammastaan tai sairaudestaan. En myöskään löytänyt tämän päivän ylivoimaketjuja."
+   ],
+   "malli": "Malli ei ehkä näe, pelaako Krannila tänään ylivoimaa, enkä saanut sitä itsekään selville.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Jami Krannila",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 4.7,
+   "yhtio": "Unibet",
+   "tn": 0.2247,
+   "kokoonpano": true
+  },
+  "2027_2701565|60716456|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Kantner on tutusti ykkösketjussa. En löytänyt uutta syytä epäillä vetoa tai uskoa siihen enemmän."
+   ],
+   "malli": "Malli ei ehkä näe, että hyvä syöttelevä puolustaja Soini voi palata samaan aikaan jäälle, mutta vaikutusta en voi varmistaa.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Matyas Kantner",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 4.25,
+   "yhtio": "Unibet",
+   "tn": 0.2617,
+   "kokoonpano": true
+  },
+  "2027_2701565|23889127|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Koivistoinen on ykkösketjussa. En löytänyt hänestä muuta uutta tietoa."
+   ],
+   "malli": "Malli ei ehkä näe Soinin paluun vaikutusta, mutta en löytänyt siitä varmaa näyttöä.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://savonsanomat.fi/urheilu/10073378",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Eetu Koivistoinen",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 4.75,
+   "yhtio": "Veikkaus",
+   "tn": 0.2201,
+   "kokoonpano": true
+  },
+  "2027_2701565|60900264|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Söderlund on kolmosketjussa. En löytänyt hänestä tuoretta uutista, joka puoltaisi vetoa tai varoittaisi siitä."
+   ],
+   "malli": "Malli tuntee Söderlundin Kärpissä vasta viiden pelin verran, joten hänen roolinsa on vielä epävarma.",
+   "uutiset": [],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Tim Söderlund",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 4.85,
+   "yhtio": "Veikkaus",
+   "tn": 0.209,
+   "kokoonpano": true
+  },
+  "2027_2701566|40373820|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Koivu on kakkosketjussa Munkin ja Yliniemen kanssa.",
+    "En löytänyt hänestä mitään uutta, mikä puoltaisi vetoa tai varoittaisi siitä."
+   ],
+   "malli": "Malli ei ehkä näe, muuttaako Bryggmanin paluu Koivun ylivoima-aikaa.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Aatos Koivu",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 6.5,
+   "yhtio": "Unibet",
+   "tn": 0.179,
+   "kokoonpano": true
+  },
+  "2027_2701566|61074020|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Pinard on ykkösketjussa, ja Klingberg tulee hänen ketjuunsa Fabren tilalle.",
+    "Puolustaja Prow puuttuu. En tiedä, vaikuttaako se Pinardin maalipaikkoihin."
+   ],
+   "malli": "Malli ei ehkä näe, miten Prow'n puuttuminen ja uusi laituri vaikuttavat Pinardin paikkoihin.",
+   "uutiset": [
+    {
+     "otsikko": "MR. Panini otteluennakko TPS-Ässät",
+     "osoite": "https://assat.com/mr-panini-otteluennakko-tps-assat-2/",
+     "pvm": ""
+    },
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Simon Pinard",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 4.1,
+   "yhtio": "Unibet",
+   "tn": 0.2531,
+   "kokoonpano": true
+  },
+  "2027_2701563|60954533|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "En löytänyt Borchardtista uutta tietoa viimeisen 10 päivän ajalta.",
+    "En myöskään nähnyt KalPan tämän päivän ylivoimaketjuja."
+   ],
+   "malli": "Malli ei ehkä näe, pelaako Borchardt tänään ylivoimassa.",
+   "uutiset": [],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Cade Borchardt",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 5.4,
+   "yhtio": "Unibet",
+   "tn": 0.2088,
+   "kokoonpano": true
+  },
+  "2027_2701563|24226640|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "En löytänyt Könösestä uutta tietoa.",
+    "Nelosketju on jo mallin tiedossa."
+   ],
+   "malli": "Malli ei ehkä näe, kuinka paljon peliaikaa nelosketju saa tänään.",
+   "uutiset": [],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Juuso Könönen",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 9,
+   "yhtio": "Unibet",
+   "tn": 0.1251,
+   "kokoonpano": true
+  },
+  "2027_2701563|22549125|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Melart on puolustaja ja pelaa Puution parina, kuten viime pelissäkin.",
+    "En löytänyt uutta syytä uskoa hänen maaliinsa tai epäillä sitä."
+   ],
+   "malli": "Malli ei ehkä näe, että HIFK lentää Kuopioon vasta pelipäivänä.",
+   "uutiset": [
+    {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Ilari Melart",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 11.5,
+   "yhtio": "Unibet",
+   "tn": 0.0968,
+   "kokoonpano": true
+  },
+  "2027_2701563|32701115|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Huuhtanen pelaa ykkösketjussa Mäkiahon ja Pakarisen kanssa, kuten viimeksikin.",
+    "Hänen vireensä on hyvä, mutta malli tietää sen jo."
+   ],
+   "malli": "Malli ei ehkä näe, että HIFK matkustaa Kuopioon vasta pelipäivänä.",
+   "uutiset": [
+    {
+     "otsikko": "Tapaninpäivä Kuopiossa",
+     "osoite": "https://hifk.fi/tapaninpaiva-kuopiossa/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Niko Huuhtanen",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 4,
+   "yhtio": "Unibet",
+   "tn": 0.2629,
+   "kokoonpano": true
+  },
+  "2027_2701563|60526127|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "En löytänyt Timofejevista uutta tietoa.",
+    "Hänellä on vain 6 peliä tällä kaudella, joten veto on epävarma."
+   ],
+   "malli": "Malli ei näe hänen todellista rooliaan, koska pelejä on vähän.",
+   "uutiset": [],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "David Timofejev",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 6.5,
+   "yhtio": "Veikkaus",
+   "tn": 0.1586,
+   "kokoonpano": true
+  },
+  "2027_2701568|25113804|maalit_1": {
+   "arvio": "tukee",
+   "varmuus": "matala",
+   "miksi": [
+    "Räsänen on poissa, ja Rauhala pelaa kakkosketjun keskellä.",
+    "Vierellä on Simontaival, joka jakaa Tapparan pistepörssin kärkipaikan."
+   ],
+   "malli": "Malli näkee ketjun numeron, mutta ei välttämättä sitä, että Rauhalan paikka ja kaverit ovat muuttuneet.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Liiga palaa kahdeksan ottelun voimin – TPS:lle loistouutisia, Tapparalle kova menetys",
+     "osoite": "https://www.sportti.com/jaakiekko/liiga-palaa-kahdeksan-ottelun-voimin-tpslle-loistouutisia-tapparalle-kova-menetys/",
+     "pvm": "2026-12-26"
+    },
+    {
+     "otsikko": "Tapaninpäivän tansseissa vastassa Tappara – KooKoo hakee neljättä peräkkäistä voittoa!",
+     "osoite": "https://www.kookoo.fi/artikkelit/tapaninpaivan-tansseissa-vastassa-tappara-kookoo-hakee-neljatta-perakkaista-voittoa/",
+     "pvm": "2026-12-25"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Otto Rauhala",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 5.2,
+   "yhtio": "Unibet",
+   "tn": 0.2102,
+   "kokoonpano": true
+  },
+  "2027_2701568|33654423|maalit_1": {
+   "arvio": "tukee",
+   "varmuus": "matala",
+   "miksi": [
+    "Davidsson palaa ykkösketjun keskelle, ja listan mukaan Tossavainen pelaa samassa ketjussa."
+   ],
+   "malli": "Malli ei välttämättä näe, että Davidssonin paluu voi tuoda Tossavaiselle paremmat syötöt.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon – Katso tapaninpäivän kierroksen kokoonpanot",
+     "osoite": "https://www.ess.fi/urheilu/10073378",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Roope Tossavainen",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 6.4,
+   "yhtio": "Unibet",
+   "tn": 0.1706,
+   "kokoonpano": true
+  },
+  "2027_2701569|61120972|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "McGregor on kolmosketjussa Mustosen ja Henrikssonin kanssa.",
+    "En löytänyt syytä uskoa vetoon tai epäillä sitä."
+   ],
+   "malli": "Malli ei ehkä näe McGregorin ylivoimaroolia, enkä löytänyt siitä tietoa.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Ryan Mcgregor",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 5.75,
+   "yhtio": "Unibet",
+   "tn": 0.1974,
+   "kokoonpano": true
+  },
+  "2027_2701569|40009767|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Pulli on kolmannessa puolustajaparissa Larsenin kanssa.",
+    "En löytänyt uutista, joka muuttaisi hänen mahdollisuuttaan tehdä maali."
+   ],
+   "malli": "Malli ei ehkä näe Pullin ylivoimaroolia, enkä löytänyt siitä tietoa.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Valtteri Pulli",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 15,
+   "yhtio": "Unibet",
+   "tn": 0.0809,
+   "kokoonpano": true
+  },
+  "2027_2701569|40039427|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Kopiloff on nelosketjussa Kainulaisen ja Odenin kanssa.",
+    "Häneltä hylättiin maali HIFK-pelissä paitsion takia. Se ei yksin kerro tästä pelistä."
+   ],
+   "malli": "Malli ei näe, paljonko nelosketju saa tänään peliaikaa.",
+   "uutiset": [
+    {
+     "otsikko": "BioRex-otteluennakko Jokerit-HPK 26.12.2026 | paluu tositoimiin",
+     "osoite": "https://hpk.fi/biorex-otteluennakko-jokerit-hpk-26-12-2026-paluu-tositoimiin/",
+     "pvm": "2026-12-26"
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Oliver Kopiloff",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 11.5,
+   "yhtio": "Unibet",
+   "tn": 0.0986,
+   "kokoonpano": true
+  },
+  "2027_2701569|40130418|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Vesterinen on kakkosketjussa Kalapudaksen ja Hakulisen kanssa. Vammasta en löytänyt uutista.",
+    "En saanut selville, miksi kertoimet eroavat. Tarkista, että veto on sama ja kerroin yhä voimassa."
+   ],
+   "malli": "Malli ei näe, miksi Veikkauksen kerroin on paljon Unibetin kerrointa korkeampi.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Roope Vesterinen",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 5.5,
+   "yhtio": "Veikkaus",
+   "tn": 0.1933,
+   "kokoonpano": true
+  },
+  "2027_2701569|25489224|maalit_1": {
+   "arvio": "ei kantaa",
+   "varmuus": "matala",
+   "miksi": [
+    "Tuulola on ykkösketjussa Forslundin ja Curryn kanssa.",
+    "En löytänyt tietoa, että tämä olisi uusi nousu tai että hänellä olisi vaivoja."
+   ],
+   "malli": "Malli ei ehkä näe ylivoimaketjuja, enkä löytänyt niitä itsekään.",
+   "uutiset": [
+    {
+     "otsikko": "Liiga-tähti palaa kaukaloon",
+     "osoite": "https://www.savonsanomat.fi/urheilu/10073378",
+     "pvm": ""
+    }
+   ],
+   "aika": "2026-12-26T14:22:26+00:00",
+   "kohde": "Eetu Tuulola",
+   "veto": "Maali 1+",
+   "sarja": "Liiga",
+   "alkaa": "2026-12-26T15:00:00Z",
+   "kerroin": 5.25,
+   "yhtio": "Unibet",
+   "tn": 0.2016,
+   "kokoonpano": true
   }
  },
  "malli": {
   "hyvaa": [
-   "Poisson-malli teki joukkuevedoissa voittoa: 66 vetoa, tuotto +13 %, osui 42 % (odotus 38 %). Otos on pieni, joten se ei vielä todista mitään.",
-   "Liigan pelaajamallissa (versiot 2 ja 7) ei ole todettu vinoumaa. Ennusteet ja toteumat ovat olleet keskimäärin lähellä toisiaan."
+   "Poisson-malli on ainoa plussalla: 66 vetoa ja tuotto +13 %. Näin pieni määrä ei vielä todista, että se on oikeasti hyvä.",
+   "Liigan pelaajamallin versio 2 osui lähelle toteumaa 55 pelissä: ero oli enintään 0.2 %-yksikköä, eikä vinoumaa todettu."
   ],
   "heikkoa": [
-   "Kaikki joukkuevedot yhdessä ovat tappiolla: 131 vetoa, tuotto -11 %. Osumia tuli 37 %, vaikka malli odotti 42 %.",
-   "Keskiarvo (51 vetoa, -35 %) ja Pinnacle (14 vetoa, -38 %) menivät huonosti. Pinnaclen 14 vetoa on hyvin vähän.",
-   "Pelaajamallin luvut eivät kerro, voittaako sillä rahaa. NHL:stä ei ole vielä yhtään ratkaistua ennustetta."
+   "Kaikki joukkuevedot yhdessä ovat tappiolla: 131 vetoa, tuotto -11 %, ja osumia tuli 37 %, kun malli odotti 42 %.",
+   "Keskiarvo (-35 %, 51 vetoa) ja Pinnacle (-38 %, vain 14 vetoa) menivät huonosti. Pienet määrät eivät todista mitään varmasti.",
+   "Pelaajamallin luvut eivät kerro, tuottaako se rahaa vedoissa. NHL:stä ei ole vielä yhtään ratkaistua ennustetta."
   ],
   "neuvo": [
-   "Älä luota Poisson-mallin voittoon liikaa, koska pieni määrä vetoja voi mennä hyvin pelkällä tuurilla.",
-   "Vaikka pelaajan ennuste olisi hyvä, veto voi olla huono, jos kerroin on liian pieni. Pelaa vain rahaa, jonka voit hävitä."
+   "Älä luota Poisson-mallin plussaan liikaa, koska se voi olla pelkkää tuuria.",
+   "Vaikka pelaajaennuste osuisi hyvin, veto voi silti olla huono, jos kerroin on liian pieni. Pelaa vain rahaa, jonka voit menettää."
   ],
-  "aika": "2026-12-25T02:50:04+00:00"
+  "aika": "2026-12-26T14:17:39+00:00"
  }
 }

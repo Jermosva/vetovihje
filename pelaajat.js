@@ -1461,14 +1461,37 @@ function lataaAi() {          // haetaan kerran, vaikka sen pyytää usea sivu
 
 const pelaajavedonTunnus = (ottelu, pelaaja, avain) => `${ottelu.avain}|${pelaaja.id}|${avain}`;
 
-// Vedon arvio. Jos juuri tätä vetotyyppiä ei ole arvioitu, saman pelaajan arvio samasta pelistä kelpaa: uutiset ovat samat
+// Pelin uutiset (ai_arviot.py, lue_peli) vedon tunnuksella tai pelin avaimella
+function aiPeli(tunnus) {
+  const pelit = (aiData && aiData.pelit) || {}, avain = tunnus.split("|")[0];
+  return Object.hasOwn(pelit, avain) ? pelit[avain] : null;
+}
+
+// Uutinen, jonka tekoäly löysi juuri tästä pelaajasta
+function aiPelaaja(tunnus) {
+  const pelaajat = (aiPeli(tunnus) || {}).pelaajat || {}, id = tunnus.split("|")[1];
+  return Object.hasOwn(pelaajat, id) ? pelaajat[id] : null;
+}
+
+// Vedon arvio. Jos juuri tätä vetotyyppiä ei ole arvioitu, saman pelaajan arvio samasta pelistä kelpaa: uutiset ovat samat.
+// Viimeisenä pelin yhteinen uutishaku: se kattaa kaikki pelin pelaajat, myös ne, joiden kerroin näkyy vain käyttäjälle
 function aiArvio(tunnus) {
   const vedot = (aiData && aiData.vedot) || {};
   if (Object.hasOwn(vedot, tunnus)) return vedot[tunnus];
   const alku = tunnus.slice(0, tunnus.lastIndexOf("|") + 1);
   const muu = tunnus.startsWith("joukkue|") ? null : Object.keys(vedot).find(t => t.startsWith(alku));
-  return muu ? { ...vedot[muu], muuVeto: true } : null;
+  if (muu) return { ...vedot[muu], muuVeto: true };
+  const peli = aiPeli(tunnus), loyto = aiPelaaja(tunnus);
+  if (!peli) return null;
+  return loyto ? { arvio: loyto.arvio, miksi: [loyto.teksti], uutiset: [loyto], aika: peli.aika }
+    : { arvio: "ei kantaa", miksi: ["Pelin uutiset on luettu. Tästä pelaajasta ei löytynyt omaa uutista."], uutiset: [], aika: peli.aika };
 }
+
+const aiLahde = u => /^https:\/\//.test(u.osoite) ? `<a href="${suojaa(u.osoite)}" target="_blank" rel="noopener noreferrer">${
+  suojaa(u.otsikko)}</a>${u.pvm ? ` (${suojaa(paivaSuomeksi(u.pvm))})` : ""}` : "";
+
+// Pelin yleiset uutiset listana, jokaisen perässä lähde
+const aiPelinUutiset = peli => (peli.uutiset || []).map(u => `<li>${suojaa(u.teksti)} <small>${aiLahde(u)}</small></li>`).join("");
 
 function aiMerkki(tunnus) {
   const a = aiArvio(tunnus);
@@ -1480,14 +1503,44 @@ function aiLaatikko(tunnus) {
   const a = aiArvio(tunnus);
   const kanta = a && AI_KANNAT[a.arvio];
   if (!kanta) return `<p class="tiedot">🤖 Tekoäly ei ole lukenut uutisia tästä vedosta.</p>`;
-  const lahteet = (a.uutiset || []).filter(u => /^https:\/\//.test(u.osoite)).map(u => `<li><a href="${suojaa(u.osoite)}" target="_blank" rel="noopener noreferrer">${
-    suojaa(u.otsikko)}</a>${u.pvm ? ` (${suojaa(paivaSuomeksi(u.pvm))})` : ""}</li>`).join("");
+  const lahteet = (a.uutiset || []).map(aiLahde).filter(Boolean).map(l => `<li>${l}</li>`).join("");
+  const peli = aiPeli(tunnus), loyto = aiPelaaja(tunnus);
+  const omaUutinen = loyto && !a.miksi.includes(loyto.teksti) ? `<li>${suojaa(loyto.teksti)} <small>${aiLahde(loyto)}</small></li>` : "";
+  const pelista = peli ? aiPelinUutiset(peli) : "";
   return `<div class="ai-arvio"><p class="miksi-otsikko">🤖 Tekoäly luki uutiset: <span class="${kanta[0]}">${kanta[1]}</span></p>
-    <ul class="miksi-lista">${(a.miksi || []).map(m => `<li>${suojaa(m)}</li>`).join("")}</ul>
+    <ul class="miksi-lista">${(a.miksi || []).map(m => `<li>${suojaa(m)}</li>`).join("")}${omaUutinen}</ul>
     ${a.malli ? `<p class="ai-malli"><b>Mallin heikko kohta:</b> ${suojaa(a.malli)}</p>` : ""}
     ${lahteet ? `<p class="miksi-otsikko">Lähteet</p><ul class="miksi-lista">${lahteet}</ul>` : ""}
-    <p class="tiedot">${suojaa(aiData.tekija || "Tekoäly")}, ${suojaa(aikaTekstina(a.aika))}, kerroin ${desimaali(a.kerroin, 2)}${a.muuVeto ? `, veto ${suojaa(a.veto || "")}` : ""}.
-      Varmuus: ${suojaa(a.varmuus)}. Arvio ei muuta lukuja.</p></div>`;
+    ${pelista ? `<p class="miksi-otsikko">Koko pelin uutiset</p><ul class="miksi-lista">${pelista}</ul>` : ""}
+    <p class="tiedot">${suojaa(aiData.tekija || "Tekoäly")}, ${suojaa(aikaTekstina(a.aika))}${a.kerroin ? `, kerroin ${desimaali(a.kerroin, 2)}` : ""}${a.muuVeto ? `, veto ${suojaa(a.veto || "")}` : ""}.
+      ${a.varmuus ? `Varmuus: ${suojaa(a.varmuus)}. ` : ""}Arvio ei muuta lukuja.</p></div>`;
+}
+
+// Pelaajat-sivu: valitun sarjan tulevien pelien uutiset peli kerrallaan
+function aiPelitHtml(sarja, nyt) {
+  const pelit = Object.values((aiData && aiData.pelit) || {}).filter(p => p.sarja === sarja && Date.parse(p.alkaa) > nyt)
+    .sort((a, b) => Date.parse(a.alkaa) - Date.parse(b.alkaa));
+  if (!pelit.length) return "";
+  const jarjestys = ["varoittaa", "tukee", "ei kantaa"];
+  const kortit = pelit.map(p => {
+    const loydot = Object.values(p.pelaajat || {}).sort((a, b) => jarjestys.indexOf(a.arvio) - jarjestys.indexOf(b.arvio));
+    const pelaajat = loydot.map(l => `<li><b class="${(AI_KANNAT[l.arvio] || [""])[0]}">${suojaa(l.nimi)}</b>: ${suojaa(l.teksti)} <small>${aiLahde(l)}</small></li>`).join("");
+    const yleiset = aiPelinUutiset(p);
+    return avattavaKortti(`${suojaa(p.koti)} – ${suojaa(p.vieras)}`, `${suojaa(aikaTekstina(p.alkaa))}${loydot.length ? ` · uutta ${loydot.length} pelaajasta` : ""}`,
+      `<div class="ai-arvio">${yleiset ? `<p class="miksi-otsikko">Koko peli</p><ul class="miksi-lista">${yleiset}</ul>` : ""}
+        ${pelaajat ? `<p class="miksi-otsikko">Pelaajat</p><ul class="miksi-lista">${pelaajat}</ul>` : ""}
+        ${yleiset || pelaajat ? "" : "<p>Tuoreita uutisia ei löytynyt.</p>"}
+        <p class="tiedot">${suojaa(aiData.tekija || "Tekoäly")}, ${suojaa(aikaTekstina(p.aika))}. Tarkista lähde ennen vetoa.</p></div>`);
+  }).join("");
+  return `<div class="vetolista-osa"><h3>🤖 Pelien uutiset <span class="lukumaara">${pelit.length}</span></h3>
+    <p class="selite">Tekoäly etsi poissaolot, ketjut ja maalivahdit. Vihreä nimi = hyvä uutinen, oranssi = huono.</p>${kortit}</div>`;
+}
+
+let aiPelitNakyvissa = "";     // sama sisältö piirretään vain kerran, jotta avattu peli ei sulkeudu kertoimien päivittyessä
+function naytaAiPelit() {
+  const kohde = document.getElementById("pelaaja-uutiset");
+  const html = aiPelitHtml(pelaajaValinnat.sarja, Date.now());
+  if (kohde && html !== aiPelitNakyvissa) kohde.innerHTML = aiPelitNakyvissa = html;
 }
 
 // Yhdistelmän arvio pelaajien arvioista: yksikin varoitus koskee koko lappua
@@ -1583,6 +1636,7 @@ function nhlArviot() {
 function naytaVihjeet() {
   const kohde = document.getElementById("pelaaja-vihjeet");
   if (!kohde || !pelaajaData.ennusteet) return;
+  naytaAiPelit();
 
   const viesti = teksti => { kohde.innerHTML = `<div class="viestikortti">${teksti}</div>`; };
   if (!(pelaajaData.ennusteet.ottelut || []).some(o => vihjeOttelu(o) || (onEnnakko(o) && !onAlkanut(o)))) {
