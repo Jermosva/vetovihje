@@ -79,6 +79,7 @@ const SARJAT = {
 const EPICBET_OSOITE = "https://epicbet.com/s/core-proxy/public/";
 const EPICBET_AVAIN = "epicbet_sarja_";      // + sarja: kirjanmerkillä haettu leagueCategoryId
 const EPICBET_RAJA = 11;              // otteluita haussa, rajapinta hyväksyy vain tämän
+const EPICBET_KYSY_H = 36;            // näin pian alkavan ottelun pelaajavedot kysytään aina
 const EPICBET_ERA = 50;               // kertoimet enintään näin monelle markkinalle kerrallaan
 const COOLBET_MAX_IKA_H = 3;          // liitetyt Coolbet-kertoimet kelpaavat enintään 3 tuntia
 const COOLBET_AVAIN = "pelaajavedot_coolbet";
@@ -167,9 +168,11 @@ const pelaajaData = {
   muut: tyhjatMuut("Liiga"),
 };
 
-// ohitetut = yhtiön pelaajamarkkinat, joita sivu ei tunnista. huomautus = muu tieto käyttäjälle
+// ohitetut = yhtiön pelaajamarkkinat, joita sivu ei tunnista. huomautus = muu tieto käyttäjälle,
+// syy = miksi hintoja ei tullut, nayte = yhtiön vastaus vianetsintään
 function tyhjatMuut(sarja) {
-  const yhtio = tila => ({ tila: tila, kertoimet: {}, haettu: null, virhe: null, ohitetut: [], huomautus: "" });
+  const yhtio = tila => ({ tila: tila, kertoimet: {}, haettu: null, virhe: null, ohitetut: [], huomautus: "",
+    syy: "", nayte: null });
   return {
     Veikkaus: yhtio("haetaan"),
     EpicBet: yhtio(epicbetSarja(sarja) ? "haetaan" : "sarja puuttuu"),
@@ -1841,17 +1844,25 @@ function epicbetOsoite(polku, syote) {
   return EPICBET_OSOITE + polku + "?input=" + encodeURIComponent(JSON.stringify(syote));
 }
 
-// Hyväksyttävät ryhmät vertailunimi-muodossa. Koko nimen on täsmättävä: ylimääräinen sana ("1. erä") tarkoittaa eri
-// vetoa. Uusi nimi lisätään vasta, kun sen merkitys on tarkistettu sivustolta.
+// Hyväksyttävät ryhmät vertailunimi-muodossa. Nimen perässä saa olla vain sanoja, jotka eivät muuta vetoa
+// (EPICBET_LISASANAT), esim. "(sis. jatkoaika)" tai "yli/alle". Muu lisäsana ("1. erä", "varsinainen peliaika") tarkoittaa
+// eri vetoa. Uusi nimi lisätään vasta, kun sen merkitys on tarkistettu sivustolta.
 // Laukauksista (vain NHL) kelpaa vain nimi, joka kertoo laukauksen menneen maalia kohti: pelkkä "laukaukset" voi
 // sisältää ohi menneet ja blokatut.
 const EPICBET_MARKKINAT = { "pelaajan maalit": "maalit", "pelaajan pisteet": "pisteet", "pelaajan syotot": "syotot",
   "pelaajan laukaukset maalia kohti": "laukaukset", "pelaajan laukaukset maalia kohden": "laukaukset",
   "pelaajan laukaukset kohti maalia": "laukaukset", "pelaajan laukaukset maaliin": "laukaukset",
   "pelaajan ylivoimapisteet": "yvpisteet" };
+const EPICBET_LISASANAT = new Set(["yli", "alle", "yhteensa", "sis", "sisaltaa", "sisaltaen", "mukaan", "lukien", "ja",
+  "jatkoaika", "jatkoajan"]);
 
 function epicbetMarkkina(ryhma) {
-  return EPICBET_MARKKINAT[vertailunimi(ryhma)] || null;
+  // Raja (0,5) voi olla myös nimessä. Itse raja luetaan aina markkinan omasta kentästä.
+  const nimi = vertailunimi((ryhma || "").replace(/\d+[.,]5(?!\d)/g, " "));
+  const alku = Object.keys(EPICBET_MARKKINAT).find(a => nimi === a || nimi.startsWith(a + " "));
+  if (!alku) return null;
+  const loput = nimi.slice(alku.length).split(" ").filter(Boolean);
+  return loput.every(sana => EPICBET_LISASANAT.has(sana)) ? EPICBET_MARKKINAT[alku] : null;
 }
 
 // Ryhmän nimi + raja (0,5 = 1+)
@@ -1864,16 +1875,17 @@ function epicbetVetotyyppi(ryhma, raja) {
 
 // Kertoimet markkinoille. Rajapinnan syötteeksi kokeillaan ensin pelkkää id-listaa.
 async function haeEpicbetKertoimet(idt) {
+  let syy = "vastauksen muoto on muuttunut";
   for (const syote of [idt, { marketIds: idt }]) {
     try {
       const data = await haeJson(epicbetOsoite("sport-odds/activeOdds.getPreMatchByMarketIds", syote));
       const lista = data.result && data.result.data;
       if (Array.isArray(lista)) return lista;
     } catch (virhe) {
-      // kokeillaan seuraavaa syötemuotoa
+      syy = virhe.message;                       // kokeillaan seuraavaa syötemuotoa
     }
   }
-  throw new Error("kertoimien haku epäonnistui");
+  throw new Error("kertoimien haku epäonnistui: " + syy);
 }
 
 async function haeEpicbetOttelut(sarjanumero) {
@@ -1881,7 +1893,9 @@ async function haeEpicbetOttelut(sarjanumero) {
     country: "FI", hasStream: false, isBetaEnabled: false, language: "fi",
     leagueCategoryId: sarjanumero, limit: EPICBET_RAJA, period: "all",
   }));
-  return (lista.result && lista.result.data && lista.result.data.matches) || [];
+  const ottelut = lista.result && lista.result.data && lista.result.data.matches;
+  if (!Array.isArray(ottelut)) throw new Error("ottelulistan muoto on muuttunut");
+  return ottelut;
 }
 
 // Kirjanmerkin lukemat sarjanumerot: tallennetaan se, jonka ottelut ovat NHL-otteluita. Palauttaa numeron.
@@ -1909,18 +1923,30 @@ async function paivitaEpicBet() {
   const ottelut = await haeEpicbetOttelut(epicbetSarja(pelaajaValinnat.sarja));
   const ohitetut = new Set();
   const tuntemattomat = [];
+  const epaonnistuneet = [];
+  const tilat = new Set();                       // hintojen tilat, jos yksikään ei ole avoinna
+  const maara = { tasmasi: 0, haettu: 0, vetoja: 0, tunnistettu: 0, hintoja: 0 };
+  const nayte = { ottelu: ottelut[0] };          // EpicBetin vastaus vianetsintään, jos hintoja ei tule
+  let viimeVirhe = "";
   for (const m of ottelut) {
     const ottelu = etsiLiigaOttelu(m.homeTeamName, m.awayTeamName, m.startDate);
     if (!ottelu && onNhl() && Date.parse(m.startDate) < Date.now() + 48 * 3600000) {
       tuntemattomat.push(m.homeTeamName + " – " + m.awayTeamName);
     }
-    if (!ottelu || !m.hasPlayersMarkets) continue;
+    if (!ottelu) continue;
+    maara.tasmasi++;
+    // Pian alkavan ottelun vedot kysytään, vaikka lista väittäisi, ettei niitä ole
+    if (!m.hasPlayersMarkets && Date.parse(m.startDate) > Date.now() + EPICBET_KYSY_H * 3600000) continue;
     try {
       const data = await haeJson(epicbetOsoite("sport-base/match.getSidebets",
         { country: "FI", language: "fi", marketType: "players", matchId: m.id }));
       const markkinat = [];
       for (const ryhma of (data.result && data.result.data && data.result.data.marketGroups) || []) {
         if (!epicbetMarkkina(ryhma.name)) ohitetut.add(ryhma.name);
+        maara.vetoja += (ryhma.markets || []).length;
+        if (!nayte.ryhma || (!epicbetMarkkina(nayte.ryhma.name) && epicbetMarkkina(ryhma.name))) {
+          nayte.ryhma = { ...ryhma, markets: (ryhma.markets || []).slice(0, 2) };
+        }
         for (const mk of ryhma.markets || []) {
           const avain = epicbetVetotyyppi(ryhma.name, mk.line);
           if (!avain || !mk.playerName || !mk.outcomes || !mk.outcomes[0]) continue;
@@ -1928,30 +1954,58 @@ async function paivitaEpicBet() {
                            nimi: vertailunimi(mk.playerName), avain: avain });
         }
       }
+      maara.tunnistettu += markkinat.length;
       const hinnat = {};
       for (let i = 0; i < markkinat.length; i += EPICBET_ERA) {
         const rivit = await haeEpicbetKertoimet(markkinat.slice(i, i + EPICBET_ERA).map(x => x.markkina));
+        nayte.hinta = nayte.hinta || rivit[0];
         for (const r of rivit) {
+          tilat.add(String(r.status));
           if (r.status === "open" && Number(r.value) > 1) hinnat[String(r.outcomeId)] = Number(r.value);
         }
       }
       const tulos = {};
       for (const mk of markkinat) {
         if (!hinnat[mk.vaihtoehto]) continue;
+        maara.hintoja++;
         (tulos[mk.nimi] = tulos[mk.nimi] || {})[mk.avain] =
           { kerroin: hinnat[mk.vaihtoehto], markkina: null, aika: new Date().toISOString() };
       }
       y.kertoimet[ottelu.avain] = tulos;
+      maara.haettu++;
     } catch (virhe) {
+      epaonnistuneet.push(m.homeTeamName + " – " + m.awayTeamName);
+      viimeVirhe = virhe.message;
       console.warn("EpicBet", m.homeTeamName, m.awayTeamName, virhe.message);
     }
   }
   y.ohitetut = [...ohitetut];
+  y.syy = maara.hintoja ? "" : epicbetSyy(ottelut, maara, y.ohitetut, [...tilat]);
+  y.nayte = maara.hintoja || (maara.tasmasi && !maara.haettu && !viimeVirhe) ? null : JSON.stringify({ yhtio: "EpicBet", maara, ohitetut: y.ohitetut, tilat: [...tilat], virhe: viimeVirhe, ...nayte })
+    .slice(0, 6000);
   y.huomautus = [
     tuntemattomat.length ? "Joukkueet eivät täsmää: " + tuntemattomat.join(", ") + "." : "",
+    epaonnistuneet.length ? "Haku epäonnistui (" + viimeVirhe + "): " + epaonnistuneet.join(", ") + ". Päivitä sivu hetken päästä." : "",
     ottelut.length >= EPICBET_RAJA && onNhl() ? "Haku kattaa " + EPICBET_RAJA + " seuraavaa ottelua." : "",
   ].filter(Boolean).join(" ");
   if (ohitetut.size > 0) console.warn("EpicBetin ohitetut markkinat:", y.ohitetut.join("; "));
+  if (epaonnistuneet.length && !maara.haettu) throw new Error("pelaajavetojen haku epäonnistui: " + viimeVirhe);
+}
+
+// Miksi EpicBetiltä ei tullut yhtään hintaa. Pelkkä "0 kerrointa" näytti onnistuneelta haulta.
+function epicbetSyy(ottelut, maara, ohitetut, tilat) {
+  if (!ottelut.length) return "EpicBetin ottelulista oli tyhjä";
+  if (!maara.tasmasi) {
+    return "EpicBetin otteluita " + ottelut.length + ", mutta yksikään ei ole ennusteissa (esim. " +
+      ottelut[0].homeTeamName + " – " + ottelut[0].awayTeamName + ")";
+  }
+  if (!maara.haettu) return "EpicBet ei ole vielä avannut pelaajavetoja (" + maara.tasmasi + " ottelua)";
+  if (!maara.vetoja) return "EpicBet ei antanut pelaajavetoja, vaikka niitä kysyttiin " + maara.haettu + " otteluun";
+  if (!maara.tunnistettu) {
+    return "EpicBetillä on " + maara.vetoja + " pelaajavetoa, mutta sivu ei tunnista niitä" +
+      (ohitetut.length ? " (nimet: " + ohitetut.join(", ") + ")" : "");
+  }
+  return "vetoja löytyi " + maara.tunnistettu + ", mutta avoimia hintoja ei" + (tilat.length ? " (tila: " + tilat.join(", ") + ")" : "");
 }
 
 // --- Coolbet (kirjanmerkki coolbet.com:ssa -> leikepöytä -> liitetään tänne) ---
@@ -2132,7 +2186,8 @@ function haunTila(nimi, y, maara) {
     !n.startsWith("id:") && Object.keys(k).some(omaJatkoaikasaanto)));
   const lja = !ja && erillisia && !jatkoaikaVahvistettu(nimi, "laukaukset_1")
     ? " · laukausten ja ylivoimapisteiden jatkoaikasääntöä ei ole vahvistettu: ne eivät ole mukana vertailussa" : "";
-  return `${nimi}: ${maara} kerrointa${y.haettu ? ", haettu " + kelloSuomeksi(y.haettu) : ""}${ja}${lja}`;
+  return `${nimi}: ${maara} kerrointa${y.haettu ? ", haettu " + kelloSuomeksi(y.haettu) : ""}` +
+    (maara === 0 && y.syy ? " · " + suojaa(y.syy) : "") + ja + lja;
 }
 
 // Markkinat, joita sivu ei tunnista, ja muut huomautukset: näkyviin, jotta puuttuva veto huomataan
@@ -2142,7 +2197,9 @@ function yhtioidenHuomautukset() {
     const ohitetut = y.ohitetut && y.ohitetut.length
       ? `<details class="ohje"><summary>${nimi}: ${y.ohitetut.length} markkinaa, joille mallilla ei ole ennustetta</summary>
           <div>${suojaa(y.ohitetut.join(", "))}</div></details>` : "";
-    return (y.huomautus ? `<div class="selite">${nimi}: ${suojaa(y.huomautus)}</div>` : "") + ohitetut;
+    const nayte = y.nayte ? `<div class="selite">${nimi}: hintoja ei saatu.
+      <button type="button" class="pieni-nappi" data-kopioi-nayte="${nimi}">Kopioi vikatiedot</button></div>` : "";
+    return (y.huomautus ? `<div class="selite">${nimi}: ${suojaa(y.huomautus)}</div>` : "") + nayte + ohitetut;
   }).join("");
 }
 
@@ -2206,6 +2263,14 @@ function kytkeYhtiot() {
       } catch (virhe) {
         viesti.className = "lomakeviesti miinus";
         viesti.textContent = virhe.message;
+      }
+    } else if (tapahtuma.target.dataset.kopioiNayte) {
+      const nappi = tapahtuma.target;
+      try {
+        await navigator.clipboard.writeText(pelaajaData.muut[nappi.dataset.kopioiNayte].nayte);
+        nappi.textContent = "Kopioitu";
+      } catch (virhe) {
+        nappi.textContent = "Kopiointi epäonnistui";
       }
     } else if (tapahtuma.target.id === "tallenna-kuva") {
       const viesti = document.getElementById("kuva-viesti");

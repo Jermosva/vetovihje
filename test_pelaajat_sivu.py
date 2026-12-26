@@ -623,6 +623,80 @@ class SivuTesti(unittest.TestCase):
         self.assertEqual(self.aja("""const tulos = [0.5, "1.5", 1, undefined].map(
             raja => epicbetVetotyyppi("Pelaajan Pisteet", raja));"""), ["pisteet_1", "pisteet_2", None, None])
 
+    def test_epicbetin_nimen_vaaraton_lisays_kelpaa(self):
+        # 26.12.2026: EpicBetiltä näkyi 0 kerrointa. Koko nimen vaatiminen hylkäsi nimet, jotka 21.12. koodi vielä tunnisti.
+        nimet = ["Pelaajan Maalit (sis. jatkoaika)", "Pelaajan Pisteet - Yli/Alle", "Pelaajan syötöt yhteensä (sis. JA) 0,5",
+                 "Pelaajan maalit yli/alle 0.5", "Pelaajan maalit (ei sis. jatkoaikaa)", "Pelaajan pisteet 1. erä yli/alle 0.5",
+                 "Pelaajan pisteet (sis. jatkoaika ja voittolaukaukset)", "Pelaajan maalitilanteet"]
+        tulos = self.aja("const tulos = " + json.dumps(nimet) + ".map(nimi => epicbetVetotyyppi(nimi, 0.5));")
+        self.assertEqual(tulos, ["maalit_1", "pisteet_1", "syotot_1", "maalit_1"] + [None] * 4)
+
+    def test_epicbetin_hinta_paatyy_vihjeeseen(self):
+        vihjeet = self.aja("""
+            haeJson = async osoite => ({ result: { data: osoite.includes("getFoByLeague")
+              ? { matches: [{ id: 1, homeTeamName: "Ilves", awayTeamName: "TPS", startDate: ottelu.alkaa, hasPlayersMarkets: true }] }
+              : osoite.includes("getSidebets") ? { marketGroups: [{ name: "Pelaajan Pisteet (sis. jatkoaika)",
+                  markets: [{ id: 1, line: 0.5, playerName: "Meikäläinen Matti", outcomes: [{ id: 10 }] }] }] }
+              : [{ outcomeId: 10, status: "open", value: 2.6 }] } });
+            paivitaVeikkaus = async () => {};
+            naytaYhtiot = naytaOttelut = () => {};
+            globalThis.localStorage = { getItem: () => null, setItem() {} };
+            console.log = (alkuperainen => () => paivitaMuut().then(() => alkuperainen(JSON.stringify(
+              [laskeVihjeet().length, pelaajanKerroin(ottelu, pelaaja, "pisteet_1")]))))(console.log);
+            const tulos = null;""")
+        self.assertEqual(vihjeet[0], 1)
+        self.assertEqual((vihjeet[1]["lahde"], vihjeet[1]["kerroin"]), ("EpicBet", 2.6))
+
+    def test_epicbetin_nolla_kertoo_syyn(self):
+        # Pelkkä "0 kerrointa, haettu 14.33" ei kertonut, epäonnistuiko haku vai puuttuivatko vedot
+        rivit = self.aja("""
+            console.warn = () => {};
+            const pian = new Date(Date.now() + 2 * 3600000).toISOString(), myohemmin = new Date(Date.now() + 60 * 3600000).toISOString();
+            const ryhma = name => ({ name, markets: [{ id: 1, line: 0.5, playerName: "Matti Meikäläinen", outcomes: [{ id: 10 }] }] });
+            const kokeet = [
+              { ryhmat: [ryhma("Pelaajan Pisteet (sis. jatkoaika)")] },
+              { ryhmat: [ryhma("Pelaajan Pisteet")], lippu: false },
+              { ryhmat: [ryhma("Pelaajan <b>Uusi</b>")] },
+              { ryhmat: [] },
+              { ryhmat: [], lippu: false, alkaa: myohemmin },
+              { ryhmat: [ryhma("Pelaajan Pisteet")], status: "suspended" },
+              { ryhmat: null },
+              { koti: "Tuntematon" },
+              { lista: [] },
+              { lista: null }];
+            const ajaKoe = async k => {
+              ottelu.alkaa = k.alkaa || pian;
+              haeJson = async osoite => {
+                if (osoite.includes("getSidebets") && k.ryhmat === null) throw new Error("Failed to fetch");
+                return { result: { data: osoite.includes("getFoByLeague")
+                  ? { matches: "lista" in k ? k.lista : [{ id: 1, homeTeamName: k.koti || "Ilves", awayTeamName: "TPS", startDate: ottelu.alkaa,
+                                                           hasPlayersMarkets: k.lippu ?? true }] }
+                  : osoite.includes("getSidebets") ? { marketGroups: k.ryhmat }
+                  : [{ outcomeId: 10, status: k.status || "open", value: 2.5 }] } };
+              };
+              pelaajaData.muut = tyhjatMuut("Liiga");
+              await paivitaMuut();
+              const y = pelaajaData.muut.EpicBet;
+              return [yhtionTila("EpicBet", y, kertoimiaYhteensa(y.kertoimet)), !!y.nayte];
+            };
+            naytaYhtiot = naytaOttelut = () => {};
+            paivitaVeikkaus = async () => {};
+            globalThis.localStorage = { getItem: () => null, setItem() {} };
+            console.log = (alkuperainen => () => (async () => {
+              const rivit = [];
+              for (const k of kokeet) rivit.push(await ajaKoe(k));
+              alkuperainen(JSON.stringify(rivit));
+            })())(console.log);
+            const tulos = null;""")
+        for (teksti, nayte), odotettu in zip(rivit, [
+                ("1 kerrointa", False), ("1 kerrointa", False), ("nimet: Pelaajan &lt;b&gt;Uusi", True), ("ei antanut pelaajavetoja", True),
+                ("ei ole vielä avannut", False), ("tila: suspended", True), ("ei saatu (pelaajavetojen haku epäonnistui: Failed to fetch", True),
+                ("yksikään ei ole ennusteissa (esim. Tuntematon – TPS)", True), ("ottelulista oli tyhjä", True), ("muoto on muuttunut", False)],
+                strict=True):
+            with self.subTest(odotettu[0]):
+                self.assertIn(odotettu[0], teksti)
+                self.assertEqual(nayte, odotettu[1])
+
     def test_epicbetin_markkinan_koko_nimi_tasmaa(self):
         nimet = ["Pelaajan Maalit", "Pelaajan Pisteet", "Pelaajan syötöt", "PELAAJAN MAALIT", "Pelaajan maalit 1. erä",
                  "Pelaajan pisteet ylivoimalla", "Pelaajan Maalit (varsinainen peliaika)", "Pelaajan maalit ja syötöt",
