@@ -2244,14 +2244,6 @@ function naytaYhtiot() {
       <h2>Kertoimet</h2>
       <div class="yhtio-tilat">${tilat.map(t => `<div>${t}</div>`).join("")}</div>
       ${yhtioidenHuomautukset()}
-      <details class="ohje">
-        <summary>Liitä Coolbet-kertoimet</summary>
-        <div>
-          <textarea id="coolbet-liitos" rows="3" placeholder="Liitä tähän kirjanmerkin kopioima teksti"></textarea>
-          <button type="button" class="pieni-nappi" id="coolbet-liita">Liitä</button>
-          <span class="lomakeviesti" id="coolbet-viesti"></span>
-        </div>
-      </details>
       ${nhl ? "" : `<button type="button" class="pieni-nappi" id="tallenna-kuva">Tallenna kerroinkuva</button>
       <span class="lomakeviesti" id="kuva-viesti"></span>`}
       ${nhl ? ohje(`Unibetin (Kambi) ja Veikkauksen hinnat päivittyvät palvelimella noin tunnin välein. EpicBetin hinnat
@@ -2264,6 +2256,14 @@ function naytaYhtiot() {
         ja itse syöttämäsi kertoimet yhdessä saman hetken Kambi-kertoimien kanssa, jotta hintaero voidaan mitata (tallentuu
         myös aina, kun tallennat vedon). Uutistarkistus lukee GitHubiin tallennetut kuvat, myös itse syötetyt kertoimet
         ${KERROIN_IKA_H} tunnin ajan syötöstä.`)}
+    </div>
+    <div class="peli-kortti" id="coolbet-kortti">
+      <h2>Liitä Coolbet-kertoimet</h2>
+      <p class="selite">Paina kirjanmerkkiä coolbet.com:n sivulla ja liitä sen kopioima teksti tähän. Kirjanmerkki on Asetukset-välilehdellä.
+        Sama teksti riittää Liigaan ja NHL:ään.</p>
+      <textarea id="coolbet-liitos" rows="3" aria-label="Coolbet-kertoimet" placeholder="LIITÄ TÄHÄN (Ctrl+V)"></textarea>
+      <button type="button" class="pieni-nappi" id="coolbet-liita">Liitä</button>
+      <span class="lomakeviesti" id="coolbet-viesti"></span>
     </div>`;
   document.getElementById("coolbet-liitos").value = kesken;
   if (nhl) {

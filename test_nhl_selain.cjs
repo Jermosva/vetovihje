@@ -55,7 +55,6 @@ const assert = require("node:assert/strict");
       // NHL:llä on sama Kertoimet-osio kuin Liigalla
       const osio = page.locator("#pelaaja-yhtiot .yhtiokortti");
       assert.match(await osio.innerText(), /EpicBet: /);
-      await osio.locator("summary").filter({hasText:"Liitä Coolbet-kertoimet"}).click();
       await page.fill("#coolbet-liitos", JSON.stringify({yhtio:"Coolbet", haettu:new Date().toISOString(), ottelut:[]}));
       await page.click("#coolbet-liita");
       assert.match(await page.locator("#coolbet-viesti").innerText(), /Liitetty 0 pelaajaa/);
