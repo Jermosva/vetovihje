@@ -1581,5 +1581,31 @@
     "kirjattu": "2026-12-21T15:59:47.442Z",
     "ennakko": false,
     "tunnit_alkuun": 0
+  },
+  {
+    "id": "pv-20261226-33388168-pisteet_1-k58l",
+    "sarja": "Liiga",
+    "pvm": "2026-12-26",
+    "avain": "2027_2701563",
+    "alkaa": "2026-12-26T15:00:00Z",
+    "ottelu": "KalPa - HIFK",
+    "pelaaja_id": 33388168,
+    "pelaaja": "Kristjan Kombe",
+    "joukkue": "KalPa",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 3.02,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.4137,
+    "value": 24.9,
+    "kambi_kerroin": null,
+    "kambi_reilu": null,
+    "malli_tn": 0.4137,
+    "markkina_tn": 0.4137,
+    "kirjattu": "2026-12-26T14:23:11.097Z",
+    "ennakko": false,
+    "jalkikirjaus": false,
+    "tunnit_alkuun": 0.6
   }
 ]
