@@ -1,14 +1,16 @@
 /* Kertoimet -> Vetovihje -kirjanmerkki.
    www.coolbet.com: hakee Liigan ja NHL:n otteluiden pelaajavetojen kertoimet samasta osoitteesta (ei evästeitä
-   eikä tokeneita), kopioi ne leikepöydälle JSON-muodossa ja näyttää ilmoituksen. NHL:n kategorianumero
-   luetaan sivun omista hauista, kun NHL-sivu on avattu, ja muistetaan selaimessa (vain numero).
+   eikä tokeneita) ja avaa Vetovihjeen. Hinnat ovat osoitteen lopussa #-merkin jälkeen: selain ei lähetä sitä osaa
+   palvelimelle, ja sama toimii tietokoneessa ja puhelimessa ilman kopiointia. NHL:n kategorianumero luetaan sivun
+   omista hauista, kun NHL-sivu on avattu, ja muistetaan selaimessa (vain numero).
    Vetojen nimet ja rajat kopioidaan sellaisinaan, ja pelaajat.js tulkitsee ne (kaytaCoolbet). Näin nimen muutos
    korjataan sivulla, eikä kirjanmerkkiä tarvitse asentaa uudelleen.
    epicbet.com: kopioi vain sarjanumerot, joita avattu sivu on itse hakenut. Kertoimet Vetovihje hakee itse.
-   Tulos liitetään Vetovihjeen Kertoimet-osioon.
+   Ne liitetään Vetovihjeen Kertoimet-osioon.
    Vetovihje-sivu rakentaa kirjanmerkkilinkin tästä tiedostosta. Vain kauttaviiva-tähti-kommentteja,
    koska selain voi poistaa rivinvaihdot kirjanmerkin koodista. */
 (async () => {
+  const VETOVIHJE = "https://jermosva.github.io/vetovihje/";
   const LIIGA = 18747;      /* Coolbetin kategoria: Liiga */
   const NHL_AVAIN = "vetovihje_nhl";      /* selaimen muistissa: Coolbetin NHL-kategorian numero */
   /* Joukkueet, joiden nimiä ei ole muissa sarjoissa (sama lista kuin pelaajat.js:ssä) */
@@ -16,7 +18,9 @@
   const NHL_TUNNIT = 48;    /* NHL-otteluita on paljon: mukaan vain näin pian alkavat */
   const ERA = 100;          /* kertoimet enintään näin monelle markkinalle kerrallaan */
 
-  const ilmoita = (teksti, virhe) => {
+  /* kopioitava = teksti, jonka saa painalluksella talteen, jos Vetovihje ei aukea. Kopiointi vaatii oman painalluksen:
+     iPhone ei salli sitä pitkän haun jälkeen */
+  const ilmoita = (teksti, virhe, kopioitava) => {
     const laatikko = document.createElement("div");
     laatikko.textContent = teksti;
     Object.assign(laatikko.style, {
@@ -24,8 +28,25 @@
       background: virhe ? "#c0392b" : "#2d6a17", color: "white", padding: "10px 16px",
       borderRadius: "8px", font: "15px system-ui, sans-serif", boxShadow: "0 2px 8px rgba(0,0,0,.4)",
     });
+    if (kopioitava) {
+      const nappi = document.createElement("button");
+      nappi.textContent = "Kopioi";
+      Object.assign(nappi.style, { marginLeft: "10px", padding: "8px 14px", font: "inherit" });
+      nappi.onclick = async () => { await navigator.clipboard.writeText(kopioitava); nappi.textContent = "Kopioitu"; };
+      laatikko.appendChild(nappi);
+    }
     document.body.appendChild(laatikko);
-    setTimeout(() => laatikko.remove(), 6000);
+    setTimeout(() => laatikko.remove(), kopioitava ? 60000 : 6000);
+  };
+
+  /* Teksti osoitteeseen sopivaksi. "z" = pakattu, "t" = vanha selain ei osaa pakata (pelaajat.js: puraSiirto) */
+  const pakkaa = async teksti => {
+    let tavut = new TextEncoder().encode(teksti);
+    const pakattu = typeof CompressionStream === "function";
+    if (pakattu) tavut = new Uint8Array(await new Response(new Blob([tavut]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+    let merkit = "";
+    for (let i = 0; i < tavut.length; i += 8192) merkit += String.fromCharCode(...tavut.subarray(i, i + 8192));
+    return (pakattu ? "z" : "t") + btoa(merkit).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   };
 
   /* Numerot, joita avattu sivu on itse hakenut, uusin ensin */
@@ -49,7 +70,7 @@
     }
     return;
   }
-  if (location.hostname !== "www.coolbet.com") {
+  if (!/(^|\.)coolbet\.com$/.test(location.hostname)) {
     ilmoita("Avaa ensin www.coolbet.com tai epicbet.com ja paina kirjanmerkkiä siellä.", true);
     return;
   }
@@ -59,6 +80,7 @@
   const siisti = teksti => (teksti || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/(\d),(\d)/g, "$1.$2").replace(/\.(?!\d)/g, " ").replace(/[^a-z0-9.]+/g, " ").trim();
 
+  ilmoita("Haetaan Coolbetin hintoja. Odota hetki...");
   try {
     const haku = async osoite => {
       const vastaus = await fetch(osoite, { credentials: "same-origin" });
@@ -75,6 +97,7 @@
       try { return await haeOttelut(kategoria, 20); } catch (virhe) { return haeOttelut(kategoria, 6); }
     };
     const ottelut = await haeLista(LIIGA);
+    const liiganOttelut = ottelut.length;
 
     /* NHL: aiemmin löydetty kategoria tai ne, joita avattu sivu on hakenut. Vain NHL-joukkueiden lista kelpaa. */
     let nhl = null;
@@ -151,13 +174,20 @@
       tulos.ottelut.push({ koti: ottelu.home_team_name, vieras: ottelu.away_team_name, alkaa: ottelu.match_start, vedot });
     }
 
-    await navigator.clipboard.writeText(JSON.stringify(tulos));
-    const nhlTieto = nhl ? "" : " NHL puuttuu: avaa Coolbetin NHL-sivu ja paina uudelleen.";
-    ilmoita(pelaajat.size
-      ? "Kopioitu " + pelaajat.size + " pelaajan kertoimet. Liitä ne Vetovihjeeseen: Pelaajat, Kertoimet." + nhlTieto
-      : tulos.markkinat.length
-        ? "Pelaajavetoja löytyi, mutta kertoimia ei. Liitä teksti silti Vetovihjeeseen, niin näet syyn."
-        : "Pelaajavetoja ei vielä ole (ne ilmestyvät ottelupäivänä)." + nhlTieto, !pelaajat.size);
+    if (!pelaajat.size && !tulos.markkinat.length) {
+      ilmoita("Pelaajavetoja ei vielä ole (ne ilmestyvät ottelupäivänä)." +
+        (nhl ? "" : " NHL puuttuu: avaa Coolbetin NHL-sivu ja paina uudelleen."), true);
+      return;
+    }
+    /* Vetovihje avataan siihen sarjaan, jota katsot. Jos vain toisella on hintoja, siihen */
+    const vetoja = lista => lista.some(o => o.vedot.length);
+    const liiga = vetoja(tulos.ottelut.slice(0, liiganOttelut)), nhlVetoja = vetoja(tulos.ottelut.slice(liiganOttelut));
+    const sarja = nhlVetoja && (!liiga || /nhl/i.test(location.href)) ? "?sarja=NHL" : "";
+    tulos.nhl = !!nhl;
+    const teksti = JSON.stringify(tulos);
+    const osoite = VETOVIHJE + sarja + "#coolbet=" + await pakkaa(teksti);
+    ilmoita("Haettu " + pelaajat.size + " pelaajan hinnat. Vetovihje aukeaa. Jos ei aukea, kopioi ja liitä teksti Vetovihjeeseen.", false, teksti);
+    location.href = osoite;
   } catch (virhe) {
     ilmoita("Coolbet-kertoimien haku epäonnistui: " + virhe.message, true);
   }

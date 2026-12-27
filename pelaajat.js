@@ -1467,7 +1467,7 @@ function aiPeli(tunnus) {
   return Object.hasOwn(pelit, avain) ? pelit[avain] : null;
 }
 
-// Uutinen, jonka tekoäly löysi juuri tästä pelaajasta
+// Mitä tekoäly kertoi juuri tästä pelaajasta: uutinen lähteineen (teksti), selitys tai molemmat
 function aiPelaaja(tunnus) {
   const pelaajat = (aiPeli(tunnus) || {}).pelaajat || {}, id = tunnus.split("|")[1];
   return Object.hasOwn(pelaajat, id) ? pelaajat[id] : null;
@@ -1483,8 +1483,9 @@ function aiArvio(tunnus) {
   if (muu) return { ...vedot[muu], muuVeto: true };
   const peli = aiPeli(tunnus), loyto = aiPelaaja(tunnus);
   if (!peli) return null;
-  return loyto ? { arvio: loyto.arvio, miksi: [loyto.teksti], uutiset: [loyto], aika: peli.aika }
-    : { arvio: "ei kantaa", miksi: ["Pelin uutiset on luettu. Tästä pelaajasta ei löytynyt omaa uutista."], uutiset: [], aika: peli.aika };
+  return loyto ? { arvio: loyto.arvio, miksi: [loyto.teksti, ...(loyto.selitys || [])].filter(Boolean), uutiset: loyto.teksti ? [loyto] : [],
+                   aika: loyto.aika || peli.aika }
+    : { arvio: "ei kantaa", miksi: ["Pelin uutiset on luettu. Tästä pelaajasta ei löytynyt omaa uutista."], uutiset: [], aika: peli.aika, eiOmaa: true };
 }
 
 const aiLahde = u => /^https:\/\//.test(u.osoite) ? `<a href="${suojaa(u.osoite)}" target="_blank" rel="noopener noreferrer">${
@@ -1505,7 +1506,7 @@ function aiLaatikko(tunnus) {
   if (!kanta) return `<p class="tiedot">🤖 Tekoäly ei ole lukenut uutisia tästä vedosta.</p>`;
   const lahteet = (a.uutiset || []).map(aiLahde).filter(Boolean).map(l => `<li>${l}</li>`).join("");
   const peli = aiPeli(tunnus), loyto = aiPelaaja(tunnus);
-  const omaUutinen = loyto && !a.miksi.includes(loyto.teksti) ? `<li>${suojaa(loyto.teksti)} <small>${aiLahde(loyto)}</small></li>` : "";
+  const omaUutinen = loyto && loyto.teksti && !a.miksi.includes(loyto.teksti) ? `<li>${suojaa(loyto.teksti)} <small>${aiLahde(loyto)}</small></li>` : "";
   const pelista = peli ? aiPelinUutiset(peli) : "";
   return `<div class="ai-arvio"><p class="miksi-otsikko">🤖 Tekoäly luki uutiset: <span class="${kanta[0]}">${kanta[1]}</span></p>
     <ul class="miksi-lista">${(a.miksi || []).map(m => `<li>${suojaa(m)}</li>`).join("")}${omaUutinen}</ul>
@@ -1523,17 +1524,22 @@ function aiPelitHtml(sarja, nyt) {
   if (!pelit.length) return "";
   const jarjestys = ["varoittaa", "tukee", "ei kantaa"];
   const kortit = pelit.map(p => {
-    const loydot = Object.values(p.pelaajat || {}).sort((a, b) => jarjestys.indexOf(a.arvio) - jarjestys.indexOf(b.arvio));
-    const pelaajat = loydot.map(l => `<li><b class="${(AI_KANNAT[l.arvio] || [""])[0]}">${suojaa(l.nimi)}</b>: ${suojaa(l.teksti)} <small>${aiLahde(l)}</small></li>`).join("");
+    const kaikki = Object.values(p.pelaajat || {}).sort((a, b) => jarjestys.indexOf(a.arvio) - jarjestys.indexOf(b.arvio));
+    const loydot = kaikki.filter(l => l.teksti), muut = kaikki.filter(l => !l.teksti && (l.selitys || []).length);
+    const rivi = l => `<li><b class="${(AI_KANNAT[l.arvio] || [""])[0]}">${suojaa(l.nimi)}</b>: ${[l.teksti, ...(l.selitys || [])].filter(Boolean).map(suojaa).join(" ")}${
+      l.teksti ? ` <small>${aiLahde(l)}</small>` : ""}</li>`;
+    const pelaajat = loydot.map(rivi).join("");
     const yleiset = aiPelinUutiset(p);
     return avattavaKortti(`${suojaa(p.koti)} – ${suojaa(p.vieras)}`, `${suojaa(aikaTekstina(p.alkaa))}${loydot.length ? ` · uutta ${loydot.length} pelaajasta` : ""}`,
       `<div class="ai-arvio">${yleiset ? `<p class="miksi-otsikko">Koko peli</p><ul class="miksi-lista">${yleiset}</ul>` : ""}
-        ${pelaajat ? `<p class="miksi-otsikko">Pelaajat</p><ul class="miksi-lista">${pelaajat}</ul>` : ""}
+        ${pelaajat ? `<p class="miksi-otsikko">Uutta näistä pelaajista</p><ul class="miksi-lista">${pelaajat}</ul>` : ""}
         ${yleiset || pelaajat ? "" : "<p>Tuoreita uutisia ei löytynyt.</p>"}
+        ${muut.length ? `<p class="miksi-otsikko">Ei uutta, selitys tilastoista</p><ul class="miksi-lista">${muut.map(rivi).join("")}</ul>` : ""}
         <p class="tiedot">${suojaa(aiData.tekija || "Tekoäly")}, ${suojaa(aikaTekstina(p.aika))}. Tarkista lähde ennen vetoa.</p></div>`);
   }).join("");
   return `<div class="vetolista-osa"><h3>🤖 Pelien uutiset <span class="lukumaara">${pelit.length}</span></h3>
-    <p class="selite">Tekoäly etsi poissaolot, ketjut ja maalivahdit. Vihreä nimi = hyvä uutinen, oranssi = huono.</p>${kortit}</div>`;
+    <p class="selite">Tekoäly etsi poissaolot, ketjut ja maalivahdit ja selitti jokaisen pelaajan, jonka osuma on yli 25 %. Vihreä nimi = hyvä
+      uutinen, oranssi = huono.</p>${kortit}</div>`;
 }
 
 let aiPelitNakyvissa = "";     // sama sisältö piirretään vain kerran, jotta avattu peli ei sulkeudu kertoimien päivittyessä
@@ -1964,7 +1970,9 @@ async function haeEpicbetOttelut(sarjanumero) {
   }));
   const ottelut = lista.result && lista.result.data && lista.result.data.matches;
   if (!Array.isArray(ottelut)) throw new Error("ottelulistan muoto on muuttunut");
-  return ottelut;
+  // "2026-12-26 15:00:00+00" -> "2026-12-26T15:00:00+00:00": Safari (iPhone) ei välttämättä lue ensimmäistä
+  return ottelut.map(m => ({ ...m, startDate: String(m.startDate || "").replace(/^(\S+) (\S+)$/, "$1T$2").replace(/([+-]\d\d)$/,
+    (vyohyke, _, kohta, koko) => koko.includes("T") ? vyohyke + ":00" : vyohyke) }));
 }
 
 // Kirjanmerkin lukemat sarjanumerot: tallennetaan se, jonka ottelut ovat NHL-otteluita. Palauttaa numeron.
@@ -1992,12 +2000,13 @@ async function opiEpicbetSarja(numerot) {
 
 async function paivitaEpicBet() {
   const y = pelaajaData.muut.EpicBet;
-  const ottelut = await haeEpicbetOttelut(epicbetSarja(pelaajaValinnat.sarja));
+  const kaikki = await haeEpicbetOttelut(epicbetSarja(pelaajaValinnat.sarja));
+  const ottelut = kaikki.filter(m => !(Date.parse(m.startDate) <= Date.now()));       // alkanut ottelu voi jäädä listalle
   const ohitetut = new Set();
   const tuntemattomat = [];
   const epaonnistuneet = [];
   const tilat = new Set();                       // hintojen tilat, jos yksikään ei ole avoinna
-  const maara = { tasmasi: 0, haettu: 0, vetoja: 0, tunnistettu: 0, hintoja: 0 };
+  const maara = { tasmasi: 0, haettu: 0, vetoja: 0, joukkuevetoja: 0, tunnistettu: 0, hintoja: 0 };
   const pelaajia = { yhtiolla: 0, ennusteissa: 0, puuttuvat: [] };
   const nayte = { ottelu: ottelut[0] };          // EpicBetin vastaus vianetsintään, jos hintoja ei tule
   let viimeVirhe = "";
@@ -2015,6 +2024,11 @@ async function paivitaEpicBet() {
         { country: "FI", language: "fi", marketType: "players", matchId: m.id }));
       const markkinat = [];
       for (const ryhma of (data.result && data.result.data && data.result.data.marketGroups) || []) {
+        // Ennen pelaajavetojen avaamista EpicBet vastaa samaan kyselyyn joukkuevedoilla (käyttäjän viesti 27.12.2026)
+        if (!/pelaaja/i.test(ryhma.name || "") && !(ryhma.markets || []).some(mk => mk.playerName)) {
+          maara.joukkuevetoja += (ryhma.markets || []).length;
+          continue;
+        }
         if (!epicbetMarkkina(ryhma.name)) ohitetut.add(ryhma.name);
         maara.vetoja += (ryhma.markets || []).length;
         if (!nayte.ryhma || (!epicbetMarkkina(nayte.ryhma.name) && epicbetMarkkina(ryhma.name))) {
@@ -2058,14 +2072,15 @@ async function paivitaEpicBet() {
   }
   y.ohitetut = [...ohitetut];
   y.syy = maara.hintoja ? "" : epicbetSyy(ottelut, maara, y.ohitetut, [...tilat]);
-  y.nayte = maara.hintoja || (maara.tasmasi && !maara.haettu && !viimeVirhe) ? null : JSON.stringify({ yhtio: "EpicBet", maara, ohitetut: y.ohitetut, tilat: [...tilat], virhe: viimeVirhe, ...nayte })
+  const eiAvattu = maara.tasmasi && !viimeVirhe && !maara.vetoja && (!maara.haettu || maara.joukkuevetoja);
+  y.nayte = maara.hintoja || eiAvattu ? null : JSON.stringify({ yhtio: "EpicBet", maara, ohitetut: y.ohitetut, tilat: [...tilat], virhe: viimeVirhe, ...nayte })
     .slice(0, 6000);
   y.huomautus = [
     tuntemattomat.length ? "Joukkueet eivät täsmää: " + tuntemattomat.join(", ") + "." : "",
     pelaajia.ennusteissa < pelaajia.yhtiolla / 2 ? "Vain " + pelaajia.ennusteissa + " pelaajaa " + pelaajia.yhtiolla +
       ":stä löytyi ennusteista. Esim. " + pelaajia.puuttuvat.slice(0, 5).join(", ") + " puuttuu." : "",
     epaonnistuneet.length ? "Haku epäonnistui (" + viimeVirhe + "): " + epaonnistuneet.join(", ") + ". Päivitä sivu hetken päästä." : "",
-    ottelut.length >= EPICBET_RAJA && onNhl() ? "Haku kattaa " + EPICBET_RAJA + " seuraavaa ottelua." : "",
+    kaikki.length >= EPICBET_RAJA && onNhl() ? "Haku kattaa " + EPICBET_RAJA + " seuraavaa ottelua." : "",
   ].filter(Boolean).join(" ");
   if (ohitetut.size > 0) console.warn("EpicBetin ohitetut markkinat:", y.ohitetut.join("; "));
   if (epaonnistuneet.length && !maara.haettu) throw new Error("pelaajavetojen haku epäonnistui: " + viimeVirhe);
@@ -2079,6 +2094,7 @@ function epicbetSyy(ottelut, maara, ohitetut, tilat) {
       ottelut[0].homeTeamName + " – " + ottelut[0].awayTeamName + ")";
   }
   if (!maara.haettu) return "EpicBet ei ole vielä avannut pelaajavetoja (" + maara.tasmasi + " ottelua)";
+  if (!maara.vetoja && maara.joukkuevetoja) return "EpicBet ei ole vielä avannut pelaajavetoja, vain joukkuevedot (" + maara.tasmasi + " ottelua)";
   if (!maara.vetoja) return "EpicBet ei antanut pelaajavetoja, vaikka niitä kysyttiin " + maara.haettu + " otteluun";
   if (!maara.tunnistettu) {
     return "EpicBetillä on " + maara.vetoja + " pelaajavetoa, mutta sivu ei tunnista niitä" +
@@ -2126,8 +2142,38 @@ function coolbetPuolet(vaihtoehdot) {
   return { yli: etsi(/^(over|yes|kyll|yli)/i) || (vaihtoehdot.length === 1 && !alle ? vaihtoehdot[0][1] : null), alle };
 }
 
-// Tarkistaa liitetyn tekstin ja ottaa kertoimet käyttöön. Palauttaa liitettyjen pelaajien määrän.
-function kaytaCoolbet(teksti) {
+// Kirjanmerkki avaa tämän sivun ja antaa hinnat osoitteen lopussa (#coolbet=...). Selain ei lähetä sitä osaa palvelimelle.
+// Näin kopiointia ja liittämistä ei tarvita, ja sama toimii puhelimessa. "z" = pakattu (gzip), "t" = pelkkä teksti.
+const SIIRTO = "#coolbet=";
+const SIIRTO_MAX = 4e6;               // merkkejä: isompi ei ole kirjanmerkin tekemä
+let siirtoValmis = null;              // hinnat luetaan muistista vasta, kun siirto on purettu
+let siirtoViesti = null;              // { teksti, virhe } Kertoimet-välilehdelle
+
+async function puraSiirto(osa) {
+  if (osa.length > SIIRTO_MAX) throw new Error("Tieto on liian suuri.");
+  const merkit = atob(osa.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
+  const tavut = Uint8Array.from(merkit, m => m.charCodeAt(0));
+  if (osa[0] === "t") return new TextDecoder().decode(tavut);
+  if (osa[0] !== "z") throw new Error("Tuntematon muoto.");
+  return new Response(new Blob([tavut]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+
+// Ottaa hinnat osoitteesta ja siistii osoitteen heti, jotta sivun päivitys tai kirjanmerkki ei tuo vanhoja hintoja takaisin
+function vastaanotaSiirto() {
+  if (!location.hash.startsWith(SIIRTO)) return;
+  const osa = location.hash.slice(SIIRTO.length);
+  history.replaceState(null, "", location.pathname + location.search + "#pelaajat");
+  siirtoValmis = puraSiirto(osa).then(teksti => {
+    const data = tarkistaCoolbet(teksti);
+    kirjoitaMuisti(COOLBET_AVAIN, teksti);
+    if (lueMuisti(COOLBET_AVAIN) !== teksti) throw new Error("Selain ei antanut tallentaa hintoja. Sulje yksityinen selaus ja yritä uudelleen.");
+    siirtoViesti = { teksti: "Coolbetin hinnat tulivat perille." + (data.nhl === false
+      ? " NHL puuttuu: avaa Coolbetin NHL-sivu ja paina kirjanmerkkiä siellä." : ""), virhe: false };
+  }).catch(virhe => { siirtoViesti = { teksti: "Coolbetin hinnat eivät tulleet perille: " + virhe.message, virhe: true }; });
+}
+
+// Kirjanmerkin tekstin tarkistus -> tiedot, tai virhe käyttäjälle
+function tarkistaCoolbet(teksti) {
   let data;
   try {
     data = JSON.parse(teksti);
@@ -2144,6 +2190,12 @@ function kaytaCoolbet(teksti) {
   if (!(ika >= 0 && ika <= COOLBET_MAX_IKA_H)) {
     throw new Error("Kertoimet ovat yli " + COOLBET_MAX_IKA_H + " tuntia vanhoja tai hakuaika on virheellinen. Hae uudet kirjanmerkillä.");
   }
+  return data;
+}
+
+// Ottaa liitetyt kertoimet käyttöön. Palauttaa liitettyjen pelaajien määrän.
+function kaytaCoolbet(teksti) {
+  const data = tarkistaCoolbet(teksti);
   const y = pelaajaData.muut.Coolbet;
   const markkinat = (Array.isArray(data.markkinat) ? data.markkinat : []).map(String);
   const tunnistetut = new Set();
@@ -2260,6 +2312,7 @@ async function paivitaMuut() {
     naytaYhtiot();
     return;
   }
+  if (siirtoValmis) await siirtoValmis;
   const liitetty = lueMuisti(COOLBET_AVAIN);
   if (liitetty) {
     try {
@@ -2348,6 +2401,7 @@ function naytaYhtiot() {
   kohde.innerHTML = `
     <div class="peli-kortti yhtiokortti">
       <h2>Kertoimet</h2>
+      ${siirtoViesti ? `<p id="siirto-viesti" class="${siirtoViesti.virhe ? "miinus" : "plus"}"><b>${suojaa(siirtoViesti.teksti)}</b></p>` : ""}
       <div class="yhtio-tilat">${tilat.map(t => `<div>${t}</div>`).join("")}</div>
       ${yhtioidenHuomautukset()}
       ${nhl ? "" : `<button type="button" class="pieni-nappi" id="tallenna-kuva">Tallenna kerroinkuva</button>
@@ -2364,12 +2418,10 @@ function naytaYhtiot() {
         ${KERROIN_IKA_H} tunnin ajan syötöstä.`)}
     </div>
     <div class="peli-kortti" id="coolbet-kortti">
-      <h2>Liitä Coolbet-kertoimet</h2>
-      <p class="selite"><b>1.</b> Raahaa tämä nappi selaimen kirjanmerkkipalkkiin (Ctrl+Shift+B näyttää palkin). Poista palkista vanha
-        "Kertoimet → Vetovihje". <span id="coolbet-linkki">${kirjanmerkkiLinkki}</span></p>
-      <p class="selite"><b>2.</b> Avaa coolbet.com:n NHL-sivu, päivitä se (F5) ja paina kirjanmerkkiä.</p>
-      <p class="selite"><b>3.</b> Palaa tänne, liitä teksti (Ctrl+V) ja paina Liitä. Sama teksti riittää Liigaan ja NHL:ään.</p>
-      <textarea id="coolbet-liitos" rows="3" aria-label="Coolbet-kertoimet" placeholder="LIITÄ TÄHÄN (Ctrl+V)"></textarea>
+      <h2>Hae Coolbet-kertoimet</h2>
+      ${coolbetOhje(puhelinSelain())}
+      <p class="selite">Jos Vetovihje ei aukea itsestään, liitä teksti tähän:</p>
+      <textarea id="coolbet-liitos" rows="3" aria-label="Coolbet-kertoimet" placeholder="LIITÄ TÄHÄN"></textarea>
       <button type="button" class="pieni-nappi" id="coolbet-liita">Liitä</button>
       <span class="lomakeviesti" id="coolbet-viesti"></span>
     </div>`;
@@ -2381,9 +2433,47 @@ function naytaYhtiot() {
   for (const osio of kohde.querySelectorAll("details")) osio.open = auki.has(tunnus(osio));
 }
 
+// iPhone ja iPad (iPad esittäytyy Macina, mutta siinä on kosketusnäyttö) tai muu puhelin
+function puhelinSelain() {
+  return /iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+}
+
+// Coolbet-ohje omalle laitteelle, toinen laite avattavana. Napin raahaus ei onnistu puhelimessa: siellä koodi kopioidaan.
+function coolbetOhje(puhelin) {
+  const tietokone = `<p class="miksi-otsikko">Tee kerran</p>
+      <ol class="askeleet selite"><li>Raahaa tämä nappi selaimen kirjanmerkkipalkkiin (Ctrl+Shift+B näyttää palkin). Poista vanha
+        "Vetovihje-kertoimet". <span id="coolbet-linkki">${kirjanmerkkiLinkki}</span></li></ol>
+      <p class="miksi-otsikko">Tee aina, kun haluat uudet hinnat</p>
+      <ol class="askeleet selite"><li>Avaa coolbet.com:n NHL-sivu.</li><li>Paina kirjanmerkkiä. Vetovihje aukeaa itsestään, ja Liigan ja NHL:n hinnat
+        ovat mukana.</li></ol>`;
+  const kannykka = `<p class="miksi-otsikko">Tee kerran (iPhone, Safari)</p>
+      <ol class="askeleet selite"><li>Avaa tämä sivu Safarissa ja paina
+          <button type="button" class="pieni-nappi" data-kopioi-kirjanmerkki>Kopioi koodi</button></li>
+        <li>Paina Safarin Jaa-nappia (neliö ja nuoli) ja valitse <b>Lisää kirjanmerkki</b>. Kirjoita nimeksi <b>Coolbet</b> ja tallenna.</li>
+        <li>Avaa Safarin kirjanmerkit (kirjan kuva), paina <b>Muokkaa</b> ja valitse <b>Coolbet</b>. Pyyhi osoite pois, liitä koodi sen
+          tilalle ja tallenna.</li></ol>
+      <p class="miksi-otsikko">Tee aina, kun haluat uudet hinnat</p>
+      <ol class="askeleet selite"><li>Avaa Safarissa coolbet.com:n NHL-sivu, ei Coolbetin sovellusta.</li>
+        <li>Avaa kirjanmerkit ja paina <b>Coolbet</b>. Odota hetki. Vetovihje aukeaa itsestään, ja Liigan ja NHL:n hinnat ovat mukana.</li></ol>
+      <p class="tiedot">Hinnat jäävät siihen selaimeen, jolla haet ne. Tietokoneella haetut eivät näy puhelimessa.</p>`;
+  return puhelin ? kannykka + `<details class="ohje"><summary>Ohje tietokoneelle</summary><div>${tietokone}</div></details>`
+    : tietokone + `<details class="ohje"><summary>Ohje iPhonelle</summary><div>${kannykka}</div></details>`;
+}
+
 function kytkeYhtiot() {
   const kohde = document.getElementById("pelaaja-yhtiot");
   kohde.addEventListener("click", async tapahtuma => {
+    if ("kopioiKirjanmerkki" in tapahtuma.target.dataset) {
+      const nappi = tapahtuma.target;
+      try {
+        if (!kirjanmerkkiKoodi) throw new Error("koodi puuttuu");
+        await navigator.clipboard.writeText(kirjanmerkkiKoodi);
+        nappi.textContent = "Kopioitu ✓";
+      } catch (virhe) {
+        nappi.textContent = "Kopiointi epäonnistui, yritä uudelleen";
+      }
+      return;
+    }
     if (tapahtuma.target.id === "coolbet-liita") {
       const teksti = document.getElementById("coolbet-liitos").value.trim();
       const viesti = document.getElementById("coolbet-viesti");
@@ -2419,16 +2509,22 @@ function kytkeYhtiot() {
 
 // Kirjanmerkin asennus: linkki rakennetaan coolbet_kirjanmerkki.js-tiedostosta (yksi lähde)
 let kirjanmerkkiLinkki = "";
+let kirjanmerkkiKoodi = "";
+
+// Kommentit ja sisennykset pois: puhelimessa koodi liitetään kirjanmerkin osoitteeksi, joten sen on hyvä olla lyhyt
+const kirjanmerkiksi = koodi => "javascript:" + encodeURIComponent(koodi.replace(/\r/g, "").replace(/\/\*[\s\S]*?\*\//g, "")
+  .replace(/\n\s*/g, "\n").trim());
+
 async function naytaKirjanmerkki() {
   const kohde = document.getElementById("pelaaja-kirjanmerkki");
   if (!kohde) return;
   let linkki = `<p class="selite">Kirjanmerkin lataus epäonnistui.</p>`;
   try {
-    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=5", { cache: "no-store" });
+    const vastaus = await fetch("coolbet_kirjanmerkki.js?v=6", { cache: "no-store" });
     if (vastaus.ok) {
-      const koodi = await vastaus.text();
-      linkki = `<a class="kirjanmerkki" href="javascript:${encodeURIComponent(koodi)}"
-        title="Raahaa kirjanmerkkipalkkiin">Vetovihje-kertoimet (uusi)</a>`;
+      kirjanmerkkiKoodi = kirjanmerkiksi(await vastaus.text());
+      linkki = `<a class="kirjanmerkki" href="${suojaa(kirjanmerkkiKoodi)}"
+        title="Raahaa kirjanmerkkipalkkiin">Coolbet → Vetovihje (uusi)</a>`;
     }
   } catch (virhe) {
     // linkki jää virheilmoitukseksi
@@ -2440,13 +2536,12 @@ async function naytaKirjanmerkki() {
     <details class="peli-kortti avattava-ohje">
       <summary>Asenna kirjanmerkki (Coolbet ja EpicBet)</summary>
       <ol class="selite">
-        <li>Raahaa alla oleva linkki selaimen kirjanmerkkipalkkiin. Poista vanhat kirjanmerkit "Kertoimet → Vetovihje" ja
-          "Coolbet → Vetovihje": ne eivät enää toimi Coolbetissä.</li>
-        <li>Coolbet: avaa www.coolbet.com ja paina kirjanmerkkiä. Liigan hinnat kopioituvat aina. NHL:n hinnat tulevat mukaan,
-          kun avaat ensin Coolbetin NHL-sivun. Seuraavilla kerroilla kirjanmerkki muistaa sen.</li>
-        <li>Palaa Vetovihjeeseen, valitse sarja ja liitä teksti Kertoimet-välilehdellä kohtaan "Liitä Coolbet-kertoimet".</li>
+        <li>Raahaa alla oleva linkki selaimen kirjanmerkkipalkkiin. Vanha "Vetovihje-kertoimet" toimii vielä, mutta sen teksti pitää
+          liittää itse. Puhelimen ohje on Kertoimet-välilehdellä.</li>
+        <li>Coolbet: avaa www.coolbet.com ja paina kirjanmerkkiä. Vetovihje aukeaa, ja hinnat ovat mukana. Liigan hinnat tulevat aina.
+          NHL:n hinnat tulevat, kun avaat ensin Coolbetin NHL-sivun. Seuraavilla kerroilla kirjanmerkki muistaa sen.</li>
         <li>EpicBetin hinnat sivu hakee itse. Jos NHL-haku lakkaa toimimasta, avaa epicbet.com:n NHL-ottelulista, paina
-          kirjanmerkkiä ja liitä teksti samaan kenttään, kun sarjaksi on valittu NHL.</li>
+          kirjanmerkkiä ja liitä teksti Kertoimet-välilehden kenttään, kun sarjaksi on valittu NHL.</li>
       </ol>
       ${linkki}
     </details>`;
@@ -4394,7 +4489,14 @@ if (typeof document !== "undefined") {
   sarjavalinta.value = pelaajaValinnat.sarja;      // selain voi muistaa vanhan valinnan
   sarjavalinta.addEventListener("change", () => vaihdaSarja(sarjavalinta.value));
   window.addEventListener("hashchange", naytaValilehti);
+  vastaanotaSiirto();
   naytaValilehti();
+  // Kirjanmerkiltä tullessa auki Kertoimet-välilehti: siellä näkyy, tulivatko hinnat. ulkoasu.js ladataan tämän jälkeen
+  document.addEventListener("DOMContentLoaded", () => siirtoValmis?.then(() => {
+    if (!siirtoViesti) return;
+    naytaOsio("pelaajat", "hinnat");
+    naytaYhtiot();
+  }));
 }
 
 // Sama markkinatulkinta palvelinajossa ja paikallisessa esikatselussa.

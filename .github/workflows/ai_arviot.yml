@@ -1,0 +1,71 @@
+name: Tekoälyn uutishaku
+
+# Claude tutkii syvähaulla tulevat pelit ja selittää pelaajat (ai_arviot.py) kahdesti päivässä, noin klo 14.30 ja 21.30.
+# Käyttää käyttäjän omaa Claude-tilausta, ei maksullista rajapintaa. Toimii, kun salaisuus CLAUDE_CODE_OAUTH_TOKEN on lisätty
+# (ohje: docs/kayttoonotto.md). Ilman sitä ajo päättyy heti eikä muuta mitään.
+on:
+  workflow_dispatch:
+  # GitHubin oma ajastus myöhästyy tunteja. NHL-päivityksen käynnistää cron-job.org ajallaan, joten tämä kulkee sen perässä.
+  # ai_vuoro.py päästää läpi vain yhden ajon iltapäivällä ja yhden illalla.
+  workflow_run:
+    workflows: [NHL-pelaajavedot]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vetovihje-ai
+  cancel-in-progress: false
+
+jobs:
+  arvioi:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TZ: Europe/Helsinki
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Onko haun vuoro ja onko Claude-tunnus lisätty
+        id: tarkistus
+        env:
+          TUNNUS: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$TUNNUS" ]; then echo "::notice::CLAUDE_CODE_OAUTH_TOKEN puuttuu, uutishakua ei tehdä."; exit 0; fi
+          python3 ai_vuoro.py | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v6
+        if: steps.tarkistus.outputs.vuoro
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        if: steps.tarkistus.outputs.vuoro
+        with:
+          node-version: "22"
+      - name: Asennukset
+        if: steps.tarkistus.outputs.vuoro
+        run: |
+          python -m pip install -r requirements.txt
+          npm install -g @anthropic-ai/claude-code@2.1.358
+      - name: Uutishaku
+        if: steps.tarkistus.outputs.vuoro
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: python -u ai_arviot.py
+      - name: Tallenna
+        if: steps.tarkistus.outputs.vuoro
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- ai_arviot.json ai_arviot_historia.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Päivitä tekoälyn uutiset"
+          for yritys in 1 2 3; do
+            if git pull --rebase --autostash origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          exit 1

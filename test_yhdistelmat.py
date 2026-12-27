@@ -208,6 +208,30 @@ class SivunTesti(unittest.TestCase):
         self.assertEqual(tulos[3], [None, None])
         self.assertEqual(tulos[4], ["12", "13", "23", "45", "14", "15"])
 
+    def test_jokaisella_lapulla_on_selitys(self):
+        # Tekoälyn lause, kun sellainen on, muuten tilastot. Luvut tulevat lapusta, ja teksti suojataan
+        tupla, tripla, huono = self.aja("""
+          const kausi = { kausi: { ottelut: 20, maalit: 5, syotot: 7 }, viime: { ottelut: 10, maalit: 3, syotot: 2 } };
+          const a = osa("1", 1, 0.5, 2.2), b = osa("2", 2, 0.4, 2.75), c = osa("3", 3, 0.5, 2.2);
+          a.pelaaja.nimi = "A <b>"; Object.assign(b.pelaaja, kausi); Object.assign(c.pelaaja, kausi);
+          aiData = { vedot: {}, pelit: { 1: { aika: "x", uutiset: [], pelaajat: { 1: { arvio: "tukee", teksti: "Nousi <i> ykköseen.", selitys: ["Saa ylivoimaa.", "Kolmas."] } } },
+                                         3: { aika: "x", uutiset: [], pelaajat: {} } } };
+          js([Y.selitys(Y.laske([a, b])), Y.selitys(Y.laske([a, b, c])), Y.selitys(Y.laske([a, osa("2", 2, 0.4, 2)]))]);""")
+        for html in (tupla, tripla, huono):
+            self.assertNotRegex(html, r"<i>|A <b>|undefined|NaN|null")
+            for merkinta in ("div", "ul", "li", "p"):
+                self.assertEqual(len(re.findall(rf"<{merkinta}[ >]", html)), html.count(f"</{merkinta}>"), merkinta)
+            self.assertIn("Miksi yhdessä", html)
+        self.assertIn("🤖: Nousi &lt;i&gt; ykköseen. Saa ylivoimaa.</li>", tupla)
+        self.assertNotIn("Kolmas.", tupla)
+        self.assertIn("Kaudella 20 peliä, 5 maalia, 7 syöttöä ja viimeiset 10 peliä 3 maalia, 2 syöttöä.", tupla)
+        self.assertIn("50 % × 40 % = 20 %", tupla)
+        self.assertIn("helpoimmin P2, joka osuu 40 %", tupla)
+        self.assertIn("hyvä veto myös yksin", tupla)
+        self.assertEqual(tripla.count("Kaudella 20 peliä"), 2)               # "ei omaa uutista" ei riitä selitykseksi
+        self.assertIn("kaikkien kolmen", tripla)
+        self.assertNotIn("hyvä veto myös yksin", huono)                       # miinusvetoa ei kehuta
+
     def test_sivun_tunnisteet(self):
         html, koodi = lue("index.html"), lue("yhdistelmat.js")
         for tunnus in set(re.findall(r'el\("([^"]+)"\)', koodi)):

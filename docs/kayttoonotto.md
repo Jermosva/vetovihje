@@ -80,8 +80,10 @@ Samasta syystä ennuste kirjataan varjoon enintään kuuden tunnin välein (kahd
 ratkaistujen pelien vanhat versiot siirtyvät neljän päivän jälkeen tiedostoon `nhl_varjoarkisto_VVVV-KK.json`.
 
 EpicBetin hinnat sivu hakee selaimessa kuten Liigassa (NHL:n sarjanumero 193). Jos EpicBet vaihtaa numeron, avaa epicbet.com:n
-NHL-ottelulista, paina kirjanmerkkiä ja liitä teksti kohtaan "Liitä Coolbet-kertoimet", kun sarjaksi on valittu NHL.
-Coolbetin hinnat tulevat samalla kirjanmerkillä coolbet.com:n NHL-sivulta. Markkinat, joita sivu ei tunnista, luetellaan
+NHL-ottelulista, paina kirjanmerkkiä ja liitä teksti kohtaan "Hae Coolbet-kertoimet", kun sarjaksi on valittu NHL.
+Coolbetin hinnat tulevat samalla kirjanmerkillä coolbet.com:n NHL-sivulta tietokoneella ja iPhonen Safarissa: kirjanmerkki avaa
+Vetovihjeen, ja hinnat ovat osoitteen lopussa (`#coolbet=`, `vastaanotaSiirto`). Täysin itsestään Coolbetin hinnat eivät tule: palvelin
+saa coolbet.com:sta vain botintarkistuksen (kokeiltu 27.12.2026), eikä estoa kierretä. Markkinat, joita sivu ei tunnista, luetellaan
 Kertoimet-osiossa. EpicBetin haku antaa 11 seuraavaa ottelua.
 Itse syötetyt hinnat ja niiden historia säilyvät vain selaimessa.
 Vanhentuneet hinnat poistuvat vertailusta kolmessa tunnissa tai pelin alkaessa.
@@ -224,24 +226,38 @@ poissaololistasta. Arvio ei muuta ennustetta.
 
 ### Tekoälyn arviot sivulla (`ai_arviot.py`)
 
-Claude tutkii syvähaulla jokaisen Liigan ja NHL:n pelin, joka alkaa 30 tunnin sisällä: poissaolot, ketjut, ylivoima ja
-maalivahdit. Yhdestä pelistä tulee kolme asiaa: koko pelin uutiset, löydöt yksittäisistä pelaajista ja arvio pelin parhaista
-vedoista (tukee, varoittaa tai ei uutta). Uutiset näkyvät kaikkien pelin pelaajien vedoissa, myös niissä, joiden kerroin tulee
-vain käyttäjän selaimeen (EpicBet, Coolbet), sekä Pelaajat-sivun osassa "Pelien uutiset". Avoimet joukkuevedot tutkitaan
-erikseen. Tulokset-sivulla on arvio malleista niiden omien tulosten perusteella.
+Claude tutkii syvähaulla jokaisen Liigan ja NHL:n pelin, joka alkaa 24 tunnin sisällä, joukkue kerrallaan: poissaolot, ketjut,
+ylivoima ja maalivahdit. Jokainen pelaaja, jolla on yli 25 %:n osuma jossakin vedossa, saa oman selityksen (`TUTKI_TN`,
+ai_kohteet.cjs). Lisäksi tulevat pelin yleiset uutiset ja arvio pelin parhaista vedoista (tukee, varoittaa tai ei uutta). Tieto
+näkyy pelaajan kaikissa vedoissa, myös niissä, joiden kerroin tulee vain käyttäjän selaimeen (EpicBet, Coolbet), sekä
+Pelaajat-sivun osassa "Pelien uutiset". Avoimet joukkuevedot tutkitaan erikseen. Tulokset-sivulla on arvio malleista niiden omien
+tulosten perusteella.
+
+Yhdistelmät-sivulla jokaisella lapulla on kohdat "Miksi nämä pelaajat" (tekoälyn selitykset) ja "Miksi yhdessä". Jälkimmäisen
+sivu laskee lapun omista luvuista, koska EpicBetin ja Coolbetin hinnat näkyvät vain käyttäjän selaimessa.
+
+**Ajastus** (`.github/workflows/ai_arviot.yml`): haku käynnistyy NHL-päivityksen perässä noin klo 14.30 ja 21.30. `ai_vuoro.py`
+päästää läpi yhden ajon kummassakin ikkunassa (14.10–18.00 ja 21.10–24.00), joten myöhästynyt tai epäonnistunut ajo korvautuu seuraavalla.
+Ajo vaatii kerran lisättävän salaisuuden:
+1. Aja omalla koneella PowerShellissä `& (Get-ChildItem "$HOME\.vscode\extensions\anthropic.claude-code-*" -Recurse -Filter claude.exe | Select-Object -Last 1).FullName setup-token`
+   ja kirjaudu selaimessa. Komento tulostaa pitkän tunnuksen.
+2. Lisää se GitHubiin: Settings, Secrets and variables, Actions, New repository secret, nimi `CLAUDE_CODE_OAUTH_TOKEN`.
+   Älä tallenna tunnusta mihinkään tiedostoon äläkä lähetä sitä kenellekään.
+3. Kokeile: Actions, Tekoälyn uutishaku, Run workflow.
 
 - Ajo omalla koneella: `python ai_arviot.py` (kaikki pelit) tai `python ai_arviot.py 8` (8 seuraavaa peliä), sitten `ai_arviot.json` ja `ai_arviot_historia.json` mainiin.
 - Arvio on sanallinen. Se ei muuta osumaa, kerrointa eikä valueta, eikä vastauksessa ole kenttää niille.
 - Alle 5 tuntia vanhaa peliä ei tutkita uudelleen, ellei kokoonpano ole julkaistu sen jälkeen.
-- Löytö pelaajasta hyväksytään vain, jos hän on pelin nimilistalla ja hänen sukunimensä on lähteiden tekstissä.
+- Uutinen pelaajasta hyväksytään vain, jos hän on pelin nimilistalla ja hänen sukunimensä on lähteiden tekstissä. Jos uutinen
+  hylätään, selityskin hylätään, ja uusi kirjoitetaan pelkistä tilastoista. Ilman uutista selitys ei saa väittää poissaoloa.
 - Linkki näytetään vain, jos Claude sai sen hakutuloksista tai luki sivun. Lause poistetaan, jos siinä on luku, jota ei ole
   aineistossa eikä lähteissä. Muuten väitteitä ei tarkisteta ohjelmallisesti, joten lue lähde ennen vetoa.
 - Claudella on vain verkkohaku ja sivun luku. Se ei näe tiedostoja eikä avaimia.
-- Ajo käyttää omaa Claude-tilausta. Se pysähtyy, kun viiden tunnin kiintiöstä on käytetty 80 % tai viikon kiintiöstä 90 %.
+- Ajo käyttää omaa Claude-tilausta. Se pysähtyy, kun viiden tunnin tai viikon kiintiöstä on käytetty 75 %.
 - `ai_arviot_historia.json` säilyttää jokaisen vedon ensimmäisen arvion. Kun vetoja on ratkennut tarpeeksi, siitä näkee,
   onko varoituksista hyötyä. Vielä tätä ei tiedetä.
 
-Arviot eivät päivity itsestään: ajo käynnistetään käsin. ChatGPT ei ole mukana.
+ChatGPT ei ole mukana.
 
 ## 6. Mallien seuranta (`mallien_seuranta.py`)
 

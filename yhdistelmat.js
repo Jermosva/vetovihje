@@ -405,7 +405,7 @@ const YHDISTELMAT = (() => {
           <p>10 € → <b>${desimaali(y.kerroin * 10, 2)} €</b>, jos ${y.osat.length === 2 ? "molemmat" : "kaikki kolme"} osuvat</p></div>
         <span class="vihje-value plus">${prosenttina(y.value)}</span></div>
       ${y.osat.map(osaRivi).join("")}
-      ${vortti(y)}${aiYhteenveto(y.osat)}
+      ${vortti(y)}${aiYhteenveto(y.osat)}${selitys(y)}
       <p class="tiedot">${y.varovainen === null ? "⚠ Vertailuhinta puuttuu: value on ainakin osin vain mallin arvio."
         : `Varovainen arvio: osuu ${pros(y.varovainen)}, value ${prosenttina(y.varovainenValue)}.`} Pelaa, jos kerroin on yli ${desimaali(1 / y.tn, 2)}.${
         parempi ? ` <b>${suojaa(parempi.yhtio)} maksaa enemmän: ${desimaali(parempi.kerroin, 2)}.</b>`
@@ -438,6 +438,33 @@ const YHDISTELMAT = (() => {
     return `<p class="yhd-vortti huono"><b>Ei kannata yhdistää.</b> ${syy}</p>`;
   }
 
+  // Pelaajan selitys lapulla: tekoälyn omat lauseet, tai jos niitä ei ole, tilastot samassa muodossa
+  function pelaajanSelitys(osa) {
+    const a = aiArvio(pelaajavedonTunnus(osa.ottelu, osa.pelaaja, osa.avain));
+    if (a && !a.eiOmaa && (a.miksi || []).length) return { ai: true, lauseet: a.miksi.slice(0, 2) };
+    const { kausi = {}, viime = {}, ketju } = osa.pelaaja;
+    const tekee = osa.avain.startsWith("laukaukset") ? "" : ` ja viimeiset ${viime.ottelut ?? "–"} peliä ${viime.maalit ?? "–"} maalia, ${viime.syotot ?? "–"} syöttöä`;
+    return { ai: false, lauseet: [`${ketju ? `Pelaa ketjussa ${ketju}. ` : ""}Kaudella ${kausi.ottelut ?? "–"} peliä, ${kausi.maalit ?? "–"} maalia, ${kausi.syotot ?? "–"} syöttöä${tekee}.`] };
+  }
+
+  // Miksi nämä pelaajat ja miksi yhdessä. Perustelu lasketaan lapun omista luvuista, joten se kattaa jokaisen lapun: myös ne,
+  // joiden hinnat näkyvät vain tässä selaimessa (EpicBet, Coolbet)
+  function selitys(y) {
+    const pelaajat = y.osat.map(o => {
+      const s = pelaajanSelitys(o);
+      return `<li><b>${suojaa(o.pelaaja.nimi)}</b>${s.ai ? " 🤖" : ""}: ${s.lauseet.map(suojaa).join(" ")}</li>`;
+    }).join("");
+    const monta = y.osat.length === 2 ? "molempien" : "kaikkien kolmen";
+    const syyt = [`Pelaajat ovat eri peleissä, joten yhden huono ilta ei vaikuta muihin. ${y.osat.map(o => pros(o.tn)).join(" × ")} = ${pros(y.tn)}: näin usein ${monta} pitäisi osua.`];
+    if (vertaaYksin(y).kylla) {
+      syyt.push(`Jokainen on hyvä veto myös yksin: ${y.osat.map(o => `${suojaa(o.pelaaja.nimi)} ${prosenttina(o.value)}`).join(", ")}. Yhdessä edut kertautuvat, ja value on ${prosenttina(y.value)}.`);
+    }
+    const heikoin = y.osat.reduce((a, b) => b.tn < a.tn ? b : a);
+    syyt.push(`Lapun kaataa helpoimmin ${suojaa(heikoin.pelaaja.nimi)}, joka osuu ${pros(heikoin.tn)}.`);
+    return `<div class="ai-arvio yhd-selitys"><p class="miksi-otsikko">Miksi nämä pelaajat</p><ul class="miksi-lista">${pelaajat}</ul>
+      <p class="miksi-otsikko">Miksi yhdessä</p><ul class="miksi-lista">${syyt.map(s => `<li>${s}</li>`).join("")}</ul></div>`;
+  }
+
   function vertailuRivi(r, lahde, i) {
     const pari = r.tupla ? r.tupla.osat[1] : null;
     const luvut = (nimi, y, paras) => `<div class="${paras ? "paras" : ""}"><small>${nimi}</small>${rengas(y.tn)}<b>${desimaali(y.kerroin, 2)}</b>${merkki(y.value)}</div>`;
@@ -447,7 +474,7 @@ const YHDISTELMAT = (() => {
     return `<article class="yhd-kortti">
       <div class="yhd-vertailu">${luvut("Yksin", r.yksin, !pari)}${pari ? `<span class="yhd-nuoli">→</span>${luvut("Tuplana", r.tupla, true)}` : ""}</div>
       ${osaRivi(r.yksin)}${pari ? osaRivi(pari) : ""}
-      <p class="yhd-vortti ${pari ? "hyva" : ""}">${tulos}</p>${aiYhteenveto(pari ? [r.yksin, pari] : [r.yksin])}
+      <p class="yhd-vortti ${pari ? "hyva" : ""}">${tulos}</p>${aiYhteenveto(pari ? [r.yksin, pari] : [r.yksin])}${pari ? selitys(r.tupla) : ""}
       ${(r.tupla || r.yksin).varovainen === null ? `<p class="tiedot">⚠ Vertailuhinta puuttuu: value on ainakin osin vain mallin arvio.</p>` : ""}
       ${pari ? `<button type="button" class="pieni-nappi" data-lappuun="${lahde}|${i}">Lisää lappuun</button>` : ""}
     </article>`;
@@ -550,7 +577,7 @@ const YHDISTELMAT = (() => {
     return `<div class="yhd-luvut">${kohta("Osuu", pros(y.tn))}${kohta("Kerroin", y.kerroin ? desimaali(y.kerroin, 2) : "–")}${
       kohta("Value", merkki(y.value))}${kohta("Nollaraja", desimaali(1 / y.tn, 2))}</div>
       ${y.varovainen === null ? "" : `<p class="selite">Varovainen arvio: osuu ${pros(y.varovainen)}${y.varovainenValue === null ? "" : `, value ${prosenttina(y.varovainenValue)}`}.</p>`}
-      ${vortti(y)}`;
+      ${vortti(y)}${y.osat.length < 4 ? selitys(y) : ""}`;
   }
 
   function piirraLappu() {
@@ -814,5 +841,5 @@ const YHDISTELMAT = (() => {
   }
 
   return { yhteisTn, sopivat, tasanReilu, kasvu, kelpaa, vertaaYksin, luokka, rakenna, vaihtele, tuplausvertailu, valitseYhtiot, muutHinnat, ehdotukset,
-           ottelunVahdit, luoMoottori, luoTallentaja, teeOsa, laske, laskeLappu, rakennaVeto, laskeSaldo, OLETUKSET };
+           ottelunVahdit, sallitutTyypit, selitys, laske, luoMoottori, luoTallentaja, teeOsa, laskeLappu, rakennaVeto, laskeSaldo, OLETUKSET };
 })();

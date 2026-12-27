@@ -661,11 +661,14 @@ class SivuTesti(unittest.TestCase):
               markets: [mk(id * 10, nimi, 0.5, "Matti Meikäläinen"), mk(id * 10 + 1, nimi, 1.5, "Matti Meikäläinen")] });
             haeJson = async osoite => ({ result: { data: osoite.includes("getFoByLeague")
               ? { matches: [
-                  { id: 2564210, homeTeamName: "Liiga", awayTeamName: "Päivän Erikoiset", startDate: "2026-12-26 14:58:00+00", hasPlayersMarkets: false },
-                  { id: 1, homeTeamName: "Ilves", awayTeamName: "TPS", startDate: "2026-12-26 15:00:00+00", hasPlayersMarkets: true }] }
+                  { id: 2564210, homeTeamName: "Liiga", awayTeamName: "Päivän Erikoiset", startDate: "2999-12-26 14:58:00+00", hasPlayersMarkets: false },
+                  { id: 1, homeTeamName: "Ilves", awayTeamName: "TPS", startDate: "2999-12-26 15:00:00+00", hasPlayersMarkets: true }] }
               : osoite.includes("getSidebets") ? { marketGroups: ["Pelaajan Maalit: 1+", "Pelaajan Pisteet: 1+", "Pelaajan syötöt: 1+"].map((n, i) => ryhma(n, i + 1)) }
               : [10, 11, 20, 21, 30, 31].map(id => ({ outcomeId: id + 1000, status: "open", value: id / 10 + 1 })) } });
-            ottelu.alkaa = "2026-12-26T15:00:00Z";
+            ottelu.alkaa = "2999-12-26T15:00:00Z";
+            // Safari lukee vain ISO-muodon
+            const lue = Date.parse;
+            Date.parse = x => /^\d{4}-\d\d-\d\dT[\d:.]+(Z|[+-]\d\d:\d\d)$/.test(x) ? lue(x) : NaN;
             console.log = (alkuperainen => () => paivitaEpicBet().then(() => { const y = pelaajaData.muut.EpicBet; alkuperainen(JSON.stringify(
               [Object.fromEntries(Object.entries(y.kertoimet.a["matti meikalainen"]).map(([a, k]) => [a, k.kerroin])), [y.syy, y.nayte, y.ohitetut]])); }))(console.log);
             const tulos = null;""")
@@ -701,7 +704,10 @@ class SivuTesti(unittest.TestCase):
               { ryhmat: [] },
               { ryhmat: [], lippu: false, alkaa: myohemmin },
               { ryhmat: [ryhma("Pelaajan Pisteet")], status: "suspended" },
+              { ryhmat: [{ name: "1X2 (60min)", markets: [{ id: 1, outcomes: [{ id: 10 }] }] }] },
+              { ryhmat: [{ name: "Pelaajan Pisteet", markets: [{ id: 1, line: 0.5, outcomes: [{ id: 10 }] }] }] },
               { ryhmat: null },
+              { koti: "Tuntematon", alkaa: new Date(Date.now() - 60000).toISOString() },
               { koti: "Tuntematon" },
               { lista: [] },
               { lista: null }];
@@ -731,7 +737,10 @@ class SivuTesti(unittest.TestCase):
             const tulos = null;""")
         for (teksti, nayte), odotettu in zip(rivit, [
                 ("1 kerrointa", False), ("1 kerrointa", False), ("nimet: Pelaajan &lt;b&gt;Uusi", True), ("ei antanut pelaajavetoja", True),
-                ("ei ole vielä avannut", False), ("tila: suspended", True), ("ei saatu (pelaajavetojen haku epäonnistui: Failed to fetch", True),
+                ("ei ole vielä avannut", False), ("tila: suspended", True),
+                ("ei ole vielä avannut pelaajavetoja, vain joukkuevedot (1 ottelua)", False),       # käyttäjän viesti 27.12.2026
+                ("ei tunnista niitä", True),                                                        # pelaajan nimi puuttuu: muoto on muuttunut
+                ("ei saatu (pelaajavetojen haku epäonnistui: Failed to fetch", True), ("ottelulista oli tyhjä", True),                  # alkanutta ottelua ei lasketa
                 ("yksikään ei ole ennusteissa (esim. Tuntematon – TPS)", True), ("ottelulista oli tyhjä", True), ("muoto on muuttunut", False)],
                 strict=True):
             with self.subTest(odotettu[0]):
@@ -1039,10 +1048,10 @@ class RakenneTesti(unittest.TestCase):
 
 
 class KirjanmerkkiTesti(unittest.TestCase):
-    def aja(self, markkinat, sivu="www.coolbet.com", haut=()):
+    def aja(self, markkinat, sivu="www.coolbet.com", haut=(), polku="/fi", alku=""):
         # Koko kirjanmerkki ajetaan valeselaimessa. markkinat = [(markkinan nimi, pelaaja)], jokaisella
         # yli 2,00 ja alle 1,70. haut = osoitteet, joita avattu sivu on itse hakenut. Kategoria 99 on NHL.
-        # -> (näytetty viesti). Leikepöydän teksti jää kenttään self.leike
+        # -> (näytetty viesti). Vietävä teksti jää kenttään self.leike ja avattu osoite kenttään self.osoite
         with open(os.path.join(KANSIO, "coolbet_kirjanmerkki.js"), encoding="utf-8") as tiedosto:
             koodi = tiedosto.read()
         sivuvedot = {"markets": [{"name": "", "markets": [
@@ -1056,25 +1065,29 @@ class KirjanmerkkiTesti(unittest.TestCase):
         nhl = {"categories": [{"matches": [
             {"id": 6, "home_team_name": "Calgary Flames", "away_team_name": "Dallas Stars", "match_start": "2020-01-01T00:00:00Z"},
             {"id": 7, "home_team_name": "Dallas Stars", "away_team_name": "Calgary Flames", "match_start": "2999-01-01T00:00:00Z"}]}]}
-        ajo = subprocess.run([NODE, "-"], input="""
+        ajo = subprocess.run([NODE, "-"], input=alku + """
             const viestit = [];
             let leike = null;
             const aseta = (nimi, arvo) => Object.defineProperty(globalThis, nimi, { value: arvo, configurable: true });
-            aseta("location", { hostname: """ + json.dumps(sivu) + """ });
+            aseta("location", { hostname: """ + json.dumps(sivu) + """, href: """ + json.dumps("https://" + sivu + polku) + """ });
+            const alussa = location.href;
             aseta("performance", { getEntriesByType: () => """ + json.dumps([{"name": h} for h in haut]) + """ });
             const muisti = {};
             aseta("localStorage", { getItem: a => muisti[a] ?? null, setItem: (a, x) => { muisti[a] = x; } });
-            aseta("document", { createElement: () => ({ style: {}, remove: () => {} }),
+            aseta("document", { createElement: () => ({ style: {}, remove: () => {}, appendChild: () => {} }),
                                 body: { appendChild: laatikko => viestit.push(laatikko.textContent) } });
             aseta("navigator", { clipboard: { writeText: async teksti => { leike = JSON.parse(teksti); } } });
             aseta("setTimeout", () => {});
             aseta("fetch", async osoite => ({ ok: true, json: async () => osoite.includes("fo-category") ? """ +
             "(osoite.includes(\"categoryId=99&\") ? " + json.dumps(nhl) + " : " + json.dumps(lista) + ") : osoite.includes(\"sidebets\") ? " + json.dumps(sivuvedot) + " : " + json.dumps(hinnat) +
             " }));\n(async () => { await " + koodi.strip() +
-            "\nconsole.log(JSON.stringify([leike, viestit, muisti])); })();",
+            """
+            const osa = location.href === alussa ? null : location.href.split("#coolbet=")[1], raaka = osa && Buffer.from(osa.slice(1), "base64url");
+            if (osa) leike = JSON.parse(osa[0] === "z" ? require("zlib").gunzipSync(raaka) : raaka);
+            console.log(JSON.stringify([leike, viestit, muisti, osa && location.href])); })();""",
                              capture_output=True, encoding="utf-8", timeout=60)
         self.assertEqual(ajo.returncode, 0, ajo.stderr)
-        self.leike, viestit, self.muisti = json.loads(ajo.stdout)
+        self.leike, viestit, self.muisti, self.osoite = json.loads(ajo.stdout)
         return viestit[-1]
 
     def tulkitse(self, leike, sarja="Liiga"):
@@ -1102,7 +1115,7 @@ class KirjanmerkkiTesti(unittest.TestCase):
                   "Joukkueen Maalit Yli/Alle 0.5", "Tekee / Ei tee maalia 1. erässä", "Tekee / Ei tee maalia ylivoimalla",
                   "Pisteet Yli/Alle 1", "Pisteet", "Toinen Pelaaja Pisteet Yli/Alle 0.5", "Laukaukset Yli/Alle 2.5",
                   "Blokatut laukaukset Yli/Alle 1.5"]
-        self.assertIn("Kopioitu 10 pelaajan kertoimet", self.aja([o[:2] for o in oikeat] + [(nimi, "X") for nimi in vaarat]))
+        self.assertIn("Haettu 10 pelaajan hinnat", self.aja([o[:2] for o in oikeat] + [(nimi, "X") for nimi in vaarat]))
         kertoimet, tiedot = self.tulkitse(self.leike | {"haettu": datetime.now(timezone.utc).isoformat()})
         self.assertEqual(kertoimet, {(p.lower().replace("ä", "a"), tyyppi): 2.0 for _, p, tyyppi in oikeat})
         self.assertEqual((tiedot["ohitetut"], tiedot["syy"], tiedot["nayte"]), (vaarat, "", None))
@@ -1141,7 +1154,7 @@ class KirjanmerkkiTesti(unittest.TestCase):
                 self.assertEqual(self.tulkitse(leike(markkina, raja, *puolet))[0], odotettu)
 
     def test_nimenmuutos_ei_nayta_tyhjalta_kierrokselta(self):
-        self.assertIn("Kopioitu 1 pelaajan", self.aja([("Pistemäärä 0.5", "A")]))
+        self.assertIn("Haettu 1 pelaajan", self.aja([("Pistemäärä 0.5", "A")]))
         leike = self.leike | {"haettu": datetime.now(timezone.utc).isoformat()}
         kertoimet, tiedot = self.tulkitse(leike)
         self.assertEqual((kertoimet, tiedot["pelaajia"]), ({}, 0))
@@ -1155,13 +1168,67 @@ class KirjanmerkkiTesti(unittest.TestCase):
         pohja = "https://www.coolbet.com/s/sbgate/sports/fo-category/?country=FI&categoryId="
         viesti = self.aja([("Pisteet Yli/Alle 0.5", "A")], haut=[pohja + "18747&limit=6", pohja + "55&limit=6"])
         self.assertEqual([o["koti"] for o in self.leike["ottelut"]], ["Ilves"])      # 55 ei ole NHL
-        self.assertIn("avaa Coolbetin NHL-sivu", viesti)
+        self.assertFalse(self.leike["nhl"])                  # Vetovihje kertoo, että NHL puuttuu
         self.assertEqual(self.muisti, {})
         viesti = self.aja([("Pisteet Yli/Alle 0.5", "A")], haut=[pohja + "99&limit=6", pohja + "18747&limit=6"])
         # Yli kahden vuorokauden päässä alkava NHL-ottelu jää pois
         self.assertEqual([o["koti"] for o in self.leike["ottelut"]], ["Ilves", "Calgary Flames"])
-        self.assertNotIn("NHL puuttuu", viesti)
+        self.assertTrue(self.leike["nhl"])
         self.assertEqual(self.muisti, {"vetovihje_nhl": "99"})
+
+    def test_vetovihje_aukeaa_hinnat_mukana(self):
+        # Kirjanmerkki -> osoite -> sivu. Sarja on se, jota käyttäjä katsoi, ja vanha selain vie tekstin pakkaamatta
+        nhl = ["https://www.coolbet.com/s/sbgate/sports/fo-category/?country=FI&categoryId=99&limit=6"]
+        veto = [("Pisteet Yli/Alle 0.5", "Äijä Öhman")]
+        for polku, alku, osoite in (("/fi", "", "https://jermosva.github.io/vetovihje/#coolbet=z"),
+                                    ("/fi/nhl", "", "https://jermosva.github.io/vetovihje/?sarja=NHL#coolbet=z"),
+                                    ("/fi/nhl", "delete globalThis.CompressionStream;", "https://jermosva.github.io/vetovihje/?sarja=NHL#coolbet=t")):
+            self.aja(veto, haut=nhl, polku=polku, alku=alku)
+            self.assertTrue(self.osoite.startswith(osoite), self.osoite[:80])
+            self.assertRegex(self.osoite.split("#coolbet=")[1], r"^[zt][\w-]+$")
+            tulokset = self.vastaanota([self.osoite, "https://x/#coolbet=zrikki", "https://x/#pelaajat"])
+            self.assertEqual([t[:2] for t in tulokset], [["/#pelaajat", True], ["/#pelaajat", False], [None, False]])
+            self.assertIn("tulivat perille", tulokset[0][2])
+            self.assertIn("eivät tulleet perille", tulokset[1][2])
+            self.assertIsNone(tulokset[2][2])
+        self.aja([], polku="/fi/nhl")
+        self.assertIsNone(self.osoite)                       # hintoja ei ole: Coolbetin sivu jää auki
+
+    def vastaanota(self, osoitteet):
+        # -> [[siistitty osoite, tallentuiko, viesti]] jokaisesta osoitteesta
+        with open(os.path.join(KANSIO, "pelaajat.js"), encoding="utf-8") as tiedosto:
+            sivu = tiedosto.read()
+        ajo = subprocess.run([NODE, "-"], input=sivu + """
+            (async () => {
+              const tulos = [];
+              for (const osoite of """ + json.dumps(osoitteet) + """) {
+                const muisti = {}, hash = new URL(osoite).hash;
+                let siisti = null;
+                siirtoViesti = null;
+                siirtoValmis = null;
+                const aseta = (nimi, arvo) => Object.defineProperty(globalThis, nimi, { value: arvo, configurable: true });
+                aseta("localStorage", { getItem: a => muisti[a] ?? null, setItem: (a, x) => { muisti[a] = x; } });
+                aseta("location", { hash, pathname: "/", search: "" });
+                aseta("history", { replaceState: (a, b, c) => { siisti = c; } });
+                vastaanotaSiirto();
+                await siirtoValmis;
+                tulos.push([siisti, !!muisti[COOLBET_AVAIN] && JSON.parse(muisti[COOLBET_AVAIN]).ottelut[0].vedot[0][0] === "Äijä Öhman", siirtoViesti && siirtoViesti.teksti]);
+              }
+              console.log(JSON.stringify(tulos));
+            })();""", capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(ajo.returncode, 0, ajo.stderr)
+        return json.loads(ajo.stdout)
+
+    def test_kirjanmerkin_koodi_lyhenee_ja_toimii(self):
+        with open(os.path.join(KANSIO, "pelaajat.js"), encoding="utf-8") as sivu, open(os.path.join(KANSIO, "coolbet_kirjanmerkki.js"), encoding="utf-8") as koodi:
+            ajo = subprocess.run([NODE, "-"], input=sivu.read() + "const k = kirjanmerkiksi(" + json.dumps(koodi.read()) + """);
+                const purettu = decodeURIComponent(k.slice("javascript:".length));
+                new Function(purettu.replace(/\\n/g, " "));             // selain voi poistaa rivinvaihdot
+                console.log(JSON.stringify([k.slice(0, 11), k.length, purettu.includes("/*")]));""", capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(ajo.returncode, 0, ajo.stderr)
+        alku, pituus, kommentti = json.loads(ajo.stdout)
+        self.assertEqual((alku, kommentti), ("javascript:", False))
+        self.assertLess(pituus, 16000)
 
     def test_epicbetin_sarjanumero_kopioituu(self):
         def osoite(numero):

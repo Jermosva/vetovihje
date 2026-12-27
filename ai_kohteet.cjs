@@ -29,12 +29,26 @@ function kuvaus(m, o, tiedot) {
     plussat: arvio.plussat, riskit: arvio.riskit };
 }
 
-// Peli ja sen kaikki pelaajat: tekoäly saa kertoa uutisen kenestä tahansa, vaikka vetoa ei olisi (EpicBetin ja Coolbetin
-// hinnat näkyvät vain käyttäjän selaimessa)
+// Jokainen pelaaja, jolla on yli 25 %:n osuma jossakin sivun vetotyypissä, saa tekoälyltä oman selityksen (käyttäjän pyyntö
+// 27.12.2026). Osuma on sama kuin sivulla, joten kerrointa ei tarvita: EpicBetin ja Coolbetin hinnat näkyvät vain käyttäjän selaimessa.
+const TUTKI_TN = 0.25;
+
+function pelaajanKuvaus(m, sarja, ottelu, p) {
+  const tn = {};
+  for (const avain of YHDISTELMAT.sallitutTyypit(m, sarja)) {
+    const osuma = m.pelaajanTn(ottelu, p, avain).tn;
+    if (osuma > TUTKI_TN || ["maalit_1", "syotot_1", "pisteet_1"].includes(avain)) tn[m.VETOTYYPIT[avain]] = osuma;
+  }
+  return { id: String(p.id), nimi: p.nimi, joukkue: p.joukkue, ketju: p.ketju || null, tutki: Object.values(tn).some(x => x > TUTKI_TN), tn,
+    kausi: p.kausi || null, viime: p.viime || null, tausta: p.tausta || null };
+}
+
+// Peli ja sen kaikki pelaajat: uutisen saa kertoa kenestä tahansa nimilistalta
 function pelinKuvaus(m, sarja, ottelu, osat, montako, tiedot) {
   const vedot = valitse(osat.filter(o => o.sarja === sarja && o.ottelu.avain === ottelu.avain), montako);
   return { avain: ottelu.avain, sarja, alkaa: ottelu.alkaa, koti: ottelu.koti, vieras: ottelu.vieras, kokoonpano: !!ottelu.kokoonpano,
-    pelaajat: (ottelu.pelaajat || []).map(p => ({ id: String(p.id), nimi: p.nimi, joukkue: p.joukkue, ketju: p.ketju || null })), vedot: vedot.map(o => kuvaus(m, o, tiedot)) };
+    vahdit: YHDISTELMAT.ottelunVahdit(sarja, ottelu, m.data.ennusteet, tiedot).map(v => v && { nimi: v.nimi, tila: v.tila }),
+    pelaajat: (ottelu.pelaajat || []).map(p => pelaajanKuvaus(m, sarja, ottelu, p)), vedot: vedot.map(o => kuvaus(m, o, tiedot)) };
 }
 
 async function aja(tunnit, montako) {
