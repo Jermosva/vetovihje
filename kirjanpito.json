@@ -2444,5 +2444,51 @@
     "clv": 9.7,
     "clv_aika": "2026-12-26T10:46:42.474719+00:00",
     "voitto": -10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "d10f654459254fe4b3957c3ad884e806",
+    "alkaa": "2026-12-28T16:30:00Z",
+    "ottelu": "JYP - HIFK",
+    "tyyppi": "1X2",
+    "valinta": "JYP",
+    "kerroin": 2.35,
+    "yhtio": "Coolbet",
+    "value": 4.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4292,
+    "malli_tn": 0.5006,
+    "esto": null,
+    "odotetut": [
+      2.99,
+      2.32
+    ],
+    "pvm": "2026-12-27",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "Liiga",
+    "id": "7270ae345cc7939aaca80c6d5ade1da5",
+    "alkaa": "2026-12-28T16:30:00Z",
+    "ottelu": "Lukko - KalPa",
+    "tyyppi": "1X2",
+    "valinta": "KalPa",
+    "kerroin": 4.9,
+    "yhtio": "Coolbet",
+    "value": 5.3,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2011,
+    "malli_tn": 0.2697,
+    "esto": null,
+    "odotetut": [
+      3.04,
+      2.24
+    ],
+    "pvm": "2026-12-27",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
   }
 ]
