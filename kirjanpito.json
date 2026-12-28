@@ -2465,11 +2465,12 @@
     ],
     "pvm": "2026-12-27",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 11,
     "reilu_nyt": 0.4303,
     "clv": 1.1,
-    "clv_aika": "2026-12-28T10:46:29.427616+00:00"
+    "clv_aika": "2026-12-28T10:46:29.427616+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -2491,11 +2492,12 @@
     ],
     "pvm": "2026-12-27",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "osui",
     "versio": 11,
     "reilu_nyt": 0.1995,
     "clv": -2.3,
-    "clv_aika": "2026-12-28T10:46:29.427616+00:00"
+    "clv_aika": "2026-12-28T10:46:29.427616+00:00",
+    "voitto": 39.0
   },
   {
     "sarja": "Liiga",
@@ -2517,8 +2519,9 @@
     ],
     "pvm": "2026-12-28",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 11
+    "tila": "ei osunut",
+    "versio": 11,
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -2537,6 +2540,30 @@
     "odotetut": [
       2.74,
       2.22
+    ],
+    "pvm": "2026-12-28",
+    "panos": 10,
+    "tila": "ei osunut",
+    "versio": 11,
+    "voitto": -10
+  },
+  {
+    "sarja": "NHL",
+    "id": "9bd3d6ead60b2da1986273290a6a5975",
+    "alkaa": "2026-12-29T00:10:00Z",
+    "ottelu": "Carolina Hurricanes - Tampa Bay Lightning",
+    "tyyppi": "Voittaja",
+    "valinta": "Tampa Bay Lightning",
+    "kerroin": 3.4,
+    "yhtio": "Veikkaus (FI)",
+    "value": 6.0,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.3118,
+    "malli_tn": 0.3081,
+    "esto": null,
+    "odotetut": [
+      3.59,
+      2.38
     ],
     "pvm": "2026-12-28",
     "panos": 10,
