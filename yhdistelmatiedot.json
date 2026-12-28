@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-28T21:28:14+00:00",
+ "paivitetty": "2026-12-28T22:28:15+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-28T18:28:18+00:00",
+   "haettu": "2026-12-28T22:28:15+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -1145,8 +1145,8 @@
        "joukkue": "Edmonton Oilers",
        "pelit": 24,
        "aloitukset": 24,
-       "torjunta": 0.9052,
-       "torjunta_viime": 0.9237,
+       "torjunta": 0.9054,
+       "torjunta_viime": 0.9242,
        "paastetyt_60": 2.49,
        "viimeksi": "2026-12-27",
        "id": 8482221
@@ -1381,12 +1381,12 @@
       {
        "nimi": "Carter Hart",
        "joukkue": "Vegas Golden Knights",
-       "pelit": 20,
-       "aloitukset": 20,
-       "torjunta": 0.8869,
-       "torjunta_viime": 0.8871,
-       "paastetyt_60": 2.83,
-       "viimeksi": "2026-12-22",
+       "pelit": 21,
+       "aloitukset": 21,
+       "torjunta": 0.8853,
+       "torjunta_viime": 0.879,
+       "paastetyt_60": 2.88,
+       "viimeksi": "2026-12-28",
        "id": 8479394
       },
       {
@@ -1402,10 +1402,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-11",
-       8479394
-      ],
       [
        "2026-11-13",
        8478499
@@ -1481,6 +1477,10 @@
       [
        "2026-12-26",
        8478499
+      ],
+      [
+       "2026-12-28",
+       8479394
       ]
      ]
     },
@@ -2787,12 +2787,12 @@
       {
        "nimi": "Filip Gustavsson",
        "joukkue": "Minnesota Wild",
-       "pelit": 6,
-       "aloitukset": 5,
-       "torjunta": 0.8381,
-       "torjunta_viime": 0.8148,
-       "paastetyt_60": 3.58,
-       "viimeksi": "2026-12-22",
+       "pelit": 7,
+       "aloitukset": 6,
+       "torjunta": 0.84,
+       "torjunta_viime": 0.8101,
+       "paastetyt_60": 3.47,
+       "viimeksi": "2026-12-28",
        "id": 8479406
       },
       {
@@ -2808,10 +2808,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-12",
-       8482661
-      ],
       [
        "2026-11-14",
        8482661
@@ -2887,6 +2883,10 @@
       [
        "2026-12-26",
        8482661
+      ],
+      [
+       "2026-12-28",
+       8479406
       ]
      ]
     },
@@ -4203,7 +4203,7 @@
     ],
     "NHL_2026020631": [
      8481519,
-     8479394
+     8478499
     ],
     "NHL_2026020632": [
      8481692,
@@ -4262,7 +4262,7 @@
      8479292
     ],
     "NHL_2026020646": [
-     8479394,
+     8478499,
      8480981
     ],
     "NHL_2026020647": [
