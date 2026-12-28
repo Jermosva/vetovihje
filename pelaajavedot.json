@@ -1659,5 +1659,31 @@
     "ennakko": false,
     "jalkikirjaus": false,
     "tunnit_alkuun": 0.9
+  },
+  {
+    "id": "pv-20261228-60809982-maalit_1-bvnl",
+    "sarja": "Liiga",
+    "pvm": "2026-12-28",
+    "avain": "2027_2701570",
+    "alkaa": "2026-12-28T16:30:00Z",
+    "ottelu": "JYP - HIFK",
+    "pelaaja_id": 60809982,
+    "pelaaja": "Vincent Marleau",
+    "joukkue": "HIFK",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 4.1,
+    "yhtio": "Unibet",
+    "panos": 10,
+    "tn": 0.2553,
+    "value": 4.7,
+    "kambi_kerroin": 4.1,
+    "kambi_reilu": null,
+    "malli_tn": 0.2553,
+    "markkina_tn": 0.2553,
+    "kirjattu": "2026-12-28T15:43:31.049Z",
+    "ennakko": false,
+    "jalkikirjaus": false,
+    "tunnit_alkuun": 0.8
   }
 ]
