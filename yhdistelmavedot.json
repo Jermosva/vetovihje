@@ -40,5 +40,47 @@
         "vahvistettu": false
       }
     ]
+  },
+  {
+    "id": "yhd-202612281539-2ye1",
+    "kirjattu": "2026-12-28T15:39:01.282Z",
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "kerroin": 4.533,
+    "tn": 0.255,
+    "varovainen_tn": 0.2538,
+    "value": 15.6,
+    "osat": [
+      {
+        "sarja": "NHL",
+        "avain": "NHL_2026020625",
+        "alkaa": "2026-12-29T02:30:00Z",
+        "ottelu": "Vancouver Canucks - Los Angeles Kings",
+        "pelaaja_id": 8483476,
+        "pelaaja": "Jonathan Lekkerimaki",
+        "joukkue": "Vancouver Canucks",
+        "tyyppi": "pisteet",
+        "raja": 1,
+        "kerroin": 2.45,
+        "tn": 0.4605,
+        "malli_tn": 0.3969,
+        "vahvistettu": false
+      },
+      {
+        "sarja": "NHL",
+        "avain": "NHL_2026020622",
+        "alkaa": "2026-12-29T00:00:00Z",
+        "ottelu": "Washington Capitals - Edmonton Oilers",
+        "pelaaja_id": 8480803,
+        "pelaaja": "Evan Bouchard",
+        "joukkue": "Edmonton Oilers",
+        "tyyppi": "syotot",
+        "raja": 1,
+        "kerroin": 1.85,
+        "tn": 0.5538,
+        "malli_tn": 0.6224,
+        "vahvistettu": false
+      }
+    ]
   }
 ]
