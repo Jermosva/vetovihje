@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-28T00:28:08+00:00",
+ "paivitetty": "2026-12-28T01:27:49+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-27T21:28:21+00:00",
+   "haettu": "2026-12-28T01:27:49+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -905,12 +905,12 @@
       {
        "nimi": "Joonas Korpisalo",
        "joukkue": "New York Rangers",
-       "pelit": 12,
-       "aloitukset": 12,
-       "torjunta": 0.8902,
-       "torjunta_viime": 0.8538,
-       "paastetyt_60": 3.25,
-       "viimeksi": "2026-12-22",
+       "pelit": 13,
+       "aloitukset": 13,
+       "torjunta": 0.8933,
+       "torjunta_viime": 0.8915,
+       "paastetyt_60": 3.15,
+       "viimeksi": "2026-12-27",
        "id": 8476914
       },
       {
@@ -948,10 +948,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-09",
-       8482193
-      ],
       [
        "2026-11-11",
        8476914
@@ -1026,6 +1022,10 @@
       ],
       [
        "2026-12-22",
+       8476914
+      ],
+      [
+       "2026-12-27",
        8476914
       ]
      ]
@@ -1489,12 +1489,12 @@
       {
        "nimi": "Spencer Knight",
        "joukkue": "Chicago Blackhawks",
-       "pelit": 26,
-       "aloitukset": 26,
-       "torjunta": 0.8839,
-       "torjunta_viime": 0.8198,
-       "paastetyt_60": 3.54,
-       "viimeksi": "2026-12-12",
+       "pelit": 27,
+       "aloitukset": 27,
+       "torjunta": 0.8858,
+       "torjunta_viime": 0.8257,
+       "paastetyt_60": 3.44,
+       "viimeksi": "2026-12-27",
        "id": 8481519
       },
       {
@@ -1521,10 +1521,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-05",
-       8482821
-      ],
       [
        "2026-11-07",
        8481519
@@ -1600,6 +1596,10 @@
       [
        "2026-12-20",
        8482123
+      ],
+      [
+       "2026-12-27",
+       8481519
       ]
      ]
     },
@@ -1608,12 +1608,12 @@
       {
        "nimi": "Joseph Woll",
        "joukkue": "Philadelphia Flyers",
-       "pelit": 23,
-       "aloitukset": 23,
-       "torjunta": 0.8947,
-       "torjunta_viime": 0.9272,
-       "paastetyt_60": 2.96,
-       "viimeksi": "2026-12-21",
+       "pelit": 24,
+       "aloitukset": 24,
+       "torjunta": 0.896,
+       "torjunta_viime": 0.9103,
+       "paastetyt_60": 2.92,
+       "viimeksi": "2026-12-27",
        "id": 8479361
       },
       {
@@ -1640,10 +1640,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-09",
-       8479361
-      ],
       [
        "2026-11-11",
        8478435
@@ -1718,6 +1714,10 @@
       ],
       [
        "2026-12-21",
+       8479361
+      ],
+      [
+       "2026-12-27",
        8479361
       ]
      ]
@@ -3814,12 +3814,12 @@
       {
        "nimi": "Joel Hofer",
        "joukkue": "St. Louis Blues",
-       "pelit": 28,
-       "aloitukset": 28,
-       "torjunta": 0.92,
-       "torjunta_viime": 0.9108,
-       "paastetyt_60": 2.35,
-       "viimeksi": "2026-12-22",
+       "pelit": 29,
+       "aloitukset": 29,
+       "torjunta": 0.9181,
+       "torjunta_viime": 0.9296,
+       "paastetyt_60": 2.38,
+       "viimeksi": "2026-12-27",
        "id": 8480981
       },
       {
@@ -3835,10 +3835,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-14",
-       8480981
-      ],
       [
        "2026-11-17",
        8476412
@@ -3913,6 +3909,10 @@
       ],
       [
        "2026-12-22",
+       8480981
+      ],
+      [
+       "2026-12-27",
        8480981
       ]
      ]
@@ -4157,10 +4157,6 @@
     }
    },
    "aloittajat": {
-    "NHL_2026020618": [
-     8478024,
-     8478406
-    ],
     "NHL_2026020619": [
      8482661,
      8479394
@@ -4276,6 +4272,10 @@
     "NHL_2026020647": [
      8478872,
      8478406
+    ],
+    "NHL_2026020648": [
+     8481692,
+     8479973
     ]
    }
   }
