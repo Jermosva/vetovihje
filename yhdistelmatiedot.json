@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-28T15:19:41+00:00",
+ "paivitetty": "2026-12-28T18:28:18+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-28T15:19:41+00:00",
+   "haettu": "2026-12-28T18:28:18+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -691,8 +691,8 @@
        "joukkue": "Toronto Maple Leafs",
        "pelit": 20,
        "aloitukset": 20,
-       "torjunta": 0.906,
-       "torjunta_viime": 0.9051,
+       "torjunta": 0.9061,
+       "torjunta_viime": 0.9057,
        "paastetyt_60": 2.74,
        "viimeksi": "2026-12-26",
        "id": 8476932
@@ -1048,8 +1048,8 @@
        "joukkue": "Boston Bruins",
        "pelit": 14,
        "aloitukset": 12,
-       "torjunta": 0.9247,
-       "torjunta_viime": 0.9241,
+       "torjunta": 0.9249,
+       "torjunta_viime": 0.9247,
        "paastetyt_60": 2.24,
        "viimeksi": "2026-12-27",
        "id": 8480022
@@ -3254,8 +3254,8 @@
        "joukkue": "San Jose Sharks",
        "pelit": 17,
        "aloitukset": 15,
-       "torjunta": 0.8859,
-       "torjunta_viime": 0.9291,
+       "torjunta": 0.8862,
+       "torjunta_viime": 0.9297,
        "paastetyt_60": 3.37,
        "viimeksi": "2026-12-26",
        "id": 8477968
