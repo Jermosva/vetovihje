@@ -2466,7 +2466,10 @@
     "pvm": "2026-12-27",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.4303,
+    "clv": 1.1,
+    "clv_aika": "2026-12-28T10:46:29.427616+00:00"
   },
   {
     "sarja": "Liiga",
@@ -2487,6 +2490,55 @@
       2.24
     ],
     "pvm": "2026-12-27",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11,
+    "reilu_nyt": 0.1995,
+    "clv": -2.3,
+    "clv_aika": "2026-12-28T10:46:29.427616+00:00"
+  },
+  {
+    "sarja": "Liiga",
+    "id": "bb2b4be3b044792306a4b469ea1d2cc0",
+    "alkaa": "2026-12-28T16:30:00Z",
+    "ottelu": "KooKoo - Kärpät",
+    "tyyppi": "Voittaja",
+    "valinta": "KooKoo",
+    "kerroin": 2.13,
+    "yhtio": "Veikkaus (FI)",
+    "value": 6.6,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4929,
+    "malli_tn": 0.5316,
+    "esto": null,
+    "odotetut": [
+      2.98,
+      2.8
+    ],
+    "pvm": "2026-12-28",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "Liiga",
+    "id": "5f32ba26d3a524f6da7450955911a347",
+    "alkaa": "2026-12-28T16:30:00Z",
+    "ottelu": "SaiPa - Pelicans",
+    "tyyppi": "1X2",
+    "valinta": "Pelicans",
+    "kerroin": 4.3,
+    "yhtio": "Tipico",
+    "value": 6.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2326,
+    "malli_tn": 0.3045,
+    "esto": null,
+    "odotetut": [
+      2.74,
+      2.22
+    ],
+    "pvm": "2026-12-28",
     "panos": 10,
     "tila": "avoin",
     "versio": 11
