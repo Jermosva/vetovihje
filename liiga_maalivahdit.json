@@ -18753,5 +18753,60 @@
    "nimi": "Kim Saarinen"
   },
   "vaihtoja": 0
+ },
+ "2027_2701571": {
+  "koti": {
+   "id": 40176719,
+   "nimi": "Petteri Rimpinen"
+  },
+  "vieras": {
+   "id": 21589720,
+   "nimi": "Christian Heljanko"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701570": {
+  "koti": {
+   "id": 23249408,
+   "nimi": "Oskari Setänen"
+  },
+  "vieras": {
+   "id": 61009805,
+   "nimi": "Hugo Alnefelt"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701572": {
+  "koti": {
+   "id": 31267715,
+   "nimi": "Eetu Randelin"
+  },
+  "vieras": {
+   "id": 60660609,
+   "nimi": "Niklas Rubin"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701573": {
+  "koti": {
+   "id": 40050277,
+   "nimi": "Daniel Salonen"
+  },
+  "vieras": {
+   "id": 32581335,
+   "nimi": "Rasmus Korhonen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701574": {
+  "koti": {
+   "id": 60897658,
+   "nimi": "Gustavs Grigals"
+  },
+  "vieras": {
+   "id": 60462059,
+   "nimi": "Patrik Bartosak"
+  },
+  "vaihtoja": 0
  }
 }
