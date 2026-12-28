@@ -1633,5 +1633,31 @@
     "ennakko": false,
     "jalkikirjaus": false,
     "tunnit_alkuun": 0.9
+  },
+  {
+    "id": "pv-20261228-60954325-maalit_1-zg3z",
+    "sarja": "Liiga",
+    "pvm": "2026-12-28",
+    "avain": "2027_2701572",
+    "alkaa": "2026-12-28T16:30:00Z",
+    "ottelu": "KooKoo - Kärpät",
+    "pelaaja_id": 60954325,
+    "pelaaja": "Maxime Fortier",
+    "joukkue": "Kärpät",
+    "tyyppi": "maalit",
+    "raja": 1,
+    "kerroin": 3.8,
+    "yhtio": "Unibet",
+    "panos": 10,
+    "tn": 0.311,
+    "value": 18.2,
+    "kambi_kerroin": 3.8,
+    "kambi_reilu": null,
+    "malli_tn": 0.311,
+    "markkina_tn": 0.311,
+    "kirjattu": "2026-12-28T15:36:17.068Z",
+    "ennakko": false,
+    "jalkikirjaus": false,
+    "tunnit_alkuun": 0.9
   }
 ]
