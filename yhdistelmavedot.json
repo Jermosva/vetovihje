@@ -82,5 +82,47 @@
         "vahvistettu": false
       }
     ]
+  },
+  {
+    "id": "yhd-202612281539-j7et",
+    "kirjattu": "2026-12-28T15:39:49.901Z",
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "kerroin": 147.84,
+    "tn": 0.0135,
+    "varovainen_tn": 0.0077,
+    "value": 99.1,
+    "osat": [
+      {
+        "sarja": "Liiga",
+        "avain": "2027_2701573",
+        "alkaa": "2026-12-28T16:30:00Z",
+        "ottelu": "Lukko - KalPa",
+        "pelaaja_id": 25461491,
+        "pelaaja": "Jonne Tammela",
+        "joukkue": "KalPa",
+        "tyyppi": "pisteet",
+        "raja": 2,
+        "kerroin": 11.2,
+        "tn": 0.1281,
+        "malli_tn": 0.0809,
+        "vahvistettu": true
+      },
+      {
+        "sarja": "NHL",
+        "avain": "NHL_2026020620",
+        "alkaa": "2026-12-29T00:00:00Z",
+        "ottelu": "Buffalo Sabres - Detroit Red Wings",
+        "pelaaja_id": 8479337,
+        "pelaaja": "Alex DeBrincat",
+        "joukkue": "Detroit Red Wings",
+        "tyyppi": "pisteet",
+        "raja": 3,
+        "kerroin": 13.2,
+        "tn": 0.1051,
+        "malli_tn": 0.0415,
+        "vahvistettu": false
+      }
+    ]
   }
 ]
