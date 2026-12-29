@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-29T18:28:45+00:00",
+ "paivitetty": "2026-12-29T20:19:50+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-29T17:16:24+00:00",
+   "haettu": "2026-12-29T20:19:50+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -1156,8 +1156,8 @@
        "joukkue": "Edmonton Oilers",
        "pelit": 15,
        "aloitukset": 15,
-       "torjunta": 0.9066,
-       "torjunta_viime": 0.9023,
+       "torjunta": 0.9069,
+       "torjunta_viime": 0.903,
        "paastetyt_60": 2.5,
        "viimeksi": "2026-12-28",
        "id": 8477465
@@ -2313,8 +2313,8 @@
        "joukkue": "Tampa Bay Lightning",
        "pelit": 28,
        "aloitukset": 28,
-       "torjunta": 0.8964,
-       "torjunta_viime": 0.8938,
+       "torjunta": 0.8966,
+       "torjunta_viime": 0.8947,
        "paastetyt_60": 2.57,
        "viimeksi": "2026-12-28",
        "id": 8476883
