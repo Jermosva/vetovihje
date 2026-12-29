@@ -1,26 +1,26 @@
 {
- "paivitetty": "2026-12-29T20:19:50+00:00",
+ "paivitetty": "2026-12-29T20:50:17+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
     "nimi": "Jesper Myrenberg",
     "joukkue": "Jukurit",
-    "pelit": 29,
-    "aloitukset": 29,
-    "torjunta": 0.9143,
-    "torjunta_viime": 0.8889,
-    "paastetyt_60": 2.07,
-    "viimeksi": "2026-12-26"
+    "pelit": 30,
+    "aloitukset": 30,
+    "torjunta": 0.9126,
+    "torjunta_viime": 0.8929,
+    "paastetyt_60": 2.13,
+    "viimeksi": "2026-12-29"
    },
    "40107053": {
     "nimi": "Kim Saarinen",
     "joukkue": "HPK",
-    "pelit": 25,
-    "aloitukset": 24,
-    "torjunta": 0.91,
-    "torjunta_viime": 0.9252,
-    "paastetyt_60": 2.27,
-    "viimeksi": "2026-12-26"
+    "pelit": 26,
+    "aloitukset": 25,
+    "torjunta": 0.9079,
+    "torjunta_viime": 0.8942,
+    "paastetyt_60": 2.3,
+    "viimeksi": "2026-12-29"
    },
    "40176719": {
     "nimi": "Petteri Rimpinen",
@@ -35,12 +35,12 @@
    "60760868": {
     "nimi": "Stefanos Lekkas",
     "joukkue": "KalPa",
-    "pelit": 21,
-    "aloitukset": 21,
-    "torjunta": 0.8861,
-    "torjunta_viime": 0.9052,
-    "paastetyt_60": 2.91,
-    "viimeksi": "2026-12-26"
+    "pelit": 22,
+    "aloitukset": 22,
+    "torjunta": 0.8846,
+    "torjunta_viime": 0.8919,
+    "paastetyt_60": 2.92,
+    "viimeksi": "2026-12-29"
    },
    "60660609": {
     "nimi": "Niklas Rubin",
@@ -105,12 +105,12 @@
    "30117507": {
     "nimi": "Eetu Mäkiniemi",
     "joukkue": "TPS",
-    "pelit": 20,
-    "aloitukset": 18,
-    "torjunta": 0.8754,
-    "torjunta_viime": 0.8429,
-    "paastetyt_60": 2.41,
-    "viimeksi": "2026-12-26"
+    "pelit": 21,
+    "aloitukset": 19,
+    "torjunta": 0.8789,
+    "torjunta_viime": 0.8652,
+    "paastetyt_60": 2.44,
+    "viimeksi": "2026-12-29"
    },
    "27843800": {
     "nimi": "Niclas Westerholm",
@@ -195,12 +195,12 @@
    "22993098": {
     "nimi": "Sami Rajaniemi",
     "joukkue": "K-Espoo",
-    "pelit": 11,
-    "aloitukset": 9,
-    "torjunta": 0.9185,
-    "torjunta_viime": 0.9423,
-    "paastetyt_60": 2.0,
-    "viimeksi": "2026-12-19"
+    "pelit": 12,
+    "aloitukset": 10,
+    "torjunta": 0.9115,
+    "torjunta_viime": 0.9189,
+    "paastetyt_60": 2.19,
+    "viimeksi": "2026-12-29"
    },
    "23249408": {
     "nimi": "Oskari Setänen",
@@ -215,12 +215,12 @@
    "61074401": {
     "nimi": "Olle Eriksson Ek",
     "joukkue": "Jokerit",
-    "pelit": 10,
-    "aloitukset": 6,
-    "torjunta": 0.895,
-    "torjunta_viime": 0.939,
-    "paastetyt_60": 2.65,
-    "viimeksi": "2026-12-26"
+    "pelit": 11,
+    "aloitukset": 7,
+    "torjunta": 0.9038,
+    "torjunta_viime": 0.949,
+    "paastetyt_60": 2.45,
+    "viimeksi": "2026-12-29"
    },
    "61009805": {
     "nimi": "Hugo Alnefelt",
@@ -355,22 +355,22 @@
    "31915960": {
     "nimi": "Roope Taponen",
     "joukkue": "Ässät",
-    "pelit": 13,
-    "aloitukset": 11,
-    "torjunta": 0.9073,
-    "torjunta_viime": 0.8769,
-    "paastetyt_60": 2.5,
-    "viimeksi": "2026-12-26"
+    "pelit": 14,
+    "aloitukset": 12,
+    "torjunta": 0.9041,
+    "torjunta_viime": 0.8889,
+    "paastetyt_60": 2.61,
+    "viimeksi": "2026-12-29"
    },
    "60462059": {
     "nimi": "Patrik Bartosak",
     "joukkue": "Pelicans",
-    "pelit": 11,
-    "aloitukset": 11,
-    "torjunta": 0.912,
-    "torjunta_viime": 0.9038,
-    "paastetyt_60": 1.73,
-    "viimeksi": "2026-12-28"
+    "pelit": 12,
+    "aloitukset": 12,
+    "torjunta": 0.9129,
+    "torjunta_viime": 0.9018,
+    "paastetyt_60": 1.76,
+    "viimeksi": "2026-12-29"
    },
    "40103808": {
     "nimi": "Noa Vali",
@@ -4287,6 +4287,10 @@
     "NHL_2026020656": [
      8474593,
      8484170
+    ],
+    "NHL_2026020655": [
+     8480193,
+     8482221
     ]
    }
   }
