@@ -1763,5 +1763,31 @@
     "ennakko": true,
     "jalkikirjaus": false,
     "tunnit_alkuun": 1.7
+  },
+  {
+    "id": "pv-20261230-8475913-pisteet_2-3l3v",
+    "sarja": "NHL",
+    "pvm": "2026-12-30",
+    "avain": "NHL_2026020631",
+    "alkaa": "2026-12-30T01:00:00Z",
+    "ottelu": "Chicago Blackhawks - Vegas Golden Knights",
+    "pelaaja_id": 8475913,
+    "pelaaja": "Mark Stone",
+    "joukkue": "Vegas Golden Knights",
+    "tyyppi": "pisteet",
+    "raja": 2,
+    "kerroin": 4.14,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.28589617762244013,
+    "value": 18.4,
+    "kambi_kerroin": 3.15,
+    "kambi_reilu": 0.2921,
+    "malli_tn": 0.2335,
+    "markkina_tn": 0.2859,
+    "kirjattu": "2026-12-30T00:23:52.007Z",
+    "ennakko": true,
+    "jalkikirjaus": false,
+    "tunnit_alkuun": 0.6
   }
 ]
