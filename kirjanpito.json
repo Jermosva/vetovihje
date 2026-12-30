@@ -2570,5 +2570,28 @@
     "tila": "ei osunut",
     "versio": 11,
     "voitto": -10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "30cc6748cebf5e3c537d249fb2987832",
+    "alkaa": "2026-12-30T16:30:00Z",
+    "ottelu": "TPS - HPK",
+    "tyyppi": "Voittaja",
+    "valinta": "TPS",
+    "kerroin": 1.9,
+    "yhtio": "Veikkaus (FI)",
+    "value": 3.7,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.5459,
+    "malli_tn": 0.64,
+    "esto": null,
+    "odotetut": [
+      2.93,
+      2.16
+    ],
+    "pvm": "2026-12-30",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
   }
 ]

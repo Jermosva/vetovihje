@@ -445,5 +445,17 @@
   "toteuma": 0,
   "voitto": -10,
   "sulkeutuva": null
+ },
+ "pv-20261230-8483516-maalit_1-z2lb": {
+  "tila": "ei osunut",
+  "toteuma": 0,
+  "voitto": -10,
+  "sulkeutuva": null
+ },
+ "pv-20261230-8481721-pisteet_1-317r": {
+  "tila": "osui",
+  "toteuma": 1,
+  "voitto": 10.7,
+  "sulkeutuva": null
  }
 }
