@@ -40,5 +40,41 @@
   ],
   "tila": "ei osunut",
   "voitto": -10
+ },
+ "yhd-202612300045-obyx": {
+  "osat": [
+   [
+    "ei osunut",
+    0
+   ],
+   [
+    "avoin",
+    null
+   ],
+   [
+    "avoin",
+    null
+   ],
+   [
+    "avoin",
+    null
+   ]
+  ],
+  "tila": "ei osunut",
+  "voitto": -15.3
+ },
+ "yhd-202612300046-cer9": {
+  "osat": [
+   [
+    "ei osunut",
+    0
+   ],
+   [
+    "avoin",
+    null
+   ]
+  ],
+  "tila": "ei osunut",
+  "voitto": -20
  }
 }
