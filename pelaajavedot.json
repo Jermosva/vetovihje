@@ -1763,5 +1763,31 @@
     "ennakko": true,
     "jalkikirjaus": false,
     "tunnit_alkuun": 0.6
+  },
+  {
+    "id": "pv-20261230-8475726-pisteet_1-aunb",
+    "sarja": "NHL",
+    "pvm": "2026-12-30",
+    "avain": "NHL_2026020632",
+    "alkaa": "2026-12-30T01:00:00Z",
+    "ottelu": "Calgary Flames - San Jose Sharks",
+    "pelaaja_id": 8475726,
+    "pelaaja": "Tyler Toffoli",
+    "joukkue": "San Jose Sharks",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 2.49,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.46258694143985124,
+    "value": 15.2,
+    "kambi_kerroin": 1.98,
+    "kambi_reilu": 0.4692,
+    "malli_tn": 0.4042,
+    "markkina_tn": 0.4626,
+    "kirjattu": "2026-12-30T00:24:58.273Z",
+    "ennakko": true,
+    "jalkikirjaus": false,
+    "tunnit_alkuun": 0.6
   }
 ]
