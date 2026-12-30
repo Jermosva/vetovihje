@@ -18852,5 +18852,60 @@
    "nimi": "Stefanos Lekkas"
   },
   "vaihtoja": 0
+ },
+ "2027_2701579": {
+  "koti": {
+   "id": 31635062,
+   "nimi": "Oskari Salminen"
+  },
+  "vieras": {
+   "id": 40056206,
+   "nimi": "Masi Härkönen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701580": {
+  "koti": {
+   "id": 31267715,
+   "nimi": "Eetu Randelin"
+  },
+  "vieras": {
+   "id": 21919594,
+   "nimi": "Tomi Karhunen"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701581": {
+  "koti": {
+   "id": 60660609,
+   "nimi": "Niklas Rubin"
+  },
+  "vieras": {
+   "id": 21589720,
+   "nimi": "Christian Heljanko"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701582": {
+  "koti": {
+   "id": 60897658,
+   "nimi": "Gustavs Grigals"
+  },
+  "vieras": {
+   "id": 25113956,
+   "nimi": "Antti Raanta"
+  },
+  "vaihtoja": 0
+ },
+ "2027_2701583": {
+  "koti": {
+   "id": 29857823,
+   "nimi": "Markus Ruusu"
+  },
+  "vieras": {
+   "id": 40107053,
+   "nimi": "Kim Saarinen"
+  },
+  "vaihtoja": 0
  }
 }
