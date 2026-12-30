@@ -126,48 +126,6 @@
     ]
   },
   {
-    "id": "yhd-202612300021-z018",
-    "kirjattu": "2026-12-30T00:21:16.017Z",
-    "yhtio": "EpicBet",
-    "panos": 10,
-    "kerroin": 5.752,
-    "tn": 0.2128,
-    "varovainen_tn": 0.2101,
-    "value": 22.4,
-    "osat": [
-      {
-        "sarja": "NHL",
-        "avain": "NHL_2026020632",
-        "alkaa": "2026-12-30T01:00:00Z",
-        "ottelu": "Calgary Flames - San Jose Sharks",
-        "pelaaja_id": 8475726,
-        "pelaaja": "Tyler Toffoli",
-        "joukkue": "San Jose Sharks",
-        "tyyppi": "pisteet",
-        "raja": 1,
-        "kerroin": 2.49,
-        "tn": 0.4626,
-        "malli_tn": 0.4042,
-        "vahvistettu": false
-      },
-      {
-        "sarja": "NHL",
-        "avain": "NHL_2026020633",
-        "alkaa": "2026-12-30T02:00:00Z",
-        "ottelu": "Colorado Avalanche - St. Louis Blues",
-        "pelaaja_id": 8480023,
-        "pelaaja": "Robert Thomas",
-        "joukkue": "St. Louis Blues",
-        "tyyppi": "syotot",
-        "raja": 1,
-        "kerroin": 2.31,
-        "tn": 0.46,
-        "malli_tn": 0.491,
-        "vahvistettu": false
-      }
-    ]
-  },
-  {
     "id": "yhd-202612300045-obyx",
     "kirjattu": "2026-12-30T00:45:31.453Z",
     "yhtio": "EpicBet",
