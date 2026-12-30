@@ -2591,7 +2591,8 @@
     ],
     "pvm": "2026-12-30",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 11
+    "tila": "ei osunut",
+    "versio": 11,
+    "voitto": -10
   }
 ]
