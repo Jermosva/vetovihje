@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-30T20:20:06+00:00",
+ "paivitetty": "2026-12-30T20:50:01+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -15,12 +15,12 @@
    "40107053": {
     "nimi": "Kim Saarinen",
     "joukkue": "HPK",
-    "pelit": 26,
-    "aloitukset": 25,
-    "torjunta": 0.9079,
-    "torjunta_viime": 0.8942,
-    "paastetyt_60": 2.3,
-    "viimeksi": "2026-12-29"
+    "pelit": 27,
+    "aloitukset": 26,
+    "torjunta": 0.9095,
+    "torjunta_viime": 0.8932,
+    "paastetyt_60": 2.25,
+    "viimeksi": "2026-12-30"
    },
    "40176719": {
     "nimi": "Petteri Rimpinen",
@@ -45,12 +45,12 @@
    "60660609": {
     "nimi": "Niklas Rubin",
     "joukkue": "Kärpät",
-    "pelit": 31,
-    "aloitukset": 31,
-    "torjunta": 0.9012,
-    "torjunta_viime": 0.9379,
-    "paastetyt_60": 2.62,
-    "viimeksi": "2026-12-28"
+    "pelit": 32,
+    "aloitukset": 32,
+    "torjunta": 0.8998,
+    "torjunta_viime": 0.9261,
+    "paastetyt_60": 2.69,
+    "viimeksi": "2026-12-30"
    },
    "60960744": {
     "nimi": "Jan Bednar",
@@ -95,12 +95,12 @@
    "21589720": {
     "nimi": "Christian Heljanko",
     "joukkue": "Tappara",
-    "pelit": 25,
-    "aloitukset": 23,
-    "torjunta": 0.9172,
-    "torjunta_viime": 0.913,
-    "paastetyt_60": 2.05,
-    "viimeksi": "2026-12-28"
+    "pelit": 26,
+    "aloitukset": 24,
+    "torjunta": 0.9142,
+    "torjunta_viime": 0.9,
+    "paastetyt_60": 2.13,
+    "viimeksi": "2026-12-30"
    },
    "30117507": {
     "nimi": "Eetu Mäkiniemi",
@@ -155,12 +155,12 @@
    "40056206": {
     "nimi": "Masi Härkönen",
     "joukkue": "Sport",
-    "pelit": 27,
-    "aloitukset": 27,
-    "torjunta": 0.9265,
-    "torjunta_viime": 0.9536,
-    "paastetyt_60": 2.03,
-    "viimeksi": "2026-12-26"
+    "pelit": 28,
+    "aloitukset": 28,
+    "torjunta": 0.9261,
+    "torjunta_viime": 0.9557,
+    "paastetyt_60": 2.06,
+    "viimeksi": "2026-12-30"
    },
    "61073605": {
     "nimi": "Christoffer Rifalk",
@@ -245,12 +245,12 @@
    "25113956": {
     "nimi": "Antti Raanta",
     "joukkue": "Lukko",
-    "pelit": 10,
-    "aloitukset": 10,
-    "torjunta": 0.9123,
-    "torjunta_viime": 0.9106,
-    "paastetyt_60": 2.06,
-    "viimeksi": "2026-12-18"
+    "pelit": 11,
+    "aloitukset": 11,
+    "torjunta": 0.9157,
+    "torjunta_viime": 0.9248,
+    "paastetyt_60": 2.04,
+    "viimeksi": "2026-12-30"
    },
    "32581335": {
     "nimi": "Rasmus Korhonen",
@@ -265,22 +265,22 @@
    "31267715": {
     "nimi": "Eetu Randelin",
     "joukkue": "KooKoo",
-    "pelit": 28,
-    "aloitukset": 25,
-    "torjunta": 0.8787,
-    "torjunta_viime": 0.9369,
-    "paastetyt_60": 3.22,
-    "viimeksi": "2026-12-28"
+    "pelit": 29,
+    "aloitukset": 26,
+    "torjunta": 0.8807,
+    "torjunta_viime": 0.9328,
+    "paastetyt_60": 3.17,
+    "viimeksi": "2026-12-30"
    },
    "31635062": {
     "nimi": "Oskari Salminen",
     "joukkue": "JYP",
-    "pelit": 14,
-    "aloitukset": 13,
-    "torjunta": 0.8939,
-    "torjunta_viime": 0.9027,
-    "paastetyt_60": 2.51,
-    "viimeksi": "2026-12-16"
+    "pelit": 15,
+    "aloitukset": 14,
+    "torjunta": 0.8958,
+    "torjunta_viime": 0.8889,
+    "paastetyt_60": 2.48,
+    "viimeksi": "2026-12-30"
    },
    "40130882": {
     "nimi": "Matthieu Herpin",
@@ -315,22 +315,22 @@
    "60897658": {
     "nimi": "Gustavs Grigals",
     "joukkue": "SaiPa",
-    "pelit": 14,
-    "aloitukset": 12,
-    "torjunta": 0.9114,
-    "torjunta_viime": 0.9022,
+    "pelit": 15,
+    "aloitukset": 13,
+    "torjunta": 0.9142,
+    "torjunta_viime": 0.9307,
     "paastetyt_60": 1.87,
-    "viimeksi": "2026-12-28"
+    "viimeksi": "2026-12-30"
    },
    "21919594": {
     "nimi": "Tomi Karhunen",
     "joukkue": "Jokerit",
-    "pelit": 26,
-    "aloitukset": 26,
-    "torjunta": 0.8791,
-    "torjunta_viime": 0.8682,
-    "paastetyt_60": 2.89,
-    "viimeksi": "2026-12-20"
+    "pelit": 27,
+    "aloitukset": 27,
+    "torjunta": 0.8835,
+    "torjunta_viime": 0.8955,
+    "paastetyt_60": 2.81,
+    "viimeksi": "2026-12-30"
    },
    "60862726": {
     "nimi": "Frantisek Poletin",
@@ -405,12 +405,12 @@
    "29857823": {
     "nimi": "Markus Ruusu",
     "joukkue": "TPS",
-    "pelit": 14,
-    "aloitukset": 13,
-    "torjunta": 0.886,
-    "torjunta_viime": 0.8868,
-    "paastetyt_60": 2.52,
-    "viimeksi": "2026-12-26"
+    "pelit": 15,
+    "aloitukset": 14,
+    "torjunta": 0.8829,
+    "torjunta_viime": 0.8431,
+    "paastetyt_60": 2.64,
+    "viimeksi": "2026-12-30"
    },
    "25655472": {
     "nimi": "Henri Kiviaho",
