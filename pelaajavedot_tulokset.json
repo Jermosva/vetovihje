@@ -433,5 +433,11 @@
   "tila": "osui",
   "toteuma": 1,
   "voitto": 17.7
+ },
+ "pv-20261230-8475913-pisteet_2-3l3v": {
+  "tila": "ei osunut",
+  "toteuma": 1,
+  "voitto": -10,
+  "sulkeutuva": null
  }
 }
