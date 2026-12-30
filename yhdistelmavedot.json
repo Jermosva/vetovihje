@@ -166,5 +166,77 @@
         "vahvistettu": false
       }
     ]
+  },
+  {
+    "id": "yhd-202612300045-obyx",
+    "kirjattu": "2026-12-30T00:45:31.453Z",
+    "yhtio": "EpicBet",
+    "panos": 15.3,
+    "kerroin": 73.666,
+    "tn": 0.009,
+    "varovainen_tn": null,
+    "value": -33.9,
+    "osat": [
+      {
+        "sarja": "NHL",
+        "avain": "NHL_2026020632",
+        "alkaa": "2026-12-30T01:00:00Z",
+        "ottelu": "Calgary Flames - San Jose Sharks",
+        "pelaaja_id": 8480797,
+        "pelaaja": "Joel Farabee",
+        "joukkue": "Calgary Flames",
+        "tyyppi": "maalit",
+        "raja": 1,
+        "kerroin": 3.14,
+        "tn": 0.285,
+        "malli_tn": 0.285,
+        "vahvistettu": false
+      },
+      {
+        "sarja": "NHL",
+        "avain": "NHL_2026020633",
+        "alkaa": "2026-12-30T02:00:00Z",
+        "ottelu": "Colorado Avalanche - St. Louis Blues",
+        "pelaaja_id": 8477476,
+        "pelaaja": "Artturi Lehkonen",
+        "joukkue": "Colorado Avalanche",
+        "tyyppi": "maalit",
+        "raja": 1,
+        "kerroin": 3.04,
+        "tn": 0.333,
+        "malli_tn": 0.333,
+        "vahvistettu": false
+      },
+      {
+        "sarja": "NHL",
+        "avain": "NHL_2026020635",
+        "alkaa": "2026-12-30T02:40:00Z",
+        "ottelu": "Seattle Kraken - Philadelphia Flyers",
+        "pelaaja_id": 8484387,
+        "pelaaja": "Matvei Michkov",
+        "joukkue": "Philadelphia Flyers",
+        "tyyppi": "maalit",
+        "raja": 1,
+        "kerroin": 3.37,
+        "tn": 0.2612,
+        "malli_tn": 0.2612,
+        "vahvistettu": false
+      },
+      {
+        "sarja": "NHL",
+        "avain": "NHL_2026020636",
+        "alkaa": "2026-12-30T03:00:00Z",
+        "ottelu": "Anaheim Ducks - Toronto Maple Leafs",
+        "pelaaja_id": 8479318,
+        "pelaaja": "Auston Matthews",
+        "joukkue": "Toronto Maple Leafs",
+        "tyyppi": "maalit",
+        "raja": 1,
+        "kerroin": 2.29,
+        "tn": 0.3619,
+        "malli_tn": 0.3619,
+        "vahvistettu": false
+      }
+    ]
   }
 ]
