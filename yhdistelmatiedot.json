@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-30T15:20:14+00:00",
+ "paivitetty": "2026-12-30T18:28:48+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-30T15:20:14+00:00",
+   "haettu": "2026-12-30T18:28:48+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -799,8 +799,8 @@
        "joukkue": "Montréal Canadiens",
        "pelit": 17,
        "aloitukset": 17,
-       "torjunta": 0.8761,
-       "torjunta_viime": 0.9078,
+       "torjunta": 0.8759,
+       "torjunta_viime": 0.9071,
        "paastetyt_60": 3.22,
        "viimeksi": "2026-12-29",
        "id": 8482487
@@ -1740,8 +1740,8 @@
        "joukkue": "Pittsburgh Penguins",
        "pelit": 17,
        "aloitukset": 17,
-       "torjunta": 0.8876,
-       "torjunta_viime": 0.8786,
+       "torjunta": 0.8878,
+       "torjunta_viime": 0.8794,
        "paastetyt_60": 3.28,
        "viimeksi": "2026-12-29",
        "id": 8483703
@@ -3730,8 +3730,8 @@
        "joukkue": "Dallas Stars",
        "pelit": 30,
        "aloitukset": 29,
-       "torjunta": 0.9037,
-       "torjunta_viime": 0.8769,
+       "torjunta": 0.9039,
+       "torjunta_viime": 0.8779,
        "paastetyt_60": 2.28,
        "viimeksi": "2026-12-29",
        "id": 8479979
@@ -4065,8 +4065,8 @@
        "joukkue": "Ottawa Senators",
        "pelit": 25,
        "aloitukset": 25,
-       "torjunta": 0.928,
-       "torjunta_viime": 0.9197,
+       "torjunta": 0.9281,
+       "torjunta_viime": 0.9203,
        "paastetyt_60": 1.8,
        "viimeksi": "2026-12-29",
        "id": 8476999
