@@ -1815,5 +1815,31 @@
     "ennakko": true,
     "jalkikirjaus": false,
     "tunnit_alkuun": 1.5
+  },
+  {
+    "id": "pv-20261230-8484873-pisteet_1-p9a4",
+    "sarja": "NHL",
+    "pvm": "2026-12-30",
+    "avain": "NHL_2026020637",
+    "alkaa": "2026-12-30T21:00:00Z",
+    "ottelu": "New York Islanders - Washington Capitals",
+    "pelaaja_id": 8484873,
+    "pelaaja": "Cole Hutson",
+    "joukkue": "Washington Capitals",
+    "tyyppi": "pisteet",
+    "raja": 1,
+    "kerroin": 1.84,
+    "yhtio": "EpicBet",
+    "panos": 10,
+    "tn": 0.5629775995193403,
+    "value": 3.6,
+    "kambi_kerroin": 1.63,
+    "kambi_reilu": 0.5699,
+    "malli_tn": 0.4997,
+    "markkina_tn": 0.563,
+    "kirjattu": "2026-12-30T20:44:08.907Z",
+    "ennakko": true,
+    "jalkikirjaus": false,
+    "tunnit_alkuun": 0.3
   }
 ]
