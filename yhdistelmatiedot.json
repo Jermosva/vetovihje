@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-31T15:20:07+00:00",
+ "paivitetty": "2026-12-31T18:28:51+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-31T15:20:07+00:00",
+   "haettu": "2026-12-31T18:28:51+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -1048,8 +1048,8 @@
        "joukkue": "Boston Bruins",
        "pelit": 15,
        "aloitukset": 13,
-       "torjunta": 0.9225,
-       "torjunta_viime": 0.927,
+       "torjunta": 0.9227,
+       "torjunta_viime": 0.9275,
        "paastetyt_60": 2.3,
        "viimeksi": "2026-12-30",
        "id": 8480022
@@ -1145,8 +1145,8 @@
        "joukkue": "Edmonton Oilers",
        "pelit": 25,
        "aloitukset": 25,
-       "torjunta": 0.9079,
-       "torjunta_viime": 0.9191,
+       "torjunta": 0.908,
+       "torjunta_viime": 0.9197,
        "paastetyt_60": 2.43,
        "viimeksi": "2026-12-30",
        "id": 8482221
