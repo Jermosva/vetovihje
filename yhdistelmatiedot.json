@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-31T03:28:50+00:00",
+ "paivitetty": "2026-12-31T04:28:49+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,19 +444,19 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-31T01:04:59+00:00",
+   "haettu": "2026-12-31T04:28:49+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
       {
        "nimi": "Jacob Markstrom",
        "joukkue": "Florida Panthers",
-       "pelit": 24,
-       "aloitukset": 24,
-       "torjunta": 0.9016,
-       "torjunta_viime": 0.8933,
-       "paastetyt_60": 2.56,
-       "viimeksi": "2026-12-26",
+       "pelit": 25,
+       "aloitukset": 25,
+       "torjunta": 0.9022,
+       "torjunta_viime": 0.8966,
+       "paastetyt_60": 2.57,
+       "viimeksi": "2026-12-30",
        "id": 8474593
       },
       {
@@ -483,10 +483,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-12",
-       8481033
-      ],
       [
        "2026-11-14",
        8474593
@@ -562,6 +558,10 @@
       [
        "2026-12-28",
        8481033
+      ],
+      [
+       "2026-12-30",
+       8474593
       ]
      ]
     },
@@ -1046,20 +1046,16 @@
       {
        "nimi": "Michael DiPietro",
        "joukkue": "Boston Bruins",
-       "pelit": 14,
-       "aloitukset": 12,
-       "torjunta": 0.9249,
-       "torjunta_viime": 0.9247,
-       "paastetyt_60": 2.24,
-       "viimeksi": "2026-12-27",
+       "pelit": 15,
+       "aloitukset": 13,
+       "torjunta": 0.9225,
+       "torjunta_viime": 0.927,
+       "paastetyt_60": 2.3,
+       "viimeksi": "2026-12-30",
        "id": 8480022
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-14",
-       8480280
-      ],
       [
        "2026-11-17",
        8480022
@@ -1135,6 +1131,10 @@
       [
        "2026-12-27",
        8480022
+      ],
+      [
+       "2026-12-30",
+       8480022
       ]
      ]
     },
@@ -1143,12 +1143,12 @@
       {
        "nimi": "Devon Levi",
        "joukkue": "Edmonton Oilers",
-       "pelit": 24,
-       "aloitukset": 24,
-       "torjunta": 0.9054,
-       "torjunta_viime": 0.9242,
-       "paastetyt_60": 2.49,
-       "viimeksi": "2026-12-27",
+       "pelit": 25,
+       "aloitukset": 25,
+       "torjunta": 0.9079,
+       "torjunta_viime": 0.9191,
+       "paastetyt_60": 2.43,
+       "viimeksi": "2026-12-30",
        "id": 8482221
       },
       {
@@ -1175,10 +1175,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-15",
-       8477465
-      ],
       [
        "2026-11-17",
        8482221
@@ -1254,6 +1250,10 @@
       [
        "2026-12-28",
        8477465
+      ],
+      [
+       "2026-12-30",
+       8482221
       ]
      ]
     },
@@ -2430,12 +2430,12 @@
       {
        "nimi": "Ukko-Pekka Luukkonen",
        "joukkue": "Buffalo Sabres",
-       "pelit": 21,
-       "aloitukset": 20,
-       "torjunta": 0.8883,
-       "torjunta_viime": 0.9197,
-       "paastetyt_60": 3.08,
-       "viimeksi": "2026-12-20",
+       "pelit": 22,
+       "aloitukset": 21,
+       "torjunta": 0.8902,
+       "torjunta_viime": 0.8993,
+       "paastetyt_60": 3.06,
+       "viimeksi": "2026-12-30",
        "id": 8480045
       },
       {
@@ -2462,10 +2462,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-14",
-       8479312
-      ],
       [
        "2026-11-17",
        8479312
@@ -2541,6 +2537,10 @@
       [
        "2026-12-28",
        8481551
+      ],
+      [
+       "2026-12-30",
+       8480045
       ]
      ]
     },
@@ -4232,7 +4232,7 @@
      8482661
     ],
     "NHL_2026020656": [
-     8474593,
+     8481033,
      8484170
     ],
     "NHL_2026020655": [
@@ -4289,7 +4289,7 @@
     ],
     "NHL_2026020669": [
      8483703,
-     8482221
+     8477465
     ],
     "NHL_2026020670": [
      8476914,
