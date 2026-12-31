@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-31T20:19:59+00:00",
+ "paivitetty": "2026-12-31T22:28:32+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-31T18:28:51+00:00",
+   "haettu": "2026-12-31T22:28:32+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -2549,31 +2549,27 @@
       {
        "nimi": "Jet Greaves",
        "joukkue": "Columbus Blue Jackets",
-       "pelit": 21,
+       "pelit": 22,
        "aloitukset": 20,
-       "torjunta": 0.8866,
-       "torjunta_viime": 0.8571,
-       "paastetyt_60": 3.41,
-       "viimeksi": "2026-12-29",
+       "torjunta": 0.8855,
+       "torjunta_viime": 0.8716,
+       "paastetyt_60": 3.46,
+       "viimeksi": "2026-12-31",
        "id": 8482982
       },
       {
        "nimi": "Cam Talbot",
        "joukkue": "Columbus Blue Jackets",
-       "pelit": 21,
-       "aloitukset": 19,
-       "torjunta": 0.8941,
-       "torjunta_viime": 0.8407,
-       "paastetyt_60": 2.83,
-       "viimeksi": "2026-12-27",
+       "pelit": 22,
+       "aloitukset": 20,
+       "torjunta": 0.8875,
+       "torjunta_viime": 0.8173,
+       "paastetyt_60": 3.01,
+       "viimeksi": "2026-12-31",
        "id": 8475660
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-19",
-       8475660
-      ],
       [
        "2026-11-21",
        8475660
@@ -2649,6 +2645,10 @@
       [
        "2026-12-29",
        8482982
+      ],
+      [
+       "2026-12-31",
+       8475660
       ]
      ]
     },
@@ -3490,12 +3490,12 @@
       {
        "nimi": "Charlie Lindgren",
        "joukkue": "Washington Capitals",
-       "pelit": 8,
-       "aloitukset": 6,
-       "torjunta": 0.8486,
-       "torjunta_viime": 0.8208,
-       "paastetyt_60": 3.84,
-       "viimeksi": "2026-11-21",
+       "pelit": 9,
+       "aloitukset": 7,
+       "torjunta": 0.8458,
+       "torjunta_viime": 0.7979,
+       "paastetyt_60": 3.74,
+       "viimeksi": "2026-12-31",
        "id": 8479292
       },
       {
@@ -3511,10 +3511,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-14",
-       8479292
-      ],
       [
        "2026-11-17",
        8480313
@@ -3590,6 +3586,10 @@
       [
        "2026-12-30",
        8480313
+      ],
+      [
+       "2026-12-31",
+       8479292
       ]
      ]
     },
@@ -4273,7 +4273,7 @@
     ],
     "NHL_2026020670": [
      8476914,
-     8475660
+     8482982
     ],
     "NHL_2026020671": [
      8476412,
