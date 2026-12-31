@@ -36803,7 +36803,10 @@
     "pvm": "2026-12-31",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.4375,
+    "clv": -0.3,
+    "clv_aika": "2026-12-31T20:46:24.829172+00:00"
   },
   {
     "sarja": "NHL",
@@ -36826,7 +36829,10 @@
     "pvm": "2026-12-31",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.2148,
+    "clv": -3.6,
+    "clv_aika": "2026-12-31T20:46:24.829172+00:00"
   },
   {
     "sarja": "NHL",
@@ -36849,7 +36855,10 @@
     "pvm": "2026-12-31",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.551,
+    "clv": -0.8,
+    "clv_aika": "2026-12-31T20:46:24.829172+00:00"
   },
   {
     "sarja": "NHL",
@@ -36872,7 +36881,10 @@
     "pvm": "2026-12-31",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.2205,
+    "clv": -3.0,
+    "clv_aika": "2026-12-31T20:46:24.829172+00:00"
   },
   {
     "sarja": "NHL",
@@ -36895,7 +36907,10 @@
     "pvm": "2026-12-31",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.5601,
+    "clv": 0.8,
+    "clv_aika": "2026-12-31T20:46:24.829172+00:00"
   },
   {
     "sarja": "NHL",
@@ -36918,7 +36933,10 @@
     "pvm": "2026-12-31",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.4457,
+    "clv": -5.5,
+    "clv_aika": "2026-12-31T20:46:24.829172+00:00"
   },
   {
     "sarja": "NHL",
@@ -36937,6 +36955,101 @@
     "odotetut": [
       3.07,
       2.56
+    ],
+    "pvm": "2026-12-31",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11,
+    "reilu_nyt": 0.2184,
+    "clv": -1.7,
+    "clv_aika": "2026-12-31T20:46:24.829172+00:00"
+  },
+  {
+    "sarja": "NHL",
+    "id": "f40f7bd395573df6789eb2a286f9ea4f",
+    "alkaa": "2027-01-01T19:10:00Z",
+    "ottelu": "Nashville Predators - Florida Panthers",
+    "tyyppi": "1X2",
+    "valinta": "Florida Panthers",
+    "kerroin": 2.32,
+    "yhtio": "1xBet",
+    "value": 0.0,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.4311,
+    "malli_tn": 0.3606,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      3.0,
+      2.91
+    ],
+    "pvm": "2026-12-31",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "f40f7bd395573df6789eb2a286f9ea4f",
+    "alkaa": "2027-01-01T19:10:00Z",
+    "ottelu": "Nashville Predators - Florida Panthers",
+    "tyyppi": "1X2",
+    "valinta": "Nashville Predators",
+    "kerroin": 2.88,
+    "yhtio": "LeoVegas (FI)",
+    "value": 1.8,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3459,
+    "malli_tn": 0.384,
+    "esto": null,
+    "odotetut": [
+      3.0,
+      2.91
+    ],
+    "pvm": "2026-12-31",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "b602c18b40d6e46d9e9b4f1dff9b4d03",
+    "alkaa": "2027-01-01T20:10:00Z",
+    "ottelu": "Chicago Blackhawks - Boston Bruins",
+    "tyyppi": "1X2",
+    "valinta": "Boston Bruins",
+    "kerroin": 2.11,
+    "yhtio": "1xBet",
+    "value": 0.9,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4701,
+    "malli_tn": 0.5106,
+    "esto": null,
+    "odotetut": [
+      2.66,
+      3.58
+    ],
+    "pvm": "2026-12-31",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "b602c18b40d6e46d9e9b4f1dff9b4d03",
+    "alkaa": "2027-01-01T20:10:00Z",
+    "ottelu": "Chicago Blackhawks - Boston Bruins",
+    "tyyppi": "Voittaja",
+    "valinta": "Boston Bruins",
+    "kerroin": 1.68,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.584,
+    "malli_tn": 0.6458,
+    "esto": null,
+    "odotetut": [
+      2.66,
+      3.58
     ],
     "pvm": "2026-12-31",
     "panos": 10,
