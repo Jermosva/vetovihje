@@ -1,5 +1,5 @@
 {
- "paivitetty": "2026-12-31T04:28:49+00:00",
+ "paivitetty": "2026-12-31T07:59:56+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2026-12-31T04:28:49+00:00",
+   "haettu": "2026-12-31T07:59:56+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -676,6 +676,17 @@
     "Toronto Maple Leafs": {
      "vahdit": [
       {
+       "nimi": "Sergei Bobrovsky",
+       "joukkue": "Toronto Maple Leafs",
+       "pelit": 21,
+       "aloitukset": 21,
+       "torjunta": 0.8801,
+       "torjunta_viime": 0.8786,
+       "paastetyt_60": 3.49,
+       "viimeksi": "2026-12-30",
+       "id": 8475683
+      },
+      {
        "nimi": "Anthony Stolarz",
        "joukkue": "Toronto Maple Leafs",
        "pelit": 21,
@@ -685,24 +696,9 @@
        "paastetyt_60": 2.7,
        "viimeksi": "2026-12-29",
        "id": 8476932
-      },
-      {
-       "nimi": "Sergei Bobrovsky",
-       "joukkue": "Toronto Maple Leafs",
-       "pelit": 20,
-       "aloitukset": 20,
-       "torjunta": 0.8807,
-       "torjunta_viime": 0.8873,
-       "paastetyt_60": 3.51,
-       "viimeksi": "2026-12-22",
-       "id": 8475683
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-14",
-       8476932
-      ],
       [
        "2026-11-17",
        8475683
@@ -778,6 +774,10 @@
       [
        "2026-12-29",
        8476932
+      ],
+      [
+       "2026-12-30",
+       8475683
       ]
      ]
     },
@@ -1262,23 +1262,23 @@
       {
        "nimi": "Leevi Merilainen",
        "joukkue": "Vancouver Canucks",
-       "pelit": 28,
-       "aloitukset": 26,
-       "torjunta": 0.8824,
-       "torjunta_viime": 0.9008,
-       "paastetyt_60": 3.53,
-       "viimeksi": "2026-12-26",
+       "pelit": 29,
+       "aloitukset": 27,
+       "torjunta": 0.8854,
+       "torjunta_viime": 0.9343,
+       "paastetyt_60": 3.44,
+       "viimeksi": "2026-12-30",
        "id": 8482447
       },
       {
        "nimi": "Kevin Lankinen",
        "joukkue": "Vancouver Canucks",
-       "pelit": 16,
+       "pelit": 17,
        "aloitukset": 13,
        "torjunta": 0.8382,
-       "torjunta_viime": 0.875,
-       "paastetyt_60": 4.52,
-       "viimeksi": "2026-12-28",
+       "torjunta_viime": 0.8876,
+       "paastetyt_60": 4.51,
+       "viimeksi": "2026-12-30",
        "id": 8480947
       },
       {
@@ -1294,10 +1294,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-15",
-       8482447
-      ],
       [
        "2026-11-16",
        8484268
@@ -1373,6 +1369,10 @@
       [
        "2026-12-28",
        8480947
+      ],
+      [
+       "2026-12-30",
+       8482447
       ]
      ]
     },
@@ -1846,12 +1846,12 @@
       {
        "nimi": "Anton Forsberg",
        "joukkue": "Los Angeles Kings",
-       "pelit": 17,
-       "aloitukset": 15,
-       "torjunta": 0.9072,
-       "torjunta_viime": 0.9145,
-       "paastetyt_60": 2.48,
-       "viimeksi": "2026-12-28",
+       "pelit": 18,
+       "aloitukset": 16,
+       "torjunta": 0.9091,
+       "torjunta_viime": 0.9155,
+       "paastetyt_60": 2.45,
+       "viimeksi": "2026-12-30",
        "id": 8476341
       },
       {
@@ -1867,10 +1867,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-14",
-       8476341
-      ],
       [
        "2026-11-17",
        8475311
@@ -1945,6 +1941,10 @@
       ],
       [
        "2026-12-28",
+       8476341
+      ],
+      [
+       "2026-12-30",
        8476341
       ]
      ]
@@ -3014,12 +3014,12 @@
       {
        "nimi": "Joey Daccord",
        "joukkue": "Seattle Kraken",
-       "pelit": 19,
-       "aloitukset": 16,
-       "torjunta": 0.8739,
-       "torjunta_viime": 0.854,
-       "paastetyt_60": 3.95,
-       "viimeksi": "2026-12-18",
+       "pelit": 20,
+       "aloitukset": 17,
+       "torjunta": 0.8732,
+       "torjunta_viime": 0.84,
+       "paastetyt_60": 3.9,
+       "viimeksi": "2026-12-30",
        "id": 8478916
       },
       {
@@ -3035,10 +3035,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-14",
-       8478916
-      ],
       [
        "2026-11-19",
        8475831
@@ -3114,6 +3110,10 @@
       [
        "2026-12-29",
        8475831
+      ],
+      [
+       "2026-12-30",
+       8478916
       ]
      ]
     },
@@ -4304,8 +4304,8 @@
      8479361
     ],
     "NHL_2026020673": [
-     8478916,
-     8482447
+     8475831,
+     8480947
     ]
    }
   }
