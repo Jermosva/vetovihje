@@ -1,5 +1,5 @@
 {
- "paivitetty": "2027-01-01T03:28:36+00:00",
+ "paivitetty": "2027-01-01T10:50:58+00:00",
  "maalivahdit": {
   "Liiga": {
    "61073543": {
@@ -444,7 +444,7 @@
    }
   },
   "NHL": {
-   "haettu": "2027-01-01T02:28:31+00:00",
+   "haettu": "2027-01-01T10:50:58+00:00",
    "joukkueet": {
     "Florida Panthers": {
      "vahdit": [
@@ -905,12 +905,12 @@
       {
        "nimi": "Joonas Korpisalo",
        "joukkue": "New York Rangers",
-       "pelit": 13,
-       "aloitukset": 13,
-       "torjunta": 0.8933,
-       "torjunta_viime": 0.8915,
-       "paastetyt_60": 3.15,
-       "viimeksi": "2026-12-27",
+       "pelit": 14,
+       "aloitukset": 14,
+       "torjunta": 0.8919,
+       "torjunta_viime": 0.8923,
+       "paastetyt_60": 3.21,
+       "viimeksi": "2026-12-31",
        "id": 8476914
       },
       {
@@ -948,10 +948,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-13",
-       8482193
-      ],
       [
        "2026-11-16",
        8476914
@@ -1027,6 +1023,10 @@
       [
        "2026-12-29",
        8482193
+      ],
+      [
+       "2026-12-31",
+       8476914
       ]
      ]
     },
@@ -1965,12 +1965,12 @@
       {
        "nimi": "Scott Wedgewood",
        "joukkue": "Colorado Avalanche",
-       "pelit": 14,
-       "aloitukset": 14,
-       "torjunta": 0.8871,
-       "torjunta_viime": 0.8607,
-       "paastetyt_60": 3.09,
-       "viimeksi": "2026-12-29",
+       "pelit": 15,
+       "aloitukset": 15,
+       "torjunta": 0.8905,
+       "torjunta_viime": 0.8806,
+       "paastetyt_60": 3.02,
+       "viimeksi": "2026-12-31",
        "id": 8475809
       },
       {
@@ -1986,10 +1986,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-10",
-       8478406
-      ],
       [
        "2026-11-12",
        8475809
@@ -2064,6 +2060,10 @@
       ],
       [
        "2026-12-29",
+       8475809
+      ],
+      [
+       "2026-12-31",
        8475809
       ]
      ]
@@ -2895,12 +2895,12 @@
       {
        "nimi": "Karel Vejmelka",
        "joukkue": "Utah Mammoth",
-       "pelit": 29,
-       "aloitukset": 28,
-       "torjunta": 0.884,
-       "torjunta_viime": 0.8974,
-       "paastetyt_60": 2.87,
-       "viimeksi": "2026-12-29",
+       "pelit": 30,
+       "aloitukset": 29,
+       "torjunta": 0.8874,
+       "torjunta_viime": 0.8898,
+       "paastetyt_60": 2.81,
+       "viimeksi": "2026-12-31",
        "id": 8478872
       },
       {
@@ -2916,10 +2916,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-16",
-       8478872
-      ],
       [
        "2026-11-18",
        8482657
@@ -2994,6 +2990,10 @@
       ],
       [
        "2026-12-29",
+       8478872
+      ],
+      [
+       "2026-12-31",
        8478872
       ]
      ]
@@ -3122,12 +3122,12 @@
       {
        "nimi": "Dustin Wolf",
        "joukkue": "Calgary Flames",
-       "pelit": 25,
-       "aloitukset": 22,
-       "torjunta": 0.8853,
-       "torjunta_viime": 0.9137,
-       "paastetyt_60": 3.28,
-       "viimeksi": "2026-12-29",
+       "pelit": 26,
+       "aloitukset": 23,
+       "torjunta": 0.8869,
+       "torjunta_viime": 0.92,
+       "paastetyt_60": 3.23,
+       "viimeksi": "2026-12-31",
        "id": 8481692
       },
       {
@@ -3154,10 +3154,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-15",
-       8482445
-      ],
       [
        "2026-11-17",
        8481692
@@ -3232,6 +3228,10 @@
       ],
       [
        "2026-12-29",
+       8481692
+      ],
+      [
+       "2026-12-31",
        8481692
       ]
      ]
@@ -3598,12 +3598,12 @@
       {
        "nimi": "Stuart Skinner",
        "joukkue": "Winnipeg Jets",
-       "pelit": 28,
-       "aloitukset": 28,
-       "torjunta": 0.8911,
-       "torjunta_viime": 0.8915,
-       "paastetyt_60": 3.16,
-       "viimeksi": "2026-12-28",
+       "pelit": 29,
+       "aloitukset": 29,
+       "torjunta": 0.8897,
+       "torjunta_viime": 0.875,
+       "paastetyt_60": 3.2,
+       "viimeksi": "2026-12-31",
        "id": 8479973
       },
       {
@@ -3641,10 +3641,6 @@
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-17",
-       8479973
-      ],
       [
        "2026-11-19",
        8482076
@@ -3720,6 +3716,10 @@
       [
        "2026-12-28",
        8479973
+      ],
+      [
+       "2026-12-31",
+       8479973
       ]
      ]
     },
@@ -3739,20 +3739,16 @@
       {
        "nimi": "Casey DeSmith",
        "joukkue": "Dallas Stars",
-       "pelit": 10,
-       "aloitukset": 9,
-       "torjunta": 0.8727,
-       "torjunta_viime": 0.8505,
-       "paastetyt_60": 3.16,
-       "viimeksi": "2026-12-20",
+       "pelit": 11,
+       "aloitukset": 10,
+       "torjunta": 0.8642,
+       "torjunta_viime": 0.8077,
+       "paastetyt_60": 3.36,
+       "viimeksi": "2026-12-31",
        "id": 8479193
       }
      ],
      "aloitukset": [
-      [
-       "2026-11-14",
-       8479979
-      ],
       [
        "2026-11-15",
        8479193
@@ -3828,6 +3824,10 @@
       [
        "2026-12-29",
        8479979
+      ],
+      [
+       "2026-12-31",
+       8479193
       ]
      ]
     },
