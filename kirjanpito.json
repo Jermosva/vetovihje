@@ -2594,5 +2594,51 @@
     "tila": "ei osunut",
     "versio": 11,
     "voitto": -10
+  },
+  {
+    "sarja": "Liiga",
+    "id": "e9e798322ead618fc39ca98236aaa26b",
+    "alkaa": "2027-01-02T15:00:00Z",
+    "ottelu": "Kärpät - HPK",
+    "tyyppi": "1X2",
+    "valinta": "Kärpät",
+    "kerroin": 2.6,
+    "yhtio": "Coolbet",
+    "value": 5.9,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.4008,
+    "malli_tn": 0.4337,
+    "esto": null,
+    "odotetut": [
+      2.7,
+      2.43
+    ],
+    "pvm": "2027-01-01",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "Liiga",
+    "id": "2390386b0d5b3f7c3686237e9b1a8408",
+    "alkaa": "2027-01-02T15:00:00Z",
+    "ottelu": "Kiekko-Espoo - JYP",
+    "tyyppi": "Voittaja",
+    "valinta": "JYP",
+    "kerroin": 2.0,
+    "yhtio": "William Hill",
+    "value": 3.2,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.5158,
+    "malli_tn": 0.5041,
+    "esto": null,
+    "odotetut": [
+      2.77,
+      2.79
+    ],
+    "pvm": "2027-01-01",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
   }
 ]
