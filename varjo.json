@@ -37005,11 +37005,12 @@
     ],
     "pvm": "2026-12-31",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 11,
     "reilu_nyt": 0.4309,
     "clv": -0.0,
-    "clv_aika": "2027-01-01T10:46:52.926696+00:00"
+    "clv_aika": "2027-01-01T10:46:52.926696+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -37031,11 +37032,12 @@
     ],
     "pvm": "2026-12-31",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 11,
     "reilu_nyt": 0.3444,
     "clv": -0.8,
-    "clv_aika": "2027-01-01T10:46:52.926696+00:00"
+    "clv_aika": "2027-01-01T10:46:52.926696+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -37057,11 +37059,12 @@
     ],
     "pvm": "2026-12-31",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 11,
     "reilu_nyt": 0.4653,
     "clv": -1.8,
-    "clv_aika": "2027-01-01T10:46:52.926696+00:00"
+    "clv_aika": "2027-01-01T10:46:52.926696+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -37083,11 +37086,12 @@
     ],
     "pvm": "2026-12-31",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 11,
     "reilu_nyt": 0.5767,
     "clv": -3.1,
-    "clv_aika": "2027-01-01T10:46:52.926696+00:00"
+    "clv_aika": "2027-01-01T10:46:52.926696+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -37109,11 +37113,12 @@
     ],
     "pvm": "2027-01-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 11,
     "reilu_nyt": 0.5693,
     "clv": 1.3,
-    "clv_aika": "2027-01-01T20:46:44.052294+00:00"
+    "clv_aika": "2027-01-01T20:46:44.052294+00:00",
+    "voitto": -10
   },
   {
     "sarja": "NHL",
@@ -37135,11 +37140,12 @@
     ],
     "pvm": "2027-01-01",
     "panos": 10,
-    "tila": "avoin",
+    "tila": "ei osunut",
     "versio": 11,
     "reilu_nyt": 0.5693,
     "clv": 1.3,
-    "clv_aika": "2027-01-01T20:46:44.052294+00:00"
+    "clv_aika": "2027-01-01T20:46:44.052294+00:00",
+    "voitto": -10
   },
   {
     "sarja": "Liiga",
@@ -37162,7 +37168,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.3774,
+    "clv": 0.8,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37185,7 +37194,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.392,
+    "clv": -0.8,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37208,7 +37220,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.3869,
+    "clv": 0.6,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37231,7 +37246,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.3869,
+    "clv": 0.6,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37254,7 +37272,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.514,
+    "clv": -1.3,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37277,7 +37298,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.514,
+    "clv": -1.3,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37300,7 +37324,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.7398,
+    "clv": 0.6,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37323,7 +37350,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.7398,
+    "clv": 0.6,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37346,7 +37376,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.3514,
+    "clv": 12.5,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37369,7 +37402,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.3514,
+    "clv": 12.5,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37392,7 +37428,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.2345,
+    "clv": 7.9,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37415,7 +37454,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.5928,
+    "clv": 2.6,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37438,7 +37480,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.3623,
+    "clv": -2.2,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37461,7 +37506,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.3623,
+    "clv": -2.2,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37484,7 +37532,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.5253,
+    "clv": 5.1,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37507,7 +37558,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.5253,
+    "clv": 5.1,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37530,7 +37584,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.475,
+    "clv": -0.2,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37553,7 +37610,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.475,
+    "clv": -0.2,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37576,7 +37636,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.2942,
+    "clv": 0.0,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37599,7 +37662,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.6599,
+    "clv": -0.4,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37622,7 +37688,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.4961,
+    "clv": 0.2,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37645,7 +37714,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.2685,
+    "clv": -2.0,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37668,7 +37740,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.6523,
+    "clv": -1.5,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37691,7 +37766,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.2088,
+    "clv": -1.9,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37714,7 +37792,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.7134,
+    "clv": -0.1,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37737,7 +37818,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.4482,
+    "clv": -0.0,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37760,7 +37844,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.4482,
+    "clv": -0.0,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37783,7 +37870,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.573,
+    "clv": -4.3,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "Liiga",
@@ -37806,7 +37896,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.573,
+    "clv": -4.3,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "NHL",
@@ -37828,8 +37921,9 @@
     ],
     "pvm": "2027-01-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 11
+    "tila": "osui",
+    "versio": 11,
+    "voitto": 16.4
   },
   {
     "sarja": "NHL",
@@ -37851,8 +37945,9 @@
     ],
     "pvm": "2027-01-01",
     "panos": 10,
-    "tila": "avoin",
-    "versio": 11
+    "tila": "osui",
+    "versio": 11,
+    "voitto": 7.9
   },
   {
     "sarja": "NHL",
@@ -37875,7 +37970,10 @@
     "pvm": "2027-01-01",
     "panos": 10,
     "tila": "avoin",
-    "versio": 11
+    "versio": 11,
+    "reilu_nyt": 0.2212,
+    "clv": -2.7,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
   },
   {
     "sarja": "NHL",
@@ -37896,6 +37994,423 @@
       3.21
     ],
     "pvm": "2027-01-01",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11,
+    "reilu_nyt": 0.452,
+    "clv": -0.1,
+    "clv_aika": "2027-01-02T10:47:25.446109+00:00"
+  },
+  {
+    "sarja": "Liiga",
+    "id": "c69c8f64eaef5aa308af143596aa5269",
+    "alkaa": "2027-01-02T14:00:00Z",
+    "ottelu": "HIFK - Tappara",
+    "tyyppi": "Voittaja",
+    "valinta": "HIFK",
+    "kerroin": 1.95,
+    "yhtio": "Veikkaus (FI)",
+    "value": 1.3,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.5197,
+    "malli_tn": 0.4442,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      2.46,
+      2.77
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "Liiga",
+    "id": "c69c8f64eaef5aa308af143596aa5269",
+    "alkaa": "2027-01-02T14:00:00Z",
+    "ottelu": "HIFK - Tappara",
+    "tyyppi": "1X2",
+    "valinta": "HIFK",
+    "kerroin": 2.72,
+    "yhtio": "Coolbet",
+    "value": 0.7,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3774,
+    "malli_tn": 0.341,
+    "esto": null,
+    "odotetut": [
+      2.46,
+      2.77
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "Liiga",
+    "id": "3367b4da2372fc130ff96c60e50a7746",
+    "alkaa": "2027-01-02T15:00:00Z",
+    "ottelu": "Ilves - TPS",
+    "tyyppi": "1X2",
+    "valinta": "Ilves",
+    "kerroin": 1.83,
+    "yhtio": "Coolbet",
+    "value": 0.4,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.5486,
+    "malli_tn": 0.4818,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      2.83,
+      2.27
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "Liiga",
+    "id": "a8a22dde5eaf5d1bea908cda81503fc0",
+    "alkaa": "2027-01-02T15:00:00Z",
+    "ottelu": "Pelicans - Jukurit",
+    "tyyppi": "1X2",
+    "valinta": "Jukurit",
+    "kerroin": 3.8,
+    "yhtio": "Coolbet",
+    "value": 2.0,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.2685,
+    "malli_tn": 0.2929,
+    "esto": null,
+    "odotetut": [
+      2.47,
+      1.95
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "24d63aab529a18d41b492f81eb361a90",
+    "alkaa": "2027-01-02T20:30:00Z",
+    "ottelu": "Detroit Red Wings - Edmonton Oilers",
+    "tyyppi": "Voittaja",
+    "valinta": "Edmonton Oilers",
+    "kerroin": 1.73,
+    "yhtio": "888sport",
+    "value": 0.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.573,
+    "malli_tn": 0.6035,
+    "esto": null,
+    "odotetut": [
+      2.59,
+      3.22
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "d0823f42c8b448c7a08fa6fff2503b2d",
+    "alkaa": "2027-01-03T00:10:00Z",
+    "ottelu": "Columbus Blue Jackets - Boston Bruins",
+    "tyyppi": "1X2",
+    "valinta": "Boston Bruins",
+    "kerroin": 2.97,
+    "yhtio": "1xBet",
+    "value": 0.8,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3283,
+    "malli_tn": 0.3844,
+    "esto": null,
+    "odotetut": [
+      3.06,
+      3.13
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "8bc38d2280722e66aa67ba53bc6b13e9",
+    "alkaa": "2027-01-03T00:10:00Z",
+    "ottelu": "Tampa Bay Lightning - Buffalo Sabres",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.4,
+    "yhtio": "LeoVegas (FI)",
+    "value": 0.7,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2235,
+    "malli_tn": 0.2499,
+    "esto": null,
+    "odotetut": [
+      3.14,
+      3.05
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "4b2e229062df9b71c197c28867f0ff33",
+    "alkaa": "2027-01-03T00:10:00Z",
+    "ottelu": "Winnipeg Jets - Calgary Flames",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 4.5,
+    "yhtio": "Unibet (FI)",
+    "value": 0.2,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.2146,
+    "malli_tn": 0.2552,
+    "esto": null,
+    "odotetut": [
+      3.11,
+      2.56
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "904524d96407b9008b9afe628ddf1b43",
+    "alkaa": "2027-01-03T00:10:00Z",
+    "ottelu": "Carolina Hurricanes - Nashville Predators",
+    "tyyppi": "1X2",
+    "valinta": "Carolina Hurricanes",
+    "kerroin": 1.52,
+    "yhtio": "1xBet",
+    "value": 0.1,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.6585,
+    "malli_tn": 0.5961,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      3.81,
+      2.32
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "523f3ed1bb7ca897f32188d5d0ac973f",
+    "alkaa": "2027-01-03T00:10:00Z",
+    "ottelu": "Washington Capitals - Ottawa Senators",
+    "tyyppi": "1X2",
+    "valinta": "Ottawa Senators",
+    "kerroin": 2.86,
+    "yhtio": "1xBet",
+    "value": 0.9,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.3463,
+    "malli_tn": 0.3795,
+    "esto": null,
+    "odotetut": [
+      3.18,
+      3.2
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "93a99f25db5262b0b1bf76b3c47b1b94",
+    "alkaa": "2027-01-03T01:10:00Z",
+    "ottelu": "Dallas Stars - Chicago Blackhawks",
+    "tyyppi": "1X2",
+    "valinta": "Dallas Stars",
+    "kerroin": 1.67,
+    "yhtio": "1xBet",
+    "value": 2.7,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.6148,
+    "malli_tn": 0.5913,
+    "esto": null,
+    "odotetut": [
+      3.66,
+      2.22
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "93a99f25db5262b0b1bf76b3c47b1b94",
+    "alkaa": "2027-01-03T01:10:00Z",
+    "ottelu": "Dallas Stars - Chicago Blackhawks",
+    "tyyppi": "1X2",
+    "valinta": "Dallas Stars",
+    "kerroin": 1.67,
+    "yhtio": "1xBet",
+    "value": 1.9,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.6148,
+    "malli_tn": 0.5913,
+    "esto": null,
+    "odotetut": [
+      3.66,
+      2.22
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "93a99f25db5262b0b1bf76b3c47b1b94",
+    "alkaa": "2027-01-03T01:10:00Z",
+    "ottelu": "Dallas Stars - Chicago Blackhawks",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 5.3,
+    "yhtio": "LeoVegas (FI)",
+    "value": 3.3,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.1885,
+    "malli_tn": 0.2208,
+    "esto": "kerroinkatto",
+    "odotetut": [
+      3.66,
+      2.22
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "93a99f25db5262b0b1bf76b3c47b1b94",
+    "alkaa": "2027-01-03T01:10:00Z",
+    "ottelu": "Dallas Stars - Chicago Blackhawks",
+    "tyyppi": "Voittaja",
+    "valinta": "Dallas Stars",
+    "kerroin": 1.39,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.7,
+    "lahde": "Pinnacle",
+    "markkina_tn": 0.7241,
+    "malli_tn": 0.7289,
+    "esto": null,
+    "odotetut": [
+      3.66,
+      2.22
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "93a99f25db5262b0b1bf76b3c47b1b94",
+    "alkaa": "2027-01-03T01:10:00Z",
+    "ottelu": "Dallas Stars - Chicago Blackhawks",
+    "tyyppi": "Voittaja",
+    "valinta": "Dallas Stars",
+    "kerroin": 1.39,
+    "yhtio": "Veikkaus (FI)",
+    "value": 0.8,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.7241,
+    "malli_tn": 0.7289,
+    "esto": null,
+    "odotetut": [
+      3.66,
+      2.22
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "0c65e3b40bcc1fc758aa053aedf6a938",
+    "alkaa": "2027-01-03T03:10:00Z",
+    "ottelu": "Utah Mammoth - Vancouver Canucks",
+    "tyyppi": "1X2",
+    "valinta": "Utah Mammoth",
+    "kerroin": 1.55,
+    "yhtio": "1xBet",
+    "value": 0.7,
+    "lahde": "keskiarvo",
+    "markkina_tn": 0.6494,
+    "malli_tn": 0.5662,
+    "esto": "malli_ei_tue",
+    "odotetut": [
+      3.8,
+      2.5
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "0c65e3b40bcc1fc758aa053aedf6a938",
+    "alkaa": "2027-01-03T03:10:00Z",
+    "ottelu": "Utah Mammoth - Vancouver Canucks",
+    "tyyppi": "1X2",
+    "valinta": "Vancouver Canucks",
+    "kerroin": 5.75,
+    "yhtio": "LeoVegas (FI)",
+    "value": 3.1,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.171,
+    "malli_tn": 0.2121,
+    "esto": "kerroinkatto",
+    "odotetut": [
+      3.8,
+      2.5
+    ],
+    "pvm": "2027-01-02",
+    "panos": 10,
+    "tila": "avoin",
+    "versio": 11
+  },
+  {
+    "sarja": "NHL",
+    "id": "0c65e3b40bcc1fc758aa053aedf6a938",
+    "alkaa": "2027-01-03T03:10:00Z",
+    "ottelu": "Utah Mammoth - Vancouver Canucks",
+    "tyyppi": "1X2",
+    "valinta": "Draw",
+    "kerroin": 5.5,
+    "yhtio": "Unibet (FI)",
+    "value": 3.4,
+    "lahde": "Poisson-malli",
+    "markkina_tn": 0.1796,
+    "malli_tn": 0.2218,
+    "esto": "kerroinkatto",
+    "odotetut": [
+      3.8,
+      2.5
+    ],
+    "pvm": "2027-01-02",
     "panos": 10,
     "tila": "avoin",
     "versio": 11
